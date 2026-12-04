@@ -14,6 +14,8 @@ Research done on 10 Nov 2026; principles written in our own words with attributi
 
 ## 1. Sources
 
+**The house source is Espresso**, Frappe's design system, which frappe-ui implements; it ranks above every guide below for look and feel, and has its own file with its sources: [espresso.md](espresso.md) (opened on 23 Nov 2026: frappe.io/design, /design/espresso, /design/voice, the Frappe UI 1.0 post, ui.frappe.io foundations; the Figma Community file needs a login). Tag in design.md: [Espresso].
+
 All opened on 10 Nov 2026. A search snippet was never used as a source. "Rel." = how much is relevant to app screens.
 
 | Key | Name | URL (opened) | License | Covers | Rel. |
@@ -41,7 +43,7 @@ Local frappe-ui files read to name things right: `references/{setup-and-tokens,i
 plus `components/{Badge,PageHeader,TextInput,Textarea,Dialog,Spinner,Sidebar}/*.vue`, `utils/dialog.ts`, `charts/docs/States.md`,
 `components/{Toast,Alert,Dialog,Badge,Skeleton}/*.md`, and the colour data in `tailwind/tokens.js`.
 
-Names used in design.md's [brackets]: [Anthropic] = AFD, AWB, AWT · [Vercel] = VWG · [impeccable] = IMP · [ui-ux-pro-max] = UUX · [Nielsen H1–H10] = NNG · [Primer] = PRI · [Atlassian] = ATL · [Polaris] = POL · [Apple HIG] = HIG · [Linear] = LIN · [Refactoring UI] = RUI · [GOV.UK] = GOV.
+Names used in design.md's [brackets]: [Espresso] = espresso.md §10 · [Anthropic] = AFD, AWB, AWT · [Vercel] = VWG · [impeccable] = IMP · [ui-ux-pro-max] = UUX · [Nielsen H1–H10] = NNG · [Primer] = PRI · [Atlassian] = ATL · [Polaris] = POL · [Apple HIG] = HIG · [Linear] = LIN · [Refactoring UI] = RUI · [GOV.UK] = GOV.
 
 ---
 
@@ -114,7 +116,7 @@ One correction made while merging (checked in source): an empty `required` field
 | Typeface | AFD: distinctive type; AWB: avoid Inter | IMP operate: one sans for UI; LIN: Inter | **Inter**, the library's font. |
 | Spinner or skeleton | PRI: the spinner is the flexible default, skeletons for large areas | IMP: skeletons, not spinners in the middle of content | **A region gets a placeholder of its shape; a button or inline wait gets a spinner.** That is frappe-ui's own chart rule (States.md). |
 | Reduced motion | VWG, UUX: reduce or turn off | PRI: keep subtle animation, since loaders mean status | **Reduce, don't remove status motion.** The Spinner slows to 1.6s instead of stopping (Spinner.vue:163); menus and popovers drop their motion. |
-| Button order | PRI page forms: Save bottom-left, Cancel to its right | PRI dialogs: bottom-right, Cancel left of Save | **In dialogs, primary rightmost** (utils/dialog.ts:388; Dialog.vue:120 `justify-end`). On pages, the primary goes in `PageHeader` at the right, so pages follow the same end-aligned rule rather than Primer's bottom-left. |
+| Button order | PRI page forms: Save bottom-left, Cancel to its right | PRI dialogs: bottom-right, Cancel left of Save | **In dialogs, primary rightmost** (utils/dialog.ts:388; Dialog.vue:120 `justify-end`). On pages, the primary goes in `PageHeader` at the right, so pages follow the same end-aligned rule rather than Primer's bottom-left. In an NPM2 product there is no Cancel among them: the header × closes, the buttons are outcomes (decision 0025). |
 | White space | RUI: "start with too much white space" | IMP operate, LIN: dense is right for tools | **Compact controls, air between groups.** frappe-ui defaults to 14px text and 28px controls; spacing goes between sections, not inside rows. |
 | Hit targets | VWG: 24px with a mouse, 44px on touch | UUX: 44pt/48dp, 24px floor on web | **By pointer.** `sm` (28px) on desktop, `lg` with 44px hit areas on touch (K2). |
 

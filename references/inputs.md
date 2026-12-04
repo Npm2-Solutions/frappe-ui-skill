@@ -23,7 +23,7 @@ Sections:
 17. [DatePicker, DateRangePicker, DateTimePicker](#17-datepicker-daterangepicker-datetimepicker)
 18. [TimePicker](#18-timepicker)
 19. [Duration](#19-duration)
-20. [FileUploader, `useFileUpload`, `upload`, `FileUploadHandler`](#20-fileuploader--useFileUpload--upload--fileuploadhandler)
+20. [FileUploader, `useFileUpload`, `upload`, `FileUploadHandler`](#20-fileuploader--usefileupload--upload--fileuploadhandler)
 
 All imports are from the root: `import { X } from 'frappe-ui'`, except where stated (`frappe-ui/experimental`).
 
@@ -44,7 +44,7 @@ All imports are from the root: `import { X } from 'frappe-ui'`, except where sta
 - Type exports: `InputSize`, `InputVariant`, `ToggleSize`, `RangeSize`, `InputExposed` (index.ts:177).
 
 ### Variants
-- `InputVariant` = `subtle` (default) · `outline` · `ghost`. Accepted by TextInput, Textarea, Password, Select, Combobox, MultiSelect, the date pickers, TimePicker and Duration. `ghost` has no border and no background (TextInput.vue:248). `disabled` replaces the variant look with `bg-surface-gray-1`.
+- `InputVariant` = `subtle` (default) · `outline` · `ghost`. Accepted by TextInput, Textarea, Password, Select, Combobox, MultiSelect, the date pickers, TimePicker and Duration. `ghost` has no border and no background (TextInput.vue:248). `disabled` replaces the variant look with `bg-surface-gray-1`. **NPM2: a page never writes `variant` on a field** — the kit picks it from the ground the field sits on (gray `subtle` where it can change, quiet only in the filter bar and inside a row's cell that is itself gray (`ground="table"`), `outline` on a gray ground; `kit/inputs/fieldStyles.ts` and `look-rules.spec.ts` in NPM2's boilerplate, founding rule 8), and a value that cannot change is text with its reason, not a disabled box (founding rule 9).
 - Button: `variant` `solid`·`subtle`(default)·`outline`·`ghost` × `theme` `gray`(default)·`blue`·`green`·`red`. Button has no `amber` or `violet`.
 - Checkbox, Radio and Switch have no variant.
 
@@ -56,7 +56,7 @@ All imports are from the root: `import { X } from 'frappe-ui'`, except where sta
 - `required` draws a red `*` with sr-only "(required)" and sets `required`/`aria-required` on the control, where its role allows it.
 - Generated ids: `<id>-label`, `<id>-description`, `<id>-error`. Without an `id`, it is `frappe-ui-<vue useId>` (utils/useId.ts).
 - `#label="{ required }"` replaces the label text **and** the asterisk. `#description` replaces the description text. The 3 date pickers have neither slot.
-- Labels are always 13px (`text-sm`), whatever the control `size` (InputLabeling/InputLabel.vue:44). The input `error` renders as plain text in `text-ink-red-5` with `role="alert"` (InputError.vue:8). Compare `ErrorMessage` (§8).
+- Labels are always 13px (`text-sm`), whatever the control `size` (InputLabeling/InputLabel.vue:44). The input `error` renders as plain text in `text-ink-red-5` with `role="alert"` (InputError.vue:8). Compare `ErrorMessage` (§8). NPM2: one red for an error's sentence, `ink-red-6`: the kit's `fields.css` (in NPM2's boilerplate) recolours frappe-ui's (founding rule 11).
 - State attributes on the control: `data-state` (`valid|invalid|checked|unchecked|indeterminate`), `data-size`, `data-variant`, `data-disabled`, `data-required`.
 
 ### Where attributes go
@@ -534,7 +534,7 @@ Emits: `update:modelValue`. Slots: `label`, `description`, `icon({ index, side, 
 
 **Gotchas**
 - Clicking the current value, or pressing `0`, resets the value to **0** (Rating.vue:290). To prevent that, bind `:model-value` and ignore the `0` update.
-- There is no `readonly` prop; use `disabled` for display.
+- There is no `readonly` prop; use `disabled` for display. NPM2: to show a rating, draw the kit's `rating` cell (stars with their words), not a disabled control (founding rule 9).
 - `lucide-star` is an outline mask and cannot draw a filled star, which is why the default icon is an inline SVG.
 - `step="0.5"` switches the role from `radiogroup` to `slider` (Rating.vue:186).
 
@@ -573,7 +573,8 @@ Every `#actions` slot also receives `open`, `disabled`, `setOpen`, `close` and `
 Emits: `update:modelValue`, `update:open`, `change`. Slots: `trigger`, `prefix`, `suffix`, each `{ open, disabled, setOpen, close, displayLabel, inputValue }`, plus `actions` (a shortcut column beside the calendar). Exposed: `open`, `close`, `focus`.
 
 ```vue
-<DatePicker v-model="doc.delivery_date" label="Delivery" format="DD/MM/YYYY" :min="today" />
+<DatePicker v-model="doc.delivery_date" label="Delivery" :format="pickerFormat()" :min="today" />
+<!-- NPM2: never a fixed format — pickerFormat() (kit/edit/values.ts in NPM2's boilerplate) is the site's; its edit-rules.spec.ts fails on a date field without :format -->
 <DateRangePicker v-model="period" dual-pane>
   <template #actions="{ setRange }">
     <Button variant="ghost" label="Last 7 days" @click="setRange([dayjs().subtract(6,'day'), dayjs()])" />

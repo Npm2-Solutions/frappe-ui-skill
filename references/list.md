@@ -102,7 +102,7 @@ The usual list page inside `DesktopShell` (see [navigation.md](navigation.md#app
   <PageHeader>
     <PageHeaderTitle title="Jobs" />
     <div class="flex items-center gap-2">
-      <TabButtons v-model="status" :options="[{ value: 'open', label: 'Open' }, { value: 'done', label: 'Done' }]" />
+      <!-- Open / All and Board / List: in an NPM2 product the list's quick filters and modes, in its own band (CollectionPage); never a TabButtons here (founding rule 30) -->
       <Button variant="solid" icon-left="lucide-plus" label="New job" @click="create" />
     </div>
   </PageHeader>

@@ -8,12 +8,15 @@ frappe-ui mistakes usually fail silently: a class that produces no CSS, a slot t
 
 | Path | Holds |
 |---|---|
-| `SKILL.md` | How to work, the contracts true across the library, the house style, which component for what, the gotchas that fail silently |
+| `SKILL.md` | The founding rules of NPM2 products (they win over everything else here), how to work, the contracts true across the library, the house style, which component for what, the gotchas that fail silently |
+| `references/founding-rules.md` | The founding rules in full: each with its why, what to do and not, and the test that guards it |
+| `references/settings.md`, `guides.md`, `modules.md`, `print.md`, `brand.md`, `domain.md` | NPM2's recipes for its products on `npm2_core`: settings (founding rule 28), first steps and guides (29), modules and coexistence (26, 27), the paper of a product, the two brands, the shared domain and the companies. Their paths are those of [NPM2's boilerplate](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate), whose own copy of this skill adds the screen kit (`@/kit`) |
 | `references/inputs.md`, `display.md`, `overlays.md`, `navigation.md`, `list.md` | Every component's props, slots, events and option shapes, with `file:line` |
 | `references/data.md` | The v2 data composables, the frozen v1 resources, caching, errors, dates |
 | `references/setup-and-tokens.md` | Package entries, Vite plugins, the Tailwind preset and every semantic token, dark mode; Vitest, vue-tsc, Prettier and symlinked-app traps; Frappe v16's `@framework/ui` |
 | `references/charts.md`, `editors.md` | `frappe-ui/charts`, `frappe-ui/editor`, `frappe-ui/code-editor`, `frappe-ui/experimental` |
 | `references/recipes.md` + `assets/recipes/` | frappe-ui's eight full recipe screens (mail, tickets, deals, accounting, files, tasks, discussions, compose), desktop and mobile, with screenshots |
+| `references/espresso.md` | Espresso, Frappe's design system and the design reference above frappe-ui: what it is, which wins, Frappe's principles, foundations as classes, where frappe-ui departs from the Figma file, from a frame to code, building what frappe-ui does not have |
 | `references/design.md` | UI/UX rules for app screens, written in frappe-ui's tokens and components: principles, a composition per screen type, a review checklist, what not to do |
 | `references/design-sources.md` | Where each design rule comes from (14 sources, with URLs and licences) and where they disagree |
 | `scripts/slotscan.cjs` | Scans a whole Vue app for slot content that is never drawn |
