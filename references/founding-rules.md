@@ -26,7 +26,7 @@ Sections: [1 One clear way](#1-one-clear-way-to-do-each-thing) · [2 No Desk](#2
 [9 Read-only](#9-read-only-is-text-with-its-reason) · [10 Empty](#10-empty-is-) · [11 One red](#11-one-red) ·
 [12 Saving](#12-saving-at-once-or-on-save) · [13 Delete and undo](#13-delete-with-undo-one-undo-per-page) ·
 [14 Offline](#14-offline-is-said-in-words) · [15 Lists](#15-lists-one-table-the-kind-from-the-field-type) ·
-[16 Record page](#16-one-base-structure-for-a-record-page-the-body-is-the-pages-own) · [17 States designed](#17-every-state-designed) ·
+[16 Record page](#16-a-record-page-a-few-things-fixed-the-rest-designed-for-that-record) · [17 States designed](#17-every-state-designed) ·
 [18 Phone](#18-the-phone-is-the-same-screen-re-laid) · [19 Accessibility](#19-accessibility-minimums) ·
 [20 Done](#20-tests-and-screenshots-before-saying-done) · [21 Leftovers](#21-a-shared-dev-site-gets-no-leftovers) ·
 [22 Rows in a page](#22-rows-in-a-page-one-datatable-declared-once--its-changes-its-head-its-modes-its-scroll-its-window) ·
@@ -344,31 +344,42 @@ numbers and dates are written in the record, or in a document's row's pop-up (ru
 **Guard.** The list warns in the console in development (the noise rule). Retired pieces must not come back (the
 list in «Lists in this boilerplate», in [the boilerplate's copy of this skill](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/tree/main/.claude/skills/frappe-ui-screens)).
 
-## 16. One base structure for a record page; the body is the page's own
+## 16. A record page: a few things fixed, the rest designed for that record
 
-NPM2 (25 Nov 2026): «la struttura di base va bene che sia uniforme, poi ogni pagina si costruisce la propria
-funzionalità e struttura» — the base structure is uniform, then each page builds its own functionality and
-structure.
+NPM2 (25 Nov 2026, decision 0021): «la struttura di base va bene che sia uniforme, poi ogni pagina si costruisce la
+propria funzionalità e struttura». NPM2 (4 Dec 2026, [decision 0060](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0060-ogni-schermata-il-suo-disegno.md)): «Non mi piacciono, tutte molto tristi e
+flat, tutte con questo pannello dettagli anche quando non serve, nessuno che usa le tabs. […] Dobbiamo sempre pensare
+al best fit per ogni applicazione, non sempre uniformare e basta.»
 
-**Rule** (decision 0021, `docs/RECORD.md`). The base structure is one declaration per kind of record (`defineRecord`), drawn the same
-everywhere: the page header (breadcrumb, who else is viewing, ‹ 3 of 48 › from a list, the ⋯, at most one solid act —
-the next step), at most one banner (the first that holds: deleted, changed by someone else, locked, read-only,
-cancelled, submitted, a workflow state, archived), the record header (leading image or icon, the one `h1`, the status
-right after it, a subtitle, 2–4 facts), the path, the counters, the body (sections; tabs only with the rule), the
-activity last, and the 20rem panel of fields beside it. The ⋯ in a fixed order: the record's own acts, Duplicate,
-Print, Copy link, Archive, Delete (red, last); never «Open» or another navigation. Read-only or locked: the acts that
-write disappear. Beside a list, the same declaration draws the pane (peek); on a phone always the page.
+**Rule** (decision 0021 amended by 0060, `docs/RECORD.md`). One declaration per kind of record (`defineRecord`). **Fixed**,
+drawn by the kit the same everywhere — what orients and prevents mistakes: the page header (breadcrumb, who else is
+viewing, ‹ 3 of 48 › from a list, the ⋯, at most one solid act — the next step), at most one banner (the first that
+holds: deleted, changed by someone else, locked, read-only, cancelled, submitted, a workflow state, archived), the one
+`h1` with the status right after it. The ⋯ in a fixed order: the record's own acts, Duplicate, Print, Copy link,
+Archive, Delete (red, last); never «Open» or another navigation. Read-only or locked: the acts that write disappear.
+Beside a list, the same declaration draws the pane (peek); on a phone always the page.
 
-**The page's own.** The body is designed for that kind of record — its sections, tools, layouts and behaviour (a
-procedure's steps, a map, a weld log, a document's lines) — in the page's `#part-<key>` slots, inside the other
-founding rules (one way, gray means it can change, every state, the phone). A product that has its own record pages
-(not on `RecordPage`) keeps the same base structure in its own components.
+**Chosen for that kind of record, best fit** — written down first in three lines (what the person does here, the
+layout, why; the alternative set aside):
+- a **hero** where one thing matters most: an instrument's calibration and its expiry, a customer's balance and open
+  work, an inspection's verdict, a photo or a drawing;
+- the **facts** where they read best: a strip, a card, inline in a sentence — not always four under the title;
+- **tabs** where the record has distinct areas of work, as a deal in Frappe CRM (Activity · Emails · Comments · Calls ·
+  Tasks · Notes · Attachments): not only when parts are long;
+- the **side panel of fields only where they must stay in view while working** (a ticket's properties, a deal's
+  contact and owner); never by default — a record whose fields are read once has them in its body;
+- the **body**: sections, tools, layouts and behaviour of that kind of record (a procedure's steps, a map, a weld log,
+  a document's lines, a calibration chart) in the page's `#part-<key>` slots, inside the other founding rules (one way,
+  gray means it can change, every state, the phone).
+
+A product that has its own record pages (not on `RecordPage`) keeps the fixed part in its own components.
 
 **Why.** Before 0021 a thing showed in seven places with seven shapes; the `h1`, the status and the main act moved
-from page to page.
+from page to page — so those stay fixed. After 0021 every record copied the previous one: icon, title, four facts, a
+table, the Details panel — flat and alike, «se no usavo il desk». What orients is uniform; the rest is designed.
 
 **Guard.** `RecordPage` warns in the console in development (`recordNoise`: more than 1 coloured mark, 4 facts,
-1 solid act, 1 banner, 4 counters, 5 tabs, 4 own acts).
+1 solid act, 1 banner, 4 counters, 5 tabs, 4 own acts). The design itself: the review, [design.md](design.md) §3 row 34.
 
 ## 17. Every state designed
 
@@ -979,3 +990,10 @@ and when not and where to see it live — or is in the test's short list of piec
 every row names a piece the kit has. The map cannot fall behind the kit. The choice itself no test can judge: the review
 asks, for each main part, whether a piece of the kit fits the purpose better (row 33 of [design.md](design.md) §3,
 AGENTS.md rule 20).
+
+**The whole screen too** ([decision 0060](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0060-ogni-schermata-il-suo-disegno.md), NPM2 4 Dec 2026: «questa cosa deve essere fondamentale sulla
+skill»). Not only each piece: the screen's layout and its look are chosen for the job — the first principle at the top
+of `SKILL.md`. Espresso first, not flat: a hero, hierarchy with weight, colour that means something from the tokens,
+icons as anchors, cards, images, rings and meters, charts; Frappe's own apps (CRM, Helpdesk, Gameplan, Drive,
+Insights) and frappe-ui's recipes as references. Two screens that look alike with other data are a smell, not a rule.
+
