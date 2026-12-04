@@ -320,7 +320,8 @@ always a year either side of today; a bar running past an edge is open on that s
 
 **Phone, or under 560 px of its own room:** the words go under the name, the axis loses its quarters. **A11y:** a `<ul>`
 named by `label`; each bar said in words («From … to …. Ran out on …»); the drawing is `aria-hidden`. **Live:**
-`/boilerplate/kit/display` («ValidityBars»). **Gotchas:** `green` is not drawn green (in order is gray, gray first); give
+`/boilerplate/kit/display` («ValidityBars»). **The names' column** grows with the longest name, from 12rem up to 40% of the width; a name past that is cut with …
+and its whole text is the row's `title` (desktop; on a phone the name wraps). **Gotchas:** `green` is not drawn green (in order is gray, gray first); give
 `amber`/`red` yourself, the piece does not compute them from dates (only the «Ran out» words). Dates must be Frappe date
 strings: an unreadable one draws nothing for that bar.
 
@@ -371,6 +372,8 @@ import { Meter } from '@/kit'
 
 <Meter :value="job.logged" :max="job.budget" :label="__('Hours on the job')"
        :format="{ style: 'unit', unit: 'hour' }" :thresholds="{ warning: 80 }" theme="blue" size="lg" />
+<!-- progress: a job 90% done is good news, never amber -->
+<Meter :value="done" :max="steps" :label="__('Steps done')" tone="progress" theme="blue" />
 <Meter :value="toner" :max="100" :label="__('Toner')" :thresholds="{ invert: true }" hide-percent
        :value-text="__('{0} pages left', [pages])" />
 ```
@@ -383,6 +386,7 @@ import { Meter } from '@/kit'
 | `label` | `string` | — | the name above the bar; also the meter's accessible name |
 | `format` | `MeterFormat` | one decimal | how numbers are written |
 | `thresholds` | `MeterThresholds` | `{ warning: 90, danger: 100 }` | `{ warning?, danger?, invert? }`, in percent of the total |
+| `tone` | `'limit' \| 'progress'` | `'limit'` | `progress`: more is better (steps done, hours logged, a rate on time) — the level is always normal, no amber «Near the limit», no «N over»; `thresholds` are ignored (decision 0060) |
 | `theme` | `'gray' \| 'blue' \| 'green'` | `'gray'` | the normal state's colour |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | bar height 4, 6, 10 px |
 | `valueText` | `string` | «45 of 60» | your own words for the amount |
@@ -393,6 +397,9 @@ circle icon, words); **past the total** the bar runs to the value with a notch w
 (not when inverted). **A11y:** `role="meter"`, `aria-valuenow` clamped to the range, `aria-valuetext` in words (amount,
 percent, the level's words), named by the label. **Motion:** the width animates, not under reduced motion. **Live:**
 `/boilerplate/kit/display` («Meter»); `pages/examples/lists/Today.vue`, `pages/examples/lists/Dispatch.vue`.
+**Pick the tone by meaning:** `limit` (the default) for a budget, a quota, a disk — the more, the closer to trouble;
+`progress` for work done or a rate to reach — the more, the better (the showcase's field job, technician, My day). A
+rate that is bad when low (on time below 90%) keeps `limit` with `thresholds: { invert: true, warning: 90, danger: 80 }`.
 **Gotchas:** the `#label` slot shows **only when `label` is set** (it replaces the text, it does not add a header). The
 level is computed from the percent, so `thresholds` are percents, not values.
 
@@ -442,7 +449,8 @@ amount matters more than its share (`Meter`).
 | `min` | `number` | `0` | |
 | `label` | `string` | — | beside the ring |
 | `showAmount` | `boolean` | `false` | «3 of 5» beside the ring |
-| `format`, `thresholds`, `theme` | as `Meter` | | |
+| `hidePercent` | `boolean` | `false` | `sm` only: no «97 %» beside the ring, where the page already writes the figure next to it |
+| `format`, `thresholds`, `theme`, `tone` | as `Meter` | | `tone="progress"`: a share where more is better (reports on time, a checklist done) never turns amber |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | 32, 48, 72 px; `sm` has no room inside: the percent goes beside |
 
 **Slot:** default `{ percent, level }` (the middle). **A11y:** `role="meter"` with words. **Live:** `/boilerplate/kit/display`

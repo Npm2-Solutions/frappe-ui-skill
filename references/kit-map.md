@@ -265,6 +265,7 @@ Area: [kit-forms.md](kit-forms.md) · docs/KIT.md › Form e campi, Input.
 | Piece | Fits when — and when not | Live |
 |---|---|---|
 | `ChoiceCards` | Choosing among a few options that need explaining (a plan, a kind of visit): cards with a title, a line, an icon. Not a short list of plain words (frappe-ui's `Select`, `TabButtons`). | `/kit/forms` |
+| `ItemsPick` | Choosing **several things that have a state** in a form or a window — instruments with their calibration, documents with their revision, tags in their colours: the chosen ones as rows with icon, line and `StatusBadge`, «Add…» with a search that shows each state, the ones that may not be chosen left out and said with why. Not people (`PeoplePick`), not one thing (`Select`, `ChoiceCards`), not free words (`TagsInput`). | `/examples/showcase/job/JOB-2026-0418` («Change crew…») |
 | `ToggleGroup` | Pressed-or-not buttons: one value (like `TabButtons`) or several (weekdays, bold/italic). Never a switch between views of records (founding rule 30). | `/kit` |
 
 ## Choosing a date, a time, a period

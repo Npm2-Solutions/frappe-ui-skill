@@ -675,6 +675,45 @@ a font. For drawing a typed signature elsewhere in the same face.
 
 ## Choosing among a few options
 
+### `ItemsPick`
+
+**For** (decision 0060 point 4): several things chosen in a form or a window, **each with its state in view** — the
+instruments for a job with their calibration, the documents a transmittal sends with their revision, a record's tags in
+their colours. The chosen ones as rows (a tinted icon, the name, a line under it, the `StatusBadge`, an ×), then one
+button — «Choose» or «Add» (your words) — that opens frappe-ui's `Combobox` in button mode: a search, each thing with
+its icon and its state, only the things not chosen yet. A thing that may not be chosen now (`why`: «Calibration ran
+out») is left out of the list and said under the button: «Not offered: Yoke AC 230 V (Calibration ran out)». **Not**
+people (`PeoplePick`: faces), **not** one thing (`Select`, `ChoiceCards`), **not** free words (`TagsInput`), **not**
+choosing and ordering many columns (`PickList`).
+
+```ts
+import { ItemsPick, type ItemChoice } from '@/kit'
+const instruments = computed<ItemChoice[]>(() => rows.map((i) => ({
+  value: i.id, label: i.name, description: `${i.id} · ${i.holder}`, icon: 'lucide-gauge',
+  status: i.status, why: i.status === 'Out of service' ? __('Calibration ran out') : null,
+})))
+```
+```vue
+<ItemsPick v-model="job.instruments" :options="instruments" :label="__('Instruments')"
+           :choose-label="__('Choose instruments')" :add-label="__('Add an instrument')" />
+```
+
+| Prop | Type | Default | What it does |
+|---|---|---|---|
+| `options` | `readonly ItemChoice[]` | required | `{ value, label, description?, icon?, status?, why? }` |
+| `label` | `string` | `''` | the small label above, and the group's accessible name |
+| `chooseLabel` / `addLabel` | `string` | «Choose» / «Add» | the button with nothing chosen / with some |
+| `placeholder` | `string` | «Search…» | the search's hint |
+| `error` | `string \| null` | `null` | said in red under the field |
+| `disabled` | `boolean` | `false` | the rows alone, no × and no button |
+| `context` | `string` | `'Status'` | the status words' translation context |
+
+**Model** `v-model: string[]` — the chosen values in their order. **States:** nothing chosen (the button alone),
+some (the rows, then the button), everything chosen (no button), nothing found («Nothing found»), some not offered (the
+line with why). **A11y:** `role="group"` named by the label; each × a real button «Remove {name}», the focus moves to
+the next ×, else to the button; the icons `aria-hidden`. Hooks `data-items-chosen`, `data-items-add`,
+`data-items-remove`, `data-items-blocked`. **Live:** the showcase's field job, «Change crew and instruments…».
+
 ### `ChoiceCards`
 
 **For** a few options that need explaining: a plan, a kind of visit, how to be told; one (radios) or several (check boxes).

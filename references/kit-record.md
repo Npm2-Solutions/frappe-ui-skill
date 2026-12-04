@@ -112,7 +112,7 @@ export const customersRecord = () => defineRecord<CustomerRow>({
 | `counters` | `CounterDecl[]` | none | See [`RecordCounters`](#recordcounters). |
 | `panel` | `PanelGroup[] \| 'auto'` | `'auto'` for a DocType | The side panel; see [`RecordPanel`](#recordpanel). |
 | `body` | `BodyPart[] \| 'auto'` | `'auto'` for a DocType | The page's own body; see [`RecordPart`](#recordpart). |
-| `tabs` | `boolean` | auto: the DocType has a Tab Break | Asks for tabs; granted only by `tabsAllowed` (below). |
+| `tabs` | `boolean` | auto: the DocType has a Tab Break | Asks for tabs; granted by `tabsAllowed` (below) from two tabs, the activity counted; at most 7. |
 | `activity` | `boolean \| { comments?, changes? }` | on for a DocType | The activity part, last: comments and changes. |
 | `acts` | `RecordAct[]` | `[]` | The record's own acts (see below). |
 | `standard` | `StandardActs` | see below | The kit's acts in the ⋯. |
@@ -158,10 +158,14 @@ section **plus a files part «Documents» always**; tabs when there is a Tab Bre
 `is_submittable`.
 
 **The anatomy's limits and the one-way guard** (`kit/record/anatomy.ts`): `LIMITS` facts 4, counters 4,
-tabs 5 (activity counts), own acts in the ⋯ 4. `recordNoise(decl)` warns (DEV console, from `RecordPage`)
-on: > 4 facts, > 1 primary, > 4 counters, > 4 own acts, > 5 tabs, tabs without their rule, the status also
-a fact, a counter that is also a related part. `tabsAllowed`: `tabs: true` **and** (≥ 3 parts that are not
-`fields`, or ≥ 2 `related`). `oneWay(decl)` flags: an act refused by `refusedAct` (its `patch` writes only
+tabs 7 (activity counts; decision 0060), own acts in the ⋯ 4. `recordNoise(decl, activity)` warns (DEV console,
+from `RecordPage`) on: > 4 facts, > 1 primary, > 4 counters, > 4 own acts, > 7 tabs, tabs without their rule, the
+status also a fact, a counter that is also a related part. `tabsAllowed(decl, activity)`: `tabs: true` **and** two
+or more tabs — the body's parts plus the activity when it is on (decision 0060: tabs where a record has distinct
+areas of work, as Frappe CRM's deal; a record of one part and no activity stays sections). `skeletonOf` draws at
+most 7 tabs. **Known behaviour** (decision 0060): with tabs from two, a DocType with a Tab Break and no body of its
+own (`body: 'auto'`, one «Documents» part, the activity on) gets two tabs, «Documents · Activity»; that is meant —
+declare the body, or `tabs: false`, when sections read better. `oneWay(decl)` flags: an act refused by `refusedAct` (its `patch` writes only
 the pickable path's field, or only panel fields — such an act is dropped from both ⋯ and solid; acts with
 `run`/`to` stay); two acts with the same label; a counter leading to the page itself.
 `tests/unit/one-way.spec.ts` calls every `*Record()` with it.
@@ -287,13 +291,21 @@ const edit = useRecordEdit({ doctype: 'Boilerplate Note', name: () => props.name
 | `editable` | `(column) → boolean` | none | Which panel fields get a control from `#control` (without `edit`). |
 | `edit` | `RecordEdit` | none | The "at once" door (`useRecordEdit`): the kit draws `EditField`s in the panel, the title in place, `texteditor` body texts in the door, one `SaveIndicator`, `FieldHistory`, conflicts, Ctrl/⌘+S (`useEditKeys`), and follows others' saves (`edit.follow`). |
 | `live` | `boolean` | `true` | Follow a DocType's record in realtime (`useRecordLive`). |
+| `asideOnPhone` | `'before' \| 'after'` | `'after'` | Where the page's own `#aside` goes on a phone (decision 0060): after the body, so the main work comes first, or `before` — right after the header, ahead of `#hero` (an invoice's amount still open, above its paper). |
+| `asideLabel` | `string` | «Details» | The side panel's name for a screen reader, on desktop (`RecordLayout`'s `aside`) and on a phone: give the page's own («Money», «Approval», «Place, crew and instruments»). |
 
 **Slots:** `title` `{ doc, title }` (the `h1`'s content) · `control` `{ column, row, id }` (a panel field's
 control, with `editable`) · `panel-status` (beside the panel's title; with `edit` the kit puts the
 `SaveIndicator` there) · `panel-top` (desktop only: content in the aside **above** the panel's title and
 fields, under a bottom border, `data-record-panel-top`; the aside is drawn when there are panel fields
 **or** this slot — e.g. an approval timeline, `pages/documents/DocumentPage.vue`) · `banner` `{ doc }`
-(replaces the one banner; rarely) · `part-<key>` `{ doc, part }` (a body part of your own, or a
+(replaces the one banner; rarely) · `hero` `{ doc }` (decision 0060: the page's own part in evidence — a
+calibration's state beside a photo, a customer's figures, an inspection's verdict — between the header and the
+body, full width of the column, desktop and phone, `data-record-hero`) · `aside` `{ doc }` (decision 0060: a side
+panel of the page's own **instead of** the declared `RecordPanel` — sections that fold, a map and a contact, an
+approval route, a document's money; desktop in the 20rem aside, on a phone in the column (see `asideOnPhone`),
+`data-record-aside`, a `section` named by `asideLabel`; on a phone after the body by default, `asideOnPhone: 'before'` puts it
+right after the header, ahead of `#hero`; with `#aside` the declared panel and `#panel-top` are not drawn on desktop) · `part-<key>` `{ doc, part }` (a body part of your own, or a
 `related`/`custom` one) · `part-<key>-actions` (the one «Edit» on a part's title, or at the head of its
 tab). **Emits / expose:** none.
 
@@ -306,6 +318,7 @@ tab). **Emits / expose:** none.
   edited), the title's `FieldConflict`, subtitle, «Data from {time}» for an offline copy, «Corrects X»
   for an amended copy, «Updated by Anna Villa · just now» (status region), facts (`CellField`),
   «Waiting for …», `RecordPath`, `RecordCounters`;
+- (phone, `asideOnPhone: 'before'`) `#aside`, then `#hero` when given, then (phone) the panel; (phone, default) `#aside` after the body;
 - the body: sections, or tabs (`?tab=` in the query) when `tabsAllowed`; activity last
   (`ActivityTimeline`, «Show earlier (n)» past 20, `CommentComposer`) — **in tabs mode the activity tab
   has no composer and no «Show earlier»**;
@@ -343,7 +356,12 @@ previous/next (from a list); Ctrl/⌘+S sends, Ctrl/⌘+Z / Shift+Z undo/redo (w
 `data-record-waiting`, `data-record-updated`, `data-record-copy-at`, `data-record-amended-from`,
 `data-part`, `data-guide`, `data-changed`, `data-record-panel-top`.
 
-**Gotchas:** `#panel-top` is not shown on a phone. `#control` is ignored when `edit` is passed (the kit
+**Without a panel** (decision 0060): leave `panel` out (or `[]`) and the column takes the whole width; the
+showcase's records (`pages/examples/showcase/`) are built this way, with `#hero` and `#aside`.
+
+**Phone:** `#panel-top` is drawn at the top of the panel in the column (`data-record-panel-phone`), even with no panel fields: a ticket's deadline, a document's approval route stay in view at 390 px (founding rule 18; `tests/unit/record-panel-top-phone.spec.ts`).
+
+**Gotchas:** `#control` is ignored when `edit` is passed (the kit
 draws the controls). A body part in the door is a `texteditor` `EditField`; a `#part-<key>` you write
 replaces the kit's drawing of that part entirely. Two `RecordPage`s on one route share one undo stack.
 
@@ -483,8 +501,8 @@ with `visibleCounters` (≤ 4, `can`), `counterQueries`, `counterLabel` (`@/kit/
 
 ### `RecordLayout`
 
-A two-column frame: slots `default` and `aside` (20rem, `md:border-l`, `aria-label="Details"`; on a phone
-the aside follows the content). **For:** a page that is not a record but has a side column (a settings
+A two-column frame: slots `default` and `aside` (20rem, `md:border-l`, named by the prop `asideLabel`, default
+«Details»; on a phone the aside follows the content). **For:** a page that is not a record but has a side column (a settings
 page with a summary). **Not for:** a record page (`RecordPage` draws its own).
 
 ### `RecordSection`
