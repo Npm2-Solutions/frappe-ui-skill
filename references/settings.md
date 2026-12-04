@@ -1,7 +1,7 @@
 # Settings: the recipes (decision 0038)
 
 The rule is founding rule 28 ([founding-rules.md](founding-rules.md)). Here, each path step by step, with the files and the test.
-`<app>` is the product's app (`boilerplate` here), `<key>` a module's key. The engine is npm2_core's (`npm2_core.settings`); the API,
+`<app>` is the product's app (`boilerplate` in NPM2's boilerplate, [npm2-frappe-boilerplate](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate), whose paths these are), `<key>` a module's key. The engine is npm2_core's (`npm2_core.settings`); the API,
 the screens and the declarations are the product's.
 
 ## 1. Is it a setting?

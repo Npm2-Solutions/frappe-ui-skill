@@ -43,7 +43,7 @@ Importing the subpath loads `style.css` with the `--chart-*` tokens (`index.ts:3
 ```vue
 <script setup lang="ts">
 import { BarChart, ChartCard } from 'frappe-ui/charts'
-import { formatCurrency } from '@/kit/format' // NPM2: the site's format (founding rule 6)
+import { formatCurrency } from '@/kit/format' // NPM2: the site's format (founding rule 6; the kit of NPM2's boilerplate)
 const rows = [
   { month: '2026-01-01', sales: 120, returns: 8 },
   { month: '2026-02-01', sales: 150, returns: 11 },
@@ -79,7 +79,7 @@ const rows = [
 Empty state is derived, there is no `empty` prop: no rows, a column no row has, no numeric values, or every series hidden (`docs/States.md`).
 Slots on every chart: `#actions` (top right of the header), `#title-suffix` (after the title), `#loading`, `#error="{ error }"`, `#empty`; plus `#tooltip="{ label, items, rows }"` on every plotted chart (not NumberCard).
 Template ref: `ref<ChartExposed>()` → `.chart` is the ECharts instance, `undefined` until the plot has a size and fonts loaded. Not on Funnel/NumberCard/PercentageBar (`docs/Overview.md`).
-Numbers print with `Intl.NumberFormat(<html lang> or 'en-US')` (`utils.ts:130-143`, `format.ts:115-135`) — set `<html lang="it">` for `1.234,5`. **In an NPM2 product never rely on it**: the site's number format (System Settings) is not the page's language (founding rule 6). Give every `format` the chart takes the kit's formatter (`kit/format.ts`): the axes (`:y-axis="{ format: (v: number) => formatNumber(v, { notation: 'compact' }) }"`), each series (`seriesConfig: { revenue: { label: __('Invoiced'), format: (v: number) => formatCurrency(v) } }`), `tooltipColumns[].format`, and the `format` of NumberCard, Donut, Funnel, Heatmap — as `pages/examples/Dashboard.vue` does. A date axis: `xAxis.format` with `formatDate`.
+Numbers print with `Intl.NumberFormat(<html lang> or 'en-US')` (`utils.ts:130-143`, `format.ts:115-135`) — set `<html lang="it">` for `1.234,5`. **In an NPM2 product never rely on it**: the site's number format (System Settings) is not the page's language (founding rule 6). Give every `format` the chart takes the kit's formatter (`kit/format.ts` in NPM2's boilerplate): the axes (`:y-axis="{ format: (v: number) => formatNumber(v, { notation: 'compact' }) }"`), each series (`seriesConfig: { revenue: { label: __('Invoiced'), format: (v: number) => formatCurrency(v) } }`), `tooltipColumns[].format`, and the `format` of NumberCard, Donut, Funnel, Heatmap — as the boilerplate's `pages/examples/Dashboard.vue` does. A date axis: `xAxis.format` with `formatDate`.
 
 ## 3. Axis charts — BarChart, LineChart, AreaChart
 
@@ -219,7 +219,7 @@ See `docs/Overview.md` "Custom charts" for a full radar example.
 
 ## NPM2: the figures of records come from the server (decision 0052)
 
-In a product on the boilerplate a chart, a KPI or a pivot **over records** reads a declared report computed by the
+In a product on NPM2's boilerplate a chart, a KPI or a pivot **over records** reads a declared report computed by the
 server (`api.analytics.run_report`, `boilerplate/analytics/engine.py`, through `frappe.get_list`, so the person's row rules
 apply), never rows fetched and added up in the browser:
 
@@ -231,5 +231,5 @@ apply), never rows fetched and added up in the browser:
 - every `format` the chart takes is `formatFigure(v, measure.kind)` / `formatAxis` (the site's formats); a date bucket's
   label is `keyLabel` (`bucketLabel`), never the browser's date words;
 - a ratio (per hour, per job) is two server sums divided on the page, never a sum of rows.
-Guide in Italian: `docs/REPORT.md`; the kit's tests: `frontend/tests/unit/reports-engine.spec.ts`.
+Guide in Italian: the boilerplate's `docs/REPORT.md` ([decision 0052](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0052-report-e-cruscotti.md)); the kit's tests: `frontend/tests/unit/reports-engine.spec.ts` in NPM2's boilerplate.
 

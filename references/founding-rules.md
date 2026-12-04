@@ -5,11 +5,12 @@ why, what to do and not do, the piece of the kit that keeps it (in a product on 
 fails when it is broken. `SKILL.md` has them in short, as a numbered list with the same numbers; this file is
 for when a rule is not obvious on the screen in front of you.
 
-They come from NPM2, the product owner, and are written down in the boilerplate's `docs/decisions/` (Italian,
+They come from NPM2, the product owner, and are written down in NPM2's boilerplate's [`docs/decisions/`](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/tree/main/docs/decisions) (Italian,
 final): 0001 (members only in the app), 0002 (capabilities, not roles), 0020 (lists and cells), 0021 (single
 things), 0022 (editing), 0023 (how fields look), 0025 (one way to do each thing), 0026 (the shared registry),
 0028 (rules and waivers), 0033 (the agent), 0039 (onboarding and guides), and in `AGENTS.md`. Paths
-are from the repository root; `<app>` is the app's folder (`boilerplate` in the boilerplate).
+are those of NPM2's boilerplate ([npm2-frappe-boilerplate](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate)), from its root, and so are the docs named in Italian (`docs/UN-MODO.md`,
+`docs/CELLE.md`…) and the kit (`kit/…` is `frontend/src/kit/…`); `<app>` is the app's folder (`boilerplate` in the boilerplate).
 
 **Precedence.** In an NPM2 product these rules and `docs/decisions` win; then frappe-ui's code; then Espresso;
 then the generic references of this skill (`design.md`, `recipes.md`) and the guides they cite. A generic
@@ -25,11 +26,17 @@ Sections: [1 One clear way](#1-one-clear-way-to-do-each-thing) · [2 No Desk](#2
 [9 Read-only](#9-read-only-is-text-with-its-reason) · [10 Empty](#10-empty-is-) · [11 One red](#11-one-red) ·
 [12 Saving](#12-saving-at-once-or-on-save) · [13 Delete and undo](#13-delete-with-undo-one-undo-per-page) ·
 [14 Offline](#14-offline-is-said-in-words) · [15 Lists](#15-lists-one-table-the-kind-from-the-field-type) ·
-[16 Record page](#16-one-record-page-anatomy) · [17 States designed](#17-every-state-designed) ·
+[16 Record page](#16-one-base-structure-for-a-record-page-the-body-is-the-pages-own) · [17 States designed](#17-every-state-designed) ·
 [18 Phone](#18-the-phone-is-the-same-screen-re-laid) · [19 Accessibility](#19-accessibility-minimums) ·
 [20 Done](#20-tests-and-screenshots-before-saying-done) · [21 Leftovers](#21-a-shared-dev-site-gets-no-leftovers) ·
-[22 Lines](#22-the-lines-of-a-document-one-component) ·
-[23 Who someone is](#23-who-someone-is-lives-in-npm2_core) · [24 Warnings and blocks](#24-warnings-and-blocks-go-through-the-cores-rules) · [25 Every method a tool](#25-every-api-method-is-an-agents-tool-or-says-why-not)
+[22 Rows in a page](#22-rows-in-a-page-one-datatable-declared-once--its-changes-its-head-its-modes-its-scroll-its-window) ·
+[23 Who someone is](#23-who-someone-is-lives-in-npm2_core) · [24 Warnings and blocks](#24-warnings-and-blocks-go-through-the-cores-rules) · [25 Every method a tool](#25-every-api-method-is-an-agents-tool-or-says-why-not) ·
+[26 Modules](#26-modules-one-declaration-off-means-off-linked-when-on-and-written-when-off) ·
+[27 Coexistence](#27-coexistence-never-tread-on-another-apps-toes) ·
+[28 Settings](#28-settings-declared-once-decided-up-a-chain-with-their-source) ·
+[29 First steps and guides](#29-a-new-person-learns-by-doing-first-steps-the-server-ticks-guides-on-the-pages-named-parts) ·
+[30 From the kit](#30-views-tables-tabs-and-statuses-come-from-the-kit) ·
+[31 The right piece](#31-the-right-piece-pages-designed-for-their-purpose-from-the-piece-that-fits-best)
 
 ---
 
@@ -335,7 +342,7 @@ numbers and dates are written in the record, or in a document's row's pop-up (ru
 **Why.** Ten components drew rows six ways before 0020: one value showed four ways, a status five.
 
 **Guard.** The list warns in the console in development (the noise rule). Retired pieces must not come back (the
-list in SKILL.md, «Lists in NPM2's boilerplate»).
+list in «Lists in this boilerplate», in [the boilerplate's copy of this skill](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/tree/main/.claude/skills/frappe-ui-screens)).
 
 ## 16. One base structure for a record page; the body is the page's own
 
@@ -623,7 +630,7 @@ pop-up, the quick acts, light and dark, at 1440, 1280 and 390).
 
 ## 23. Who someone is lives in `npm2_core`
 
-Decision 0026 (`docs/decisions/0026-anagrafica-condivisa.md`); docs/ANAGRAFICA.md.
+Decision 0026 ([`docs/decisions/0026-anagrafica-condivisa.md`](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0026-anagrafica-condivisa.md)); docs/ANAGRAFICA.md.
 
 **Why.** Every NPM2 product had made its own people and companies: `Employee Profile`, `Personnel`,
 `NDT Inspector`, `Party`, `External Company`, `Customer Contact`, a resource that is a person or a van.
@@ -658,7 +665,7 @@ may read.
 
 ## 24. Warnings and blocks go through the core's rules
 
-Decision 0028 (`docs/decisions/0028-regole-e-norme-condivise.md`); docs/ANAGRAFICA.md, «Una regola di un modulo».
+Decision 0028 ([`docs/decisions/0028-regole-e-norme-condivise.md`](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0028-regole-e-norme-condivise.md)); docs/ANAGRAFICA.md, «Una regola di un modulo».
 
 **Why.** Worgify and NDT Next had each their engine of warnings, blocks and waivers. A block passed in
 silence, a warning nobody can find again, a level changed by one person alone: that is what an audit finds.
@@ -691,7 +698,7 @@ its reason; a second dialog of its own for «go on anyway».
 
 ## 25. Every API method is an agent's tool, or says why not
 
-Decision 0033 (`docs/decisions/0033-l-agente.md`); docs/ASSISTENTE.md, «La dichiarazione».
+Decision 0033 ([`docs/decisions/0033-l-agente.md`](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0033-l-agente.md)); docs/ASSISTENTE.md, «La dichiarazione».
 
 **Why.** NPM2 (29 Nov 2026) wants every system «agentic ready»: an agent — the assistant in the app or the
 person's own (Claude Desktop, Claude Code) — works with the person's functions, permissions and data. That holds
@@ -737,7 +744,7 @@ the file, the method and the two choices), every tool is well formed (label, ico
 
 ## 26. Modules: one declaration, off means off, linked when on and written when off
 
-Decision 0037 (`docs/decisions/0037-moduli.md`); docs/MODULI.md; the recipes in [modules.md](modules.md).
+Decision 0037 ([`docs/decisions/0037-moduli.md`](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0037-moduli.md)); docs/MODULI.md; the recipes in [modules.md](modules.md).
 
 **Why.** NPM2 (30 Nov 2026): «molto spesso se un modulo è spento deve essere praticamente inesistente […] se c'è un modulo
 strumentale, il campo strumento è un campo link e i dati dello strumento si completano da soli. Se lo strumentale è spento, i campi
@@ -837,7 +844,7 @@ profile, the module off, the cache: a warm decision under 2 µs).
 <!-- --- onboarding --- -->
 ## 29. A new person learns by doing: first steps the server ticks, guides on the page's named parts
 
-Decision 0039 (`docs/decisions/0039-onboarding-e-guide.md`); docs/GUIDE.md; the recipes in [guides.md](guides.md).
+Decision 0039 ([`docs/decisions/0039-onboarding-e-guide.md`](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0039-onboarding-e-guide.md)); docs/GUIDE.md; the recipes in [guides.md](guides.md).
 
 **Why.** A new person meets the product alone, between two jobs, often on a phone; what they learn is what they do in their
 first days. A checklist that can be ticked by hand says nothing: a step counts when the act really happens (Appcues'
@@ -865,7 +872,7 @@ change of the page, and it is the person who finds out (WalkMe's walk-thrus). Th
 - **News** for a new thing: `News(key, date, …, anchor=…)`, shown once to the people who were members before its date,
   with «New» on its part until it is used.
 - Every text `_lt()` with its Italian in `<app>/locale/it.po`; a title of 50 characters at most, a text of 140.
-- **The owner's first access** (decision 0042, `docs/decisions/0042-primo-accesso-del-titolare.md`): Frappe's setup wizard never
+- **The owner's first access** (decision 0042, [`docs/decisions/0042-primo-accesso-del-titolare.md`](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0042-primo-accesso-del-titolare.md)): Frappe's setup wizard never
   shows — the product declares its region (`npm2_region` → `constants.REGION`) and npm2_core does Frappe's setup; whoever prepares
   the company ends the welcome with «Next: Your company» and walks the company's first steps, the language and region first
   (npm2_core's settings `region.*`, kept in System Settings). What a product asks its company goes there (a company first step, a

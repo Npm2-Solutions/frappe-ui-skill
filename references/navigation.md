@@ -246,7 +246,7 @@ Prop `items: BreadcrumbItem[]` = `{ label (req), route?, href?, onClick?(event),
 ## TabButtons
 
 **For** a segmented control choosing **one value** from a few: a period (day, week, month), a theme, a unit, a density. It is a radio group, not tabs.
-**Never** to change how records are seen — list or board, table or cards, calendar or timeline: those are the views and modes of the kit's `CollectionPage` and `DataTable` (founding rule 30; the guard `frontend/tests/unit/kit-rules.spec.ts` fails on two views offered by a page). Never to switch panels either: that is [Tabs](#tabs-tabs-tablist-tabtrigger-tabpanel).
+**Never** to change how records are seen — list or board, table or cards, calendar or timeline: those are the views and modes of the kit's `CollectionPage` and `DataTable` (founding rule 30; the guard `frontend/tests/unit/kit-rules.spec.ts` in NPM2's boilerplate fails on two views offered by a page). Never to switch panels either: that is [Tabs](#tabs-tabs-tablist-tabtrigger-tabpanel).
 **Import** `import { TabButtons } from 'frappe-ui'`
 
 | Prop | Type | Default |

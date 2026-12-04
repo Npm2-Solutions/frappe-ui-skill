@@ -1,7 +1,8 @@
 # The two brands (decision 0043)
 
 Read before a screen, an e-mail, a page or a paper that shows a logo, a name of the product or of the company, a favicon, or a colour
-of a brand. The engine is npm2_core's (`npm2_core.brand`): a product declares its brand, the core says who leads where.
+of a brand. The engine is npm2_core's (`npm2_core.brand`): a product declares its brand, the core says who leads where. Paths, the kit's pieces and the
+examples are NPM2's boilerplate's ([npm2-frappe-boilerplate](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate)).
 
 ## The recipe, in ten lines
 

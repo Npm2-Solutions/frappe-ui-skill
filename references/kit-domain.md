@@ -434,8 +434,8 @@ classes written out (`FILE_ICONS`).
 
 ## Document control (decisions 0056 and 0057)
 
-These pieces follow decisions [0056](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/7aa65e4203c1160e6fb73f7e3884f48139d9a15b/docs/decisions/0056-i-documenti-che-un-record-chiede.md) (the documents
-a record asks for: one place each) and [0057](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/7aa65e4203c1160e6fb73f7e3884f48139d9a15b/docs/decisions/0057-il-controllo-dei-documenti.md) (versions,
+These pieces follow decisions [0056](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0056-i-documenti-che-un-record-chiede.md) (the documents
+a record asks for: one place each) and [0057](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0057-il-controllo-dei-documenti.md) (versions,
 revisions, approval, the document list and transmittals). They are new and still moving: this section is int57's. All
 are taken **by path** from `kit/files/control/` and `kit/files/control.ts` — none is in a barrel.
 

@@ -260,7 +260,7 @@ Plain data, no Tailwind import, usable in Node (`tokens.js`): `colors` (`light`,
 
 ## Dates: `dayjs`, `dayjsLocal`, `dayjsSystem` (`src/utils/dayjs.ts`)
 
-`import { dayjs, dayjsLocal, type Dayjs } from 'frappe-ui'` — `dayjs` is the library with the plugins frappe-ui extends once (updateLocale, relativeTime, localizedFormat, isToday, duration, utc, timezone, advancedFormat, customParseFormat; `dayjs.ts:20-28`): use it, never a second dayjs import, so `fromNow()`, `format('LL')` and `.tz()` work everywhere. NPM2: a date or time a person reads goes through the kit (`formatDate`, `formatDateTime`, `formatRelative` in `kit/format.ts`, `kit/time.ts`; `pickerFormat()` on every date field), in the site's date format and 12/24-hour setting, never `format('LL')` or the browser's locale (founding rule 6).
+`import { dayjs, dayjsLocal, type Dayjs } from 'frappe-ui'` — `dayjs` is the library with the plugins frappe-ui extends once (updateLocale, relativeTime, localizedFormat, isToday, duration, utc, timezone, advancedFormat, customParseFormat; `dayjs.ts:20-28`): use it, never a second dayjs import, so `fromNow()`, `format('LL')` and `.tz()` work everywhere. NPM2: a date or time a person reads goes through the kit (`formatDate`, `formatDateTime`, `formatRelative` in `kit/format.ts`, `kit/time.ts` of NPM2's boilerplate; `pickerFormat()` on every date field), in the site's date format and 12/24-hour setting, never `format('LL')` or the browser's locale (founding rule 6).
 
 | Function | Reads | Answers |
 |---|---|---|

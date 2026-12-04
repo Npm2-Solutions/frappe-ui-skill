@@ -1,7 +1,7 @@
 # The paper of a product (decision 0040)
 
 Read with the «Print and numbering» section of SKILL.md (decision 0032), before a template, a page size, a long paper or anything
-that says the language of an issued document. The engines are npm2_core's: a product declares, the core draws.
+that says the language of an issued document. The engines are npm2_core's: a product declares, the core draws. Paths and examples are NPM2's boilerplate's ([npm2-frappe-boilerplate](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate)).
 
 ## A product's own paper, in ten lines (Worgify's ITP on Inspecta's sheet)
 

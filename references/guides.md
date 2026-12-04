@@ -1,7 +1,7 @@
 # First steps and guides: the recipes (decision 0039)
 
 The rule is founding rule 29 ([founding-rules.md](founding-rules.md)). Here, each path step by step, with the files and the
-test. `<app>` is the product's app (`boilerplate` here), `<key>` the module's key. The live example is the dispatch module
+test. `<app>` is the product's app (`boilerplate` in NPM2's boilerplate, [npm2-frappe-boilerplate](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate), whose paths these are), `<key>` the module's key. The live example is the dispatch module
 (`boilerplate/examples/dispatch_guides.py`, the parts in `frontend/src/pages/dispatch/`); the product's core declares its
 own in `<app>/guides.py` (the person, the company, the members).
 

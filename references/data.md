@@ -3,7 +3,7 @@
 > **In an NPM2 product on the kit** pages read through the kit (`useCollection`, `useRecord`) and write only
 > through its doors (`useRecordEdit`, `useDraft`, `list.change`, the grid's `write`): a page that calls
 > `setValue.submit`, `useDoctype(…).setValue` or `frappe.client.set_value`/`save`/`insert` fails
-> `edit-rules.spec.ts` (founding rule 12). This file is the library under the kit, and for apps without it.
+> `edit-rules.spec.ts` (founding rule 12; the kit and the guard are NPM2's boilerplate's). This file is the library under the kit, and for apps without it.
 
 What is in this file: every way frappe-ui talks to a Frappe server — the v2 composables (`useCall`, `useList`, `useDoc`, `useDoctype`, `useNewDoc`), their internals (`useAction`, `useIsolatedCall`, `useFrappeFetch`, `docStore`/`listStore`/`idbStore`, `writeGate`), the frozen v1 resources (`createResource`, `createListResource`, `createDocumentResource`) and the plain transports (`call`, `frappeRequest`, `request`). Source: `src/data-fetching/`, `src/resources/`, `src/utils/{call,frappeRequest,request,config,plugin}.ts`.
 

@@ -47,7 +47,7 @@ Sections
 
 ## 2. Which wins: code, Espresso, design.md, the other guides
 
-0. **In an NPM2 product, above all four: the founding rules** (SKILL.md, [founding-rules.md](founding-rules.md)) and the decisions in `docs/decisions` — for example a field's look comes from its ground, not from the page (decision 0023), and a dialog has no «Cancel» beside its × (decision 0025).
+0. **In an NPM2 product, above all four: the founding rules** (SKILL.md, [founding-rules.md](founding-rules.md)) and the decisions in NPM2's boilerplate's [`docs/decisions`](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/tree/main/docs/decisions) — for example a field's look comes from its ground, not from the page (decision 0023), and a dialog has no «Cancel» beside its × (decision 0025).
 1. **frappe-ui's code**, for anything it ships. A component frappe-ui has is used as it is, with its variant, size and theme (NPM2: a field's variant is the kit's to choose, founding rule 8). It is never redrawn from the Figma frame. Values come from the tokens. Inside frappe-ui, code beats docs (SKILL.md).
 2. **Espresso**, for intent and for what frappe-ui does not have:
    - the look and feel of a new screen;

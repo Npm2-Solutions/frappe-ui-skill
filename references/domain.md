@@ -1,7 +1,7 @@
 # The shared domain and the companies: the recipes (decision 0053)
 
 Items, price books, tax rates, payment terms, units and the trade profile of a party live in npm2_core's module `trade`; a product
-offers it (`Module("trade", shared=True)`) and never makes a DocType of its own for them. In Italian, for people: `docs/DOMINIO.md`.
+offers it (`Module("trade", shared=True)`) and never makes a DocType of its own for them. In Italian, for people: `docs/DOMINIO.md`. Paths, the kit's pieces and the example are NPM2's boilerplate's ([npm2-frappe-boilerplate](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate)).
 
 ## 1. A document with lines, VAT and totals
 
