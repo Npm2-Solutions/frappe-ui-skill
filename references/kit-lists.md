@@ -15,7 +15,7 @@ Design and decisions (Italian): docs/CELLE.md (decision 0020: cells), decisions 
 | seeing one value, drawn by its kind | `Cell`, `CellField`, `registerCellKind`, the kinds' registry | [One value](#one-value-drawing-a-cell) |
 | copying, exporting, searching, hearing a value | `cellText`, `valueText`, `cellDescribe`, `phoneText`, `sortRows`… | [The text of a value](#the-text-of-a-value) |
 | seeing a count, the next to-do, a series in a column | `useCellData`, `createCellStore`, `fetchSource`… | [Rich cells' data](#rich-cells-data-one-call-per-column) |
-| changing a status, a person, a choice, a date where it stands | `StatusPick`, `PersonPick`, `ChoicePick`, `DatePick`, `editorKind`, the `write*` helpers | [Changing a value where it stands](#changing-a-value-where-it-stands) |
+| changing a status, a person, a choice, a date where it stands; choosing several people in a field | `StatusPick`, `PersonPick`, `PeoplePick`, `ChoicePick`, `DatePick`, `editorKind`, the `write*` helpers | [Changing a value where it stands](#changing-a-value-where-it-stands) |
 | walking a hierarchy, moving things inside it | `TreeView`, `TreeMoveDialog`, `buildTree`, `moveNode`… | [The tree](#walking-a-hierarchy-the-tree) |
 | seeing who reports to whom | `OrgChart`, `layoutOrgChart`… | [The org chart](#people-and-their-reports-the-org-chart) |
 | choosing some of many and putting them in order | `PickList` and its helpers | [`PickList`](#picklist) |
@@ -103,7 +103,7 @@ Defaults are align · width · priority · phone · card · weight (the noise ru
 | Kind | From | Options | Looks | Defaults |
 |---|---|---|---|---|
 | `title` | the title field (the first column) | — | `text-base text-ink-gray-8`, second line `mt-1 text-sm text-ink-gray-5` | start · flex · 1 · title · hidden · text |
-| `text` | Data, Select (not `status`), Autocomplete, Read Only | `context` (a Select's values translated), `lines: 1 \| 2` | `text-base text-ink-gray-7`, cut with … | start · 10rem · 3 · meta · field · text |
+| `text` | Data, Select (not `status`), Autocomplete, Read Only | `context` (a Select's values translated), `lines: 1 \| 2`, `source` (words a product's method gives per row, read once for the rows on screen: [Rich cells' data](#rich-cells-data-one-call-per-column)) | `text-base text-ink-gray-7`, cut with … | start · 10rem · 3 · meta · field · text |
 | `longtext` | Small Text, Text, Long Text, Text Editor, HTML/Markdown Editor | `max` (200) | one plain line | start · 14rem · 3 (no sort) |
 | `code` | `name`, Barcode | `copy` | `text-sm tabular-nums text-ink-gray-6`, copy button on hover | start · 8rem · 3 |
 | `link` | Link, Dynamic Link | `to(name, row)`, `card: RecordDecl \| 'auto' \| false` (the hover card) | the record's title (`<field>__title`); a link of its own with `to` | start · 9rem · 3 |
@@ -710,9 +710,19 @@ A value not in the row comes from the column's `options.source` (docs/CELLE.md �
 | `{ field: 'orders_12w' }` | already in a field of the row (a series kept in JSON) | none |
 | `{ count: { doctype: 'Work Order', link: 'customer', filters: ['status:not:Done'] } }` | how many records point at the row (filters as in the address) | none: `frappe.client.get_list` with `group_by`, the person's permissions |
 | `{ todo: true }` | the next open ToDo (`reference_type`/`reference_name`) and how many | none: each person sees theirs; a role on ToDo sees everyone's |
-| `{ method: 'boilerplate.api.x.series', args: { weeks: 8 } }` | a product's method: GET with `names` (JSON), answers `{ name: value }` | `@frappe.whitelist(methods=["GET"])`, `@require_capability(...)`, `@not_a_tool("…")` (or a tool), `readable(doctype, names_in(names))`, one grouped query (`boilerplate/cells.py`; example `api.dispatch.jobs_done_by_week`) |
+| `{ method: 'boilerplate.api.x.series', args: { weeks: 8 }, namesAs?: 'documents' }` | a product's method: GET with the names (JSON) in `names`, or in the argument `namesAs` names when the method calls them otherwise; answers `{ name: value }` | `@frappe.whitelist(methods=["GET"])`, `@require_capability(...)`, `@not_a_tool("…")` (or a tool), `readable(doctype, names_in(names))`, one grouped query (`boilerplate/cells.py`; example `api.dispatch.jobs_done_by_week`) |
 
-The names on screen are gathered for 50 ms, at most 200 per call (`MAX_NAMES`; the server refuses more), one call in flight per column, cached while the list lives; two columns with the same source share it; realtime (`list_update` on the source's DocType, 500 ms) and Refresh read again keeping the old value on screen. Count comments with `source: { method: 'boilerplate.cells.comment_counts', args: { doctype } }` (Frappe v16 refuses `_comments` in `get_list`). A series that costs much is computed beforehand and kept in a JSON field (`source: { field }`). The common list and `DataTable` load these themselves; a page never fetches per row. Tested in `tests/unit/cells-data.spec.ts`.
+The names on screen are gathered for 50 ms, at most 200 per call (`MAX_NAMES`; the server refuses more), one call in flight per column, cached while the list lives; two columns with the same source share it; realtime (`list_update` on the source's DocType, 500 ms) and Refresh read again keeping the old value on screen. Count comments with `source: { method: 'boilerplate.cells.comment_counts', args: { doctype } }` (Frappe v16 refuses `_comments` in `get_list`). A series that costs much is computed beforehand and kept in a JSON field (`source: { field }`). The common list and `DataTable` load these themselves; a page never fetches per row. Tested in `tests/unit/cells-data.spec.ts` and `tests/unit/cell-method-source.spec.ts` (`namesAs`).
+
+A plain text column takes a method too — words the server composes per row, never composed again in the page:
+
+```ts
+// the Documents register's «Control» column (pages/documents/collection.ts): «Rev. A in force · v2 in progress»
+{ field: '__control', label: __('Control', null, 'Of a document'), kind: 'text', priority: 2,
+  options: { source: { method: 'boilerplate.api.document_control.control_lines', namesAs: 'documents' } } }
+```
+
+The `field` of such a column is a name of the page's own (`__control`): nothing is read from the row for it, so it is not asked of `get_list`.
 
 ### `useCellData`
 
@@ -740,7 +750,7 @@ cells.invalidate(['CUST-0001']) // asked again, the old value shown meanwhile; n
 
 ### `fetchSource`
 
-`fetchSource(source, names, doctype?) → Promise<Record<name, value>>`: the kit's fetcher, one call for a batch of names of one source — `count` (`frappe.client.get_list` grouped by the link, zeros filled), `todo` (two calls: counts and the open ToDos, the next per row), `method` (GET with `names` as JSON and its `args`). A product's own `fetch` for `useCellData` wraps it.
+`fetchSource(source, names, doctype?) → Promise<Record<name, value>>`: the kit's fetcher, one call for a batch of names of one source — `count` (`frappe.client.get_list` grouped by the link, zeros filled), `todo` (two calls: counts and the open ToDos, the next per row), `method` (GET with the names as JSON in `names`, or in `namesAs`, and its `args`). A product's own `fetch` for `useCellData` wraps it.
 
 ### `countFilters`
 
@@ -784,6 +794,35 @@ The editors below are the cell registry's (decision 0029 §2 ter): the same in a
 
 **Props.** `value: string | null` (required: the User's id), `text` (`''`: the name shown), `image` (`null`), `people: PersonChoice[]` (`[]`: `{ value, label, image?, description? }`), `search` (`(text) => Promise<PersonChoice[]>`), `name` (required), `editable` (`true`), `locked` (`null`), `emptyable` (`false`), `size: 'xs' | 'sm'` (`'sm'`; `xs` compact or on a card), `tabbable` (`true`), `seed` (`''`: the letters typed on the cell start the search). **Model** `v-model:open`. **Event** `pick(value | null, person | null)`. States: «Searching…», «Nobody found», «The people could not be read: …». Accessibility: `aria-haspopup="listbox"`, `data-cell-control="person"`. Gotcha: the current person stays first in the list when a search does not hold them; a person column's picture is read as `<field>.user_image as __<field>_image` ([`personImageKey`](#personimagekey)).
 
+### `PeoplePick`
+
+**What it is for.** Several people chosen in a field — an approval step's signers, a team: the chosen ones in the order chosen, each a pill with their `Avatar` (picture or initial), their name and an × that takes them off; under them one button, «Choose a person» (none chosen yet) or «Add a person», that opens frappe-ui's `Combobox` in button mode — «Search people…» on top, each person with their face, only the people **not** chosen yet. It is `PersonPick`'s plural, for a form or a window, not a cell editor. **Not** one person where they stand (`PersonPick`); never a raw `MultiSelect` of user ids (no faces, the chosen ones not in view: `RouteDialog` used one before 4 Dec 2026); not free words (`TagsInput`, `kit-forms.md`).
+
+```ts
+import { PeoplePick, type PersonChoice } from '@/kit'   // also from '@/kit/cells'
+const team = computed<PersonChoice[]>(() => users.value.map((u) => ({ value: u.name, label: u.full_name, image: u.user_image, description: u.name })))
+```
+
+```vue
+<PeoplePick v-model="step.people" :people="team" :label="__('The people who sign')"
+            :error="errors.people" class="sm:col-span-2" />
+<PeoplePick v-model="chosen" :people="team" :label="__('Team')" disabled />   <!-- read-only: the pills alone -->
+```
+
+**Props.** `people: readonly PersonChoice[]` (required: everyone who may be chosen, `{ value, label, image?, description? }`; `description` is the line under the name in the search), `label` (`''`: the small label above, `text-xs`, and the group's accessible name), `error` (`null`: said in red under the field, `text-ink-red-6`), `disabled` (`false`: no × and no button, only the pills). **Model** `v-model` (`string[]`, default `[]`): the chosen ids in their order; a person added goes last, a person taken off leaves the others where they were. **Events** only `update:modelValue`. No slots, nothing exposed.
+
+**What it draws and its states.** Nothing chosen: only the button «Choose a person». Some chosen: the pills (`bg-surface-gray-2`, rounded), then «Add a person». Everyone chosen: the button is gone (nothing left to add). A search with no match: «Nobody found». An id in the model that `people` no longer holds keeps its pill, named by its id ([`peoplePicked`](#peoplepicked)), so it can still be seen and taken off. No loading state: the page reads the people before (`RouteDialog`: `documentsApi.people()` when the window opens); no search on the server — the search filters what `people` holds.
+
+**Phone.** The pills wrap (`flex-wrap`), each name cut with … inside its pill (`truncate`); the × is a 20 px round button (`size-5`); the `Combobox` opens as frappe-ui draws it, nothing of its own.
+
+**Keyboard and accessibility.** The whole field is `role="group"` named by its label (`aria-labelledby`); each × is a real `button` with «Remove {name}» as its name and the focus ring (`focus-visible:focus-ring`); the faces are `aria-hidden` (the name is written beside them); the add button has `aria-haspopup="listbox"`; in the list (frappe-ui's) ↑/↓ and Enter choose, typing searches; after a choice the search is emptied. Hooks `data-people-chosen` (the pills' list), `data-people-add` (the button).
+
+**Rules.** Founding rule 1 (one way to choose people: `PersonPick` for one, `PeoplePick` for several); every word through `__()` (the label is the caller's, already translated); people are shown as people (face and name), never as ids.
+
+**Live.** `kit/files/control/RouteDialog.vue`: Settings › Documents › Kinds › «Change…», a step whose «Who signs» is «Chosen people…».
+
+**Gotchas.** The model is ids only: keep `people` holding everyone the model may name, or a pill shows a bare id. `people` with nobody in it draws only the label (no button: there is nobody to add). Do not wrap it in a `FormControl`: it draws its own label and error. It does not check a count (at least one signer): the form's `validate` says it, through `error`.
+
 ### `ChoicePick`
 
 **What it is for.** A choice or a link changed where it stands: its text with a light chevron on the row under the pointer; a click opens frappe-ui's `Combobox` in button mode — with a search for a link or a list longer than 8, without for a short choice; «—» last where it may be emptied. No gray box. **Not** a status (`StatusPick`), a person (`PersonPick`), a typed text.
@@ -826,6 +865,10 @@ The editors below are the cell registry's (decision 0029 §2 ter): the same in a
 ### `peopleOfSearch`
 
 `peopleOfSearch(rows) → PersonChoice[]`: Frappe's `search_link` rows for a Link to User as people — the full name, the id as the line under it.
+
+### `peoplePicked`
+
+`peoplePicked(all: PersonChoice[], chosen: string[]) → { chosen: PersonChoice[]; left: PersonChoice[] }` (`kit/cells/edit/choices.ts`, from `@/kit`): the part behind [`PeoplePick`](#peoplepick), pure — the chosen ones in their order, each named from `all` (an id `all` no longer holds is `{ value: id, label: id }`), and the people still to add, in `all`'s order.
 
 ### `personImageKey`
 
@@ -907,7 +950,7 @@ const nodes = computed(() => buildTree(rows.value, {
 | `phone` | `boolean` | — | the drill-down list |
 | `dropTarget` | `{ key, refused? } \| null` | — | another drag (files) over a row: drawn as taking it, or refusing with why |
 
-`TreeViewNode`: `key`, `label` (required); `group` (can hold children; default: has a `children` array; a group with `children: undefined` is not loaded yet), `children`, `icon` (written out), `meta` (a short text at the row's end), `muted` (gray: shown only to place rows that match), `locked` (why it cannot move), `dropLocked` (why nothing goes into it), `disabled` (why it cannot be chosen), `checkable` (default true), `data` (the page's own object).
+`TreeViewNode`: `key`, `label` (required); `group` (can hold children; default: has a `children` array; a group with `children: undefined` is not loaded yet), `children`, `icon` (written out), `meta` (a short text at the row's end), `muted` (gray: shown only to place rows that match), `locked` (why it cannot move: a lock drawn on the row, «Locked: …» for a screen reader, «Move to…» disabled in the menu and left out of the phone's sheet), `lockQuiet` (the lock is its nature, not news — a root, a view, a record's folder: no lock drawn on the row and no «Locked: …», the row's line keeps its `meta`; a drag or «Move to…» tried still says `locked`), `dropLocked` (why nothing goes into it), `disabled` (why it cannot be chosen), `checkable` (default true), `data` (the page's own object).
 
 **Models** `v-model:expanded` (open keys), `v-model:selection` (ticked keys), `v-model:picked` (the chosen key, with `pick`). **Events** `open(node, event?)` (Enter or a click on a row without a route — and before a route is followed; an `open` listener makes route-less rows buttons), `move(node, { parent: string | null, index: number | null })` (`index` null without `reorder`). **Exposed** `expand(key)`, `collapse(key)`, `reload(key)` (read a lazy group again), `focusRow(key, scroll?)`, `reveal(key, self?)` (open every ancestor), `moving()` (the key being moved: a list holds realtime meanwhile). No slots.
 
@@ -923,7 +966,7 @@ const nodes = computed(() => buildTree(rows.value, {
 
 **Live.** `/kit/tree` (`pages/kit/TreeDemo.vue`: a catalogue of 336 rows with a locked row, a folder that takes nothing, a lazy branch that can fail, and the `tree` mode on File); `kit/modes/tree/TreeMode.vue`; `kit/files/FolderTree.vue`, `FolderBrowser.vue`, `AddFilesWindow.vue`.
 
-**Gotchas.** `move` changes nothing by itself: apply it (`moveNode` in memory, or save and re-read). Without `routeOf` and without an `open` listener a click only opens and closes. `checks: 'cascade'` ticks only loaded descendants. A group must have `children: undefined` (not `[]`) to be lazy.
+**Gotchas.** `move` changes nothing by itself: apply it (`moveNode` in memory, or save and re-read). `lockQuiet` without `locked` does nothing: it only hides a lock that `locked` sets; a tree where most rows are fixed (the Documents tree's roots, views, system and record folders: `rootNodes` in `kit/files/folderNodes.ts`) sets both, so the lock is not drawn on every row. Without `routeOf` and without an `open` listener a click only opens and closes. `checks: 'cascade'` ticks only loaded descendants. A group must have `children: undefined` (not `[]`) to be lazy.
 
 ### `TreeMoveDialog`
 
@@ -935,7 +978,19 @@ const nodes = computed(() => buildTree(rows.value, {
                 @pick="(parent) => move(node, { parent })" />
 ```
 
-**Props.** `nodes` (required), `loadChildren?`, `moving: TreeViewNode[]` (required), `currentParent: string | null` (required), `rootLabel: string | false` (required: the top level's name, or `false` when it takes nothing), `phone?`, `reveal?: string[]` (places to show open in a lazy tree), `refusal?(parent) → reason | null` (checked again on «Move here»), `title?` (default «Move “{0}” to…» / «Move {0} items to…»). **Model** `v-model:open`. **Event** `pick(parent: string | null)` (null: the top level). It is a frappe-ui `Dialog` (`size="md"`) with a `TreeView` in `pick` mode and «Move here» (disabled until a new, allowed place is picked). Live: `pages/examples/complex/BomTree.vue`.
+**Props.** `nodes` (required), `loadChildren?`, `moving: TreeViewNode[]` (required; `[]` when nothing moves and a place is only chosen), `currentParent: string | null` (required: where it is now, shown open with «Here now», and not a choice), `rootLabel: string | false` (required: the top level's name, or `false` when it takes nothing), `phone?`, `reveal?: string[]` (places to show open in a lazy tree), `refusal?(parent) → reason | null` (checked again on the button), `title?` (default «Move “{0}” to…» / «Move {0} items to…»), `hint?` (the line under the title; default «Choose where it goes.»), `confirmLabel?` (the solid button; default «Move here»). **Model** `v-model:open`. **Event** `pick(parent: string | null)` (null: the top level). It is a frappe-ui `Dialog` (`size="md"`) with a `TreeView` in `pick` mode and «Move here» (disabled until a new, allowed place is picked). A place is disabled, with its reason beside it, when it is being moved («Being moved»), has `dropLocked`, or `refusal` names a reason; only groups are places.
+
+`loading` (`false`): the tree is still being read — the window opens at once on the tree's skeleton and opens the way to `currentParent` once the nodes arrive.
+
+**The same window picks a place for anything else** that goes somewhere in a tree: `title`, `hint` and `confirmLabel` say what is chosen, `moving: []`. The Documents tree's folder is [`FolderPickDialog`](kit-domain.md#folderpickdialog) (built on it: «Link «…» in another folder», «Link here»); never a second picker window of one's own.
+
+```vue
+<TreeMoveDialog v-model:open="choosing" :nodes="nodes" :moving="[]" :current-parent="current" :root-label="false"
+                :title="__('Where does the copy go?')" :hint="__('Choose the folder.')" :confirm-label="__('Put it here')"
+                :refusal="refusalFor" @pick="(place) => put(place)" />
+```
+
+Hooks `data-move-picker` (the tree's box), `data-move-confirm` (the button). Live: `pages/examples/complex/BomTree.vue`; as a picker, `pages/documents/DocumentPage.vue` through `FolderPickDialog`.
 
 ### `buildTree`
 

@@ -125,7 +125,7 @@ Area: [kit-collection.md](kit-collection.md) · docs/KIT.md › Albero, Dati.
 |---|---|---|
 | `TreeMode` | A hierarchical DocType (accounts, locations, item groups) as the common list's tree mode, moved by dragging or «Move to…». Not rows that open into their parts (`DataTable` `subRows`). | `/kit/tree` |
 | `TreeView` | A tree of rows a page holds itself (not a DocType's list): it shows, the page fetches and applies moves. Not for a DocType's records (`TreeMode`). | `/kit/tree` |
-| `TreeMoveDialog` | «Move to…» in a tree: the new parent picked among the groups. With `TreeView` or a tree of one's own; the modes open their own. | `pages/examples/complex/BomTree.vue` |
+| `TreeMoveDialog` | «Move to…» in a tree: the new parent picked among the groups. With `TreeView` or a tree of one's own; the modes open their own. The same window picks a place for anything else (`title`, `hint`, `confirmLabel`); a Documents folder is `FolderPickDialog`. | `pages/examples/complex/BomTree.vue` |
 | `OrgChart` | People and their reports as a chart of cards, top down; a compact list on a phone. Not a tree of things (`TreeView`). | `/kit/data` |
 
 ## Reading and changing rows inside a page
@@ -141,6 +141,7 @@ Area: [kit-lists.md](kit-lists.md) · docs/KIT.md › DataTable, Il DataTable di
 | `useCellData` | Rich cells (a count, the next to-do, a series) read once per column for the rows on screen. The common list and `DataTable` own one; a page rarely needs it. | `kit/cells/useCellData.ts` |
 | `StatusPick` | A status changed where it stands: its badge with a chevron, every status as its badge. The cell registry's editor; never a `Select` of statuses in a row. | `/kit/datatable` |
 | `PersonPick` | A person changed where they stand: their face and name, the people with their faces. The cell registry's editor. | `/kit/datatable` |
+| `PeoplePick` | Several people chosen in a field (a step's signers, a team): each with face, name and ×, then «Add a person» with the search. Not one person (`PersonPick`); never a `MultiSelect` of ids (it shows ids, not people); not free words (`TagsInput`). | `kit/files/control/RouteDialog.vue` (Settings › Documents › Kinds › «Change…») |
 | `ChoicePick` | A choice or a link changed where it stands: its text with a light chevron. Not for text typed (the gray box). | `/kit/datatable` |
 | `DatePick` | A date changed where it stands: its text, a small calendar. | `/kit/datatable` |
 
@@ -317,6 +318,7 @@ Area: [kit-domain.md](kit-domain.md) · docs/KIT.md › File di un record, Docum
 | `QrScanner` | Reading a QR code or a barcode with the camera (a label, a delivery note), typing it where there is no detector. | `/kit/display` |
 | `useCamera` | The one way the kit opens a camera. Never `getUserMedia` in a page. | `kit/media/useCamera.ts` |
 | `FolderTree` (by path: `kit/files/FolderTree.vue`) | The Documents page's one tree: the register's views, the company's and the modules' folders. | `pages/documents/DocumentsPage.vue` |
+| `FolderPickDialog` (by path: `kit/files/FolderPickDialog.vue`; with the pure `folderNodes`, `folderLabel`, `folderPath` of `kit/files/folderNodes.ts`) | A folder of the Documents tree chosen for something (link a document in another folder): the same tree, words and order as the page's, opened where the thing is now, the folders it cannot go to gray with why. Built on `TreeMoveDialog`; never a flat `Select` of folder names; not Frappe's File folders (`FolderBrowser`). | `pages/documents/DocumentPage.vue` («Link in another folder…») |
 | `DocumentGlance` (by path: `kit/files/DocumentGlance.vue`) | The top of a document's quick look in the row's window. | `pages/documents/DocumentsPage.vue` |
 
 ## Looking at pictures

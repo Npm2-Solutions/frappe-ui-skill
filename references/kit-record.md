@@ -134,7 +134,7 @@ Sub-types:
 - `BodyPart` = `{ key, label, can?, count?(doc) → number, guide? }` plus one `show`:
   `'text'` `{ field }` · `'fields'` `{ fields, columns?: 1 | 2 }` · `'lines'` `{ field, columns? }` ·
   `'related'` `{ doctype, link, columns, filters?, limit? }` (**not drawn by the kit**: DEV warns; write
-  it in `#part-<key>`) · `'files'` `{ view?: 'list' | 'grid', accept?, door? }` · `'signatures'`
+  it in `#part-<key>`) · `'files'` `{ view?: 'list' | 'grid', accept?, door?, doctype? }` (`doctype`: a record in memory, whose source names none — a dispatch job drawn from the board's rows; the page's DocType wins) · `'signatures'`
   `{ doctype?, subject?(doc) }` · `'custom'` `{ component? }` (or the page's `#part-<key>`).
 - `StandardActs`: `duplicate: boolean | (doc) → unknown` (only a function shows Duplicate) ·
   `print: boolean | string | (doc) → unknown` (`true`: NPM2's PDF through `openPrint`, a new tab; a
@@ -432,7 +432,8 @@ editable; labels 6rem, rows `min-h-7`. **Hooks:** `data-record-panel`, `data-lab
 uses it directly. Props `part`, `doc`, `fields`, `docinfo`, `doctype?`, `name?`, `title?`; emits
 `count(n)`. `text`: sanitised HTML, `max-w-prose`, «Nothing written yet.»; `fields`: `DescriptionList`
 (wide with `columns: 2`); `lines`: read-only `DataTable` («No lines yet»); `files`: `RecordFiles`
-(decision 0034; in memory without a `door`, a plain list); `signatures`: `RecordSignatures` (0035);
+(decision 0034) with the page's `doctype`, else the part's own `doctype` (a record in memory), else its `door`; without
+any of them, the docinfo's attachments as a plain list; `signatures`: `RecordSignatures` (0035);
 `custom`: its component. `related`: nothing.
 
 ### `bannerOf`

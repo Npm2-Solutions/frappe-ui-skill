@@ -31,7 +31,7 @@ developer mode; `/kit` is the index).
 | What the person is doing | Pieces | Section |
 |---|---|---|
 | adding files and documents to a record; the register's quick look | `RecordFiles`, `useRecordFiles`, `AddFilesWindow`, `NoFileForm`, `DocumentGlance`, `serverFilesDoor`, `chooseFiles`, `carriesFiles`, `documentsApi`, `dropVersion` | [A record's files and documents](#a-records-files-and-documents) |
-| browsing folders | `FolderBrowser`, `useFolder`, `FolderTree`, `FolderPath`, the file helpers | [Folders](#folders) |
+| browsing folders, choosing one | `FolderBrowser`, `useFolder`, `FolderTree`, `FolderPickDialog`, `FolderPath`, the file helpers | [Folders](#folders) |
 | controlling a document's revisions, approvals, the documents a record asks for, transmittals | `useLevels`, `useDocumentControl`, `DocumentControl`, `ApprovalTimeline`, `approvalTimeline`, `RouteProgress`, `IssueDialog`, `ReceiveDialog`, `ApproveDialog`, `RouteDialog`, `RecordSlots`, `RecordDocumentList`, `AddRowDialog`, `TransmittalDialog`, `RecordTransmittals`, `MarkSentDialog`, `AnswerDialog`, `DocumentTodos`, `WritingStart`, `ModuleDocumentBar`, `ControlBadge`, `LateBadge`, `controlApi` | [Document control](#document-control-decisions-0056-and-0057) |
 | looking at pictures and documents | `MediaGallery`, `Lightbox`, `useAttachments`, `fileToMedia`, the media helpers | [Pictures](#pictures) |
 | opening the camera | `useCamera` | [The camera](#the-camera) |
@@ -71,7 +71,14 @@ body: [
   { key: 'content', label: __('Content'), show: 'text', field: 'content' },
   { key: 'files', label: __('Documents'), show: 'files' },              // view: 'grid' for a record of photos, accept: 'image/*,.pdf'
 ]
+// a record held in memory (its source names no DocType: a dispatch job drawn from the board's rows) names it on the part
+{ key: 'files', label: __('Documents'), show: 'files', doctype: 'Dispatch Job' }
 ```
+
+The part's own keys (`BodyPart` `show: 'files'`, `kit/record/types.ts`): `view`, `accept`, `door`, and `doctype` — the
+DocType of a record in memory; the page's DocType wins when there is one (`RecordPart`: `doctype || part.doctype`). Without
+either and without a `door`, the part is only the docinfo's attachments as a plain list («No files yet.»), no «Add
+file».
 
 ```vue
 <!-- outside a RecordPage (a pane, a dialog): the same part -->
@@ -103,7 +110,10 @@ that is no document, the `Lightbox` (← → across the record's files). `?file=
 Unlink (only a linked one), Delete (documents: the trash for 30 days, with Undo; files: at once, «Deleted photo.jpg ·
 Undo» for 10 s, a step of the page's ↶), «Put in Documents» for a file of an area switched off (0054). Files on their
 way are `UploadRow`s above the table (two at a time, progress, Stop, Retry, Take off). With document control on, the
-record's places (`RecordSlots`) sit above the table and «Add…» on a place opens the same window turned to it.
+record's places (`RecordSlots`) sit above the table and «Add…» on a place opens the same window turned to it; a file from
+the computer for a place goes through the kit's upload queue too (`createUploadQueue`: its own `UploadRow`s, «Files on
+their way», `data-slot-coming`), filed in the record's folder as the place's kind, then put in the place; once done the
+rows go and «Added to the record’s places» is said.
 
 **States.** Loading (skeleton rows), error (in the part, Retry), empty («No documents yet» with «Add file» when the
 person may), read-only said once above the rows («You can look at the files, not add or remove them»; a submitted
@@ -195,7 +205,7 @@ the Documents page («Upload documents») or for a place/row it fills (`target`)
 | `accept` | `string` | `undefined` | the types the record takes |
 | `phone` | `boolean` | `false` | a sheet, one source at a time |
 | `start` | `'computer' \| 'recent' \| 'documents' \| 'mine' \| 'reference' \| 'request' \| 'no-file'` | `'computer'` | where it opens (the phone's own sheet opens it at a source) |
-| `target` | `{ title, kind, take(document) } \| null` | `null` | what it fills: a record's place, a document list's row; the window is turned to it |
+| `target` | `{ title, kind, take(document), one? } \| null` | `null` | what it fills: a record's place, a document list's row; the window is turned to it, the documents of `kind` first (`kindFirst`); `one`: it takes one document (a list's row) — choosing one replaces the other (`chooseOne`), the button «Use it for «…»» / «Choose its document», never «Add 3» |
 
 **Events** `files(files: File[])` (the computer's files: the caller uploads them, asking «new version or new
 document?» for a name it has), `changed(words: string)` (something else was added: linked, given, made; the words for
@@ -287,7 +297,10 @@ By path: `import { documentsApi, STATUS_THEMES, DOCUMENT_UPLOAD } from '@/kit/fi
 undo_version, register_file, kinds…) and its shapes (`DocumentRow`, `FolderTree`, `KindRow`, `DocumentGlance`,
 `NextRevision`). `STATUS_THEMES` colours a document's status (all gray but «Expiring» amber and «Expired» red);
 `referenceWords(row)` says a reference's code and revision; `folderPath`, `folderNodes`, `folderOptions`,
-`subfolders`, `folderTotal` read a `FolderTree`; upload endpoints `DOCUMENT_UPLOAD`, `VERSION_UPLOAD`,
+`subfolders`, `folderTotal` read a `FolderTree` (the register's older shape: the Documents tree's own, of 0057, are in
+`kit/files/folderNodes.ts`, see [`FolderPickDialog`](#folderpickdialog)); `chooseOne(chosen, row)` (a place that takes
+one document: choosing replaces, again clears) and `kindFirst(rows, kind)` (the kind a place asks for first) serve
+`AddFilesWindow`'s `target`; upload endpoints `DOCUMENT_UPLOAD`, `VERSION_UPLOAD`,
 `NEW_VERSION_UPLOAD`, `REQUEST_UPLOAD` and `versionUploadUrl(...)` go to `frappeTransport({ endpoint })`. Words are the
 server's; the browser only picks a colour.
 
@@ -379,8 +392,14 @@ reason; they answer `Promise<boolean>`.
 page, made by the modules, the whole register, to sort, «My files»), then two roots — the company with its modules'
 system folders (marked, «off» when the module is) and free folders, and the records with a folder of their own (closed
 ones hidden until «Show closed»). Free folders are made, renamed, moved and removed (only empty) from their row's ⋯;
-system folders and a record's folder keep their name and place. **Not** `FolderBrowser`'s tree (that is My files). By
-path: `import FolderTreeNav from '@/kit/files/FolderTree.vue'` (the page renames it, as `FolderTree` is also a type in
+system folders and a record's folder keep their name and place (their lock is not drawn on every row: `lockQuiet`; the
+reason is said when a move is tried; the views and «My files» are no folders, so they neither move nor take one). A
+record's folder is called by its record's title, its number in the row's small words (`folderLabel`, `folderMeta` of
+`kit/files/folderNodes.ts`, the same words as [`FolderPickDialog`](#folderpickdialog)). «New folder…» is offered to who
+organises (`documents.organise`) anywhere, and to who writes documents (`documents.write`) inside a module's or a record's
+folder; Rename, Move and Remove only on free folders, to who organises; «Remove» on a folder that is not empty says
+««…» is not empty: move what is inside elsewhere first.» instead of asking. **Not** `FolderBrowser`'s tree (that is My
+files); not a picker (`FolderPickDialog`). By path: `import FolderTreeNav from '@/kit/files/FolderTree.vue'` (the page renames it, as `FolderTree` is also a type in
 `documents.ts`).
 
 ```vue
@@ -397,7 +416,78 @@ path: `import FolderTreeNav from '@/kit/files/FolderTree.vue'` (the page renames
 **Events** `open(node: TreeNode)` (a folder: `name`, `title`, `parent`, `root`, `kind: 'system' | 'free' | 'record' |
 'area'`, `module`, `off`, `count`, `record`, `closed`, `read_only`, `fixed`), `view(key)`, `changed()` (a free folder
 was made, renamed, moved or removed). **Exposed** `reload()`, `node(name)`, `under(name)` (the folder and every folder
-below it). Drawn by the kit's `TreeView` (its keyboard: arrows, Enter, typeahead). **Live** `/documents`.
+below it), `answer` (the tree as read: the views' `conditions` in the list's syntax, which the page gives the list as its
+[`scope`](kit-collection.md#definecollection); the folders, for their paths). Drawn by the kit's `TreeView` (its
+keyboard: arrows, Enter, typeahead). **States** loading, and a tree that could not be read: `ErrorState` with Retry
+(no fallback to the register's old folders any more). **Live** `/documents`.
+
+### `FolderPickDialog`
+
+**For** a folder of the Documents tree chosen for something — «Link «…» in another folder» on a document's page
+(decision 0057 slice 7): the same folders, names and order as the page's tree (`FolderTree`), opened on the folder the
+thing is in now, the folders it cannot go to gray with why beside them. Never a flat list of names: 37 «Received from
+the client», one per job, are told apart only by where they are. It is the kit's tree picker (`TreeMoveDialog`, which it
+mounts with `moving: []` and `rootLabel: false`) with the Documents tree in it. **Not** a flat `Select` of folders; not
+Frappe's File folders («My files», `FolderBrowser`); not moving a free folder inside the tree (`FolderTree`'s own «Move
+to…»).
+
+**Import** by path, none is in a barrel:
+
+```ts
+import FolderPickDialog from '@/kit/files/FolderPickDialog.vue'
+import type { TreeNode } from '@/kit/files/control'
+const refuseLink = (f: TreeNode) => (appearsIn.value.has(f.name) ? __('It appears here already.') : null)
+```
+
+```vue
+<FolderPickDialog v-model:open="linkingFolder" :title="__('Link «{0}» in another folder', [doc.title])"
+                  :hint="__('The same document appears there too, without a copy; its own folder stays.')"
+                  :confirm-label="__('Link here')" :current="doc.folder" :refuse="refuseLink"
+                  @pick="(folder, path) => linkTo(folder, path)" />
+```
+
+| Prop | Type | Default | What it does |
+|---|---|---|---|
+| `open` (`v-model:open`) | `boolean` | `false` | the window; set it true and the tree is read first |
+| `title` | `string` | required | the window's title: what is being placed, by its name |
+| `hint` | `string` | «Choose the folder.» | the line under the title |
+| `confirmLabel` | `string` | required | the solid button («Link here») |
+| `current` | `string \| null` | `null` | the folder it is in now: opened, said «Here now», and not a choice |
+| `refuse` | `(f: TreeNode) => string \| null` | — | why a folder cannot be chosen (it is there already); read-only folders are refused already |
+
+**Event** `pick(folder: TreeNode, path: string)` — the folder (`name`, `title`, `kind`, `record`…) and its path in words
+(`folderPath`: «The company › Quality › Procedures»), for the toast. No slots, nothing exposed.
+
+**What it does and its states.** On open it reads the tree (`controlApi.tree()`: closed records' folders left out),
+then shows the window, so it opens already on `current`; a failed read closes it and says the server's words in a
+toast (`toast.error`). Refused, gray with the reason: a root («Choose a folder inside it.»), a closed record's folder
+(«The record is closed: its folder is read-only.», its `dropLocked`), whatever `refuse` says. The button stays disabled
+until another, allowed folder is chosen. Closing the inner window closes `v-model:open`.
+
+**Phone** `TreeMoveDialog`'s phone layout (`useIsMobile()`): one level at a time. **Keyboard** the `TreeView`'s, in
+`pick` mode (arrows, Enter chooses, typeahead). Hook `data-folder-pick`.
+
+**The pure part** (`kit/files/folderNodes.ts`, tested in `tests/unit/document-control.spec.ts`), shared with
+`FolderTree` so the tree and the picker say the same words:
+
+- `folderLabel(f) → string`: a record's folder by its record's title (never «JOB-… · title» cut short), else its `title`.
+- `folderMeta(f) → string`: the row's small words — the record's number (when not already the label), «off», «closed»,
+  how many documents, joined by « · ».
+- `folderPath(answer, name) → string`: the folder with its root and the folders above it, «The company › Quality ›
+  Procedures»; `''` without an answer.
+- `folderNodes(answer, parent, root, { disabled?, meta? }) → TreeViewNode[]`: the folders under a parent (`null`: the top
+  of `root`) with their sub-folders; icons from `FOLDER_ICONS` (`system` `lucide-folder-cog`, `free` `lucide-folder`,
+  `record` `lucide-briefcase`, `area` `lucide-folder-tree`); fixed folders `locked` with their reason and `lockQuiet`;
+  a read-only folder `dropLocked`; off or closed `muted`.
+- `rootNodes(answer, { rootDisabled?, … }) → TreeViewNode[]`: the two roots (the company, the records), `group`, locked
+  quietly («A root stays where it is.»), with their folders.
+
+**Live** `pages/documents/DocumentPage.vue` (`/documents/<name>`: ⋯ › «Link in another folder…»).
+
+**Gotchas.** `documents.ts` has a `folderNodes` and a `folderPath` too, over the register's older `FolderTree` shape
+(`documentsApi.folders()`, used by `AddFilesWindow`): import these from `@/kit/files/folderNodes`, not from
+`documents.ts`. `refuse` receives only folders (a root is refused before it). The window is read afresh on every open:
+no tree to pass in.
 
 ### `FolderPath`
 
@@ -444,8 +534,8 @@ versions (always), 1 revision control, 2 review and approval, 3 the document lis
 working file; a **revision** is an issued version (a code, a purpose, a date from which it is in force) and never
 changes. The server says everything: each document's `control` (regime, state, the line «Rev. A in force · v5 in
 progress», the revision in force, the one in approval with its steps, what a linked record downloads) and the `acts`
-the person may do now (`issue`, `send_for_approval`, `sign`, `send_back`, `withdraw`, `receive`, `send`, `upload`,
-`write`). **The screen shows only those acts**, in `ACT_ORDER` (the first is the solid one), and never computes a
+the person may do now (`issue`, `send_for_approval`, `sign`, `send_back`, `withdraw`, `cancel`, `receive`, `send`,
+`upload`, `write`; `cancel` is on the revision's row, not in the header). **The screen shows only those acts**, in `ACT_ORDER` (the first is the solid one), and never computes a
 state. With every level off, nothing here draws: the archive of before. Words come from the server in the person's
 language; the kit only picks a colour for a state's key (`REVISION_THEMES`, `ROW_THEMES`, `TRANSMITTAL_THEMES`,
 `CODE_THEMES`). The API is `boilerplate/api/document_control.py` (its docstring is the contract).
@@ -473,11 +563,15 @@ acts as the record page declares them (words, icon, run), and the windows they o
 import { useDocumentControl } from '@/kit/files/control/useDocumentControl'
 
 const ctl = useDocumentControl(() => props.name, { changed: () => view.reload(true) })
-// the acts lead the record's header: the first is primary
-const acts = computed(() => ctl.acts.value.map((a, i) => ({
-  key: `control-${a.key}`, label: a.label, icon: a.icon, on: 'record' as const,
-  ...(i === 0 ? { primary: 'record' as const } : {}), run: a.run,
-})))
+// the acts lead the record's header: the solid one is the first that moves the document on (never «Withdraw…»)
+import { solidActIndex } from '@/kit/files/control'
+const acts = computed(() => {
+  const solid = solidActIndex(ctl.acts.value)              // -1: none
+  return ctl.acts.value.map((a, i) => ({
+    key: `control-${a.key}`, label: a.label, icon: a.icon, on: 'record' as const,
+    ...(i === solid ? { primary: 'record' as const } : {}), run: a.run,
+  }))
+})
 ```
 
 **Arguments** `name: () => string`, `options.changed` (called after each act, to reload the page's record).
@@ -513,9 +607,19 @@ panel. **Not** a record's documents (`RecordFiles`), not the steps of a process 
 | `handle` | `DocumentControlHandle` (from `useDocumentControl`) | required |
 | `title` | `string` | the document as the person knows it, for the windows |
 
-**States** `ErrorState` with Retry when the control fails; nothing when control is off. A placeholder «To write»
-shows `WritingStart`. **Phone** no side panel: it draws `ApprovalTimeline` itself under the status line. **Live**
-`pages/documents/DocumentPage.vue` (`/documents/:name`), on a site with the levels on.
+**The revisions' table** (a `DataTable`): «Rev.», «From» (only once issued or received: `revisionFrom(r)` leaves it
+empty for a revision in approval, sent back or withdrawn), the purpose, «Issued by», «Client» (its code), «State»; row
+acts «Download», «Print it again», and «Cancel the revision…» on **one** row only, the one the server's `cancel` act
+stands on: `cancelTarget(control)` — the revision in force, or the one issued for a later day while nothing is in force
+yet; without the act, no row has it (never a state computed here). It calls `handle.cancel(name, code, false)`: «Cancel
+Rev. A?» asks why (required: it stays with the revision, struck through).
+
+**States** `ErrorState` with Retry when the control fails; a `ListSkeleton` (3 rows) until it is read — mount it only
+where the page shows control (`control.regime === 'revisions'`), or the skeleton stays. A placeholder «To write» shows
+`WritingStart`. **Phone** no side panel: it draws `ApprovalTimeline` itself under the status line. **Live**
+`pages/documents/DocumentPage.vue` (`/documents/:name`), on a site with the levels on. The register's «Control» column
+(«Rev. A in force · v2 in progress» per row, `pages/documents/collection.ts`) is the same server line, read for the rows
+on screen by a text cell's method source (`namesAs: 'documents'`, [kit-lists.md](kit-lists.md#rich-cells-data-one-call-per-column)).
 
 ### `ApprovalTimeline`
 
@@ -589,22 +693,38 @@ null`, `inForce: Revision | null`; `v-model:open`; event `done(control, sentence
 ### `RouteDialog`
 
 **For** a kind's approval route (Settings › Documents › Kinds › «Change…»): steps one after the other — name, who signs
-(anyone else, a company role, chosen people), how many hands, days to sign; the module's automatic check stands first
-and is not removed; after the last signature nothing or «prepare the transmittal». Saved with Save; revisions already in
-approval keep their route. Prop `kind: KindControl | null`; `v-model:open`; event `saved(kind)`. **Live**
-`settings/panels/DocumentsPanel.vue`.
+(«Choose who signs»: anyone else, a company role, «Chosen people…»), how many hands, days to sign; the module's automatic
+check stands first and is not removed; after the last signature nothing or «prepare the transmittal». The chosen people
+are a [`PeoplePick`](kit-lists.md#peoplepick) (faces and names, «Add a person»; never a `MultiSelect` of ids); a step
+moves up and down with its arrow buttons («Move step 2 up», `data-route-up` / `data-route-down`) and goes with ×; the
+presets fill the steps with their names. Saved with Save; revisions already in approval keep their route. Prop `kind:
+KindControl | null`; `v-model:open`; event `saved(kind)`. The pure part (`kit/files/control.ts`): `kindSteps(raw)` (a
+kind's steps as the window edits them: the name from `name` or the core's `step_name`, people as user ids, «one» hand for
+«anyone else», never sharing an array) and `movedStep(steps, i, ±1)`. **Live** `settings/panels/DocumentsPanel.vue`.
 
 ### `RecordSlots`
 
 **For** the documents a record asks for (0056 §3), on top of its «Documents» part: «3 of 4 required documents», a row
 per place — empty («Customer specification · missing» with «Add…»), full (its document and what it shows: «SPEC-118
 Rev. C», «there is Rev. D»), a place of many with each document and «Add…» once more. Where the place lets the revision
-be chosen, the row's ⋯ says which: always the latest, the last the client approved (only with transmittals on), or this
-one. **Not** mounted by a page: `RecordFiles` draws it and opens its `AddFilesWindow` turned to the place.
+be chosen, the row's ⋯ says which: always the latest, the last the client approved (only with transmittals on), or
+«Stay on this one» — pinned by the revision's **ID** (`revision_name`), or by the version for a kind without revisions
+(an archive kind): `pinTarget(doc)`, nothing when it has neither. **Not** mounted by a page: `RecordFiles` draws it and
+opens its `AddFilesWindow` turned to the place.
 
 Props `doctype`, `name`, `phone?`, `canAdd?`; event `add(slot: Slot)`; exposed `reload()`. Nothing drawn when the
 record asks for nothing (`slots.total` 0). Place states: `missing` gray, `filled` green, `file_missing` amber,
 `requested` blue.
+
+**What a row says.** Its title is the place's name alone (its kind is the window's business). A filled place's line is
+`slotDocLine(doc)` (`kit/files/control/slotWords.ts`, pure): the number (or title), «stays on Rev. C» / «stays on v3»
+when pinned, the server's control line («Rev. A in force · v2 in progress»; the code alone, «Rev. A», only for a document
+without a line), «there is Rev. D», «Asked of …, by …» — never the revision composed again beside the server's line. An
+empty place says its state in its badge only, plus «needed to …» when the place says what for; a place of many with
+documents «more than one: add another».
+
+**Who may.** «Add…» shows only with `canAdd`; following and pinning only where the server's place gives `acts:
+['follow']` (write on the record): `mayChangePlace(doc, canAdd)`. Who only reads sees the places, no acts.
 
 ### `RecordDocumentList`
 
@@ -612,9 +732,14 @@ record asks for nothing (`slots.total` 0). Place states: `missing` gray, `filled
 document, who makes it, to the client, revision, state (computed by the server), last sending, by when, late and whose —
 as a table, a board by state (cards never move: the state is computed) or a calendar by due day; «12 required · 3 late ·
 2 wait for the client» on top; «Add a row…», «From the record's places»; a row without a document «Create…» (its
-placeholder, numbered, in its kind's folder); rows with an issued revision not sent are chosen and «Send to the
-client…» makes the transmittal. Who prepares and the dates are written in the row, at once; every date is optional.
-**Not** the record's files (`RecordFiles`).
+placeholder, numbered, in its kind's folder; the sentence under the table says it only while a row waits for its
+document); rows with an issued revision not sent are chosen and «Send to the client…» makes the transmittal. Who
+prepares and the dates are written in the row, at once; every date is optional. «Remove from the list» (a row never
+sent) goes at once, with Undo in its toast and a step of the page's ↶ (`usePageUndo`): the row comes back as it was
+(`requirementBack(row)`), its document linked again — no question first. Linking a row's document opens
+`AddFilesWindow` with `target.one`: one document, «Use it for «…»», never «Add 3». Beside the Documents tree the key
+columns stay (Rev., State, By, Late: `priority: 1`); «Who» and «To the client» fold first. **Not** the record's files
+(`RecordFiles`).
 
 ```vue
 <RecordDocumentList :doctype="recordOf.doctype" :name="recordOf.name" :title="recordOf.title" @transmittal="tab = 'transmittals'" />
@@ -655,10 +780,14 @@ null`; `v-model:open`; event `sent(t)`.
 
 ### `AnswerDialog`
 
-«Register the answer…»: line by line the client's return code (empty: the line keeps waiting) and comments, then who
-answered, the channel, the day. The code says what becomes of each revision; the company names the codes as its client
-does, never their effect. Prop `transmittal`; `v-model:open`; event `answered(t)`. Files beside a line go to
-`answerFileUrl(transmittal, line, 'comments' | 'proof')`.
+«Register the answer…»: line by line the client's return code (empty: the line keeps waiting) and comments, and two
+files — «Their commented copy» (the file the client sent back with their marks) and «Proof of the answer» (their e-mail,
+the page of their portal), each an optional `UploadField` that goes up at once to its line
+(`answerFileUrl(transmittal, line, 'comments' | 'proof')`): left out of the answer, the line keeps it; then who answered,
+the channel (`channelOptions()` of `control/channels.ts`, the same words as «Mark as sent…» and the transmittal's row,
+`channelLabel(key)`), the day. A `FormSkeleton` while the window's data is read, never an empty window. The code says what
+becomes of each revision; the company names the codes as its client does, never their effect. Prop `transmittal`;
+`v-model:open`; event `answered(t)`.
 
 ### `DocumentTodos`
 

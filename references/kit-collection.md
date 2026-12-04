@@ -136,6 +136,7 @@ defineCollection({
 | `title` | `string` | required | The `h1` (band 1; the shell's head on a phone). |
 | `parent` | `{ label, route }` | — | A trail before the title («Examples / Customers») and the phone's ‹. |
 | `columns` | `Column[] \| 'auto'` | required | The kit's one column (`@/kit/cells`, [kit-lists.md](kit-lists.md)); `{ field }` is almost always enough. `'auto'`: the DocType's title field (else `name`), up to six In List View fields, `modified`. |
+| `scope` | `() => readonly string[] \| null` | — | **Where the page stands** (a folder of the Documents tree, a view of its tree), in the list's own condition syntax (`folder:is:<id>`, `folder:is:a,b`, `folder:unset`). The rows are read with it (and counted with it) and a new record takes its values (`create`), but it is **not the person's filter**: not in Filter or its words, not «View changed», not cleared by «Clear filters», not in the address. A function, read again when what it reads changes (and so the one-way guard can call the factory). `useCollection` says `scoped` while it holds a condition. Test: `tests/unit/collection-scope.spec.ts`. `null` means not known yet: the list does not read, and shows its skeleton, until the function answers (a tree view before the tree is read). |
 | `views` | `CollectionView[]` | required | Tabs of band 1; the first is where the page opens unless the person chose another. `{ key, label, filters?, sort?, group?, empty? }`: `filters` as in the address (`field:op:value`), `sort` `field`/`-field`, `empty` a positive sentence when the view is empty by nature («Nothing overdue»). |
 | `modes` | `ModeDecl[]` | required | The modes offered; the first is the default. A mode not registered, whose module is off, or whose `can` fails is not offered. The Feed is added after `table` by itself. |
 | `open` | `(row) => RouteLocationRaw` | the record's `route` | Where a row opens. |
@@ -176,7 +177,10 @@ switch of the page's own (`tests/unit/kit-rules.spec.ts`).
 `/kit/one-list`, `/kit/doc/<DocType>` (`columns: 'auto'`, `pages/kit/DocList.vue`); `pages/notes/collection.ts`,
 `pages/examples/quotes.ts` (`pipelineCollection`: board with rank and lane totals), `pages/dispatch/resources.ts` (matrix).
 
-**Gotchas.** `defineCollection` only types its argument: a wrong `field` draws nothing and says nothing. A key in
+**Gotchas.** `defineCollection` only types its argument: a wrong `field` draws nothing and says nothing. Where the page
+stands is `scope`, never a filter pushed into the address (`?f=folder:is:…`): a filter would show in Filter, light «View
+changed» and go with «Clear filters». A `scope` that is a constant array is wrong: pass a function of the page's state
+(`() => scope.value`). A key in
 `filters` that the DocType has not, or the person may not read, is dropped (and so not said). `peek: ['table']` removes
 the board's and calendar's previews: write `peek: ['table', 'board', …]` to keep them.
 
@@ -198,7 +202,7 @@ function onCreated() { list.refresh() }
 | Group | Members |
 |---|---|
 | The declaration and words | `decl`, `user`, `today`, `imageField`, `ready`, `setupError`, `retrySetup()`, `fields` (Map of `FieldInfo`), `filterFields`, `filterInfo`, `panelFields`, `groupFields`, `laneFields`, `choiceFields`, `labelOf(field)`, `titleOf(row)`, `subtitleOf(row)`, `routeOf(row)`, `displayOf(row, field)`, `columnOf(field)`, `typeOf`, `lockedReason(row)`, `mayChange`, `readOnlyWhy` |
-| The address | `state` (`ListState`), `conditions`, `summary` («2 filters active: Status, Priority»), `filterCount`, `sort`, `defaultSort`, `group`, `setConditions(strings)`, `filterConditions`, `setFilterConditions`, `setSearch(q)`, `setSort(s \| null)`, `setGroup(f \| null)`, `clearFilters()` |
+| The address | `state` (`ListState`), `conditions` (the person's only, never the `scope`), `scoped` (the declaration's `scope` holds a condition: the page stands somewhere), `narrowed` (the person's own filters beyond the view's, or a search: «no results», not «empty»), `summary` («2 filters active: Status, Priority»), `filterCount`, `sort`, `defaultSort`, `group`, `setConditions(strings)`, `filterConditions`, `setFilterConditions`, `setSearch(q)`, `setSort(s \| null)`, `setGroup(f \| null)`, `clearFilters()` |
 | Views | `tabs` (`ViewTab[]`), `activeView`, `activeSaved`, `changed`, `pressView(key)`, `undoView()`, `saveAsView(label)`, `saveViewChanges()`, `renameView(id, label)`, `moveView(id, 'left' \| 'right')`, `deleteView(id)` (with Undo), `setDefaultView(key \| null)`, `isDefaultView(key)` |
 | Modes | `offered`, `mode`, `modeDecl` (with the band's settings applied), `reader` (`'page' \| 'lanes' \| 'window' \| 'tree' \| 'all'`), `setMode(kind)`, `setModeState(state)`, `setLaneField(f)`, `setCardFields(list \| null)`, `setShowEmptyLanes(on)`, `setColourField(f \| null)`, `setResourceRows(on)`, `sortable`, `draggingActive` |
 | Data | `rows`, `unplaced`, `context`, `groups` (`RowGroup[]`), `more`, `loading`, `loadingMore`, `error`, `total` (`{ n, over }`), `counting`, `countError`, `retryCount()`, `anyRecord`, `loaded`, `laneCounts`, `laneMore`, `range`, `setRange(from, to)`, `windowCapped`, `unplacedCount`, `unplacedMore`, `loadMore(lane?)`, `pagerQuery`, `toggleGroup(v)`, `moreInGroup(v)`, `refresh()`, `cellData`, `serverTotals`, `writesOf(name)` |
@@ -244,11 +248,27 @@ const list = useCollection(notesCollection(startNew))
 </template>
 ```
 
-**Props.** `list: Collection` (required). Nothing else: everything is the declaration's.
+**Props.** `list: Collection` (required); `title?: string` (the name of where the page stands — a folder's — instead of
+the declaration's `title`, in the `h1` and on the phone's head); `views?: boolean` (default `true`; `false`: no view tabs
+in band 1, where the page has tabs of its own — a record's folder). Everything else is the declaration's.
+
+```vue
+<!-- the Documents page: one list, standing on the folder chosen in the tree (decision 0057 slice 7) -->
+<CollectionPage :list="list" :title="pageTitle" :views="!recordTabs">
+  <template v-if="recordOf && tab !== 'documents'" #instead>
+    <RecordDocumentList :doctype="recordOf.doctype" :name="recordOf.name" :title="recordOf.title" />
+  </template>
+  <template v-if="node" #empty><EmptyState :title="__('Nothing in this folder yet')" /></template>
+</CollectionPage>
+```
 
 **Slots.** `#intro` (a sentence before band 2; scrolls away with band 1; hidden on first use) · `#first-use` (what else the
-page offers in the first-use empty state, after the create button) · `#window-<key>` (a part of the List's popup that the
-kit does not draw, with `peek: ['table']` and `window`). **Emits** none.
+page offers in the first-use empty state, after the create button) · `#empty` (where the page stands holds nothing and the
+person narrowed nothing — no filter of theirs, no search — while `scope` holds a condition: the page's own empty state,
+instead of «No results»; first use still wins) · `#instead` (what the page draws in place of the list under the same
+title and intro — a record folder's other tabs, its document list, its transmittals: band 2, the mode, the foot and the
+selection are not drawn, nor the view tabs, «View changed» and «New …»; on a phone band 1 is hidden) · `#window-<key>` (a
+part of the List's popup that the kit does not draw, with `peek: ['table']` and `window`). **Emits** none.
 
 **What it draws, so the page draws none of it:**
 - Band 1 (44 px, scrolls away): trail (`parent`), `h1`, the views as underlined tabs (the page's, a divider, the
@@ -287,7 +307,9 @@ preview (a tap opens the page); Feed not offered; a mode without a phone layout 
 **Live.** `/kit/list`, `/kit/list-cases`, `/kit/one-list`, `/kit/doc/<DocType>`; `pages/notes/NotesList.vue`,
 `pages/examples/CustomersList.vue` (in memory), `pages/examples/Pipeline.vue` (board first).
 
-**Gotchas.** Never wrap it in a page header, tabs or a second toolbar: band 1 is the head. Never put a filter row, pill tabs
+**Gotchas.** Never wrap it in a page header, tabs or a second toolbar: band 1 is the head (a page with tabs of its own
+puts them in `#intro` and passes `:views="false"`; what a tab shows instead of the list goes in `#instead`). `#empty`
+shows only with a `scope`: without one, «No results» or the view's `empty` sentence. Never put a filter row, pill tabs
 or radio buttons above it: narrowing is quick filters, ways of seeing are views and modes. The page's box must let it grow
 (it is `min-h-full`, the shell scrolls).
 
