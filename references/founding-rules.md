@@ -997,3 +997,13 @@ of `SKILL.md`. Espresso first, not flat: a hero, hierarchy with weight, colour t
 icons as anchors, cards, images, rings and meters, charts; Frappe's own apps (CRM, Helpdesk, Gameplan, Drive,
 Insights) and frappe-ui's recipes as references. Two screens that look alike with other data are a smell, not a rule.
 
+**Creativity is the normal way of working** (NPM2, 4 Dec 2026: «non limitare la creatività, okay: usare quanto più
+possibile componenti ecc., ma creare interfacce dedicate, layout significativi e soluzioni originali deve essere
+fatto, ed è anche il modo di lavorare normale»). **Dialogs and dropdowns, multi-select included, are designed for
+their purpose when it helps** («è importantissimo creare e sfruttare allo stesso modo i modali e anche i dropdown a
+scelta multipla»): a dialog that shows what is needed to decide — a preview, the consequences, the options narrowed
+to what makes sense; a picker that shows its things as they are — `PeoplePick` with faces, `FolderPickDialog` with
+the tree, `StatusPick` with the statuses' colours, `ChoiceCards` when the choice needs words — never a generic
+`Select`/`MultiSelect` of ids just because it is there. A new dedicated dialog or picker that others will need goes
+into the kit (AGENTS.md rule 13).
+
