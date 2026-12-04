@@ -6,6 +6,18 @@ and a mobile layout. For each one you get the screen, its skeleton, the componen
 file:line), the patterns worth copying, how the mobile version changes it, and the screenshots. The last sections
 collect what all eight do the same way (the frappe-ui house style) and a table of measures.
 
+> **In an NPM2 product the founding rules win where a recipe does otherwise** (SKILL.md, [founding-rules.md](founding-rules.md)).
+> **Views and filters first** (founding rule 30, decision 0044): every `TabButtons` below that switches Board / List or
+> filters Open / All, Unread / All or a scope is frappe-ui's recipe as it ships. In an NPM2 product those are the list's
+> modes and quick filters, in its own band (`CollectionPage`), and `TabButtons` only chooses a value (a period, a unit).
+> The recipes are frappe-ui's screens as they ship; the differences met so far: a «Sort» button beside a table's
+> sortable header (NPM2: the header only), bulk acts in the page header (NPM2: the bar at the bottom, and the rows'
+> ⋯ go away during a selection), «Cancel» beside a dialog's × (NPM2: the × only), `Select variant="ghost"` in a filter
+> bar (NPM2: the bar is a quiet ground, `data-field-quiet`, and no field carries a `variant`), a page's own status
+> colour map (NPM2 on the kit: `registerStatusThemes` once), the side panel as chips on a phone (NPM2: the panel's
+> fields right after the header, none dropped), status text in `ink-green-5`/`ink-red-5` (NPM2: the measured steps,
+> an error's sentence only `ink-red-6`). Copy their layout, measures and composition; not those.
+
 Sections
 - [0. Where they live, how to view them](#0-where-they-live-how-to-view-them)
 - [1. Discussions](#1-discussions) - community feed: rail + sidebar + centered feed + settings dialog
@@ -210,7 +222,7 @@ Desktop                                                                   Mobile
 | `SidebarHeader` | `title`, `subtitle="brightloom.frappe.cloud"`, `logo` (image URL), `:menu-items` | `:443-451` |
 | `SidebarItem` count | `#suffix` = `<Badge variant="ghost" :label="String(item.count)" />` | `:465-471` |
 | `SidebarCollapseToggle` | sidebar footer `div.mt-auto.px-2.pb-2` | `:494-496` |
-| `PageHeader` right cluster | `TabButtons` Board/List, `Button label="Filter" icon-left`, `Button label="Sort"`, then `variant="solid" label="New deal" icon-left="lucide-plus"` | `:500-514` |
+| `PageHeader` right cluster | `TabButtons` Board/List (frappe-ui's recipe; in an NPM2 product the list's modes, founding rule 30), `Button label="Filter" icon-left`, `Button label="Sort"`, then `variant="solid" label="New deal" icon-left="lucide-plus"` | `:500-514` |
 | column | `flex min-h-0 w-72 shrink-0 flex-col rounded-6 bg-surface-gray-1 dark:bg-transparent dark:border` | `:524-528` |
 | column header | dot `size-2 rounded-full bg-surface-<color>-7` + `text-sm font-medium text-ink-gray-8` name + `text-sm text-ink-gray-5` count + ghost `+` | `:61-66`, `:529-544` |
 | `ScrollArea` per column | the card list carries `p-2` (not the column) so card shadows are not clipped | `:546-556` |
@@ -286,7 +298,7 @@ Subject cell (`TicketsDesktop.vue:436-445`):
 **Worth copying**
 - The one flexible track is the title (`minmax(0,1fr)`); every other column is a fixed rem width, so values line up row after row.
 - `list-row-px-3` (sets `--list-row-padding-x`) instead of `px-3`: it reaches header and rows alike and composes with the checkbox column (`list/style.css:73-86`).
-- Selection changes the header, not a floating bar: count next to the title, bulk verbs replace the normal actions.
+- Selection changes the header, not a floating bar: count next to the title, bulk verbs replace the normal actions. (NPM2 does the opposite on purpose: the acts of a selection live only in the kit's bar at the bottom, `SelectBanner`, and the rows' ⋯ disappear — founding rule 1.3.)
 - In a `selectable` List a row click toggles the selection (it does not "open"): `ListRow.vue:57-60`.
 
 **Mobile changes** (`TicketsMobile.vue`)
@@ -578,15 +590,16 @@ What all eight do the same way. Each rule with one or two examples.
 
 3. **Page header: title left, actions right, one solid primary, last.** Left: `PageHeaderTitle` or `Breadcrumbs`
    (nested pages: Files `:574`, Tasks `:904`, Compose `:169`), optionally a ghost ellipsis menu beside the title
-   (Discussions `:653`). Right, in order: view switch `TabButtons` -> secondary default Buttons (Filter, Sort) -> the
+   (Discussions `:653`). Right, in order: view switch `TabButtons` (in an NPM2 product: the list's modes in its band, founding rule 30, never here) -> secondary default Buttons (Filter, Sort — NPM2: «Sort» only where the list has no column header, founding rule 1.1) -> the
    single `variant="solid"` action with `icon-left="lucide-plus"` (Deals `:503-512`, Tickets `:383-395`). Discussions'
    "Add new" is the one header action left `subtle` (`:661`). Mobile keeps one ghost icon action in `#suffix`
    (Deals mobile `:84`), except Compose whose solid Publish stays (`ComposeMobile.vue:171`).
 
-4. **Header reflects state.** Selection count and bulk verbs replace the normal actions (Tickets `:371-381`); the
+4. **Header reflects state.** Selection count and bulk verbs replace the normal actions (Tickets `:371-381`; NPM2: in the bar at the bottom instead, founding rule 1.3); the
    header actions change per page (Accounting `:417-471`); a Select/Done toggle enters selection mode (Accounting `:447-451`).
 
-5. **Lists are `frappe-ui/list`, composed per row.** No data-table component: `List` + `ListRow` + `ListCell` with your
+5. **Lists are `frappe-ui/list`, composed per row** (in frappe-ui's recipes; in NPM2's boilerplate the kit
+   does it: `CollectionPage`, `DataTable`, [kit-lists.md](kit-lists.md)). No data-table component: `List` + `ListRow` + `ListCell` with your
    own markup. Default (no `columns`) = feed `auto minmax(0,1fr) auto` (leading media / content / trailing meta,
    `list/style.css:56`), inset dividers. Tables pass `:columns` with exactly one `minmax(0,1fr)` track and fixed rem
    widths for the rest, and `:row-height` (Tickets `:403-411`, Tasks `:790-798`).
@@ -609,9 +622,10 @@ What all eight do the same way. Each rule with one or two examples.
    (Files `:607-612`, Discussions `:679-681`).
 
 9. **Filters sit in a bar above the list, never in the header on desktop when there are many.** `TabButtons` for the
-   scope (All / Assigned to me), `Select variant="ghost"` per attribute with a first "reset" option named like the
+   scope (All / Assigned to me; in an NPM2 product the list's quick filter, founding rule 30), `Select variant="ghost"` per attribute (NPM2: no `variant` — the bar carries
+   `data-field-quiet` and the kit dresses every field in it, founding rule 8) with a first "reset" option named like the
    field, `Divider orientation="vertical" flex-item` between kinds, a Clear button only when something is set, count +
-   group + sort on the right (Tasks `:912-1007`). Few filters: TabButtons in the header (Tickets `:383-389`). Search:
+   group + sort on the right (Tasks `:912-1007`; its list has no column header — a table sorts by its header). Few filters: TabButtons in the header (Tickets `:383-389`; in an NPM2 product: the list's band, never the header). Search:
    `TextInput` with a `#prefix` search icon (Files `:583-595`).
 
 10. **Gray first, color only where it encodes.** Text in `ink-gray-9/8` (primary), `-7` (secondary values),
@@ -647,7 +661,7 @@ What all eight do the same way. Each rule with one or two examples.
     - `TabButtons fluid`; filters/search/tabs in a `sticky top-0 z-10 border-b bg-surface-base px-4 py-2` bar
       (Files mobile `:569`, Mail mobile `:513`).
     - Row Dropdowns -> `BottomSheet` action sheets (Files mobile `:709-727`); side panel -> wrapping chips of Buttons
-      (Tasks mobile `:430-488`); split panes -> two screens with a back button (Mail mobile `:496`, `:568`); boards ->
+      (Tasks mobile `:430-488`; NPM2: the panel's fields right after the record's header instead, none dropped); split panes -> two screens with a back button (Mail mobile `:496`, `:568`); boards ->
       snap-scrolling columns (Deals mobile `:105-111`); wide tables -> horizontal `ScrollArea` + `List class="w-max"`
       (Accounting mobile `:309-314`); group headers dropped (Files mobile `:589`); hover-only controls get
       `[@media(hover:none)]:opacity-100` (DealCard `:48`).

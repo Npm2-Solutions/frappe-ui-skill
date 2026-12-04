@@ -4,16 +4,23 @@ An Agent Skill ([what skills are](https://github.com/anthropics/skills)) that te
 
 frappe-ui mistakes usually fail silently: a class that produces no CSS, a slot that is never drawn, a `useCall` that returns `null` with no error. Everything here was read from frappe-ui's own source, and every gotcha cites the file and line, so the agent can check it instead of guessing.
 
+It also holds the founding rules of every NPM2 product and the screen kit (`@/kit`) of [NPM2's boilerplate](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate), where the skill is kept and from where it is copied here: the kit's paths, documents and live pages named in the references are in that repository.
+
 ## What is inside
 
 | Path | Holds |
 |---|---|
-| `SKILL.md` | How to work, the contracts true across the library, the house style, which component for what, the gotchas that fail silently |
+| `SKILL.md` | The founding rules of NPM2 products (they win over everything else here), how to work, the contracts true across the library, the house style, which component for what, the gotchas that fail silently |
+| `references/founding-rules.md` | The founding rules in full: each with its why, what to do and not, and the test that guards it |
+| `references/kit-map.md` | Every piece of the boilerplate's kit (`@/kit`) by what the person is doing: when it fits, when not, where to see it live — read before building (founding rule 31) |
+| `references/kit-lists.md`, `kit-collection.md`, `kit-record.md`, `kit-forms.md`, `kit-display.md`, `kit-domain.md` | The kit in depth: every piece with its own section — props, slots, events, modes, states, the phone, the keyboard, the guards, the gotchas — written from the kit's code |
+| `references/settings.md`, `guides.md`, `modules.md`, `print.md`, `brand.md`, `domain.md` | NPM2 products' settings, first steps and guides, modules, the paper, the two brands, the shared domain and the companies |
 | `references/inputs.md`, `display.md`, `overlays.md`, `navigation.md`, `list.md` | Every component's props, slots, events and option shapes, with `file:line` |
 | `references/data.md` | The v2 data composables, the frozen v1 resources, caching, errors, dates |
 | `references/setup-and-tokens.md` | Package entries, Vite plugins, the Tailwind preset and every semantic token, dark mode; Vitest, vue-tsc, Prettier and symlinked-app traps; Frappe v16's `@framework/ui` |
 | `references/charts.md`, `editors.md` | `frappe-ui/charts`, `frappe-ui/editor`, `frappe-ui/code-editor`, `frappe-ui/experimental` |
 | `references/recipes.md` + `assets/recipes/` | frappe-ui's eight full recipe screens (mail, tickets, deals, accounting, files, tasks, discussions, compose), desktop and mobile, with screenshots |
+| `references/espresso.md` | Espresso, Frappe's design system and the design reference above frappe-ui: what it is, which wins, Frappe's principles, foundations as classes, where frappe-ui departs from the Figma file, from a frame to code, building what frappe-ui does not have |
 | `references/design.md` | UI/UX rules for app screens, written in frappe-ui's tokens and components: principles, a composition per screen type, a review checklist, what not to do |
 | `references/design-sources.md` | Where each design rule comes from (14 sources, with URLs and licences) and where they disagree |
 | `scripts/slotscan.cjs` | Scans a whole Vue app for slot content that is never drawn |

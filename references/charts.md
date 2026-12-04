@@ -43,6 +43,7 @@ Importing the subpath loads `style.css` with the `--chart-*` tokens (`index.ts:3
 ```vue
 <script setup lang="ts">
 import { BarChart, ChartCard } from 'frappe-ui/charts'
+import { formatCurrency } from '@/kit/format' // NPM2: the site's format (founding rule 6)
 const rows = [
   { month: '2026-01-01', sales: 120, returns: 8 },
   { month: '2026-02-01', sales: 150, returns: 11 },
@@ -56,7 +57,7 @@ const rows = [
       x="month"
       :y="['sales', 'returns']"
       palette="categorical"
-      :y-axis="{ format: (v) => '€ ' + v }"
+      :y-axis="{ format: (v) => formatCurrency(v) }"
       :loading="loading"
       :error="errorMessage"
       @select="(e) => openRows(e.row)"
@@ -78,7 +79,7 @@ const rows = [
 Empty state is derived, there is no `empty` prop: no rows, a column no row has, no numeric values, or every series hidden (`docs/States.md`).
 Slots on every chart: `#actions` (top right of the header), `#title-suffix` (after the title), `#loading`, `#error="{ error }"`, `#empty`; plus `#tooltip="{ label, items, rows }"` on every plotted chart (not NumberCard).
 Template ref: `ref<ChartExposed>()` → `.chart` is the ECharts instance, `undefined` until the plot has a size and fonts loaded. Not on Funnel/NumberCard/PercentageBar (`docs/Overview.md`).
-Numbers print with `Intl.NumberFormat(<html lang> or 'en-US')` (`utils.ts:130-143`, `format.ts:115-135`) — set `<html lang="it">` for `1.234,5`.
+Numbers print with `Intl.NumberFormat(<html lang> or 'en-US')` (`utils.ts:130-143`, `format.ts:115-135`) — set `<html lang="it">` for `1.234,5`. **In an NPM2 product never rely on it**: the site's number format (System Settings) is not the page's language (founding rule 6). Give every `format` the chart takes the kit's formatter (`kit/format.ts`): the axes (`:y-axis="{ format: (v: number) => formatNumber(v, { notation: 'compact' }) }"`), each series (`seriesConfig: { revenue: { label: __('Invoiced'), format: (v: number) => formatCurrency(v) } }`), `tooltipColumns[].format`, and the `format` of NumberCard, Donut, Funnel, Heatmap — as `pages/examples/Dashboard.vue` does. A date axis: `xAxis.format` with `formatDate`.
 
 ## 3. Axis charts — BarChart, LineChart, AreaChart
 
@@ -214,4 +215,21 @@ See `docs/Overview.md` "Custom charts" for a full radar example.
 5. Instance changes do not survive: every prop/data/theme change rebuilds with `notMerge: true` (`core/useChart.ts`); `chart` is `undefined` until sized — watch it, do not read it once in `onMounted`.
 6. `maxSeries` applies only with `splitBy`; with a `y` list it only warns (`docs/BarChart.md`).
 7. `frappe-ui/charts` `DonutChart`/`FunnelChart` ≠ `frappe-ui/experimental` `DonutChart`/`FunnelChart` (v1, `config` prop) — same names, different APIs.
-8. Numbers format in `<html lang>`; an empty `lang` means `en-US` (`utils.ts:130-143`).
+8. Numbers format in `<html lang>`; an empty `lang` means `en-US` (`utils.ts:130-143`). In an NPM2 product pass the kit's `formatNumber`/`formatCurrency` as every `format` (§2).
+
+## NPM2: the figures of records come from the server (decision 0052)
+
+In a product on the boilerplate a chart, a KPI or a pivot **over records** reads a declared report computed by the
+server (`api.analytics.run_report`, `boilerplate/analytics/engine.py`, through `frappe.get_list`, so the person's row rules
+apply), never rows fetched and added up in the browser:
+
+- `useReport(key, query)` → `ReportChart :result chart="bar"|"line"|"donut"` (bars stacked by the columns; a bar or a
+  slice opens the report's list filtered on it, `drillTo`) and `ReportTable :result` (the kit's `PivotTable`, each figure a
+  link; with `compare`, the figure before and the change);
+- `useReportTiles([{ report, measure, period, compare, trend }])` → `KpiStrip :items="tiles.kpis.value"` (`tileKpi`: the
+  change in percent with its words, the trend as `sparkline`, `negativeIsBetter` from the measure's `good_when`);
+- every `format` the chart takes is `formatFigure(v, measure.kind)` / `formatAxis` (the site's formats); a date bucket's
+  label is `keyLabel` (`bucketLabel`), never the browser's date words;
+- a ratio (per hour, per job) is two server sums divided on the page, never a sum of rows.
+Guide in Italian: `docs/REPORT.md`; the kit's tests: `frontend/tests/unit/reports-engine.spec.ts`.
+

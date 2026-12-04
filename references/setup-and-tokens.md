@@ -124,6 +124,8 @@ Details read from code
 
 ## 5. Color tokens
 
+The tokens in §5–§9 are Espresso 2.0's (Frappe's design system), exported from its Figma file and turned into these files by `tailwind/tokens/build.js` (`provenance.json` records the file and the hash of each export); build.js overrules a few exported values on purpose (radius 9, regular weight 420, line height, dropped sizes, no dark shadows) — the list, and the design intent behind the tokens, in [espresso.md](espresso.md).
+
 Five semantic categories, each a CSS variable `--<category>-<name>` that flips under `[data-theme="dark"]`. Use them; they need no `dark:` variant. The opacity modifier works (`bg-surface-gray-2/50`) through `color-mix` (`colorPalette.js:84-96`).
 
 | Category | Utilities that accept it (`plugin.js:271-307`) | Names |
@@ -258,7 +260,7 @@ Plain data, no Tailwind import, usable in Node (`tokens.js`): `colors` (`light`,
 
 ## Dates: `dayjs`, `dayjsLocal`, `dayjsSystem` (`src/utils/dayjs.ts`)
 
-`import { dayjs, dayjsLocal, type Dayjs } from 'frappe-ui'` — `dayjs` is the library with the plugins frappe-ui extends once (updateLocale, relativeTime, localizedFormat, isToday, duration, utc, timezone, advancedFormat, customParseFormat; `dayjs.ts:20-28`): use it, never a second dayjs import, so `fromNow()`, `format('LL')` and `.tz()` work everywhere.
+`import { dayjs, dayjsLocal, type Dayjs } from 'frappe-ui'` — `dayjs` is the library with the plugins frappe-ui extends once (updateLocale, relativeTime, localizedFormat, isToday, duration, utc, timezone, advancedFormat, customParseFormat; `dayjs.ts:20-28`): use it, never a second dayjs import, so `fromNow()`, `format('LL')` and `.tz()` work everywhere. NPM2: a date or time a person reads goes through the kit (`formatDate`, `formatDateTime`, `formatRelative` in `kit/format.ts`, `kit/time.ts`; `pickerFormat()` on every date field), in the site's date format and 12/24-hour setting, never `format('LL')` or the browser's locale (founding rule 6).
 
 | Function | Reads | Answers |
 |---|---|---|

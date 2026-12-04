@@ -56,7 +56,7 @@ Bare dialog (own layout, still needs an accessible name):
 <Dialog v-model:open="show" bare>
   <div class="p-6">
     <Dialog.Title class="text-2xl-semibold">Pick a workspace</Dialog.Title>
-    <Dialog.Close as-child><Button label="Not now" /></Dialog.Close>
+    <Dialog.Close as-child><Button label="Not now" /></Dialog.Close> <!-- NPM2: a × in the header instead (founding rule 1.5) -->
   </div>
 </Dialog>
 ```
@@ -73,6 +73,7 @@ Bare dialog (own layout, still needs an accessible name):
 - Outside clicks on `[data-editor-floating]` (editor @mention / slash menus portaled to body) do not close it (Dialog.vue:43).
 - Unknown `size` falls back to `max-w-lg` (Dialog.vue:232).
 - **`dismissible: false` does not stop the header ×.** It only cancels Escape and outside clicks (Dialog.vue:36-45); the × is a reka `DialogClose` (Dialog.vue:89-95, :138-151) and still closes. To guard unsaved work, control it: `:open="open" @update:open="onOpenChange"` and keep `open` true until the person agrees — ×, Escape, outside click and `close()` all arrive there (the `isOpen` setter, Dialog.vue:237-247), so no `dismissible` is needed. `close` is emitted on every request to close, even one you refuse (Dialog.vue:245): do no clean-up on `@close`. Pattern: design.md §2.5.
+- **NPM2: one way out.** The × in the header closes (keep `showCloseButton`); the buttons are only outcomes — never an action without `onClick` that just closes, no «Cancel» beside the ×; on a phone the sheet drags down and has its × (founding rule 1.5, decision 0025). A `bare` dialog draws its own × in its header.
 - **No `<form>` around fields and buttons.** `#default` and `#actions` render in two sibling divs (Dialog.vue:51-107, :109-134), so a `<form>` in `#default` cannot contain the action row. For Enter-to-submit: (a) `<form id="new-job" novalidate @submit.prevent="create">` in `#default` and, in `#actions`, `<Button type="submit" form="new-job" variant="solid" :loading="…" label="Create job" />` — `form` is not a Button prop, so it falls through to the native `<button>` (Button.vue:340-347); do not use the `actions` array for it (an action without `onClick` closes, one with `onClick` runs as well as the submit); (b) put the buttons inside your form in `#default` and pass no `actions`; (c) `bare` and lay out the whole dialog in one form. `novalidate`, because a field's `required` is the native attribute (inputs.md §2).
 
 ---
@@ -88,11 +89,12 @@ Bare dialog (own layout, still needs an accessible name):
 | `dialog.prompt(args)` | `{ title?, message?, fields, confirmLabel='Submit', cancelLabel='Cancel', theme?, icon?, size='md', dismissible=true, onConfirm(ctl), onCancel? }` | `{ close }` |
 
 - `ctl` = `{ close, setError(msg) }`; prompt adds `values` (a copy).
+- NPM2: a question's two buttons are its two answers, each named for its outcome (`confirmLabel: 'Delete 140 jobs'`, `cancelLabel: 'Keep them'`) and translated — the defaults are bare English words; ask only what cannot be undone (founding rule 13).
 - `actions` (confirm/danger): `ImperativeDialogAction[]` = `ButtonProps & { label: string, onClick?(ctl) }`, rendered left→right; replaces confirm/cancel and ignores `onConfirm`.
 - `PromptField`: `{ name, label?, placeholder?, required?, description?, validate?(value, allValues) → string|null, type? }` with `type`: `'text'` (default) \| `'textarea'` \| `'select'` (+ `options: {label,value}[]`) \| `'checkbox'` \| `'combobox'` (+ `options`, `allowCreate?`). Rendered through `FormControl`.
 
 ```ts
-dialog.danger({
+dialog.danger({ // NPM2: never for a record that can come back — deleteWithUndo deletes at once with Undo (founding rule 13)
   title: 'Delete job?',
   message: 'This cannot be undone.',
   onConfirm: async () => { await deleteJob() }, // resolve → closes; throw → inline error
@@ -223,7 +225,7 @@ Loose items between groups form unlabeled implicit groups; groups/items are sepa
 
 ## ContextMenu
 
-**For** a right-click (long-press on touch) menu. Same `options` and slots as Dropdown.
+**For** a right-click (long-press on touch) menu. Same `options` and slots as Dropdown. NPM2: right click opens the same items as the thing's visible ⋯, in the same place — the ⋯'s shortcut, never a menu of its own (founding rule 1, UN-MODO §0).
 
 **Import** `import { ContextMenu } from 'frappe-ui'`
 
@@ -324,7 +326,7 @@ Props: `open` (**v-model:open only**, no `modelValue`), `title?` (centered headi
 
 ## Toast
 
-**For** a transient result message (bottom-right). Persistent in-page message → `Alert`.
+**For** a transient result message (bottom-right). Persistent in-page message → `Alert`. NPM2: never for a save (the surface's `SaveIndicator` says it); a toast tells an act's outcome and a gesture's failure; where the surface has a ↶ bar (grid, dispatch) it carries no Undo (founding rules 1.7, 12).
 
 **Import** `import { toast, ToastProvider, type ToastOptions, type ToastId } from 'frappe-ui'` — needs `<ToastProvider />` (in `FrappeUIProvider`).
 
@@ -412,7 +414,7 @@ useKeyboardShortcut({ combo: 'Mod+Shift+Slash', description: 'Show keyboard shor
 ```
 
 **Gotchas**
-- Built on a **bare** Dialog (SettingsDialog/SettingsDialog.vue:2): there is no close (×) button — Escape, outside click or your own button close it.
+- Built on a **bare** Dialog (SettingsDialog/SettingsDialog.vue:2): there is no close (×) button — Escape, outside click or your own button close it. NPM2: a dialog's way out is the × in its header (founding rule 1.5): add one, never a «Close» button at the foot.
 - Every mounted SettingsDialog registers a global `Mod+Shift+Comma` toggle that fires even inside inputs and dialogs (SettingsDialog.vue:41, 72); two mounted instances → duplicate-shortcut warning. Pass `:keyboard-shortcut="false"` on extras.
 - Tabs use manual activation: arrows move focus, Enter/Space selects (SettingsDialog.vue:13).
 - Panels unmount when not selected (SettingsDialog.vue:42) — form state is lost on tab switch unless `:unmount-on-hide="false"`.

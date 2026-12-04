@@ -1,17 +1,17 @@
 # Design rules for app screens built with frappe-ui (1.2.0)
 
-What is in this file: how to make a frappe-ui screen well designed, not only correct — the principles, the rules and a frappe-ui composition per screen type, a review checklist to run on the rendered screen, the slop patterns to avoid, and where the sources disagree. Every rule is written in frappe-ui's own tokens and components (`text-ink-gray-*`, `bg-surface-*`, `border-outline-*`, `text-p-*`, `Button variant`, `Badge theme`…), never raw hex or stock Tailwind colours. Token tables live in [setup-and-tokens.md](setup-and-tokens.md); component APIs in the other references; where every outside rule came from, in [design-sources.md](design-sources.md).
+What is in this file: how to make a frappe-ui screen well designed, not only correct — the principles, the rules and a frappe-ui composition per screen type, a review checklist to run on the rendered screen, the slop patterns to avoid, and where the sources disagree. Every rule is written in frappe-ui's own tokens and components (`text-ink-gray-*`, `bg-surface-*`, `border-outline-*`, `text-p-*`, `Button variant`, `Badge theme`…), never raw hex or stock Tailwind colours. Token tables live in [setup-and-tokens.md](setup-and-tokens.md); component APIs in the other references; where every outside rule came from, in [design-sources.md](design-sources.md). The design system these tokens come from — Espresso, Frappe's own, with its principles and foundations — is in [espresso.md](espresso.md); the rules here agree with it, and `[Espresso]` marks where it is the source.
 
 Sections
 1. Principles — 1.1 question, finding, job · 1.2 hierarchy · 1.3 one primary action · 1.4 density · 1.5 spacing rhythm and edges · 1.6 type scale · 1.7 colour for state only, with a word · 1.8 surfaces, borders, radius, shadow · 1.9 empty, zero, loading, error · 1.10 feedback · 1.11 motion · 1.12 words · 1.13 accessibility and dark mode · 1.14 wayfinding and URL state
-2. Screen types — 2.0 the shell · 2.1 list page · 2.2 record page · 2.3 dashboard · 2.4 settings · 2.5 form and dialog · 2.6 board · 2.7 mobile
+2. Screen types — 2.0 the shell · 2.1 list page · 2.2 record page · 2.3 dashboard · 2.4 settings · 2.5 form and dialog · 2.6 board · 2.7 mobile · 2.8 chat and AI
 3. Review checklist (run on the rendered screen)
 4. What not to do (slop in app screens)
 5. Where the sources disagree — 5a design skill vs frappe-ui · 5b between the other guides
 
 **Sources and tags.** Design skill [taste-skill](https://github.com/Leonxlnx/taste-skill) v2.1.5 (MIT, skill name `design-taste-frontend`): `AS§n` = `references/app-screens.md` section, `CO§n` = `colour.md`, `CP§n` = `copy.md`, `DT` = `SKILL.md`. frappe-ui (https://github.com/frappe/frappe-ui, tag v1.2.0): `CORE` = `skills/frappe-ui/CORE.md`, `P1–P15` = `PHILOSOPHY.md`, `CONTEXT` = `CONTEXT.md`, `spec/…`, `recipe:X.vue` = `docs/components/recipes/X.vue` (frappe-ui's own full screens; screenshots in `../assets/recipes/`), `Name.vue:line` = `src/…`. Other guides in **[brackets]** — [Primer], [Vercel], [GOV.UK], [Nielsen H1–H10], [impeccable], [Atlassian], [Polaris], [Apple HIG], [Linear], [Refactoring UI], [ui-ux-pro-max], [Anthropic] — with their URLs and licences in [design-sources.md](design-sources.md). Contrast ratios marked *measured* were computed from `tailwind/tokens.js` (WCAG 2 formula, oklch → sRGB).
 
-**Precedence.** frappe-ui's intent wins for anything about its components and tokens (their look, sizes, radius, motion, chart chrome). The design skill and the other guides decide what frappe-ui leaves open: what goes on the screen, hierarchy, data honesty, states, layout arithmetic, words, forms, wayfinding. Inside frappe-ui, code beats docs, and P12 (accessibility is non-negotiable) beats a token-step suggestion. Every conflict is listed in §5.
+**Precedence.** In an NPM2 product the **founding rules** (SKILL.md, [founding-rules.md](founding-rules.md)) and the decisions in `docs/decisions` win over everything in this file and over the guides it cites; then frappe-ui's code; then Espresso; then this file and the outside guides, for what those leave open. Where a rule here says otherwise than a founding rule, the founding rule wins and this file is wrong: the places known so far carry «NPM2:» beside them. Outside NPM2, frappe-ui's intent wins for anything about its components and tokens (their look, sizes, radius, motion, chart chrome); Espresso ([espresso.md](espresso.md)) is that intent written down, and it decides the look of what frappe-ui does not ship (your own components, a new screen) before any outside guide. The design skill and the other guides decide what frappe-ui leaves open: what goes on the screen, hierarchy, data honesty, states, layout arithmetic, words, forms, wayfinding. Inside frappe-ui, code beats docs, and P12 (accessibility is non-negotiable) beats a token-step suggestion. Every conflict is listed in §5.
 
 ---
 
@@ -23,7 +23,7 @@ Before markup, write three lines: the screen's **one question** ("Which jobs are
 - The finding is read first: a `text-p-base text-ink-gray-6` line at the top of the body, or the subline of the lead figure, next to the action it drives.
 - The job is one click from the first screen: the solid Button in `PageHeader`, or an action on the row that needs it.
 - Every block answers a next question; a block with no question is deleted. No stock order (KPI row → big chart → two small charts → table).
-- At 1440×900 every block the brief names shows its header and first rows. Overview lists stop at 4–6 rows with a "View all" ghost Button and the total.
+- At 1440×900 every block the brief names shows its header and first rows. Overview lists stop at 4–6 rows with a "View all" ghost Button and the total — NPM2: only when nothing else on the surface leads there (a tab, a tile, a counter): one way (founding rule 1).
 - Common things first, the advanced ones a click away: `SidebarSection collapsible`, `Divider :action` "Show more", a `Popover` for filters, `Tabs` for a record's facets [Nielsen H8, impeccable].
 - **Data tells the truth**: a fact shown twice is one variable; totals and deltas are computed from the values as displayed; a relative figure names its baseline ("+5 vs last Monday"); small numbers stay small; no lorem, Acme, John Doe, vanity totals.
 - **Give it the product**: product and scope in `SidebarHeader` (`title` + `subtitle`), people as `Avatar :label` (initials), the trade's own nouns in every label.
@@ -50,12 +50,13 @@ Before markup, write three lines: the screen's **one question** ("Which jobs are
 - The page is named once, in `PageHeader` (§2.0); the body does not repeat the header's title (record pages: §2.2).
 
 ### 1.3 One primary action per view
+[Espresso]: «Guide, don't overwhelm» — one primary action at a time, and «if there's no clear winner, don't force one» (espresso.md §3).
 - One `<Button variant="solid">` per view or region (theme defaults to `gray` = near-black), at the right end of `PageHeader` (CORE; AS§4.3; every recipe) [impeccable, Primer, Nielsen H8]. A screen may have none (12 of 23 studied screens, AS§4.3). The accent marks only the primary action, selection and state, never decoration [impeccable].
 - `Button`'s default variant is `subtle`: every other action is a plain `<Button>`; `variant="ghost"` in toolbars, section headers and selection toolbars (Button.md).
-- In a Dialog the solid action goes **last** in `actions`: they render right-aligned in order (`flex justify-end gap-2`, Dialog.vue:120); a single action in an `xs`–`md` dialog stretches full width (Dialog.vue:368-371).
+- In a Dialog the solid action goes **last** in `actions`: they render right-aligned in order (`flex justify-end gap-2`, Dialog.vue:120); a single action in an `xs`–`md` dialog stretches full width (Dialog.vue:368-371). NPM2: the buttons are only outcomes — no «Cancel» that just closes; the × in the header closes (founding rule 1.5).
 - Destructive: `theme="red"` (`subtle` in place, `solid` only inside the confirm), through `dialog.danger` naming the object and the consequence — or an undo (1.10) (CORE; AS§8.2).
 - Actions sit in the same place on every page: page acts at the right of `PageHeader`, a record's secondary acts in one `Dropdown` with `:button="{ icon: 'lucide-more-horizontal', label: 'More actions', variant: 'ghost' }"` in the same spot on every record page [impeccable, Linear]. No decorative Export/Share clusters (AS§4.3, §14).
-- A view switch (Open / All, Board / List) is `TabButtons` beside the primary, not a second solid button (recipes Accounting, Tickets, Deals).
+- Views of the same records (Board / List) are the list's views and modes, and a narrowing (Open / All) is the list's quick filter, both in the list's own band (in an NPM2 product `CollectionPage`, founding rule 30): never a switch of the page's own, never a second solid button. frappe-ui's recipes (Accounting, Tickets, Deals) draw them as `TabButtons`; the kit does not.
 - Row actions: none, one trailing `Dropdown`, or one visible ghost Button in a fixed column, same on every row (AS§7.8). Hover-revealed row actions must stay visible on touch: `opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100` (recipe DealCard.vue:48; the preset sets `hoverOnlyWhenSupported`).
 
 ### 1.4 Density
@@ -102,20 +103,21 @@ One family (InterVar, from the preset) [impeccable, Linear]; no second face in a
 
 - `text-p-*` for anything that wraps, `text-*` for one-line labels; `leading-tighter` in a fixed-height box (CORE). Prose stays near 65–75 characters a line: `max-w-prose` on descriptions in wide record pages [impeccable, Anthropic].
 - 4–6 sizes per screen; weights regular (420), medium, semibold; bold only for one figure or money (AS§9.1). Nothing above `text-7xl` (32px): `text-8xl`+ reads as a landing page (AS§9.1).
-- **Numbers to compare**: right-aligned with their header, `tabular-nums`, formatted with `Intl.NumberFormat` / the exported `dayjs` (server datetimes through `dayjsLocal`, setup-and-tokens.md «Dates»), the same decimals per metric, thousands separators, a sign on every change, the unit as a smaller grey suffix (AS§7.4) [Primer, Polaris, Vercel]. `List` has no tabular figures of its own: add `ListCell class="justify-end tabular-nums"` + `ListHeaderCellSort align="end"`; charts take `format`.
+- **Numbers to compare**: right-aligned with their header, `tabular-nums`, formatted in one place — NPM2: the kit's `formatNumber`, `formatCurrency`, `formatDate` (`kit/format.ts`, the site's separators and date format; `edit-rules.spec.ts` fails on `toLocaleString` or `new Intl.NumberFormat` anywhere else, founding rule 6); outside NPM2 `Intl.NumberFormat` with the app's locale and the exported `dayjs` (server datetimes through `dayjsLocal`, setup-and-tokens.md «Dates») — the same decimals per metric, thousands separators, a sign on every change, the unit as a smaller grey suffix (AS§7.4) [Primer, Polaris, Vercel]. `List` has no tabular figures of its own: add `ListCell class="justify-end tabular-nums"` + `ListHeaderCellSort align="end"`; charts take `format`.
 - **Plan for short, average and very long content**: text in `<span class="truncate">` inside a `min-w-0` parent; essential truncated text keeps a way to the full value (a `Tooltip` or the record page). `Badge` never wraps, so status words stay short [Vercel, ui-ux-pro-max, impeccable].
 - Typographic details: the `…` character on progress labels ("Saving…") and on menu items that open another step ("Move to…"); a non-breaking space between number and unit [Vercel].
 - Sentence case everywhere: "Recent activity" (CORE) [Anthropic, Primer, Atlassian]. No uppercase tracked labels (AS§7.2).
 
 ### 1.7 Colour for state only, always with a word
+[Espresso]: a neutral, monochrome base so each product brings its own accent; «gray first and red only for danger» (espresso.md §4).
 - **Only semantic tokens**: `bg-surface-*`, `text-ink-*`, `border-outline-*`. Never raw hex, never `bg-gray-100`/`text-red-600` (fixed light values that do not flip), never `slate/zinc/indigo…` (not in the preset) (CORE; CO§2) [ui-ux-pro-max].
 - **Colour encodes state, sign, severity or unread — nothing else** (CORE). Chrome stays gray: no tinted sidebar, no coloured tabs, no brand fill on buttons, at most one accent per screen (CORE; AS§13) [impeccable, Linear].
 - **Never colour alone**: a `Badge` carries its `label`; a dot (`size-2 rounded-full bg-surface-<color>-7`, `aria-hidden`) sits beside a word (recipe:TicketsDesktop.vue:485-491); a sign carries direction; `Alert` brings its own icon per theme (P12; AS§7.5) [Vercel, ui-ux-pro-max, Refactoring UI].
-- **One status vocabulary**: one map per state field, the same hue and the same word on every screen (CORE) [impeccable, Nielsen H4]: `({ open: 'blue', late: 'red', done: 'green', waiting: 'amber' })[s] ?? 'gray'` → `Badge :theme`. States at rest are `gray`; colour only for what needs attention or has ended. Badge themes `gray blue green amber red violet`; Alert `gray blue green amber red`; Button only `gray blue green red`.
+- **One status vocabulary**: one map per state field, the same hue and the same word on every screen (CORE) [impeccable, Nielsen H4]: `({ open: 'blue', late: 'red', done: 'green', waiting: 'amber' })[s] ?? 'gray'` → `Badge :theme` (NPM2, on the kit: `registerStatusThemes` once for the app, never a map in a page; the status cell and `RecordPage` draw the badge). States at rest are `gray`; colour only for what needs attention or has ended. Badge themes `gray blue green amber red violet`; Alert `gray blue green amber red`; Button only `gray blue green red`.
 - `Badge` default `variant="subtle"` is the pale pill. `solid` only for an unread/action count (`theme="amber" variant="solid" size="sm"`, CORE) or one rare call to action; if more than ~1 row in 5 would carry it, it is subtle (AS§7.6).
 - **On/off** (Enabled/Disabled, Active/Inactive): on is the rest state — no mark, no green. An off record steps its title down to `text-ink-gray-6` (still read; `-4` is for disabled controls, 2.9:1) and says so in a gray subtle `Badge label="Disabled"`; a `Switch` in the row only when switching it there is the job (it shows its own state). «Built-in», «Standard», «System» are categories, not states: `Badge variant="outline" theme="gray"`, as the recipes' tags (recipe:TasksDesktop.vue:1071-1156). Red only when off is a fault to fix.
 - One status mark per row; one red mark per object, on the failing fact (AS§7.6, §11). Warning is `amber`, never `yellow` (CONTEXT). The amber subtle Badge *measures* 3.5:1 in light mode: it must always say its word. `violet` is a sixth Badge theme for a category, not an accent.
-- **Text colours in your own markup** (*measured*, ≥4.5:1 on `surface-base` in both themes): green `text-ink-green-7` (5.0 / 8.9) · red `text-ink-red-6` (5.2 / 4.8) or `-7` (6.7 / 6.9) · amber `text-ink-amber-8` (7.1 / 10.9) · blue `text-ink-blue-7` (4.7 / 9.0). Lower steps (`ink-green-5` 2.8, `ink-amber-6` 3.2, `ink-amber-7` 3.9 light) only for icons and dots (§5a). Badge subtle text on its tint, light: blue 4.2 · green 4.5 · amber 3.5 · red 5.7 · violet 7.0; dark all ≥4.8.
+- **Text colours in your own markup** (*measured*, ≥4.5:1 on `surface-base` in both themes): green `text-ink-green-7` (5.0 / 8.9) · red `text-ink-red-6` (5.2 / 4.8) or `-7` (6.7 / 6.9) — NPM2: an error's sentence only `-6`, the one red (founding rule 11) — · amber `text-ink-amber-8` (7.1 / 10.9) · blue `text-ink-blue-7` (4.7 / 9.0). Lower steps (`ink-green-5` 2.8, `ink-amber-6` 3.2, `ink-amber-7` 3.9 light) only for icons and dots (§5a). Badge subtle text on its tint, light: blue 4.2 · green 4.5 · amber 3.5 · red 5.7 · violet 7.0; dark all ≥4.8.
 - **Good or bad, not up or down** (AS§5): `NumberCard negative-is-better` for cost, churn, late jobs, time-to-reply; a flat or absent delta is neutral grey (numberCardFormat.ts:16-36). Where up is not clearly good, keep the delta gray (recipe:AccountingDesktop.vue:98).
 - Zero or undefined change is grey; from zero write "+4 (new)" (AS§5). The sign lives in the text: income "+" may take `text-ink-green-7`, expenses stay ink, not red on every negative (AS§7.5).
 - On a `surface-gray-1`/`-2` fill, step text up one: meta `text-ink-gray-6`.
@@ -128,7 +130,8 @@ One family (InterVar, from the preset) [impeccable, Linear]; no second face in a
 - **Radius scale** (`tailwind/tokens/radius.js`, turned into `rounded-<n>` by `plugin.js:38-52`; no bare `rounded`, no `-sm/-lg`): `0` · `1` 4px · `2` 5px · `3` 6px · `4` 8px · `5` 10px · `6` 12px · `7` 16px · `8` 20px · `9` 100px · `full`. How frappe-ui uses them: `-1` the checkbox box, legend and tooltip swatches, a toast's close button, small marks · `-2` a chart's focus box · `-3` `xs` buttons and inputs · `-4` `sm`/`md` buttons and inputs, menu and sidebar items, bordered panels (ChartCard) · `-5` `lg` buttons and inputs (Button.vue:222,228; TextInput.vue:106), toasts, tree rows, tabs and hovered list rows (written `rounded-[10px]`, ListRowBase.vue:12, tabs/styles.ts:91) · `-6` menus, popovers, Alert, board columns and cards (recipe:DealsDesktop.vue:527, :576) · `-7` dialogs · `-8`, `-9` unused · `-full` avatars, dots, pill badges, switches. Radius grows with size: a box you make clickable at row height takes `rounded-5` (write it so, not `rounded-[10px]`). Radii are concentric: an inner radius is never larger than its parent's (a box inside a panel `rounded-3` or less) [Vercel, Refactoring UI]; at most three panel radii per screen (AS§9.4).
 - **Elevation pairs** (docs `foundations/shadows.md`): active nav/tab `bg-surface-elevation-3 shadow-sm` (the components do it) · dialog `bg-surface-elevation-1 shadow-xl` · menu/popover `bg-surface-elevation-2 shadow-2xl`. Shadows are light-only: in dark mode the `surface-elevation-*` step carries the lift.
 - **Quiet fills**: `bg-surface-gray-1` for what is not a control (board column, inset block, key-value well). `bg-surface-gray-2/3/4` is the control ladder rest / hover / pressed — not a panel ground (CORE).
-- **Every interactive piece has all its states** — rest, hover, focus, active, disabled, loading, error — and hover, active and focus are stronger than rest [impeccable, Vercel]. The library's parts have them; your own clickable element is a `<button>` with `hover:bg-surface-gray-2` and the global focus ring. A pressed `Button` is `:data-state="'active'"` + `aria-pressed` (no `active` prop, Button.md).
+- **Every interactive piece has all its states** — rest, hover, focus, active, disabled, loading, error — and hover, active and focus are stronger than rest [Espresso, impeccable, Vercel].
+- **A floating panel changes the ground**: a state colour chosen for the sidebar may vanish on a popover. The sidebar's active row is raised white (`surface-elevation-3 shadow-sm`) on gray; on the white `elevation-2` panel of a menu or hover card it takes the hover gray (`surface-gray-3`, no shadow) [Espresso] (espresso.md §8). The library's parts have them; your own clickable element is a `<button>` with `hover:bg-surface-gray-2` and the global focus ring. A pressed `Button` is `:data-state="'active'"` + `aria-pressed` (no `active` prop, Button.md).
 - No gradients, glows, glass or backdrop blur (AS§13). `bg-surface-alpha-*` only for overlays.
 
 ### 1.9 Empty, zero, loading, error (AS§11; spec/charts.md; CORE)
@@ -138,7 +141,7 @@ One family (InterVar, from the preset) [impeccable, Linear]; no second face in a
 | Real zero | Printed in the normal style: `0`, `€0.00`, `0%` | — |
 | Missing | Grey dash "—" at text size, never at value size | `NumberCard :value="null"` prints "—" in `ink-gray-4` (NumberCard.vue:125) |
 | Empty block | Keeps its frame and header; one sentence in the trade's words; at most one next step [Primer] | `px-3 py-10 text-center text-p-sm text-ink-gray-5`; `emptyText` on Select/Combobox; `List` has none — build it beside the list |
-| First use (whole screen) | Shell and title stay; say what the area is for; one action where the data will appear [Primer, Polaris, Anthropic] | `min-h-[60vh]` centre, neutral disc `size-11 rounded-full bg-surface-gray-2` + `size-5 text-ink-gray-5` icon, `text-base-medium text-ink-gray-8`, `text-p-sm text-ink-gray-5`, one `subtle` Button «New …» (recipe:AccountingDesktop.vue:819-845); the solid primary stays in `PageHeader` |
+| First use (whole screen) | Shell and title stay; say what the area is for; one action where the data will appear [Primer, Polaris, Anthropic] | `min-h-[60vh]` centre, neutral disc `size-11 rounded-full bg-surface-gray-2` + `size-5 text-ink-gray-5` icon, `text-base-medium text-ink-gray-8`, `text-p-sm text-ink-gray-5`, one `subtle` Button «New …» (recipe:AccountingDesktop.vue:819-845); the solid primary stays in `PageHeader` — NPM2: on first use only the empty state's button, the header shows its «New …» once there are rows (one way, UN-MODO L5) |
 | Filtered to nothing | Says so and names the filter ("No late jobs on Line 2") + a ghost "Clear filters" [Primer, impeccable] | — |
 | No permission | Says who can see it — not an error, not empty [impeccable, GOV.UK] | `Alert` (gray) or one sentence |
 | Empty chart | Drawn by the chart from no rows; no picture | charts have no `empty` prop (States.md) |
@@ -146,16 +149,16 @@ One family (InterVar, from the preset) [impeccable, Linear]; no second face in a
 | Wait thresholds | Under ~1s nothing · 1–3s indeterminate · 3–10s progress · past 10s background it; show after ~150–300ms, keep shown ~300–500ms (no flicker) [Primer, Vercel] | `Spinner`/`LoadingText`; `Progress :value`; `toast.loading` updated by `id`; the delay is your timer |
 | Refresh | Old values stay — also when the refresh fails (the error shows beside them); no skeleton; freshness stamp updates. Show what you have at once [Primer, Vercel] | A reload keeps the data while it runs; a *failed* one keeps `useList` rows and `useDoc().doc`, but `useCall` drops its `data` and never falls back to its `cacheKey` copy on a server error, `staleOnError` or not (useCall.ts:360-362) — the guard above then shows the error state. Keep the last good value in `onSuccess` (data.md §3). `useDoc` shows its IndexedDB copy first |
 | Short wait | Inline | `Button :loading`, `LoadingText` |
-| Error in a block | Inside the block that failed: what happened, why if known, what to do; Retry; the rest of the screen keeps working; no blame, no "sorry", no code first [Atlassian, Nielsen H9, impeccable] | `ErrorMessage :message` (`text-sm text-ink-red-7`, `role="alert"`, ErrorMessage.vue:4; a server error through `serverMessage`, data.md §2), or `Alert theme="red" :primary-action="{ label: 'Retry', onClick: () => res.reload() }"`; chart `#error` slot keeps the card |
+| Error in a block | Inside the block that failed: what happened, why if known, what to do; Retry; the rest of the screen keeps working; no blame, no "sorry", no code first [Atlassian, Nielsen H9, impeccable] | `ErrorMessage :message` (`text-sm text-ink-red-7`, `role="alert"`, ErrorMessage.vue:4 — NPM2: the kit's `ErrorState`, error text in `ink-red-6`; a server error through `serverMessage`, data.md §2), or `Alert theme="red" :primary-action="{ label: 'Retry', onClick: () => res.reload() }"`; chart `#error` slot keeps the card |
 | Page notice | Inline, above the content it concerns | `Alert` — `theme` colours only the icon and action, never the container |
 | Stale/static data | "Updated 09:14" + refresh | `text-sm text-ink-gray-5` + `Button variant="ghost" icon="lucide-refresh-cw" label="Refresh"` |
 | Can't act (read-only, not allowed, not yet) | Say why in visible text; show read-only values as text; avoid disabled buttons that explain nothing [Primer, impeccable, GOV.UK] | an `Alert` ("Only planners can change the schedule") or the field `description`; a `disabled` Button is a native `<button disabled>` and its `tooltip` never shows |
 
 ### 1.10 Feedback
-- Every action answers: started, in progress, done or failed [Nielsen H1, Primer] — `:loading` on the button while the call runs (spinner, no dimming, Button.md), then the change in place: `useList`/`useDoc` share one store, so the row updates by itself (data.md). Progress words: "Saving…" while it runs, then "Saved" (`loading-text`, `toast.promise`) [Vercel].
-- **Channel by how long the message must stay and how serious it is** [Atlassian, Primer]: a toast is the passing result of an act just taken; an `Alert` above the area is a lasting state; a banner is a system-wide risk; a dialog is a decision. Toasts: bottom-right, 4s, at most 3, dark surface, tone from the icon (spec/toast.md). Several edits on one record → the same `id`; long saves → `toast.promise`. When the page stays, confirm in place too (the saved value, a "Saved" stamp).
-- **Undo before confirm** when recovery is safe: `toast.success('Job archived', { action: { label: 'Undo', onClick: restore } })`. When it is not, `dialog.danger` names the object and the consequence [Vercel, Nielsen H3/H5, impeccable].
-- **Small, likely changes show at once** [Vercel]. A control bound to the store — `:model-value="job.doc.status"` + `@update:model-value` → `setValue.submit` — snaps back until the response lands, because the stores are written only from the response (data.md §5). Hold the shown value locally, set it first, revert on failure:
+- Every action answers: started, in progress, done or failed [Nielsen H1, Primer] — `:loading` on the button while the call runs (spinner, no dimming, Button.md), then the change in place: `useList`/`useDoc` share one store, so the row updates by itself (data.md). Progress words: "Saving…" while it runs, then "Saved" (`loading-text`, `toast.promise`) [Vercel] — NPM2: a save is said by the surface's one indicator (`SaveIndicator`: «Saving…», «Saved · Undo», «Not saved · Retry»), never by a toast (founding rule 12, `edit-rules.spec.ts`).
+- **Channel by how long the message must stay and how serious it is** [Atlassian, Primer]: a toast is the passing result of an act just taken; an `Alert` above the area is a lasting state; a banner is a system-wide risk; a dialog is a decision. Toasts: bottom-right, 4s, at most 3, dark surface, tone from the icon (spec/toast.md). Several edits on one record → the same `id`; long saves → `toast.promise`. When the page stays, confirm in place too (the saved value, a "Saved" stamp). NPM2: never a toast for a save — the indicator says it; a toast is for an act's outcome («Folder “Invoices” created», «Moved Rossi Srl»), and a gesture's failure.
+- **Undo before confirm** when recovery is safe: `toast.success('Job archived', { action: { label: 'Undo', onClick: restore } })`. When it is not, `dialog.danger` names the object and the consequence [Vercel, Nielsen H3/H5, impeccable]. NPM2: one undo stack per page (`usePageUndo`), deleting through `deleteWithUndo`; where the surface has a ↶ bar (grid, dispatch) the toast says what happened without Undo (founding rules 1.7, 13).
+- **Small, likely changes show at once** [Vercel]. NPM2, on the kit: never by hand — `EditField` + `useRecordEdit` (or the list's `change`) show the value at once and put it back on a refusal; a page never calls `setValue.submit` (`edit-rules.spec.ts`). Outside the kit: a control bound to the store — `:model-value="job.doc.status"` + `@update:model-value` → `setValue.submit` — snaps back until the response lands, because the stores are written only from the response (data.md §5). Hold the shown value locally, set it first, revert on failure:
   ```ts
   const status = ref(job.doc?.status)
   watch(() => job.doc?.status, (v) => (status.value = v))          // follow the server
@@ -189,7 +192,7 @@ One family (InterVar, from the preset) [impeccable, Linear]; no second face in a
 - The trade's words, not template nouns: "Waiting on material", not "Items", "Records", "Status" (AS intro).
 - A count carries its noun and sits only on a queue that needs action: "Requests 5" (AS§3.2).
 - Errors say what happened and what to do: "Couldn't load jobs. Last updated 09:14." — no blame, no "sorry", no "please" (AS§11) [Atlassian].
-- Recency in words ("Today", "6 d"); dates compared in a column in one fixed format; IDs truncated with a copy action (AS§7.4). A server datetime goes through `dayjsLocal(s)` before it is formatted, or it shows the site's clock (setup-and-tokens.md «Dates»).
+- Recency in words ("Today", "6 d"); dates compared in a column in one fixed format; IDs truncated with a copy action (AS§7.4). A server datetime goes through `dayjsLocal(s)` before it is formatted, or it shows the site's clock (setup-and-tokens.md «Dates»); NPM2: through `formatDate`/`formatDateTime` (`kit/format.ts`) and `kit/time.ts`, which follow the site's format and 12/24-hour setting.
 - Leave room for translation (+30–40%) and plurals: no fixed widths on Buttons or Badges; keep numbers as values in the string [impeccable].
 - No genre verbs (streamline, seamless, empower), no tricolons, no "Step 1" labels (CP§6).
 
@@ -209,7 +212,7 @@ One family (InterVar, from the preset) [impeccable, Linear]; no second face in a
 ### 1.14 Wayfinding and URL state
 - **Always show where the person is** [ui-ux-pro-max, Vercel, Nielsen H6]: the active nav item (pass `:active` for child routes — `SidebarItem` matches only exactly, SidebarItem.vue:216), the page title, a trail (`Breadcrumbs`) on nested pages, and the browser-tab title: `usePageMeta(() => ({ title: \`${job.title} · Jobs\` }))`.
 - **The URL holds the view state** — tab, filters, sort, page, selected record — so a view can be shared, survives refresh, and Back works [Vercel, ui-ux-pro-max]: routed `Tabs` (`TabTrigger :route`); `TabButtons` v-model, filter values and `ListHeaderCellSort` direction synced with `route.query`; `List v-model:active` follows a route param.
-- **Navigation uses real links** so modifier-click and "open in new tab" work: `ListRow :route` renders an `<a>`, `Button :route` a RouterLink, a row that holds buttons gets a stretched `RouterLink` (list.md). Menu items with `route` only `router.push` and render no `<a>` (Menu/Menu.vue:35-40): «Open» never lives only in a `Dropdown`. `Button href` always opens a new tab (Button.md): inside the app use `route` [Vercel].
+- **Navigation uses real links** so modifier-click and "open in new tab" work: `ListRow :route` renders an `<a>`, `Button :route` a RouterLink, a row that holds buttons gets a stretched `RouterLink` (list.md). Menu items with `route` only `router.push` and render no `<a>` (Menu/Menu.vue:35-40): «Open» never lives in a `Dropdown` — the title is the link, the one way to open (founding rule 1). `Button href` always opens a new tab (Button.md): inside the app use `route` [Vercel].
 - **Back is predictable and a deep link never strands anyone**: give `PageHeaderBackButton` a `:fallback-route`; without one a cold deep link calls `router.back()` and leaves the app (useHeaderBack.ts:72) [ui-ux-pro-max].
 - **Shortcuts for experts, discoverable, out of novices' way**: `useKeyboardShortcut` + `KeyboardShortcutsDialog`; show keys with `KeyboardShortcut` chips in tooltips and menus; name keys, not characters [Nielsen H7, impeccable, Vercel].
 - **Search is debounced**: `TextInput :debounce="300"` (read once at setup) [Vercel]. Synced with the URL, the field keeps its own untrimmed ref — `TextInput` binds `:value` (TextInput.vue:39), so writing a trimmed value or `route.query.q` back into it eats the trailing space while the person types:
@@ -258,8 +261,8 @@ One family (InterVar, from the preset) [impeccable, Linear]; no second face in a
 ### 2.1 List page
 Question: "which one do I open or do next?"
 - **Choose the kind of list on purpose** [Polaris]: a feed (no `columns`: media, title + meta line, trailing) to scan and open; an index table (`:columns` + `ListHeader` + `selectable`) to act on many; a data table to compare values (CORE).
-- Header: the title (h1) and the set it shows — the total in grey, and the qualifier when filtered or partial ("Jobs · late · 12") [Polaris]; a view switch (`TabButtons`); the primary (AS§7.8; recipe:TicketsDesktop).
-- One toolbar row at most (search `sm` with `:debounce`, filter and sort Buttons with a count `#suffix`); filters left, sort/view right (AS§4.4; Button.md). Filters, sort and page live in `route.query` (1.14).
+- Header: the title (h1) and the set it shows — the total in grey, and the qualifier when filtered or partial ("Jobs · late · 12") [Polaris]; the primary (AS§7.8; recipe:TicketsDesktop); the views, modes and quick filters are the list's band below it, never a switch in the header (founding rule 30).
+- One toolbar row at most (search `sm` with `:debounce`, filter and sort Buttons with a count `#suffix`); filters left, sort/view right (AS§4.4; Button.md). NPM2: a table sorts by its column header only — «Sort» is for lists without a header (board, calendar, timeline, phone), founding rule 1.1; on the kit the common list's band draws the toolbar. Filters, sort and page live in `route.query` (1.14).
 - The identity column takes the room (`minmax(0,1fr)`), other tracks fixed; the identity cell may carry a second line `mt-1.5 text-sm text-ink-gray-5` (id · customer) (recipe:TicketsDesktop.vue:437-443).
 - Status: one `Badge` column; priority: a dot + word; people: `Avatar size="sm"` + name; time: `text-sm text-ink-gray-5`, right (recipe:TicketsDesktop.vue:478-506). Numbers right, `tabular-nums`; missing "—".
 - frappe-ui's header is already right (sentence case `text-sm text-ink-gray-5`, one rule): no fill band, no uppercase (ListHeader.vue:5, :39). **One visible default sort**: clicking the sorted column flips it; a new column sorts ascending; `ListHeaderCellSort` is controlled and sets `aria-sort` [Primer].
@@ -267,7 +270,7 @@ Question: "which one do I open or do next?"
 - No zebra; dividers as the List sets them (`full` with columns, `inset` in feeds).
 - A row click opens the record (`ListRow :route`); controls inside the row don't hijack it — a row with its own buttons uses the stretched-link pattern: a `RouterLink` over a static row, `rounded-5`, the focus ring kept (list.md) [Polaris].
 - Row actions: one in a final column, more in a menu; that column's header keeps `<span class="sr-only">Actions</span>`; each row's button names its row in `label` (1.13) [Primer].
-- Bulk: `selectable` only when bulk actions exist; every `ListRow` gets `:value="value"`; a bar "3 selected · Close jobs · Clear" with verb + noun labels, ghost Buttons, destructive `theme="red"` (Button.md) [Polaris, ui-ux-pro-max].
+- Bulk: `selectable` only when bulk actions exist; every `ListRow` gets `:value="value"`; a bar "3 selected · Close jobs · Clear" with verb + noun labels, ghost Buttons, destructive `theme="red"` (Button.md) [Polaris, ui-ux-pro-max]. NPM2: while a selection exists the acts live only in that bar (at the bottom, the kit's `SelectBanner`) and the rows' ⋯ disappears (founding rule 1.3).
 - Past about 50 rows, load more, page or virtualise, and say the range ("1–50 of 1,284"; the total from the count endpoint, data.md §3). `useList` pages by appending: "Load more" with `next()`, and back to the first page on every filter or sort change — `previous()` until `!hasPreviousPage` in a `flush: 'sync'` watcher, or the rows repeat (data.md §4). Numbered pages that replace each other need `useCall` on `/api/v2/document/<doctype>` with `start` in its params. Or `ListRows virtual` with `List :row-height` and a scrollable parent. No pagination under a short overview list (AS§7.8) [Polaris, Vercel].
 - `List` has no loading or empty state: put `Skeleton` rows of the real height and the empty block (1.9) beside it yourself.
 - Announce the count after filtering (`role="status"` line, 1.10).
@@ -279,7 +282,7 @@ Question: "which one do I open or do next?"
     <span class="text-sm tabular-nums text-ink-gray-5">{{ total }} open</span>
   </div>
   <div class="flex items-center gap-2">
-    <TabButtons v-model="view" :options="[{ label: 'Open', value: 'open' }, { label: 'All', value: 'all' }]" />
+    <!-- Open / All and Board / List: in an NPM2 product the list's quick filters and modes, in its own band (CollectionPage); never a TabButtons here (founding rule 30) -->
     <Button icon-left="lucide-list-filter" label="Filter" />
     <Button variant="solid" icon-left="lucide-plus" label="New job" @click="openNew" />
   </div>
@@ -300,7 +303,7 @@ Question: "which one do I open or do next?"
             <div class="mt-1.5 truncate text-sm text-ink-gray-5">{{ item.name }} · {{ item.customer }}</div>
           </div>
         </ListCell>
-        <ListCell><Badge :label="item.status" :theme="statusTheme(item.status)" /></ListCell>
+        <ListCell><StatusBadge :status="item.status" /></ListCell>
         <ListCell class="justify-end text-base tabular-nums text-ink-gray-7">{{ fmtDate(item.due) }}</ListCell>
         <ListCell class="justify-end text-base tabular-nums text-ink-gray-7">{{ item.hours ?? '—' }}</ListCell>
       </ListRow>
@@ -312,10 +315,10 @@ Question: "which one do I open or do next?"
 ### 2.2 Record page
 Question: "what state is this one thing in, and what do I do next?"
 - Its own route with the id as a param (list ↔ detail are two routes) (CORE); the tab title names the record (`usePageMeta`).
-- `PageHeader`: `Breadcrumbs` (parent, then the record); the record's next step as the solid Button on the right; other acts in the same `…` Dropdown on every record page (destructive last, `theme: 'red'` → `dialog.danger`). Give the last crumb a `route` too: a crumb with neither `route` nor `href` renders as a `<button>` (Breadcrumbs.vue:57-66).
-- Body column + meta panel: `w-[20rem] shrink-0 border-l` holding a `grid grid-cols-[5rem_minmax(0,1fr)] items-center gap-y-6 p-6 text-base text-ink-gray-6` of label / control pairs, edited in place with `Select`, `MultiSelect`, `DatePicker` (recipe:TasksDesktop.vue:1246-1250; CORE). These auto-save (single choices, 2.4); text fields save explicitly.
+- `PageHeader`: `Breadcrumbs` (parent, then the record); the record's next step as the solid Button on the right; other acts in the same `…` Dropdown on every record page (destructive last, `theme: 'red'` → `dialog.danger`; NPM2: a record's delete is at once with Undo, founding rule 13, and the ⋯'s order is fixed, rule 16). Give the last crumb a `route` too: a crumb with neither `route` nor `href` renders as a `<button>` (Breadcrumbs.vue:57-66).
+- Body column + meta panel: `w-[20rem] shrink-0 border-l` holding a `grid grid-cols-[5rem_minmax(0,1fr)] items-center gap-y-6 p-6 text-base text-ink-gray-6` of label / control pairs, edited in place with `Select`, `MultiSelect`, `DatePicker` (recipe:TasksDesktop.vue:1246-1250; CORE). In NPM2's boilerplate each field saves on commit through `useRecordEdit` + `EditField`, texts too (decision 0022, SKILL.md «Editing in NPM2's boilerplate»).
 - Body opens with the state and the finding: the title `text-2xl-semibold text-ink-gray-8` (when it is read or edited there, recipe:TasksDesktop.vue:1178) or an `sr-only` h1, a `Badge`, then one `text-p-base text-ink-gray-7` line ("Waiting on material since 3 Nov · 2 of 5 parts cut") (AS§2.2). Long descriptions `max-w-prose`.
-- Sections: `mt-10 border-t pt-6`, heading `text-base-semibold text-ink-gray-8` with its count in `text-ink-gray-5` (recipe:TasksDesktop.vue:1185-1194); or `Tabs` (default `underline`, "as on a CRM record page", Tabs.md), routed, when sections are big. `TabButtons` only to switch a filter or view inside a section.
+- Sections: `mt-10 border-t pt-6`, heading `text-base-semibold text-ink-gray-8` with its count in `text-ink-gray-5` (recipe:TasksDesktop.vue:1185-1194); or `Tabs` (default `underline`, "as on a CRM record page", Tabs.md), routed, when sections are big. `TabButtons` only to choose a value inside a section (a period, a unit); a filter of records is the list's quick filter and a view its modes (founding rule 30).
 - Key-value: label `text-ink-gray-6`, value `text-ink-gray-8`, missing "—"; group with headings, not boxes. Read-only for this person → values as text plus one line saying why (1.9).
 - Child rows (the record's lines) are a `List` table inside their section; activity is a feed (avatar, name `text-base-medium`, time `text-sm text-ink-gray-5`, text `text-p-base text-ink-gray-7`).
 - Two-pane variant (inbox, queue): `DesktopShell :scroll="false"`, `List v-model:active` on the left following a route param, the record in a `ScrollArea`; `PageHeaderBase` splits the header at the column border (CORE).
@@ -335,7 +338,7 @@ Question: "what state is this one thing in, and what do I do next?"
     <div class="p-6">
       <div class="flex items-center gap-2">
         <h1 class="text-2xl-semibold text-ink-gray-8">{{ job.doc?.title }}</h1>
-        <Badge :label="job.doc?.status" :theme="statusTheme(job.doc?.status)" />
+        <StatusBadge :status="job.doc?.status" />
       </div>
       <p class="mt-3 max-w-prose text-p-base text-ink-gray-7">Waiting on material since 3 Nov · 2 of 5 parts cut</p>
       <section class="mt-10 border-t pt-6">
@@ -346,6 +349,7 @@ Question: "what state is this one thing in, and what do I do next?"
   </ScrollArea>
   <aside class="hidden w-[20rem] shrink-0 border-l sm:block">
     <div class="grid grid-cols-[5rem_minmax(0,1fr)] items-center gap-y-6 p-6 text-base text-ink-gray-6">
+      <!-- NPM2, on the kit: never by hand — RecordPage :edit draws the panel with EditField; every DatePicker gets :format="pickerFormat()" -->
       <div>Owner</div><Select v-model="owner" :options="people" />
       <div>Due</div><DatePicker v-model="due" />
     </div>
@@ -364,7 +368,7 @@ Question, e.g.: "is the shop on plan this week?"
 - **Charts** inside `<ChartCard class="h-64">`…`h-80` (no height, no plot); the chart's `title` prop is its heading; one question, one series per chart; switch metrics with `TabButtons` rather than overlaying lines; time on x; `referenceLines` for a target, a capacity or the day something changed, with a `label` (AS§6.1-6.4; charts.md). A legend or `colors` pins meaning; never colour alone.
 - Do not restyle chart chrome (gridlines, legend, tooltip, states): the library owns the look (spec/charts.md conventions 2-3).
 - A series flat except one event gets ≤2/3 of the width; a few numbers need no chart (AS§6.1).
-- Lists on a dashboard: 4–6 rows, a ghost "View all" in the block header, the total stated (AS§7.8; recipe «Recent transactions»).
+- Lists on a dashboard: 4–6 rows, a ghost "View all" in the block header, the total stated (AS§7.8; recipe «Recent transactions») — NPM2: only when no tile or tab of the same screen leads there already (UN-MODO N4).
 - Progress against a whole: a thin grey track `h-1.5 rounded-full bg-surface-gray-2` with fill `bg-surface-gray-6`, both ends labelled (recipe:AccountingDesktop.vue:616-619; AS§6.4), or `Progress`.
 
 ```vue
@@ -393,7 +397,7 @@ Question, e.g.: "is the shop on plan this week?"
 ### 2.4 Settings
 - `SettingsDialog` is frappe-ui's settings screen (CORE): `SettingsNavGroup` / `SettingsNavItem` on the left, one `SettingsPanel` per area with `SettingsHeader` (stays) and `SettingsBody` (scrolls). One area per panel, its name as the header title (AS§8.2). Bind `v-model:tab` to a `/settings/:tab` route so a link opens the right panel.
 - `SettingsRow` = title + one-sentence description left, control right; rows in `divide-y divide-outline-gray-1`, sections `space-y-11 pt-6` (CORE; SettingsRow.vue). A description that points somewhere («Managed in <a>Email accounts</a>») goes in the `#description` slot (1.2.0, SettingsRow.vue:12-17); the prop is plain text.
-- **Save model by control** [Primer]: a `Switch`, `TabButtons` or single `Select` saves on change (`useDoc().setValue.submit`, then `toast.success('Saved', { id: 'settings-<panel>' })`); text fields, checkbox groups and multi-selects share one explicit Save in `SettingsHeader #actions` with `:loading`. Never both models on one panel (AS§8.2).
+- **Save model** — NPM2 (founding rule 12, decision 0022): a panel of settings that stand alone saves **at once**, every control on commit, texts included, through a door with `useRecordEdit` and one `SaveIndicator` in `SettingsHeader #actions` (the kit's `settings/doors.ts`); what is valid only together (a role's capabilities, a password) is a draft with Save. Never a «Saved» toast, never `setValue.submit` from a panel. Outside NPM2 [Primer]: a `Switch`, `TabButtons` or single `Select` saves on change; text fields, checkbox groups and multi-selects share one explicit Save in `SettingsHeader #actions` with `:loading`. Never both models on one panel (AS§8.2).
 - Show what the setting produces beside it (the email as sent, the next invoice) (AS§8.2).
 - A setting this person cannot change stays readable and says why in its description (AS§8.1) [impeccable].
 - Destructive last, in its own section: a `subtle` red Button, the consequence in words, `dialog.danger` naming the object (AS§8.2).
@@ -412,7 +416,7 @@ Question, e.g.: "is the shop on plan this week?"
       <SettingsBody>
         <div class="divide-y divide-outline-gray-1">
           <SettingsRow title="Morning digest" description="An email at 07:00 with yesterday's late jobs.">
-            <Switch v-model="digest" /> <!-- saved by a watcher + toast with a stable id -->
+            <Switch v-model="digest" /> <!-- NPM2: an EditField on a settings door; the SaveIndicator in #actions says it -->
           </SettingsRow>
         </div>
       </SettingsBody>
@@ -425,9 +429,9 @@ Question, e.g.: "is the shop on plan this week?"
 **When a dialog**
 - A modal only for a short, self-contained task or a decision that must interrupt: rename, assign, move (`Dialog size="md"`), one to three fields (`dialog.prompt`). A new record with many fields or sections is a page (§2.2) [Apple HIG, Atlassian, impeccable] (Dialog.md).
 - The title names the task ("Move weld to another joint"); the buttons name the outcome (1.12) [Apple HIG, Atlassian, Vercel].
-- An obvious way out (`dismissible` + close button); no modal on top of a modal — the one exception is a "Discard changes?" `dialog.confirm` [Apple HIG].
+- An obvious way out (`dismissible` + close button) — NPM2: the × in the header is the one way out, the buttons are outcomes (founding rule 1.5); no modal on top of a modal — the one exception is a "Discard changes?" `dialog.confirm` [Apple HIG].
 - Focus goes in on open, stays inside, returns to the opener (the components do it); autofocus the first field on desktop only — an `[autofocus]` element is focused on every open [Vercel, Primer].
-- `dialog.*` renders confirm before cancel in the DOM (`flex flex-row-reverse`, utils/dialog.ts:388), so Tab reaches confirm first; a `<Dialog :actions>` row is in array order — Cancel first, primary last (Dialog.vue:120) [Primer].
+- `dialog.*` renders confirm before cancel in the DOM (`flex flex-row-reverse`, utils/dialog.ts:388), so Tab reaches confirm first; a `<Dialog :actions>` row is in array order, primary last (Dialog.vue:120) [Primer]. NPM2: no «Cancel» in the row — the header × closes; a question's two answers are both outcomes, each named for what it does («Delete 140 jobs», «Keep editing»), never a bare «Cancel» or «OK».
 - A multi-step task is one Dialog whose body, title and main button change with the step (Dialog.md «New project setup»).
 
 **Fields**
@@ -442,9 +446,9 @@ Question, e.g.: "is the shop on plan this week?"
 - A failed save keeps what was typed (`useNewDoc().doc` stays; a rejected `onConfirm` keeps the dialog open with the error inline, CORE) [Primer, GOV.UK, impeccable].
 - Submit stays enabled until the request starts, then `:loading` (keeps the label, blocks clicks, no dimming); never `disabled` to mean "invalid" — submit and show the errors [Vercel, Primer]. Async `Dialog` actions and `dialog.*` do this themselves.
 - Enter submits (`dialog.prompt` is a real `<form novalidate>`, utils/dialog.ts:680-684). In a `Dialog`, `#default` and `#actions` are sibling divs (Dialog.vue:51-134), so no `<form>` wraps both: give the form an `id` in `#default` and put `Button type="submit" form="<id>"` in `#actions` (as below), or the buttons inside the form and no `actions` (overlays.md). Always `novalidate`: `required` is the native attribute on the input (TextInput.vue:41), and without it the browser's own bubble blocks the submit before your validation runs. `Mod+Enter` submits a textarea (`@keydown.meta.enter` / `.ctrl.enter`) [Vercel].
-- **Warn before unsaved work is lost** [Vercel, Primer, Apple HIG]: control the dialog — `:open="open" @update:open="onOpenChange"` — and ask there while dirty: ×, Escape, outside click and Cancel's `close()` all arrive in it. `:dismissible="false"` alone is not enough: it stops Escape and outside clicks, not the header × (a `DialogClose`, Dialog.vue:36-45, :89-95). On pages a router leave guard plus `beforeunload`.
-- Actions at the end, right-aligned: Cancel (subtle) then the primary (solid) named for the result: "Create job", not "Submit" (CORE form example; CP§4).
-- On success: close, `toast.success`, navigate (data.md).
+- **Warn before unsaved work is lost** [Vercel, Primer, Apple HIG]: control the dialog — `:open="open" @update:open="onOpenChange"` — and ask there while dirty: ×, Escape, outside click and any `close()` all arrive in it. `:dismissible="false"` alone is not enough: it stops Escape and outside clicks, not the header × (a `DialogClose`, Dialog.vue:36-45, :89-95). On pages a router leave guard plus `beforeunload`.
+- Actions at the end, right-aligned, only outcomes: the primary (solid) named for the result — "Create job", not "Submit" (CORE form example; CP§4) — after any other outcome («Save draft», «Create and add another»). NPM2: no «Cancel» button: the header × closes (frappe-ui's own CORE example has one; founding rule 1.5).
+- On success: close, then the result shows itself — the new row, or the new record's page (data.md); a toast only for an outcome out of sight, never «Saved» (NPM2, founding rule 12).
 - Destructive confirm: `dialog.danger({ title: 'Delete job J-0042?', message: 'Its 5 parts and 12 welds are deleted too.', confirmLabel: 'Delete job', onConfirm })` — the default label is a bare 'Delete' (utils/dialog.ts:756).
 
 ```vue
@@ -462,11 +466,11 @@ function onOpenChange(next: boolean) {
   <form id="new-job" novalidate class="space-y-4" @submit.prevent="create">
     <FormControl v-model="form.title" label="Title" required :error="errors.title" />
     <FormControl v-model="form.customer" type="combobox" label="Customer" :options="customers" :error="errors.customer" />
-    <FormControl v-model="form.due" type="date" label="Due" description="The day the customer expects it." />
+    <FormControl v-model="form.due" type="date" :format="pickerFormat()" label="Due" description="The day the customer expects it." />
   </form>
   <template #actions="{ close }">
     <div class="flex justify-end gap-2">
-      <Button label="Cancel" @click="close" />
+      <!-- no Cancel: the header × closes (NPM2, founding rule 1.5); in a product on the kit this is a FormDialog with a :draft, and pickerFormat() is kit/edit/values.ts's (the site's date format) -->
       <Button type="submit" form="new-job" variant="solid" label="Create job" :loading="saving" />
     </div>
   </template>
@@ -480,7 +484,7 @@ Question: "where is the work stuck?"
 - Card: name `text-base-medium text-ink-gray-9`, the key figure `text-base-semibold text-ink-gray-8`, one outline `Badge` for a category, `Avatar size="xs"` + name and a date `text-sm text-ink-gray-5` (recipe:DealCard.vue). One status mark per card; one red mark at most (AS§11).
 - Card actions revealed on hover stay visible on touch (`[@media(hover:none)]:opacity-100`, DealCard.vue:48). Drag has a keyboard path: a "Move to…" Dropdown item on the card (P12) [Vercel].
 - Drop target: `rounded-6 border-2 border-dashed border-outline-gray-2 bg-surface-gray-2` (recipe:DealsDesktop.vue:571). Empty column keeps its frame + one line in `text-ink-gray-6` (gray-1 fill, 1.7).
-- Board ↔ List as `TabButtons` in the header, kept in the URL; on a phone, one column at a time or a `ListGroup` per state (AS§12).
+- Board ↔ List are the list's modes (`CollectionPage`), switched in its band and kept in the URL by the list, never a `TabButtons` in the header (founding rule 30); on a phone, one column at a time or a `ListGroup` per state (AS§12).
 
 ```vue
 <div class="min-h-0 flex-1 overflow-x-auto overflow-y-hidden">
@@ -513,7 +517,7 @@ Question: "where is the work stuck?"
 - **Sheets, not centred dialogs**: `BottomSheet` focuses the sheet, not a field, so the keyboard stays down; it has no `actions` prop — put a full-width `Button` in the slot; content-sized up to 90dvh [Vercel].
 - Body gutter `px-4` (`list-row-px-4`) (recipe:TicketsMobile.vue:220-230; AS§12).
 - Tables become two-line rows: the identity and the key number on line 1, the other fields in `text-md text-ink-gray-5` on line 2, status/time trailing — fields move, they are never dropped; never a sideways page scroll (AS§12; recipe:TicketsMobile) [ui-ux-pro-max, impeccable]. Or responsive `columns` (`{ base: [...], md: [...] }`) with matching `max-md:hidden` cells (list.md).
-- One row of controls above a list at most (a `TabButtons fluid`); other filters behind a header icon Button → `BottomSheet`. The first row starts in the top 60% of the screen (AS§12).
+- One row of controls above a list at most (in an NPM2 product the list's band: its quick filter and modes, founding rule 30); other filters behind a header icon Button → `BottomSheet`. The first row starts in the top 60% of the screen (AS§12).
 - KPIs: a two-column grid (even count) or a label/value list, never four squeezed columns. Charts full width, `h-44`…`h-48` (AS§12).
 - **Touch targets about 44px, at least 8px apart**: rows `h-17`; Buttons `size="lg"` (40px) inside `min-h-11` hit areas; nothing on hover [Vercel, ui-ux-pro-max].
 - **Inputs at 16px or more**, or iOS zooms on focus: only `lg` TextInput/selection controls are `text-lg` (TextInput.vue:103-106); `Textarea` is a flat 13px at every size (Textarea.vue:77-80, :134-138) — give it `class="text-lg"` or accept the zoom [Vercel].
@@ -527,12 +531,12 @@ Question: "where is the work stuck?"
     <template #suffix><Button variant="ghost" icon="lucide-list-filter" label="Filter jobs" @click="filtersOpen = true" /></template>
   </PageHeaderMobile>
   <div class="pb-6 pt-3">
-    <div class="mb-3 px-4"><TabButtons v-model="view" fluid :options="[{ label: 'Open', value: 'open' }, { label: 'All', value: 'all' }]" /></div>
+    <!-- Open / All and Board / List: in an NPM2 product the list's quick filters and modes, in its own band (CollectionPage); never a TabButtons here (founding rule 30) -->
     <List class="list-gap-3 list-row-px-4">
       <ListRow v-for="j in jobs" :key="j.name" class="py-3" :route="{ name: 'Job', params: { name: j.name } }">
         <ListCell class="self-start"><div class="min-w-0"><div class="truncate text-lg text-ink-gray-8">{{ j.title }}</div>
           <div class="mt-1.5 truncate text-md text-ink-gray-5">{{ j.name }} · {{ j.customer }}</div></div></ListCell>
-        <ListCell class="self-start justify-end"><Badge :label="j.status" :theme="statusTheme(j.status)" /></ListCell>
+        <ListCell class="self-start justify-end"><StatusBadge :status="j.status" /></ListCell>
       </ListRow>
     </List>
   </div>
@@ -550,9 +554,22 @@ Question: "where is the work stuck?"
 
 ---
 
+### 2.8 Chat and AI
+frappe-ui 1.2 has no chat component. Frappe's own reference is **Flow**, the Desk's AI assistant (`apps/frappe/flow/harness/ui/core/src/components/`, MIT, written on frappe-ui's tokens): read it before building one. Behaviour that the AI chat libraries settled on (Nuxt UI's ChatMessages / ChatPrompt, MIT; AI Elements, Apache-2.0, ideas only) fills what Flow ties to its own server.
+- **Data**: a message is a list of parts (text, reasoning, tool call, sources, files); the chat's status is `submitted` (sent, nothing back) · `streaming` · `ready` · `error`; a reply arrives as chunks (text deltas, tool start/end, approval) from a transport. A request carries a copy of the thread, not the live array.
+- **Layout**: a reading column (~48rem). The person's message is a `bg-surface-gray-2 rounded-7` bubble on the right, ≤80% wide; the assistant's reply has **no bubble**, prose across the column at 15px/1.6 [Espresso via Flow]. Between people: yours right, the others left with avatar and name once per run, runs tight (4px). Actions (copy, time, write again) reveal on hover and stay visible on touch; they sit beside a person's bubble, not under it, so the thread keeps its rhythm.
+- **Working**: «Thinking…» as a shimmer (a light passing over gray ink, still under reduced motion) until the first chunk; a blinking caret at the end of the text while it streams. No bouncing dots.
+- **Reasoning**: one line «Thinking» → «Thought for 4 seconds» (a unit number: NPM2 `formatNumber(4, { style: 'unit', unit: 'second', unitDisplay: 'long' })` from `kit/format.ts`, never `new Intl.NumberFormat` in a page), open while it streams and closed half a second after unless the person touched it; the text in a 200px box that follows its end.
+- **Tools**: one line each, in words and on what («Searched notes · boiler»), never the function name; a glare sweeps over a running one; failed in red with a word, declined struck through, «interrupted» when the reply ended first. Tool icons come as data: their `lucide-*` classes must be written somewhere in the source or they get no CSS (SKILL.md, «Icons»).
+- **Anything that writes asks first**: a card (`rounded-6 border bg-surface-base shadow-sm`) with what it will do, what it will send, Approve (solid) / Deny / Ask for changes; the composer waits and says why. The tool runs as the person, with their permissions, on the server.
+- **Scrolling**: stick to the bottom while the reply grows; any upward scroll by the person lets go; reaching the bottom or a round ↓ button sticks again; sending always goes to the bottom; `role="log"` with `aria-busy` while busy. Every flex ancestor of the thread needs `min-w-0`, or a long code line widens the column past a phone's edge.
+- **Markdown**: sanitized (no style, forms, media, classes of the model's own; images become links; links open in a new tab), code blocks as components with language and copy, a wide table in its own scroll box, an open code fence closed while streaming. frappe-ui already ships marked, DOMPurify and highlight.js.
+- **Composer**: grows to ~12 lines; Enter sends, Shift/Ctrl/Alt+Enter is a new line, never while an IME composes (`isComposing`, keyCode 229, 50ms after `compositionend`); Escape leaves; Backspace in an empty box drops the last file; files by clip, paste and drop, checked for type, count and size, uploaded private; one button: send ↑ (disabled when empty) · stop ■ while busy · retry ↻ after an error. Errors always show, in words, under the reply.
+- **AI on a field**: a menu beside the text (improve, shorten, fix, summarise, translate, free instruction); the result streams into a panel and replaces nothing until the person picks Replace or Insert.
+
 ## 3. Review checklist (source, then the rendered screen)
 
-Wait for the network to settle, then look: render at 1440×900, 768 and 390, in light and dark, and walk it with the keyboard alone. Fix every "no", look again; three rounds at most. Judge the screenshots: what shows is real, whatever the code says (AS§2.7) [Anthropic webapp-testing, impeccable].
+**Run by someone who did not write the screen** (founding rule 20, AGENTS.md rule 20): the writer's own pass is not the review. Wait for the network to settle, then look: render at 1440×900, 768 and 390, in light and dark, and walk it with the keyboard alone. Fix every "no", look again; three rounds at most. Judge the screenshots: what shows is real, whatever the code says (AS§2.7) [Anthropic webapp-testing, impeccable].
 
 **Where** says what a row can be checked on. `src`: reading the code and running the grep below settles it (tokens, classes, labels, the branches that exist, `:loading`, `route` vs `onClick`). `screen`: only the rendered page shows it — sizes, order, edges, real data, wrapping, contrast as painted, keyboard order and focus, dark mode, phone width. `both`: the code says whether the piece exists, the screen whether it works (the error branch exists / a failed reload really shows it). A review done from the source alone reports its `screen` rows as not checked, never as passed.
 
@@ -588,6 +605,9 @@ Wait for the network to settle, then look: render at 1440×900, 768 and 390, in 
 | 28 | Phone | MobileShell; nav in MobileNav/BottomSheet; tables as two-line rows; one control row above the list; first row in the top 60%; 44px targets; inputs ≥16px; no sideways page scroll | screen |
 | 29 | Hover | Nothing essential appears only on hover | src |
 | 30 | Size | Past ~50 rows the list pages or virtualises; search is debounced | src |
+| 31 | Espresso | Anything not from frappe-ui is built from Espresso's scales and pairs: semantic tokens only, radius by size, the elevation pair for what floats, all six states, type from the three roles; its states read on the surface it sits on; edges and gaps measured (espresso.md §7–§8) | both |
+| 32 | From the kit | No switch between views of records of the page's own (the list's views and modes, the `DataTable`'s `modes`); `TabButtons` only for a value; no `<table>`, table roles, `frappe-ui/list`, `role="tab"` or a `Badge` with a computed theme outside `src/kit/` (founding rule 30; `kit-rules.spec.ts` fails on them) | src |
+| 33 | The right piece | For each main part of the screen: is there a piece in the kit that fits what the person does there better than the one used ([kit-map.md](kit-map.md): the steps of a process are `Timeline`, a record's history `ActivityTimeline`, a value against its total `Meter`…)? Nothing the kit has is drawn by hand in the page; a generic piece is not bent to a job another piece is made for; the commit or the handover names the pieces chosen and the alternatives set aside (founding rule 31) | src |
 
 Source grep for rows 16–18 and 25 (review each hit; `#` hits include slot names): stock colours and removed aliases; arbitrary radii (`rounded-[10px]` → `rounded-5`); `font-mono` (one family, 1.6); every `outline-none` (kept only beside `focus-visible:focus-ring`); hand-picked gray focus colours; chromatic text below the measured steps (allowed only on icons and dots, 1.7).
 
@@ -625,11 +645,13 @@ grep -rnP --include=*.vue '#[0-9a-fA-F]{3,8}\b|\b(?:bg|text|border|ring|divide|f
 | Every block in its own bordered card with a shadow; a card in a card | Headings + `divide-y`; a border only with a reason; never border + shadow | CORE; AS§9.4 [impeccable] |
 | A grid of equal cards with an orphan, cards stretched over blank bands | Column count from item count; `items-start`; pair narrow blocks | AS§4.2 |
 | Three toolbar rows above a list; Export/Share/date clustered by the title | One control row; actions only when real; overflow in `…` | AS§4.4 |
-| A top bar with search, bell and avatar, mostly empty; a floating action button | `PageHeader` holding the title, view switch and the primary | AS§3.3-3.4 |
+| A top bar with search, bell and avatar, mostly empty; a floating action button | `PageHeader` holding the title and the primary; the views and filters in the list's band (founding rule 30) | AS§3.3-3.4 |
 | Spinners in every card or every row; a full-screen loader; a spinner that flashes for 100ms | Placeholder of the region's shape, one per region; show after ~200ms | spec/charts.md [Primer, Vercel] |
 | A full-screen error banner; "Oops! Sorry, something went wrong (500)" | What happened, what to do, Retry — inside the block | AS§11 [Atlassian] |
 | A toast for a lasting state, a toast asking a question, three toasts for one record | `Alert` for lasting state; `dialog.confirm`; one toast `id` | CORE [Atlassian] |
-| "Are you sure? Yes / No" on a reversible act | Do it, toast with Undo; `dialog.danger` with a named label for the irreversible | [Vercel, impeccable] |
+| "Are you sure? Yes / No" on a reversible act | Do it, toast with Undo (NPM2: `deleteWithUndo`, one Undo per step); `dialog.danger` with a named label for the irreversible | [Vercel, impeccable] |
+| A second way to the same result: «Sort» beside a sortable header, «Cancel» beside the ×, «Open» in a menu beside the title's link, Undo in a toast and in a ↶ bar, an act that writes only the status beside its field | One way, the one that shows (NPM2, founding rule 1) | decision 0025 |
+| «Saved» toasts; a pencil or «Edit» beside a field that can be typed in; a disabled box for read-only | The surface's `SaveIndicator`; the gray box itself; text with its reason (NPM2, founding rules 8, 9, 12) | decisions 0022, 0023 |
 | A disabled Save for an invalid form; a disabled button with a tooltip as the only explanation | Submit stays enabled, errors show; reasons in visible text | [Primer] Button.vue native `disabled` |
 | A long record form in a dialog; a dialog opening a dialog | A page; one modal at a time | [Apple HIG, Atlassian] |
 | Validation on every keystroke; a field cleared after a failed save | Submit first, then re-check; keep the input | [GOV.UK, Primer] |

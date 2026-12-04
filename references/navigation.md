@@ -203,7 +203,7 @@ Prop `items: BreadcrumbItem[]` = `{ label (req), route?, href?, onClick?(event),
 
 ## Tabs (Tabs, TabList, TabTrigger, TabPanel)
 
-**For** switching panels or routed pages. Picking a value → [TabButtons](#tabbuttons). The exports are `Tabs`, `TabList`, `TabTrigger`, `TabPanel` — there is no `TabContent`.
+**For** switching panels or routed pages. Picking a value → [TabButtons](#tabbuttons). **Never** to switch views of records (list or board, table or cards): in an NPM2 product those are the views and modes of the kit's `CollectionPage` and `DataTable` (founding rule 30). The exports are `Tabs`, `TabList`, `TabTrigger`, `TabPanel` — there is no `TabContent`.
 
 **Import** `import { Tabs, TabList, TabTrigger, TabPanel } from 'frappe-ui'`
 
@@ -245,7 +245,8 @@ Prop `items: BreadcrumbItem[]` = `{ label (req), route?, href?, onClick?(event),
 
 ## TabButtons
 
-**For** a segmented control choosing one value (view toggle, period). It is a radio group, not tabs.
+**For** a segmented control choosing **one value** from a few: a period (day, week, month), a theme, a unit, a density. It is a radio group, not tabs.
+**Never** to change how records are seen — list or board, table or cards, calendar or timeline: those are the views and modes of the kit's `CollectionPage` and `DataTable` (founding rule 30; the guard `frontend/tests/unit/kit-rules.spec.ts` fails on two views offered by a page). Never to switch panels either: that is [Tabs](#tabs-tabs-tablist-tabtrigger-tabpanel).
 **Import** `import { TabButtons } from 'frappe-ui'`
 
 | Prop | Type | Default |
@@ -259,7 +260,8 @@ Prop `items: BreadcrumbItem[]` = `{ label (req), route?, href?, onClick?(event),
 Slots `#prefix`, `#suffix` `{button, active, disabled}`. Exposed `focus()`. Emits `update:modelValue`.
 
 ```vue
-<TabButtons v-model="view" :options="[{ value: 'list', label: 'List', icon: 'lucide-list' }, { value: 'board', label: 'Board', icon: 'lucide-kanban' }]" />
+<!-- a value: the period a chart or a board shows -->
+<TabButtons v-model="period" :options="[{ value: 'day', label: __('Day') }, { value: 'week', label: __('Week') }, { value: 'month', label: __('Month') }]" />
 ```
 
 **Gotchas** Default variant is `subtle` (TabButtons.vue:41) while Tabs default to `underline`. Any `icon` hides the visible label (TabButtons.vue:65). `href` options open in a new tab (`target=_blank`, TabButtons.vue:308). Disabled options become disabled `<button>`s even with route/href (TabButtons.vue:295). Attrs/class go to the root.

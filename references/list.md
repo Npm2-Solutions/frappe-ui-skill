@@ -1,5 +1,9 @@
 # frappe-ui/list — lists and tables built from parts (frappe-ui 1.2.0)
 
+> **In NPM2's boilerplate** a page never composes `frappe-ui/list` by hand: the kit's `CollectionPage`
+> and `DataTable` are built on it and draw every cell from one registry. Read
+> [kit-lists.md](kit-lists.md) first; this file is for the kit's own code and for apps without it.
+
 The `frappe-ui/list` molecule (`src/molecules/list/`): every exported part, its props/slots, selection, active row, sorting, columns, groups, virtual rows, and how a list page is composed. `file:line` is relative to `src/molecules/list/`.
 
 Sections: [What it is](#what-it-is) · [Import](#import) · [Parts and API](#parts-and-api) · [Minimal list](#minimal-list) · [Table with header, sort, selection](#table-with-header-sort-selection) · [Composition of a list page](#composition-of-a-list-page) · [Columns and layout](#columns-and-layout) · [Rows: link, button or div](#rows-link-button-or-div) · [Selection](#selection) · [Active row (master–detail)](#active-row-masterdetail) · [Sorting](#sorting) · [Groups](#groups) · [Virtual rows](#virtual-rows) · [Empty and loading states](#empty-and-loading-states) · [Spacing hooks](#spacing-hooks) · [Gotchas](#gotchas)
@@ -102,7 +106,7 @@ The usual list page inside `DesktopShell` (see [navigation.md](navigation.md#app
   <PageHeader>
     <PageHeaderTitle title="Jobs" />
     <div class="flex items-center gap-2">
-      <TabButtons v-model="status" :options="[{ value: 'open', label: 'Open' }, { value: 'done', label: 'Done' }]" />
+      <!-- Open / All and Board / List: in an NPM2 product the list's quick filters and modes, in its own band (CollectionPage); never a TabButtons here (founding rule 30) -->
       <Button variant="solid" icon-left="lucide-plus" label="New job" @click="create" />
     </div>
   </PageHeader>
