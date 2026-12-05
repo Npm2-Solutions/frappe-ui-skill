@@ -10,8 +10,9 @@ It also holds the founding rules of every NPM2 product and the screen kit (`@/ki
 
 | Path | Holds |
 |---|---|
-| `SKILL.md` | The founding rules of NPM2 products (they win over everything else here), how to work, the contracts true across the library, the house style, which component for what, the gotchas that fail silently |
-| `references/founding-rules.md` | The founding rules in full: each with its why, what to do and not, and the test that guards it |
+| `SKILL.md` | How to work, the founding rules of NPM2 products in one line each with their tier (Must, House style, Guidance), the questions to ask on the kit, frappe-ui in brief and the most dangerous silent failures |
+| `references/gotchas.md` | Every silent failure of frappe-ui (symptom, cause, fix), the words it writes in English, tooling, what changed in 1.3.0 and 1.2.0, the slot scanner |
+| `references/founding-rules.md` | The founding rules in full: each with its tier, its why, and the test that guards it |
 | `references/kit-map.md` | Every piece of the boilerplate's kit (`@/kit`) by what the person is doing: when it fits, when not, where to see it live — read before building (founding rule 31) |
 | `references/kit-lists.md`, `kit-collection.md`, `kit-record.md`, `kit-forms.md`, `kit-display.md`, `kit-domain.md` | The kit in depth: every piece with its own section — props, slots, events, modes, states, the phone, the keyboard, the guards, the gotchas — written from the kit's code |
 | `references/settings.md`, `guides.md`, `modules.md`, `print.md`, `brand.md`, `domain.md` | NPM2's recipes for its products on `npm2_core`: settings (founding rule 28), first steps and guides (29), modules and coexistence (26, 27), the paper of a product, the two brands, the shared domain and the companies. Their paths are those of [NPM2's boilerplate](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate), whose own copy of this skill adds the screen kit (`@/kit`) |
@@ -21,8 +22,7 @@ It also holds the founding rules of every NPM2 product and the screen kit (`@/ki
 | `references/charts.md`, `editors.md` | `frappe-ui/charts`, `frappe-ui/editor`, `frappe-ui/code-editor`, `frappe-ui/experimental` |
 | `references/recipes.md` + `assets/recipes/` | frappe-ui's eight full recipe screens (mail, tickets, deals, accounting, files, tasks, discussions, compose), desktop and mobile, with screenshots |
 | `references/espresso.md` | Espresso, Frappe's design system and the design reference above frappe-ui: what it is, which wins, Frappe's principles, foundations as classes, where frappe-ui departs from the Figma file, from a frame to code, building what frappe-ui does not have |
-| `references/design.md` | UI/UX rules for app screens, written in frappe-ui's tokens and components: principles, a composition per screen type, a review checklist, what not to do |
-| `references/design-sources.md` | Where each design rule comes from (14 sources, with URLs and licences) and where they disagree |
+| `references/design.md` | Design guidance for app screens in frappe-ui's tokens and components: principles, the shape of each screen type, a review checklist, what not to do, the sources |
 | `scripts/slotscan.cjs` | Scans a whole Vue app for slot content that is never drawn |
 
 ## Install
@@ -43,7 +43,7 @@ frappe-ui keeps a short skill of its own in its repo (`skills/frappe-ui`: `SKILL
 
 ## Version
 
-Written against frappe-ui **1.3.0** (updated from 1.2.0: «Changed in 1.3.0» in `SKILL.md` lists what moved; «Changed in 1.2.0», kept below it, what moved from 1.1.0). Later versions may change props, slots and line numbers: where this skill and the installed code disagree, the code wins.
+Written against frappe-ui **1.3.0** (updated from 1.2.0: «Changed in 1.3.0» in `references/gotchas.md` lists what moved; «Changed in 1.2.0», kept below it, what moved from 1.1.0). Later versions may change props, slots and line numbers: where this skill and the installed code disagree, the code wins.
 
 ## Licence and credits
 
