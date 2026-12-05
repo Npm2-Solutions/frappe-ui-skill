@@ -34,6 +34,7 @@ Paths, pieces, live pages and decisions are NPM2's boilerplate's ([npm2-frappe-b
 - [29. A new person learns by doing: first steps the server ticks, guides on the page's named parts](#29-a-new-person-learns-by-doing-first-steps-the-server-ticks-guides-on-the-pages-named-parts)
 - [30. Views, tables, tabs and statuses come from the kit](#30-views-tables-tabs-and-statuses-come-from-the-kit)
 - [31. The right piece: pages designed for their purpose, from the piece that fits best](#31-the-right-piece-pages-designed-for-their-purpose-from-the-piece-that-fits-best)
+- [32. The menu is for daily work; set-up data lives in Settings](#32-the-menu-is-for-daily-work-set-up-data-lives-in-settings)
 
 The rules every NPM2 product keeps, on the kit or not; `SKILL.md` lists them in short with the same numbers. Decisions are
 NPM2's, in Italian, in `docs/decisions/`. Paths are from the repository root; `<app>` is the app's folder (`boilerplate` here).
@@ -345,3 +346,22 @@ too: hierarchy with weight, meaningful colour from the tokens, cards, meters, ch
 recipes as references. Dialogs and pickers are designed for their purpose (`PeoplePick` with faces, `FolderPickDialog`,
 `ChoiceCards`). Two screens alike with other data are a smell. **Why.** An agent takes the first piece offered. **Guard.**
 `frontend/tests/unit/skill-kit-map.spec.ts`; the review (design.md §3 row 2).
+
+## 32. The menu is for daily work; set-up data lives in Settings
+
+**House style** ([decision 0061](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0061-il-menu-e-il-lavoro.md)). The main menu holds only what
+people work on day to day. Set-up data — records created once and then only picked from link fields, touched every so
+often (units of measure, tax rates, payment terms, price books, categories, statuses, sources, templates, courses) — is a
+section of its module's tab in Settings («By module»), declared once in `<frontend>/src/settings/setup.ts` with
+`defineSetup` (one entry per DocType: its `defineCollection`, its «New …» window, its record route, its old address).
+From the declaration: the tab (shown to who reads one of its lists, gone with its module), the section (`SetupLists`: heading,
+one line, the one «New …», the rows as a `DataTable`), the old list address as a redirect, the record page's way back
+(`setupListRoute`). Record pages keep their routes, reached from their row; no menu item highlights for them.
+**The test.** A DocType earns a menu entry only if a typical user creates or changes its records weekly, or it is the
+subject of their work (the catalogue, quotes, jobs: yes; units, VAT rates, course kinds: no). In doubt, Settings: a link
+field reaches it with «Create “…”» anyway. **Why.** A menu of thirty entries hides the five that matter; set-up lists in
+the menu are a second way to reach what Settings already holds (rule 1). Sources agreeing: Microsoft's app-settings
+guidelines («options that don't require frequent readjustment»), Odoo's per-app Configuration menu (Payment Terms, Taxes,
+Units), Salesforce Setup, HubSpot's pipelines in settings. **Guard.** `frontend/tests/unit/setup-data.spec.ts`
+(`setupProblems`: a set-up DocType's page or old address in the menu, a page highlighting a menu item, an address that
+leads nowhere, a DocType declared twice).

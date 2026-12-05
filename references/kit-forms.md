@@ -16,6 +16,7 @@ Paths, pieces, live pages and decisions are NPM2's boilerplate's ([npm2-frappe-b
 - [A row of tools](#a-row-of-tools)
 - [The look of a field (by path)](#the-look-of-a-field-by-path)
 - [Settings of a level](#settings-of-a-level)
+- [Set-up data in Settings](#set-up-data-in-settings)
 - [Export and import](#export-and-import)
 - [Deprecated: never in a new screen](#deprecated-never-in-a-new-screen)
 - [Internal parts (not for pages)](#internal-parts-not-for-pages)
@@ -912,6 +913,63 @@ Who does otherwise than the company for a setting. Props `row`, `customerRoute?(
 ### `hoursRangeText`
 
 `hoursRangeText(value)`: «08:00–12:00».
+
+## Set-up data in Settings
+
+Founding rule 32, decision 0061. The records a company makes once and then only picks from a link field (units, tax rates,
+payment terms, price books, courses) live in their module's tab of Settings («By module»), never in the menu. The
+declarations: `frontend/src/settings/setup.ts`. **House style:** no `meta.nav` on a set-up DocType's routes; one «New …»
+per list, in its section.
+
+### `defineSetup`
+
+Declares a module's tab of set-up data once, a line per DocType, in the app's `settings/setup.ts` (`SETUP`). Not a list
+page of the menu (`defineCollection` + `CollectionPage`): the section reuses that very `defineCollection`.
+
+```ts
+import { defineSetup } from '@/kit'
+export const SETUP = [
+  defineSetup({
+    value: 'trade', label: 'Sales', icon: 'lucide-tags', module: 'trade',
+    lists: [
+      { doctype: 'Tax Rate', label: 'Tax rates', description: 'The VAT rates a document’s lines pick.',
+        access: 'tax_rates.read',
+        collection: () => import('@/pages/trade/rates').then((m) => m.taxRatesCollection),
+        create: () => import('@/pages/trade/NewTaxRate.vue'), record: 'TaxRate', formerly: '/tax-rates' },
+    ],
+  }),
+]
+```
+
+Tab: `value` (the slug, `?settings=<value>`; the module's key when there is one), `label`, `icon`, `module?` (off: the tab
+and the redirects are gone), `lists`. A list: `doctype`, `label` and `description` (English, translated where drawn; the
+translations guard reads them), `access` (who reads them: the section shows to them, the tab to who reads one of its lists),
+`collection` (the lazy `defineCollection` factory, called with the `start` that opens `create`), `create?` (a window with
+`v-model:open`, a `given` prop — the defaults the list gave — and `saved` as `FormDialog` emits it), `record?` (the record
+page's route name), `formerly?` (the old list path). Helpers from the same module: `setupRedirects(SETUP)` (spread into
+`routes.ts`: each old address leads to its tab through `beforeEnter`, after the guards read its capability and module;
+a plain `redirect` would skip them), `setupListRoute(SETUP, doctype)` (a record's
+`defineRecord({ list: { label, route } })`: back to its tab; throws for a DocType declared nowhere), `setupTabOf`,
+`settingsRoute(tab)`, `setupProblems(SETUP, routes)` (the guard's words: a set-up page or old address in the menu, a page
+highlighting a menu item, an address that leads nowhere, a DocType or tab declared twice). `settings/registry.ts` turns
+each tab into a Settings tab. **Gotchas:** a record route keeps no `activeNav` to a menu item; a module that also declares
+settings gets one tab, its settings on top (`DeclaredPanel`'s slot) and its lists under; the old route names
+(`TaxRates`…) are gone, only their paths stay.
+
+### `SetupLists`
+
+The panel of a `defineSetup` tab; `settings/registry.ts` mounts it, a page never does. Not `CollectionPage` (a list page
+of the menu with views and filters). Props `tab` (a `SetupTab`), `bare?` (inside `DeclaredPanel`: the sections alone,
+no header). For each list the person may read, a section (`kit/settings/SetupSection.vue`): an `h2` with the label, the
+one-line description, the one «New …» (the collection's `create`, with its capability; also in ⌘K while the tab is
+open), then a `DataTable` from the collection's columns (hidden ones left out), leading, title, acts, `lockedReason` and
+`canChange`. Rows are read at once (up to 500, set-up lists are short) and paged by 25 in memory; kinds come from the
+DocType (`api.listing.get_list_page`). A row opens `open(row)` — the record page — or nothing (units). Acts run as on the
+common list: `to`, `confirm`, `patch` (Frappe's `set_value`), `delete` with Undo (`deleteWithUndo`), `run`. After
+«Create» it opens the new record's page; «Create and add another» reloads and toasts «“…” created · Open». **States:**
+the table's loading, error with Retry, empty with the collection's first-use words (`whoCreates` for who cannot create);
+no list readable: «Nothing here for you». **Phone:** `/settings/<value>` as a page, each table in cards. Live: Settings ›
+Sales, Settings › Training.
 
 ## Export and import
 

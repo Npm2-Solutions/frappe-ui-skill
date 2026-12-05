@@ -1,6 +1,6 @@
 ---
 name: frappe-ui-screens
-description: Build and change app screens with frappe-ui 1.3.0 (Vue 3 + Tailwind) — lists, record pages, forms, dialogs, settings, wizards, planners, dashboards, charts, rich-text editors — and fetch Frappe data with useCall, useList, useDoc, useDoctype and useNewDoc. Holds the 31 founding rules of every NPM2 product (one clear way to do each thing, no Desk, capabilities and states on the server, every string with its Italian, frappe-ui tokens only, every state designed), the closed list of page types with the four places for actions, and the map of NPM2's boilerplate kit (`@/kit`). Use it before writing, changing or reviewing ANY screen of an NPM2 app, and any Vue file that imports frappe-ui or frappe-ui/list in any Frappe app — even a one-line change, a new column or a button — because frappe-ui mistakes fail silently (no CSS, no error, data null) and the kit already draws most of what you would hand-write.
+description: Build and change app screens with frappe-ui 1.3.0 (Vue 3 + Tailwind) — lists, record pages, forms, dialogs, settings, wizards, planners, dashboards, charts, rich-text editors — and fetch Frappe data with useCall, useList, useDoc, useDoctype and useNewDoc. Holds the 32 founding rules of every NPM2 product (one clear way to do each thing, no Desk, capabilities and states on the server, every string with its Italian, frappe-ui tokens only, every state designed), the closed list of page types with the four places for actions, and the map of NPM2's boilerplate kit (`@/kit`). Use it before writing, changing or reviewing ANY screen of an NPM2 app, and any Vue file that imports frappe-ui or frappe-ui/list in any Frappe app — even a one-line change, a new column or a button — because frappe-ui mistakes fail silently (no CSS, no error, data null) and the kit already draws most of what you would hand-write.
 ---
 
 # frappe-ui screens for NPM2 products
@@ -74,6 +74,7 @@ In full: [founding-rules.md](references/founding-rules.md). Paths from the repos
 29. **A new person learns by doing**: first steps the server ticks, guides on named parts. *House style* (progress on the server: *Must*).
 30. **Views, tables, tabs and statuses come from the kit.** *House style.* No view switch, `<table>` or status colour by hand. Guard: `frontend/tests/unit/kit-rules.spec.ts`.
 31. **The right piece**: pages designed for their purpose, from the piece that fits best. *Guidance*. Guard: `frontend/tests/unit/skill-kit-map.spec.ts`.
+32. **The menu is for daily work; set-up data lives in Settings.** *House style.* Records made once and then picked from a link field (units, tax rates, payment terms, price books, courses) are a section of their module's Settings tab, declared with `defineSetup`, never a menu entry; their old list address redirects there ([decision 0061](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0061-il-menu-e-il-lavoro.md)). Guard: `frontend/tests/unit/setup-data.spec.ts`.
 
 ## On the kit
 
@@ -148,7 +149,7 @@ recipes.md. Where a reference contradicts a rule, the rule wins: follow it and f
 
 ## References
 
-- [founding-rules.md](references/founding-rules.md): the 31 rules in full. [gotchas.md](references/gotchas.md): every silent failure, English words, tooling, changes in 1.3.0 and 1.2.0, the slot scanner.
+- [founding-rules.md](references/founding-rules.md): the 32 rules in full. [gotchas.md](references/gotchas.md): every silent failure, English words, tooling, changes in 1.3.0 and 1.2.0, the slot scanner.
 - [page-types.md](references/page-types.md): the eight page types and the four places for actions. [kit-map.md](references/kit-map.md) and the six `kit-*.md` areas: the kit.
 - `evals/`: test cases for this skill (`claude plugin eval`), one folder per case; not run on every change.
 - [design.md](references/design.md) (per screen type; review checklist §3), [espresso.md](references/espresso.md), [recipes.md](references/recipes.md) (`assets/recipes/`): design.

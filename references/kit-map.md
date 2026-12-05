@@ -239,6 +239,8 @@ Guard: `frontend/tests/unit/skill-kit-map.spec.ts` (a row per exported piece).
 | `SettingSource` | Where a decided value came from | `dispatch/JobCustomer.vue` |
 | `FromWhenDialog` | «From when?» for a dated setting | `registry/CustomerSettings.vue` |
 | `OverridesDialog` | Who does otherwise than the company | `settings/panels/DeclaredPanel.vue` |
+| `defineSetup` | Set-up data a module keeps in Settings, a line per DocType (rule 32). Not a menu list (`defineCollection`) | `settings/setup.ts` |
+| `SetupLists` | A module's tab of set-up lists; `settings/registry.ts` mounts it. Not `CollectionPage` | Settings › Sales |
 | **Brand** | | |
 | `BrandMark` | A brand's square mark, never cropped | `brand` |
 | `BrandLogo` | A brand's wide logo, light or dark | `brand` |

@@ -75,6 +75,8 @@ are not a dashboard beside it.
   ([settings.md](settings.md)), drawn for you by `DeclaredPanel`.
 - **Piece** a panel in `frontend/src/settings/registry.ts` (`SettingsHeader` / `SettingsBody` / `SettingsRow`);
   set-up rows as `DataTable` with `edit: { mode: 'row', door }`; values with `useRecordEdit` + `SaveIndicator`.
+  Set-up records with their own DocType and page are declared with `defineSetup` in `frontend/src/settings/setup.ts`:
+  `SetupLists` draws them in their module's tab, not in the menu (rule 32).
 - **Example** `/examples/lists/rates` (set-up rows), `/examples/invoicing-settings` (values with dependencies).
 - **Open** one panel or a panel per kind; which rows are locked and why (`locked`, `readOnly`).
 
