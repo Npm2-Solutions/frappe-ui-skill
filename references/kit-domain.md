@@ -606,6 +606,7 @@ panel. **Not** a record's documents (`RecordFiles`), not the steps of a process 
 |---|---|---|
 | `handle` | `DocumentControlHandle` (from `useDocumentControl`) | required |
 | `title` | `string` | the document as the person knows it, for the windows |
+| `show` | `'all' \| 'part' \| 'dialogs'` | default `all`: the part and its windows. A page whose part sits in a tab (unmounted while another tab is open) draws it twice: `part` in the tab (no windows, no phone timeline, no status line: the page's hero says where it stands and shows `ApprovalTimeline` itself), and `dialogs` always mounted beside the page, so the header's acts open their windows from any tab (decision 0060; `pages/documents/DocumentPage.vue`). |
 
 **The revisions' table** (a `DataTable`): «Rev.», «From» (only once issued or received: `revisionFrom(r)` leaves it
 empty for a revision in approval, sent back or withdrawn), the purpose, «Issued by», «Client» (its code), «State»; row
@@ -627,7 +628,8 @@ on screen by a text cell's method source (`namesAs: 'documents'`, [kit-lists.md]
 check, each step with who signs, how many hands, the signatures given, the step now with «n of m», its due day and
 lateness, the steps to come hollow, what happens after the last signature; a revision sent back (who, when, the note);
 otherwise who approved the revision in force. Nothing without a route. One drawing, one place: the record's side panel
-(`#panel-top`); on a phone `DocumentControl` draws it. **Not** `RouteProgress` (a route in a window), not
+(`#panel-top`, which a phone draws at the top of the panel in the column); on a phone `DocumentControl` draws it only with
+`show: 'all'`. **Not** `RouteProgress` (a route in a window), not
 `ActivityTimeline` (a record's history).
 
 ```vue

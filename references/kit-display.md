@@ -671,7 +671,9 @@ import { KpiStrip, type Kpi } from '@/kit'
 
 `Kpi`: `title`, `value` (`number | string | null`: null prints «—»), `prefix`, `suffix`, `delta`, `deltaSuffix`,
 `deltaCaption` («vs last week»), `negativeIsBetter`, `format(value)`, `sparkline: { data, type?: 'area' | 'line' | 'bar' }`,
-`error` (why it cannot be shown, said in its place). The delta is green or red **with** its arrow and sign.
+`error` (why it cannot be shown, said in its place), `tone` (`'red' | 'amber'`: a figure that asks for attention — run
+out, late, soon — tints its cell and puts a dot beside its title; at rest leave it out, gray), `to` (a route: the cell
+leads to the records it counts, a list's view or filter). The delta is green or red **with** its arrow and sign.
 **Phone:** cells stack (`minmax(10rem, 1fr)`), dividers turn horizontal. **Live:** `/boilerplate/kit` tab «Dashboards»;
 `pages/examples/Dashboard.vue`. **Gotcha:** items are keyed by `title`: two figures with the same title collide.
 

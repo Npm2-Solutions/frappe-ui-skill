@@ -108,6 +108,7 @@ export const customersRecord = () => defineRecord<CustomerRow>({
 | `leading` | `{ kind: 'avatar' \| 'image' \| 'icon', field?, icons?, iconField?, image?, shape?: 'circle' \| 'square' }` | none (auto: the DocType's `image_field`) | The mark before the title. `icons` is a value→icon map written out, `iconField` the field it reads; `shape` default `square`. |
 | `status` | `Column \| false` | `workflow_state`, `status`, then docstatus | The one coloured badge; `false`: none. Colours come from `registerStatusThemes`, never a page map. |
 | `facts` | `Column[]` | auto: In Preview fields (≤ 4) | 2–4 label/value pairs under the title (0020 columns). Never the status. |
+| `evidence` | `EvidenceDecl \| 'auto' \| false` | `'auto'` when `facts` is left out too | The part in evidence the kit draws between the header and the body when the page gives no `#hero` (`RecordEvidence`, decision 0060): `{ amount?: Column, until?: Column }` — an amount in large type, a day that runs out with the cells' `due` words and a tile tinted by where it stands (late red, today/soon amber, later green, far gray). `'auto'` reads it from the DocType (`evidenceOf`); a declaration that writes its `facts` has designed its header and gets none unless it says `'auto'`; `false`: none. An empty value is left out. |
 | `path` | `PathDecl` | none | See [`RecordPath`](#recordpath). |
 | `counters` | `CounterDecl[]` | none | See [`RecordCounters`](#recordcounters). |
 | `panel` | `PanelGroup[] \| 'auto'` | `'auto'` for a DocType | The side panel; see [`RecordPanel`](#recordpanel). |
@@ -132,9 +133,9 @@ Sub-types:
 - `CounterDecl` = `{ key, one, other, none, source: { count: {...} } (CELLE.md §5), to(doc) → route, icon?, can? }`.
 - `PanelGroup` = `{ label?, fields: PanelField[] }`; `PanelField` = `Column & { pinned?: boolean }`.
 - `BodyPart` = `{ key, label, can?, count?(doc) → number, guide? }` plus one `show`:
-  `'text'` `{ field }` · `'fields'` `{ fields, columns?: 1 | 2 }` · `'lines'` `{ field, columns? }` ·
+  `'text'` `{ field }` · `'fields'` `{ fields, columns?: 1 | 2 }` · `'lines'` `{ field, columns, fields? }` (`fields`: the child DocType's, so its cells read their kinds) ·
   `'related'` `{ doctype, link, columns, filters?, limit? }` (**not drawn by the kit**: DEV warns; write
-  it in `#part-<key>`) · `'files'` `{ view?: 'list' | 'grid', accept?, door?, doctype? }` (`doctype`: a record in memory, whose source names none — a dispatch job drawn from the board's rows; the page's DocType wins) · `'signatures'`
+  it in `#part-<key>`) · `'files'` `{ view?: 'list' | 'grid', accept?, door?, doctype?, quiet? }` (`quiet`: none yet is one line) (`doctype`: a record in memory, whose source names none — a dispatch job drawn from the board's rows; the page's DocType wins) · `'signatures'`
   `{ doctype?, subject?(doc) }` · `'custom'` `{ component? }` (or the page's `#part-<key>`).
 - `StandardActs`: `duplicate: boolean | (doc) → unknown` (only a function shows Duplicate) ·
   `print: boolean | string | (doc) → unknown` (`true`: NPM2's PDF through `openPrint`, a new tab; a
@@ -152,9 +153,20 @@ Sub-types:
 - `DocAct` = `{ kind: 'submit' } | { kind: 'cancel', reason } | { kind: 'amend' } | { kind: 'transition', action, reason? }`.
 
 **`'auto'`** (`kit/record/auto.ts`, used when a key is left out for a DocType): title from
-`title_field`; leading image from `image_field`; facts = In Preview fields (≤ 4, not the title, image,
-`status`, `workflow_state`); panel = short fieldtypes, required ones pinned; body = long texts by
-section **plus a files part «Documents» always**; tabs when there is a Tab Break; `submittable` from
+`title_field`; leading image from `image_field`; **evidence** (decision 0060: what a page writes no
+`#hero` for still has a part in evidence) = the amount — a Currency field in bold, else In Preview, else
+named as a total (`grand_total`, `rounded_total`, `total`, `total_amount`, `outstanding_amount`,
+`balance`, `amount`, `net_total`, in that order), else the only Currency field, else the first required one — and a day that runs out — a Date or Datetime named
+as a validity, an expiry, a due date, a deadline or an end (`valid_until`, `valid_to`, `expiry_date`,
+`due_date`, `deadline`, `end_date`, `ends_on`…); facts = In Preview fields (≤ 4, not the title, image,
+`status`, `workflow_state`, nor what is in evidence), and with no In Preview field the required short
+ones; panel = short fieldtypes, required ones pinned — on the automatic page (facts left to the DocType too)
+the fields its facts and evidence already show are marked `above` (`PanelField.above`): `RecordPage` leaves them out
+(`panelFor`) unless the page has an edit door (`edit` or `editable`), where the panel is the one place they change; body = long texts by section, **each child table
+as a `lines` part: the row's number («#»), then the child's In List View columns** (else its first short ones, ≤ 6, each wide enough for its header; the child's
+meta comes with the parent's, `loadMeta` keeps it in `children`), **plus a files part «Documents»
+always** (`quiet`: none yet is one line, not the large empty table); tabs when there is a Tab Break **or two parts of its own or more** (sections, tables) beside
+the documents — a body a declaration writes keeps the Tab Breaks' rule; `submittable` from
 `is_submittable`.
 
 **The anatomy's limits and the one-way guard** (`kit/record/anatomy.ts`): `LIMITS` facts 4, counters 4,
@@ -165,7 +177,8 @@ or more tabs — the body's parts plus the activity when it is on (decision 0060
 areas of work, as Frappe CRM's deal; a record of one part and no activity stays sections). `skeletonOf` draws at
 most 7 tabs. **Known behaviour** (decision 0060): with tabs from two, a DocType with a Tab Break and no body of its
 own (`body: 'auto'`, one «Documents» part, the activity on) gets two tabs, «Documents · Activity»; that is meant —
-declare the body, or `tabs: false`, when sections read better. `oneWay(decl)` flags: an act refused by `refusedAct` (its `patch` writes only
+declare the body, or `tabs: false`, when sections read better. An automatic body with two sections or tables
+of its own is tabs too («Items · Notes · Documents · Activity»); in tabs the activity has no composer. `oneWay(decl)` flags: an act refused by `refusedAct` (its `patch` writes only
 the pickable path's field, or only panel fields — such an act is dropped from both ⋯ and solid; acts with
 `run`/`to` stay); two acts with the same label; a counter leading to the page itself.
 `tests/unit/one-way.spec.ts` calls every `*Record()` with it.
@@ -292,6 +305,7 @@ const edit = useRecordEdit({ doctype: 'Boilerplate Note', name: () => props.name
 | `edit` | `RecordEdit` | none | The "at once" door (`useRecordEdit`): the kit draws `EditField`s in the panel, the title in place, `texteditor` body texts in the door, one `SaveIndicator`, `FieldHistory`, conflicts, Ctrl/⌘+S (`useEditKeys`), and follows others' saves (`edit.follow`). |
 | `live` | `boolean` | `true` | Follow a DocType's record in realtime (`useRecordLive`). |
 | `asideOnPhone` | `'before' \| 'after'` | `'after'` | Where the page's own `#aside` goes on a phone (decision 0060): after the body, so the main work comes first, or `before` — right after the header, ahead of `#hero` (an invoice's amount still open, above its paper). |
+| `panelOnPhone` | `'before' \| 'after'` | `'before'` | Where the declared panel goes on a phone: right after the header (§5), or `after` the body when the body is the main work and the panel's fields are set once (a quote's terms under its lines, `pages/quotes/QuoteRecord.vue`). No field is dropped either way. |
 | `asideLabel` | `string` | «Details» | The side panel's name for a screen reader, on desktop (`RecordLayout`'s `aside`) and on a phone: give the page's own («Money», «Approval», «Place, crew and instruments»). |
 
 **Slots:** `title` `{ doc, title }` (the `h1`'s content) · `control` `{ column, row, id }` (a panel field's
@@ -318,7 +332,7 @@ tab). **Emits / expose:** none.
   edited), the title's `FieldConflict`, subtitle, «Data from {time}» for an offline copy, «Corrects X»
   for an amended copy, «Updated by Anna Villa · just now» (status region), facts (`CellField`),
   «Waiting for …», `RecordPath`, `RecordCounters`;
-- (phone, `asideOnPhone: 'before'`) `#aside`, then `#hero` when given, then (phone) the panel; (phone, default) `#aside` after the body;
+- (phone, `asideOnPhone: 'before'`) `#aside`, then `#hero` when given — else the declaration's `evidence` (`RecordEvidence`, `data-record-evidence`) — then (phone) the panel; (phone, default) `#aside` after the body;
 - the body: sections, or tabs (`?tab=` in the query) when `tabsAllowed`; activity last
   (`ActivityTimeline`, «Show earlier (n)» past 20, `CommentComposer`) — **in tabs mode the activity tab
   has no composer and no «Show earlier»**;
@@ -354,7 +368,7 @@ previous/next (from a list); Ctrl/⌘+S sends, Ctrl/⌘+Z / Shift+Z undo/redo (w
 **Test hooks:** `data-record`, `data-record-crumbs`, `data-record-menu`, `data-record-primary`,
 `data-record-banner`, `data-record-header`, `data-record-status`, `data-record-facts`,
 `data-record-waiting`, `data-record-updated`, `data-record-copy-at`, `data-record-amended-from`,
-`data-part`, `data-guide`, `data-changed`, `data-record-panel-top`.
+`data-part`, `data-guide`, `data-changed`, `data-record-panel-top`, `data-record-evidence`.
 
 **Without a panel** (decision 0060): leave `panel` out (or `[]`) and the column takes the whole width; the
 showcase's records (`pages/examples/showcase/`) are built this way, with `#hero` and `#aside`.
@@ -393,6 +407,11 @@ not fields: fields go through `useRecordEdit`. The life and counts need the DocT
 resource. In memory a page sets `viewers`, `updatedBy`, `gone` itself.
 **Guards:** `record-state.spec.ts`, `record-decl.spec.ts`.
 
+
+**Read again, the same object:** a quiet re-read (the live follow, the edit door's read, `reload(true)`) that
+says the same as what is shown keeps the same `doc` object (`sameRow`), so a page's watcher on `doc.modified` fires
+once as the page opens and never cancels its own request (frappe-ui logs a cancelled `useCall` as an AbortError;
+`tests/unit/record-reread.spec.ts`).
 ### `RecordStates`
 
 **For:** a record's not-found, no-permission, error and loading states, designed (founding rule 17).
@@ -615,8 +634,9 @@ decision 0047), long writing, a phone (the link opens the page), a record in a m
 | `openLink` | `boolean` | when the page is elsewhere (`pageElsewhere`) | «Open the page», a real link — the one way to the page (the title is text, 0025 M1). |
 | `follow` | `string` | — | A change of this value for the same record re-reads quietly. |
 
-**Emits:** `close`, `step(±1)`, `deleted(name)`. **Slots:** `banner` `{ doc }`, `control`, `default`
-`{ doc }`, `footer` `{ doc, primary }`, `actions` `{ doc }`. `inheritAttrs: false`.
+**Emits:** `close`, `step(±1)`, `deleted(name)`. **Slots:** `banner` `{ doc }`, `control`, `hero` `{ doc }`
+(decision 0060: the pane's own part in evidence, after the facts and before the panel, `data-record-hero` — a job's
+time in its window, `pages/dispatch/JobPane.vue`), `default` `{ doc }`, `footer` `{ doc, primary }`, `actions` `{ doc }`. `inheritAttrs: false`.
 **Draws:** the bar (‹ ›, position `role="status"`, `#actions`, «Open the page», × «Close the preview» /
 «Close»; with nothing to hold the bar goes and × sits top-right); the header (title `h2`, status,
 subtitle); the path compact read-only; counters; the first 3 facts label-left; the pinned/filled panel

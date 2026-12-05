@@ -540,7 +540,9 @@ the menu: «Reschedule…» (day and start time, the length stays); a tray row h
 chooses and the menu is quiet.
 
 **States.** Skeleton of its shape; `lockedReason`: no drag, a lock, the reason on the item and on a refused gesture
-(recurrence occurrences are locked so); the tray hides for a reader who can change nothing and has nothing waiting.
+(recurrence occurrences are locked so); the tray hides for a reader who can change nothing and has nothing waiting. A
+list that cannot be changed at all (`mayChange` false: `readOnly`, or no `canChange`) draws no lock on each item — the
+list says why once — has no tray unless something waits in it, and makes nothing on empty space (an expiry calendar).
 
 **Phone.** Under `sm`, and — when `phone` is not given — in a room under 640 px (beside a panel, on a tablet): Agenda
 first, no Week, views in a menu, the item's menu an `ActionSheet`.
