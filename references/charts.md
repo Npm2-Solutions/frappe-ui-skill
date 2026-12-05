@@ -1,4 +1,4 @@
-# Charts — `frappe-ui/charts` (frappe-ui 1.2.0)
+# Charts — `frappe-ui/charts` (frappe-ui 1.3.0)
 
 What is in this file: the eleven chart components, the four chrome parts (`ChartCard`, `ChartContainer`, `ChartLegend`, `ChartTooltip`), `useChart`/`useChartTokens`/`paletteColors`, their props, data shapes, events, slots, colors and theming. Source: `src/charts/` (`types.ts` is the prop source of truth; `docs/*.md` are the docs), `src/charts/style.css`, `core/useChart.ts`, `tokens.ts`.
 
@@ -66,7 +66,7 @@ const rows = [
 </template>
 ```
 
-## 2. Props every chart shares (`ChartBaseProps`, `types.ts:814-828`)
+## 2. Props every chart shares (`ChartBaseProps`, `types.ts:808-822`)
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
@@ -79,7 +79,7 @@ const rows = [
 Empty state is derived, there is no `empty` prop: no rows, a column no row has, no numeric values, or every series hidden (`docs/States.md`).
 Slots on every chart: `#actions` (top right of the header), `#title-suffix` (after the title), `#loading`, `#error="{ error }"`, `#empty`; plus `#tooltip="{ label, items, rows }"` on every plotted chart (not NumberCard).
 Template ref: `ref<ChartExposed>()` → `.chart` is the ECharts instance, `undefined` until the plot has a size and fonts loaded. Not on Funnel/NumberCard/PercentageBar (`docs/Overview.md`).
-Numbers print with `Intl.NumberFormat(<html lang> or 'en-US')` (`utils.ts:130-143`, `format.ts:115-135`) — set `<html lang="it">` for `1.234,5`. **In an NPM2 product never rely on it**: the site's number format (System Settings) is not the page's language (founding rule 6). Give every `format` the chart takes the kit's formatter (`kit/format.ts` in NPM2's boilerplate): the axes (`:y-axis="{ format: (v: number) => formatNumber(v, { notation: 'compact' }) }"`), each series (`seriesConfig: { revenue: { label: __('Invoiced'), format: (v: number) => formatCurrency(v) } }`), `tooltipColumns[].format`, and the `format` of NumberCard, Donut, Funnel, Heatmap — as the boilerplate's `pages/examples/Dashboard.vue` does. A date axis: `xAxis.format` with `formatDate`.
+Numbers print with `Intl.NumberFormat(<html lang> or 'en-US')` (`utils.ts:101-114`, `format.ts:115-135`) — set `<html lang="it">` for `1.234,5`. **In an NPM2 product never rely on it**: the site's number format (System Settings) is not the page's language (founding rule 6). Give every `format` the chart takes the kit's formatter (`kit/format.ts` in NPM2's boilerplate): the axes (`:y-axis="{ format: (v: number) => formatNumber(v, { notation: 'compact' }) }"`), each series (`seriesConfig: { revenue: { label: __('Invoiced'), format: (v: number) => formatCurrency(v) } }`), `tooltipColumns[].format`, and the `format` of NumberCard, Donut, Funnel, Heatmap — as the boilerplate's `pages/examples/Dashboard.vue` does. A date axis: `xAxis.format` with `formatDate`.
 
 ## 3. Axis charts — BarChart, LineChart, AreaChart
 
@@ -157,7 +157,7 @@ Props: `data` (one row per flow), `source`, `target`, `value`, `vertical`, `node
 
 ## 9. NumberCard
 
-Draws its own `ChartCard` (`NumberCard.vue:2`); `card` defaults to `true` (`NumberCard.vue:246`).
+Draws its own `ChartCard` (`NumberCard.vue:2`); `card` defaults to `true` (`NumberCard.vue:247`).
 
 | Prop | Type | Notes |
 |---|---|---|
@@ -215,7 +215,10 @@ See `docs/Overview.md` "Custom charts" for a full radar example.
 5. Instance changes do not survive: every prop/data/theme change rebuilds with `notMerge: true` (`core/useChart.ts`); `chart` is `undefined` until sized — watch it, do not read it once in `onMounted`.
 6. `maxSeries` applies only with `splitBy`; with a `y` list it only warns (`docs/BarChart.md`).
 7. `frappe-ui/charts` `DonutChart`/`FunnelChart` ≠ `frappe-ui/experimental` `DonutChart`/`FunnelChart` (v1, `config` prop) — same names, different APIs.
-8. Numbers format in `<html lang>`; an empty `lang` means `en-US` (`utils.ts:130-143`). In an NPM2 product pass the kit's `formatNumber`/`formatCurrency` as every `format` (§2).
+8. Numbers format in `<html lang>`; an empty `lang` means `en-US` (`utils.ts:101-114`). In an NPM2 product pass the kit's `formatNumber`/`formatCurrency` as every `format` (§2).
+9. Touch (since 1.3.0, the chart core: `core/useTooltipDismiss.ts`, `core/clearHover.ts`, `core/clientPoint.ts`). A tap opens the reading at the finger (`clientPoint` reads the point from the touch, where 1.2.0 read `clientX` off the event — a `TouchEvent` has none, so the reading stayed at the previous point); the reading stays when the finger lifts and closes when the next touch lands outside the plot, the page is hidden, or the plot changes — and then the hover is cleared too (`clearHover`: the emphasised mark and the axis pointer go), so tapping the same mark again opens it again (in 1.2.0 the second tap did nothing). A swipe that scrolls the page from the plot keeps the reading a finger's until it ends. Every plotted chart passes `clearHover` to the dismissal (e.g. `core/useAxisChart.ts:263`). Nothing to wire in a page; test a chart on a phone by tapping two marks and the same mark twice.
+10. Keyboard (`core/usePlotKeyboard.ts`): focus that comes from a pointer — a mouse press, or since 1.3.0 a tap, whose focus arrives up to ~1s after the finger lifts (`TAP_FOCUS_DELAY`, `usePlotKeyboard.ts:68-75,237-253`) — does not show the keyboard cursor; Tab does, and the arrows then move it and Enter/Space emit `select`. A touch that turns into a scroll (`pointercancel`) no longer leaves the plot thinking the pointer is down.
+11. `CalendarHeatmapChart`'s `weekStart` is a `Weekday` (`'sunday'` … `'saturday'`, the shared `utils/weekdays.ts` since 1.3.0; `CalendarHeatmapWeekStart` is now its alias); unset it follows the dayjs locale, else Sunday (`calendarHeatmapOptions.ts:102-104`) — unlike `DatePicker`, whose `weekStart` defaults to `'sunday'` whatever the locale (inputs.md §17).
 
 ## NPM2: the figures of records come from the server (decision 0052)
 

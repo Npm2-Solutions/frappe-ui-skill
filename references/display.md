@@ -1,4 +1,4 @@
-# Display components and icons — frappe-ui 1.2.0
+# Display components and icons — frappe-ui 1.3.0
 
 Components that show things rather than take input, plus how icons work end to end: `lucide-*` classes, the `Icon` component, `icon` props, and the `~icons` Vite plugin. Read from `src/components/*`, `src/utils/iconString.ts`, `tailwind/` and `vite/`. Paths are relative to `node_modules/frappe-ui/`.
 
@@ -26,7 +26,7 @@ All imports are from the root: `import { X } from 'frappe-ui'`.
 | Component | `theme` values | Default | Unknown value |
 |---|---|---|---|
 | Button | `gray` `blue` `green` `red` (no amber, no violet) | `gray` | classes dropped, renders unstyled |
-| Badge | `gray` `blue` `green` `amber` `red` `violet` | `gray` | falls back to `gray` + dev warning (Badge.vue:93) |
+| Badge | `gray` `blue` `green` `amber` `red` `violet` | `gray` | falls back to `gray` + dev warning (Badge.vue:98) |
 | Alert (`StatusTheme`) | `gray` `blue` `green` `amber` `red` | `gray` | no icon, no tint |
 | Avatar (`AvatarTheme`) | `gray` `blue` `green` `amber` `red` `violet` (initial only) | `gray` | no fallback color |
 | Spinner | `gray` `red`, or unset to inherit `currentColor` | unset | — |
@@ -73,12 +73,12 @@ Accepted forms everywhere: a `'lucide-*'` string, or a Vue component (an SFC, a 
 | Value | `Icon` | Select/Combobox/MultiSelect `option.icon` | Button `icon`/`iconLeft`/`iconRight` | Alert `icon` | Switch `icon` |
 |---|---|---|---|---|---|
 | `'lucide-x'` | `<span class="lucide-x">` | span, `size-4 text-ink-gray-6` | span, sized per button size | span, theme-colored | span |
-| emoji `'🚀'` (no ASCII letters or digits) | rendered as text | rendered as text | **nothing**, no warning (Button.vue:283) | nothing | empty span |
+| emoji `'🚀'` (no ASCII letters or digits) | rendered as text | rendered as text | **nothing**, no warning (Button.vue:317) | nothing | empty span |
 | bare name `'plus'`, old feather names | nothing + one dev warning (iconString.ts:35) | nothing, **silent** (shared/selection/OptionIcon.vue) | nothing + one dev warning | nothing + warning | used as a class, which draws nothing |
 | Component | `<component :is>` | `<component :is>` | rendered with a height class | rendered | rendered |
 | `{ name, theme }` object (removed in 1.0) | renders empty | renders empty | renders empty | renders empty | renders empty |
 
-Only `Dialog` warns about the old object form (iconString.ts:97, Dialog.vue:273); everywhere else it fails silently.
+Only `Dialog` warns about the old object form (iconString.ts:97, Dialog.vue:276); everywhere else it fails silently.
 
 `FeatherIcon` and bare feather names were removed in 1.0.0 (iconString.ts:8). Alert's `icon` also accepts `true` (the theme's auto glyph, same as unset) and `false` (no icon).
 
@@ -186,10 +186,11 @@ Slots: `default` (replaces the initial; sized as an icon box), `indicator` (a do
 ```
 
 **Gotchas**
-- The fallback is **only the first character** of `label`, uppercased (Avatar.vue:24). Pass the full name, not initials.
-- After an image fails to load, the failure flag is **never reset**, so a new `image` URL on the same instance still shows the letter (Avatar.vue:48, :7). Add `:key="image"` when the image can change.
-- An unprefixed `size-*`, `w-*` or `h-*` class replaces the width and height of the `size` prop. `size` still sets the text size and the indicator size (Avatar.vue:79).
+- The fallback is **only the first character** of `label`, uppercased (Avatar.vue:28). Pass the full name, not initials.
+- After an image fails to load, the failure flag is **never reset**, so a new `image` URL on the same instance still shows the letter (Avatar.vue:52, :7). Add `:key="image"` when the image can change.
+- An unprefixed `size-*`, `w-*` or `h-*` class replaces the width and height of the `size` prop. `size` still sets the text size and the indicator size (Avatar.vue:83).
 - `theme` colors the fallback letter only, never a photo.
+- Since 1.3.0 the fallback letter carries `role="img"` and `aria-label` = the full `label` (Avatar.vue:14-21), as a photo's `alt` does. When the name is written next to the avatar, add `aria-hidden="true"` (it falls through to the root) so screen readers do not read the name twice (Avatar.md).
 
 ---
 
@@ -206,9 +207,9 @@ Props: `theme` (`'gray'`), `size` (`'sm'|'md'|'lg'`, `'md'`), `variant` (`'solid
 ```
 
 **Gotchas**
-- There is no `icon` prop; put the icon in `#prefix` or `#suffix`. Those wrappers are fixed at `size-2.5`, or `size-3` at `lg` (Badge.vue:115), so give the icon `size-full`.
-- Unknown `theme`, `variant` or `size` values fall back to `gray`/`subtle`/`md` with a dev warning, instead of crashing the page (Badge.vue:93).
-- It renders a `<div>` with `whitespace-nowrap`, which never wraps.
+- There is no `icon` prop; put the icon in `#prefix` or `#suffix`. Those wrappers are fixed at `size-2.5`, or `size-3` at `lg` (Badge.vue:120), so give the icon `size-full`.
+- Unknown `theme`, `variant` or `size` values fall back to `gray`/`subtle`/`md` with a dev warning, instead of crashing the page (Badge.vue:98).
+- Since 1.3.0 it renders `<span>`s, not `<div>`s, so it is valid inside running text, a heading, a `<p>` or a button (Badge.vue:1-26). It is `whitespace-nowrap` and never wraps; the label sits in its own `min-w-0 truncate` span, so a `max-w-*` class on the badge cuts a long label with an ellipsis (in 1.2.0 it overflowed). A `max-w-*` truncates silently: keep the whole word in a `title` or a `Tooltip`.
 
 ---
 
@@ -220,7 +221,7 @@ Prop: `items: BreadcrumbItem[]`, each `{ label: string, route?: RouteDestination
 
 Each item renders as:
 - `route` → `<router-link>`;
-- `href` → `<a>` (a plain left click runs `onClick` instead, if one is set); since 1.2.0 the `href` is kept only when relative or `http`/`https`/`mailto`/`tel` (Breadcrumbs.vue:42, src/utils/url-safety.ts:24-31), any other scheme leaves an `<a>` without one;
+- `href` → `<a>` (a plain left click runs `onClick` instead, if one is set); since 1.2.0 the `href` is kept only when relative or `http`/`https`/`mailto`/`tel` (Breadcrumbs.vue:44, src/utils/url-safety.ts:24-31), any other scheme leaves an `<a>` without one;
 - neither → a `<button>` that runs `onClick`.
 
 ```vue
@@ -228,10 +229,10 @@ Each item renders as:
 ```
 
 **Gotchas**
-- It requires vue-router: it calls `useRouter()` and renders `<router-link>` (Breadcrumbs.vue:105).
-- Crumbs are keyed by `label`, so two crumbs with the same label collide (Breadcrumbs.vue:19).
-- When the trail overflows and has more than two items, all but the last two move into a "…" dropdown (Breadcrumbs.vue:3). In that menu an item with only `href` does nothing; give it `onClick` or `route`.
-- It adds no `<nav>` landmark and no `aria-current`. Wrap it in `<nav aria-label="Breadcrumb">` yourself.
+- It requires vue-router: it calls `useRouter()` and renders `<router-link>` (Breadcrumbs.vue:109).
+- Since 1.3.0 crumbs are keyed by position (Breadcrumbs.vue:19-20), so two crumbs may share a label; the last one carries `aria-current="page"` (Breadcrumbs.vue:25,46,66), and an `href`-only crumb folded into the «…» menu is followed with `window.location.assign` (Breadcrumbs.vue:140-142). The «…» button is labelled «Show hidden pages», in English (Breadcrumbs.vue:5).
+- When the trail overflows and has more than two items, all but the last two move into a "…" dropdown (Breadcrumbs.vue:3). In that menu an item with only `href` is followed with a full page load (`window.location.assign`, since 1.3.0; it did nothing in 1.2.0): give an in-app crumb a `route`.
+- It adds no `<nav>` landmark. Wrap it in `<nav aria-label="Breadcrumb">` yourself; `aria-current` on the last crumb comes from the component since 1.3.0.
 
 ---
 
@@ -251,7 +252,7 @@ Props:
 No slots. The action button defaults to `variant="outline" size="sm"`.
 
 **Gotchas**
-- A plain divider is an `<hr>` (Divider.vue:16).
+- A plain divider is an `<hr>` (Divider.vue:17-24); a vertical one carries `aria-orientation="vertical"` since 1.3.0.
 - A vertical divider is `h-full` of its own box. Inside a flex row whose items differ in height, add `flex-item`.
 
 ---
@@ -277,7 +278,7 @@ Slot: `hint` (renders even when `hint` is false).
 ```
 
 **Gotchas**
-- The maximum is fixed at 100 (Progress.vue:63). Convert counts to a percent yourself.
+- The maximum is fixed at 100 (Progress.vue:67). Convert counts to a percent yourself.
 - The hint prints the raw `value` followed by `%`, unrounded and unclamped (Progress.vue:16).
 - The bar color is always gray-10; there is no theme prop.
 - The type comment calls `hint` a "hint/tooltip" (types.ts:11), but **the code renders text, not a tooltip**.
@@ -296,11 +297,12 @@ It has no props and no slots. Set the size and shape with classes: `<Skeleton cl
 **For**: an indeterminate loading mark. `LoadingIndicator` is the same component under its older name (components/LoadingIndicator/index.ts).
 **Import**: `import { Spinner } from 'frappe-ui'`
 
-Props: `size` (`'xs'|'sm'|'md'|'lg'`, 12/14/16/20px), `theme` (`'gray'|'red'`; unset inherits the text color), `track` (`boolean`, a faint ring behind the arc). It renders an `<svg role="status" aria-label="Loading">`.
+Props: `size` (`'xs'|'sm'|'md'|'lg'`, 12/14/16/20px), `theme` (`'gray'|'red'`; unset inherits the text color), `track` (`boolean`, a faint ring behind the arc), `label` (since 1.3.0, `string`, default `'Loading'`). It renders an `<svg role="status" aria-label="<label>">`; with `label=""` it is decorative instead: no role, no name, `aria-hidden` (Spinner.vue:6-8,20-25).
 
 **Gotchas**
-- A valid `size` sets **inline** width and height, which beats any `size-*` class. Leave `size` out to size the spinner by class (Spinner.vue:41–56).
+- A valid `size` sets **inline** width and height, which beats any `size-*` class. Leave `size` out to size the spinner by class (Spinner.vue:47–62).
 - Without `theme`, the spinner takes `currentColor`, so color it with `text-*` on the spinner or on a parent.
+- The default name is the English «Loading». In an Italian product pass `label` translated (`label="Caricamento"` through the app's translation), or `label=""` when visible text beside the spinner already says what is loading — `LoadingText` does that itself since 1.3.0.
 
 ---
 
@@ -308,7 +310,7 @@ Props: `size` (`'xs'|'sm'|'md'|'lg'`, 12/14/16/20px), `theme` (`'gray'|'red'`; u
 **For**: a spinner followed by text, for a loading row.
 **Import**: `import { LoadingText } from 'frappe-ui'`
 
-Prop: `text` (`'Loading...'`). It renders a 12px Spinner and the text in `text-base text-ink-gray-4` (LoadingText.vue:3). No slots.
+Prop: `text` (`'Loading...'`). It renders a 12px Spinner and the text in `text-base text-ink-gray-4` (LoadingText.vue:4-5). Since 1.3.0 the wrapper is `role="status"` and the spinner is silent (`label=""`), so only the text is read — pass `text` translated. No slots.
 
 ---
 
@@ -342,7 +344,7 @@ Combo grammar (utils/keyboardShortcutCombo.ts):
 
 **Gotchas**
 - The old spellings `cmd`, `meta`, `option`, `esc` and `del`, a bare character such as `/`, and a key placed before a modifier are all invalid. They still draw, but log a dev warning, and such a combo would never fire in `useKeyboardShortcut` (keyboardShortcutCombo.ts:4, :448).
-- The root is `role="img"` with `aria-label="Shortcut …"` (KeyboardShortcut.vue:6), so its inner chips are not read separately.
+- The root is `role="img"` with `aria-label="Shortcut …"` (KeyboardShortcut.vue:9), so its inner chips are not read separately.
 
 ---
 
@@ -362,5 +364,5 @@ Props: `as` (`'div'`, any tag or component), `size` (`InputSize`, `'sm'`), `acti
 - **No hover of its own**: it styles rest, active/selected (`bg-surface-gray-3`) and disabled only (ItemListRow.vue:33-41); in menus the highlight comes from the menu item around it. Used `as="button"` on its own, add `hover:bg-surface-gray-2` and keep the focus ring — or do what the recipes' sheets do: a raw `<button class="flex w-full items-center gap-2 rounded-6 px-3 py-2.5 text-left" :class="active ? 'bg-surface-gray-3' : 'hover:bg-surface-gray-2'">` (recipe:FilesMobile.vue:679-686, MailMobile.vue:628-635).
 - `disabled` only mutes the row. It neither stops clicks nor sets the `disabled` attribute, so skip the action in your handler.
 - `active` and `selected` look the same, and the row tracks neither; you drive both.
-- It sets no role. Add `role="option"` and `aria-selected` yourself inside a listbox.
-- An empty `#prefix`/`#suffix` leaves no gap: it is checked with `hasRenderableContent` (ItemListRow.vue:66).
+- It sets no role. Add `role="option"` and `aria-selected` yourself inside a listbox. Since 1.3.0 `disabled` sets `aria-disabled` (ItemListRow.vue:58).
+- An empty `#prefix`/`#suffix` leaves no gap: it is checked with `hasRenderableContent` (ItemListRow.vue:67).

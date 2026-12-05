@@ -1721,7 +1721,12 @@ paint (decision 0043 §13.3). The dev server keeps the static tags. Losing the m
 
 ### `datePickerLanguage`
 
-`datePickerLanguage()` — points frappe-ui 1.2's date pickers' month names, weekday letters, «Today»/«Now» and first day
-of the week at `kit/inputs/pickerWords.ts` (the app's language, the site's first day). Each change names the text it
+`datePickerLanguage()` — points frappe-ui 1.3's date pickers' month names, weekday names (the header's letter and the
+name read aloud), a day as read aloud («martedì 3 novembre 2026») and «Today»/«Now» at `kit/inputs/pickerWords.ts` (the
+app's language), and gives frappe-ui's `weekStart` prop of `DatePicker` and `DateRangePicker` the site's first day for a
+default (frappe-ui's own is `'sunday'`; a page may still pass `week-start`). `DateTimePicker` has no `weekStart`: its
+calendar's fallback starts on the site's first day too. frappe-ui 1.3's typed phrases (`naturalLanguage`, left on) also
+learn the Italian words in `naturalDate.ts`'s tables: «oggi», «domani», «dopodomani», «ieri» and the months, whole and
+short («4 maggio», «12 dic 2025»); the English ones still work. Each change names the text it
 replaces (`PICKER_CHANGES`); when a frappe-ui update moves it, the build says so and
 `tests/unit/date-picker-language.spec.ts` fails, naming the file. Never patch `node_modules` by hand.

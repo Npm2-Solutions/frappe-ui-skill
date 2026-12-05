@@ -1,4 +1,4 @@
-# Data fetching (frappe-ui 1.2.0)
+# Data fetching (frappe-ui 1.3.0)
 
 > **In an NPM2 product on the kit** pages read through the kit (`useCollection`, `useRecord`) and write only
 > through its doors (`useRecordEdit`, `useDraft`, `list.change`, the grid's `write`): a page that calls
@@ -46,11 +46,11 @@ Exports from `frappe-ui` (`src/data-fetching/index.ts`, `src/resources/index.ts`
 | Returned object | `reactive({...})`: read `x.data`, `x.loading` — never `.value`; do not destructure | `reactive({...})` too |
 | Response unwrapping | reads `response.data` (Frappe `/api/v2` shape) — `useCall.ts:207,288` | `frappeRequest` returns `body.message`; whole body if it has `docs` or is `/api/method/login` (`frappeRequest.ts:150-177`) |
 | Dotted method names | not expanded; `url` used as-is (+ `baseUrl`) | `frappeRequest` prefixes `/api/method/` to any url not starting with `/` or `http(s)://` (`frappeRequest.ts:125`) |
-| Headers | `Accept`, `Content-Type: application/json`, `X-Frappe-Site-Name: location.hostname`, `X-Frappe-CSRF-Token` if `window.csrf_token` is set and not the literal `'{{ csrf_token }}'` (`useFrappeFetch.ts:237-259`) | same, plus `setConfig('requestHeaders')`, plus `requestBaseUrl` (`frappeRequest.ts`) |
-| Error type | `FrappeResponseError` (class; `instanceof` works): `message = "<type>: <message>"` (just `"<type>"` or `"<type> (Traceback)"` when the server sent no message), `.title`, `.type`, `.exception`, `.indicator` — built from `errors[0]` of the body (`useFrappeFetch.ts:179-232`); no field holds the message alone (see «Showing a server error» below) | `FrappeResourceError` (a type over plain `Error`, never `instanceof`): `.messages: string[]`, `.exc_type`, `.exc`, `.status`, `.response` (`frappeRequest.ts:20-35`) |
+| Headers | `Accept`, `Content-Type: application/json`, `X-Frappe-Site-Name: location.hostname`, `X-Frappe-CSRF-Token` if `window.csrf_token` is set and not the literal `'{{ csrf_token }}'`, then — since 1.3.0 — `setConfig('requestHeaders')` (an object, or a function read on every request), which overrides the defaults (`useFrappeFetch.ts:238-267`) | same, plus `setConfig('requestHeaders')`, plus `requestBaseUrl` (`frappeRequest.ts`) |
+| Error type | `FrappeResponseError` (class; `instanceof` works): `message = "<type>: <message>"` (just `"<type>"` or `"<type> (Traceback)"` when the server sent no message), `.title`, `.type`, `.exception`, `.indicator` — built from `errors[0]` of the body (`useFrappeFetch.ts:180-233`); no field holds the message alone (see «Showing a server error» below) | `FrappeResourceError` (a type over plain `Error`, never `instanceof`): `.messages: string[]`, `.exc_type`, `.exc`, `.status`, `.response` (`frappeRequest.ts:20-35`) |
 | Actions vs reads | `submit()` **rejects** on failure; `execute`/`fetch`/`reload` **resolve** (`null`) and you read `error` | `fetch`/`submit`/`reload` reject (`resources.js:183`) |
-| `docs` side channel | any response carrying `docs: [...]` is written to `docStore` + every `useList` of that doctype (`useFrappeFetch.ts:166-176`) | `run_doc_method` `docs` update v1 list/doc resources |
-| IndexedDB cache | opt-in `cacheKey`; key = `JSON.stringify(['useCall:v2' or 'useList:v2', ...key])`, prefixed `ns:<user_id cookie>:` per signed-in user (`utils.ts:80-130`); docs always cached as `doc:v2:<doctype>/<name>` | opt-in `cache`; key = `JSON.stringify([key])`, **not** namespaced per user (`resources.js:224-232`) |
+| `docs` side channel | any response carrying `docs: [...]` is written to `docStore` + every `useList` of that doctype (`useFrappeFetch.ts:167-177`) | `run_doc_method` `docs` update v1 list/doc resources |
+| IndexedDB cache | opt-in `cacheKey`; key = `JSON.stringify(['useCall:v2' or 'useList:v2', ...key])`, prefixed `ns:<user_id cookie>:` per signed-in user (`utils.ts:100-173`); docs always cached as `doc:v2:<doctype>/<name>`. Since 1.3.0 the first cached access after the signed-in user changes deletes every other user's `ns:` keys (`purgeOtherUsersCache`, `utils.ts:141-164`; the last user is kept under `meta:cache-user`), so a shared browser keeps nothing of the previous account; Guest keys are not namespaced and stay | opt-in `cache`; key = `JSON.stringify([key])`, **not** namespaced per user (`resources.js:224-232`) |
 | Realtime | none | `realtime: true` + a `$socket` on the component instance (`listResource.js:267`, `documentResource.js:270`) |
 | Dates | Frappe sends datetimes as naive strings in the site's time zone: show them through `dayjsLocal(s)` (needs `setConfig('systemTimezone')`, [setup-and-tokens.md «Dates»](setup-and-tokens.md#dates-dayjs-dayjslocal-dayjssystem-srcutilsdayjsts)) | same |
 
@@ -91,7 +91,7 @@ Options (`useCall/types.ts`, defaults `useCall.ts:40-55`)
 
 Returned (reactive): `data` (`T \| null`), `error`, `loading` (= `isFetching`), `isFetching`, `isFinished`, `canAbort`, `aborted`, `url` (computed, with query), `params` (effective), `promise`, `abort()`, `execute()`/`fetch()`/`reload()` (resolve `data` or `null`), `submit(params?)` (resolve `data`, reject on failure), `reset()` (drops submitted params).
 
-GET params: plain objects and arrays are sent as JSON strings, `null`/`undefined`/`{}` skipped (`utils.ts:4-20`).
+GET params: plain objects and arrays are sent as JSON strings, `null`/`undefined`/`{}` skipped (`utils.ts:5-21`).
 
 ```vue
 <script setup lang="ts">
@@ -157,7 +157,7 @@ async function duplicate(name: string) {
   // clear the no_copy fields, then fill a useNewDoc draft (Object.assign(newJob.doc, draft)) or open the new-record page
 }
 ```
-`useList`'s `like` filters get `%…%` added and empty values dropped (`utils.ts:33-63`); the count endpoint does neither, so build the filter object ready-made (`['like', `%${q}%`]`, omit the key when `q` is empty) and give the same object to both.
+`useList`'s `like` filters get `%…%` added and empty values dropped (`utils.ts:66-85`); the count endpoint does neither, so build the filter object ready-made (`['like', `%${q}%`]`, omit the key when `q` is empty) and give the same object to both.
 
 ## 4. useList
 
@@ -170,7 +170,7 @@ Options (`useList/types.ts`, defaults `useList.ts:30-48`)
 |---|---|---|---|
 | `doctype` | string | — | |
 | `fields` | `Array<keyof T \| 'link.field' \| 'f as alias' \| {child_table: [fields]} \| '*'>` | none sent | omitted → server default |
-| `filters` | `MaybeRefOrGetter<{ field: value \| [operator, value] }>` | — | **object form only**; values may be refs/getters |
+| `filters` | `MaybeRefOrGetter<{ field: value \| [operator, value] } \| [field, operator, value][]>` | — | the object form, or since 1.3.0 a list of tuples (`Filters = FilterMap \| FilterTuple[]`, `useList/types.ts:16-26`); values may be refs/getters |
 | `orderBy` | `MaybeRefOrGetter<'field asc\|desc'>` | — | |
 | `start` | number | `0` | |
 | `limit` | number | **`20`** | page size |
@@ -185,7 +185,7 @@ Returned (reactive): `data` (`T[] \| null`), `hasNextPage`, `hasPreviousPage`, `
 - `setValue.submit({ name, ...fields })` → PUT; writes docStore + every list of the doctype, then refetches; `isLoading(name)`.
 - `delete.submit({ name })` → DELETE; removes the row from every list of the doctype and seals the doc; `isLoading(name)`.
 
-Filters (`utils.ts:33-63`): `{ status: 'Open' }`, `{ priority: ['in', ['High','Urgent']] }`, `{ subject: ['like', search] }`. For `like`: a non-string value is stringified, an empty value **drops the filter**, and `%…%` is added when the value has no `%`. All-empty filters are not sent.
+Filters (`utils.ts:34-85`): `{ status: 'Open' }`, `{ priority: ['in', ['High','Urgent']] }`, `{ subject: ['like', search] }`, or the tuples `[['status', '=', 'Open'], ['subject', 'like', search]]`. For `like`: a non-string value is stringified, an empty value **drops the filter**, and `%…%` is added when the value has no `%`. All-empty filters are not sent.
 
 ```ts
 const search = ref('')
@@ -201,7 +201,7 @@ const tasks = useList<Task>({
 ```
 
 Gotchas
-- **Paging appends** ("load more"): any response with `start > 0` is concatenated to the rows already held (`useList.ts:388-391`). `start` and `limit` are plain numbers read once into refs (`useList.ts:51-52`) and exposed read-only; only `next()`/`previous()` move `start` (`:176-184`), and nothing resets it. After `next()`, a filter or sort change, `reload()`, or a `list.insert`/`setValue`/`delete` success (each refetches, `:233,263,289`) asks for the *current* `start` and appends it again → duplicates, or rows of the old filter. `previous()` appends too unless it lands on `start = 0`. `:key` cannot re-create a composable from the page that owns it (it lives as long as its component; only a keyed *child* would re-run it, blank until it reloads), and every `useList` stays in the global store for good (`listStore.ts:20-23`).
+- **Paging appends** ("load more"): any response with `start > 0` is concatenated to the rows already held (`useList.ts:403-406`). `start` and `limit` are plain numbers read once into refs (`useList.ts:51-52`) and exposed read-only; only `next()`/`previous()` move `start` (`:176-184`), and nothing resets it. After `next()`, a filter or sort change, `reload()`, or a `list.insert`/`setValue`/`delete` success (each refetches, `:233,263,289`) asks for the *current* `start` and appends it again → duplicates, or rows of the old filter. `previous()` appends too unless it lands on `start = 0`. `:key` cannot re-create a composable from the page that owns it (it lives as long as its component; only a keyed *child* would re-run it, blank until it reloads), and every `useList` stays in the global store for good (`listStore.ts:21-24`).
   **The working pattern — a filter bar over "Load more":** walk `start` back to 0 synchronously, in the same tick as the change, so the refetch watcher sends one request at `start=0` and the rows are replaced:
   ```ts
   const jobs = useList<Job>({ doctype: 'Job', fields, filters: () => filters.value, orderBy: () => sort.value, limit: 50 })
@@ -211,24 +211,24 @@ Gotchas
   // <Button v-if="jobs.hasNextPage" label="Load more" :loading="jobs.loading" @click="jobs.next()" />  · "1–{{ jobs.data?.length }} of {{ total.data }}" (count, §3)
   ```
   Once more pages are loaded, write through `useDoctype(doctype).setValue/delete` (store update, no refetch, §6) instead of `jobs.setValue/delete`, and after an insert call `refresh()`. **Numbered pages** (each page replaces the last) are not possible with `useList`: use `useCall` on `/api/v2/document/<doctype>` with `params: () => ({ fields, filters, order_by, start: page.value * size, limit: size })` and `refetch: true` — it returns the row array only (the response's `has_next_page` is dropped), so take the total from the count endpoint (§3); its rows are not in the list store, so `reload()` after a write.
-- `filters` in Frappe's list-of-lists form (`[['status','=','Open']]`) is iterated as an object and silently mangled (`utils.ts:38-41`). Use the object form.
-- `hasNextPage` comes from the server's `has_next_page`, else `rows < limit` (`useList.ts:382-386`).
+- `filters` also takes Frappe's list-of-lists form since 1.3.0 (`[['status', '=', 'Open']]`, type `FilterTuple[]`, `useList/types.ts:16-26`; `utils.ts:38-48`): each value may be a ref or getter, a `like` with an empty value drops that tuple, and a list with nothing left sends no filters. In 1.2.0 it was iterated as an object and silently mangled. Use the tuple form when one field needs two conditions (`[['date', '>=', a], ['date', '<=', b]]`), which the object form cannot hold.
+- `hasNextPage` comes from the server's `has_next_page`, else `rows < limit` (`useList.ts:397-401`).
 - `updateRow` only changes keys the row already has (`key in row`) — a field not in `fields` never appears (`useList.ts:204`).
 - `insert` from `useNewDoc`/`useDoctype` does **not** add rows to any `useList`; only `useList().insert` refetches its own list. Call `reload()` on others.
-- Every `useList` registers in a global store and is never removed (`useList.ts:328`, `listStore.ts:20-23`).
-- Row `name` is coerced to string (`useList.ts:379`).
+- Every `useList` registers in a global store and is never removed (`useList.ts:343`, `listStore.ts:21-24`).
+- Row `name` is coerced to string (`useList.ts:394`).
 
 ## 5. useDoc
 
 **For** — one document: reactive `doc`, field writes, delete, whitelisted controller methods; the same document is shared by every `useDoc`/`useList` that holds it. For a new record use `useNewDoc`.
 **Import** — `import { useDoc } from 'frappe-ui'`
 
-Options (`useDoc.ts:58-67`)
+Options (`useDoc.ts:66-75`)
 
 | Option | Type | Default | Notes |
 |---|---|---|---|
 | `doctype` | string | — | |
-| `name` | `MaybeRefOrGetter<string>` | — | reactive: the doc reloads when it changes; empty name = no request (`useDoc.ts:106`) |
+| `name` | `MaybeRefOrGetter<string>` | — | reactive: the doc reloads when it changes; empty name = no request (`useDoc.ts:114`) |
 | `methods` | `Record<key, 'method_name' \| { name, ...UseCallOptions }>` | `{}` | each becomes a `useCall`-shaped member, `submit()` only |
 | `immediate` | boolean | `true` | |
 | `staleOnError` | boolean | `false` | keep the IndexedDB copy when stale |
@@ -249,12 +249,12 @@ await task.complete.submit({ note: 'done' })
 ```
 
 Gotchas
-- `doc` is the shared store object (`useDoc.ts:210-229`, `docStore.ts:97-116`): every `useDoc` of the same doctype+name reads the same object. Mutating `task.doc.x = …` changes it for every reader and saves nothing; edit a local copy and send it with `setValue.submit`.
+- `doc` is the shared store object (`useDoc.ts:297-316`, `docStore.ts:97-116`): every `useDoc` of the same doctype+name reads the same object. Mutating `task.doc.x = …` changes it for every reader and saves nothing; edit a local copy and send it with `setValue.submit`.
 - Docs are **always** cached in IndexedDB (per user) and the cached copy is shown before the server answers (`docStore.ts:151-180`); in-memory freshness window 5 min (`docStore.ts:27`).
-- A `methods` key named like a built-in (`doc`, `error`, `loading`, `reload`, `setValue`, `delete`, `onSuccess`, …) throws at setup (`useDoc.ts:41-56,141`).
-- Method members never auto-fire: `immediate` and `refetch` are forced `false` (`useDoc.ts:165-166`).
+- A `methods` key named like a built-in (`doc`, `error`, `loading`, `reload`, `setValue`, `delete`, `onSuccess`, …) throws at setup (`useDoc.ts:42-57,149`).
+- Method members never auto-fire: `immediate` and `refetch` are forced `false` (`useDoc.ts:173-174`).
 - `onSuccess` is a member you call (`task.onSuccess(cb)`), not an option.
-- **A control bound to the store snaps back.** `:model-value="task.doc.status"` + `@update:model-value="(v) => task.setValue.submit({ status: v })"` shows the old value until the response lands, then jumps: the store is written only from the response (`useDoc.ts:177-189`; `useList().setValue` and `useDoctype().setValue` the same). Hold the shown value locally, set it first, revert on failure — design.md §1.10 has the pattern.
+- **`useDoc().setValue` is optimistic since 1.3.0** (`useDoc.ts:199-277`): the submitted values land in `docStore` at once, and in every list row of the doc for the fields the loaded doc has; the response replaces them, a failed submit reverts the whole chain of pending writes (fields the doc lacked are removed) and rejects. Nothing is written early when the doc is not loaded yet. The revert is guarded by identity: once a response or a fetch has replaced the doc, there is nothing to revert; a list reload is checked field by field (`listStore.revertRow`, `listStore.ts:57-65`). An older save that settles first shows its value until the newer one lands. **`useList().setValue` and `useDoctype().setValue` are not optimistic**: a control bound to the store through them still snaps back until the response lands. In 1.2.0 `useDoc().setValue` snapped back too: code that held the shown value locally and reverted on failure (design.md §1.10) keeps working — the local value and the store now agree sooner. On the kit, `EditField` + `useRecordEdit` decide this, not the page (founding rule 12).
 
 ## 6. useDoctype
 
@@ -282,17 +282,17 @@ Each member also has `data`, `error`, `loading`. `data`/`error` belong to the ne
 **Import** — `import { useNewDoc } from 'frappe-ui'` · `useNewDoc<T>(doctype, initialValues = {}, options = {})`
 
 Options: `useCall` options minus `url`, `method`, `params`, `immediate`, `refetch`, `cacheKey`, `staleOnError` (`useNewDoc.ts:15-24`) — so `baseUrl`, `initialData`, `transform`, `beforeSubmit`, `onSuccess`, `onError`.
-Returned: `doc` (reactive draft — bind `v-model="nd.doc.field"`), `submit()` → resolves `{ doctype, ...created }`, rejects on failure or when the response has no `name` (`useNewDoc.ts:75-94`), plus `data`, `error`, `loading`, `reset`, … (useCall shape).
+Returned: `doc` (reactive draft — bind `v-model="nd.doc.field"`), `submit()` → resolves `{ doctype, ...created }`, rejects on failure or when the response has no `name` (`useNewDoc.ts:79-98`), plus `data`, `error`, `loading`, `reset`, … (useCall shape).
 
 ```ts
 const nd = useNewDoc<Task>('Task', { subject: '', status: 'Open' })
 async function create() { const t = await nd.submit(); router.push(`/tasks/${t.name}`) }
 ```
-Gotchas: the draft is not cleared after `submit`; nothing refreshes lists (call `list.reload()`).
+Gotchas: the draft is not cleared after `submit`; nothing refreshes lists (call `list.reload()`). Since 1.3.0 the created doc's `name` is always a string, also for autoincrement doctypes whose response carries a number (`useNewDoc.ts:67-71,96`): compare names as strings.
 
 ## 8. Internals (not exported — what the members above are built on)
 
-- `useFrappeFetch` (`useFrappeFetch.ts:129-235`) — a VueUse `createFetch`: parses JSON, prints `debug` lines in a console group, routes `docs` to the stores, turns `errors[0]` into `FrappeResponseError`, logs `exception` in dev.
+- `useFrappeFetch` (`useFrappeFetch.ts:130-236`) — a VueUse `createFetch`: parses JSON, prints `debug` lines in a console group, routes `docs` to the stores, turns `errors[0]` into `FrappeResponseError`, logs `exception` in dev.
 - `useAction` (`useAction.ts`) — behind `useDoctype` and `useList().insert/setValue/delete`: one private `useCall` per submit (VueUse would abort a shared one), newest-submit-wins for `data`/`error`, per-target hook gate, `loading` = any in flight, `isLoading(key)`.
 - `useIsolatedCall` (`useIsolatedCall.ts`) — same idea with the full `useCall` surface, behind `useDoc().setValue/delete/methods` and `useNewDoc`; `immediate` defaults to `false`.
 - `docStore` (`docStore.ts`) — one `Ref<doc>` per `doctype/name`, published twice (IndexedDB copy then server copy), 5-min staleness, `removeDoc` seals the key.
@@ -373,7 +373,7 @@ Gotcha: instances are cached globally by `[doctype, name]` — a second call ret
 
 `frappeRequest(options)` (`frappeRequest.ts`) — options: `url`, `method` (**default `POST`**), `params`, `headers`, `responseType`, `signal`, `credentials`, `onError`, `onServerMessages`. Prefixes `/api/method/`, adds `requestBaseUrl` (+ `credentials: 'include'`), merges `requestHeaders`, prints `exc` debug, passes `_server_messages` to `setConfig('serverMessagesHandler')` or `onServerMessages`. Non-2xx → `FrappeResourceError` whose `messages` are the parsed `_server_messages` + `message`, else `_error_message`, else `'Internal Server Error'`.
 
-`setConfig(key, value)` / `getConfig(key)` keys (`config.ts`): `resourceFetcher`, `defaultDocGetUrl`, `defaultDocInsertUrl`, `defaultDocUpdateUrl`, `defaultDocDeleteUrl`, `defaultRunDocMethodUrl`, `defaultListUrl`, `fallbackErrorHandler`, `serverMessagesHandler`, `requestBaseUrl`, `requestHeaders`, `systemTimezone`, `localTimezone`, `maxFileSize`. These affect the v1 layer only: the v2 composables read none of them (`useFrappeFetch.ts` has no `getConfig`) — use their `baseUrl` option.
+`setConfig(key, value)` / `getConfig(key)` keys (`config.ts`): `resourceFetcher`, `defaultDocGetUrl`, `defaultDocInsertUrl`, `defaultDocUpdateUrl`, `defaultDocDeleteUrl`, `defaultRunDocMethodUrl`, `defaultListUrl`, `fallbackErrorHandler`, `serverMessagesHandler`, `requestBaseUrl`, `requestHeaders`, `systemTimezone`, `localTimezone`, `maxFileSize`, `uploadChunkSize` (since 1.3.0, bytes; uploads only, and only on Frappe v17+, inputs.md §20). These affect the v1 layer, with one exception: since 1.3.0 the v2 composables send `requestHeaders` too (`useFrappeFetch.ts:259-267`; in 1.2.0 they read no config) — so a header set there (NPM2's boilerplate's tab header in its `main.ts`) now reaches `useCall`, `useList`, `useDoc`… as well. For the rest use their `baseUrl` option.
 
 `app.use(FrappeUI, { resources?: boolean })` (`plugin.ts`) — the only option is `resources` (Options API `resources:` + `this.$resources`, `$getResource`, `$getDocumentResource`, `$getDoc`, `$getListResource`, `$refetchResource`). Off by default; a component with a `resources:` option then throws. `config`, `call`, `socketio` options are gone (dev warning); reading `this.$socket` / `this.$call` throws unless the app assigns them.
 
@@ -383,12 +383,12 @@ Gotcha: instances are cached globally by `[doctype, name]` — a second call ret
 
 1. `useCall` needs a `/api/v2/...` URL: it reads `response.data`; a v1 URL gives `data: null`, no error (`useCall.ts:207`).
 2. `useCall` fires on creation by default, POST included — set `immediate: false` for actions (`useCall.ts:44`).
-3. `useList` paging appends and `start` never resets: filter change / reload / write after `next()` duplicates rows (`useList.ts:388-391`) — walk back with `previous()` in a `flush: 'sync'` watcher (§4).
+3. `useList` paging appends and `start` never resets: filter change / reload / write after `next()` duplicates rows (`useList.ts:403-406`) — walk back with `previous()` in a `flush: 'sync'` watcher (§4).
 4. `createResource` & co. need `setConfig('resourceFetcher', frappeRequest)`; the default `request` does a bare GET (`resources.js:57-58`).
 5. `submit()` rejects, `reload()` resolves: wrap actions in `try/catch`, read `error` after reads.
-6. `useDoc().doc` is shared and cached per user in IndexedDB; never mutate it as form state (`useDoc.ts:210-229`).
+6. `useDoc().doc` is shared and cached per user in IndexedDB; never mutate it as form state (`useDoc.ts:297-316`).
 7. Inserts (`useNewDoc`, `useDoctype.insert`) do not reach existing lists; reload them.
-8. `useList` filters: object form only; `like` with an empty value drops the filter (`utils.ts:38-50`).
+8. `useList` filters: the object form, or since 1.3.0 a list of `[field, operator, value]` tuples; `like` with an empty value drops the filter (`utils.ts:38-85`).
 9. v2 error = `FrappeResponseError` (`instanceof` ok, `.message` = `"<type>: <message>"`, may hold HTML — `serverMessage()` in §2); v1 error = `FrappeResourceError` (`.messages[]`, no `instanceof`).
 10. A failed `useCall` reload blanks `data` (VueUse `dist/index.js:3808`) and `staleOnError` does not apply to server errors — keep the last good value in `onSuccess`; `useList`/`useDoc` keep theirs.
 11. `call()` is POST only (`call.ts:31`): GET-only whitelisted methods need `frappeRequest({ method: 'GET' })` or `useCall` on `/api/v2/method/…` (§12).

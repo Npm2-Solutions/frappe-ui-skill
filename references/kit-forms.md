@@ -1490,8 +1490,8 @@ Exported from their files for the kit's own pieces and tests, with no section he
 `UploadField` and `UploadRow`); `strokeOutline`, `outlinePath`, `strokePath`, `strokesBounds`, `pressureOf`, `renderSignature`,
 `typedFontSize`, `canvasToBlob`, `dataUrlToBlob`, `PEN_SIZES` (`forms/signature.ts`); `initialAutosave`, `shouldSave`
 (`forms/autosave.ts`); `PeriodGrid.vue` (the month/quarter/year pages of `PeriodPicker`); `toCalendarDate`,
-`fromCalendarDate`, `weekStart` (`inputs/calendarDates.ts`, the calendars); `pickerMonths`, `pickerWeekdays`,
-`pickerWeekStart`, `pickerWord` (`inputs/pickerWords.ts`, frappe-ui's date pickers in the app's language through a Vite
-plugin); `fold`, `canChoose`, `typeahead`, `boxState` (`inputs/treeSelect.ts`); `fields.css` (loaded once by the app);
+`fromCalendarDate`, `weekStart` (`inputs/calendarDates.ts`, the calendars); `pickerMonths`, `pickerDayName`,
+`pickerDayLabel`, `pickerWeekStart`, `pickerWeekStartName`, `pickerWord` (`inputs/pickerWords.ts`, frappe-ui's date
+pickers in the app's language through a Vite plugin); `fold`, `canChoose`, `typeahead`, `boxState` (`inputs/treeSelect.ts`); `fields.css` (loaded once by the app);
 `fieldtypeOf`, `fieldValue`, `mayChange` (`settings/door.ts`) and the words of `settings/words.ts` (`SettingRow`,
 `FromWhenDialog`); `download`, `importApi`, `templateUrl`, `reportOf` (`transfer/transfer.ts`, `ImportWizard`).

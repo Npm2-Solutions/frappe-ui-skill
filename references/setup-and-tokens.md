@@ -1,4 +1,4 @@
-# Setup, Vite plugins, Tailwind preset and design tokens (frappe-ui 1.2.0)
+# Setup, Vite plugins, Tailwind preset and design tokens (frappe-ui 1.3.0)
 
 What is in this file: how a frappe-ui app is wired (package entries, `frappe-ui/vite`, `frappe-ui/tailwind`, `style.css`), and every design token the preset actually defines — colors, typography, radius, shadows, focus ring, spacing, screens, icons-as-classes, dark mode and `useColorScheme`. Source: `package.json`, `vite/*.js|d.ts`, `tailwind/{preset,plugin,tokens,colorPalette,content,iconPackPlugin}.js`, `tailwind/tokens/*.js`, `src/style.css`, `src/fonts/`, `src/composables/useColorScheme.ts`, `vitepress/css/style.css`.
 
@@ -28,6 +28,7 @@ Sections
 |---|---|---|
 | `frappe-ui` | `src/index.ts` | components, data composables, `dialog`, `toast`, `useColorScheme`, directives, `dayjs`, `upload` |
 | `frappe-ui/experimental` | `experimental.ts` | unstable/parked parts (see editors.md §9) |
+| `frappe-ui/experimental/openui` | `experimental/openui/index.ts` | since 1.3.0: frappe-ui components described for OpenUI Lang; needs the optional peers `@openuidev/vue-lang` and `zod` (editors.md §9) |
 | `frappe-ui/editor` | `src/molecules/editor/index.ts` | TipTap editor (imports its CSS) |
 | `frappe-ui/code-editor` | `src/molecules/code-editor/index.ts` | CodeMirror editor (imports its CSS) |
 | `frappe-ui/list` | `src/molecules/list/index.ts` | composable List family |
@@ -41,7 +42,7 @@ Sections
 | `frappe-ui/style.css` | `src/style.css` | Tailwind directives + Inter font + 2 rules |
 | `frappe-ui/tsconfig.base.json` | | `moduleResolution: bundler`, `strict`, `allowImportingTsExtensions`, `noEmit` |
 
-The package ships TypeScript/Vue source (no `dist`): your Vite build compiles it. It leaves out stories, tests, `docs/` and `skills/` (`package.json` `files`): read those in the repo at the tag. 1.2.0 dropped the dependencies `tippy.js` and `@tiptap/starter-kit` (the v0 editor's): declare them if your app imports them. Only the paths above are importable (no deep `frappe-ui/src/...`). Peer ranges: `vue >=3.5`, `tailwindcss >=3.4.2 <4`, `vite >=5`, `vue-router ^4.1.6`; the ten `@codemirror/lang-*` are optional peers.
+The package ships TypeScript/Vue source (no `dist`): your Vite build compiles it. It leaves out stories, tests, `docs/` and `skills/` (`package.json` `files`): read those in the repo at the tag. 1.2.0 dropped the dependencies `tippy.js` and `@tiptap/starter-kit` (the v0 editor's): declare them if your app imports them. Only the paths above are importable (no deep `frappe-ui/src/...`): the helpers 1.3.0 added inside the library — `utils/document.ts` (`documentDir()`, `documentAttributes()`: `<html dir>`/`lang`/theme, followed by one shared MutationObserver), `utils/invalidBorder.ts` (`withInvalidBorder`), `utils/weekdays.ts` (`WEEKDAYS`, `Weekday`), `FrappeUIProvider/PageDirection.ts`, `SettingsDialog/context.ts`, `molecules/editor/serialize-content.ts`, `DatePicker/naturalDate.ts` — are internal: use what the components do with them, and copy a pattern (MIT) into the app when a component of your own needs it. Peer ranges: `vue >=3.5`, `tailwindcss >=3.4.2 <4`, `vite >=5`, `vue-router ^4.1.6`; the ten `@codemirror/lang-*` are optional peers, and since 1.3.0 `@openuidev/vue-lang` (`^0.4.2`) and `zod` (`^3.25 || ^4`), for `experimental/openui` only. 1.3.0 also moves `lucide-static` to `^1.33.0` (new icon names; check that a class you add exists).
 
 ## 2. Wiring an app
 
@@ -119,8 +120,8 @@ Details read from code
 - `theme.extend.spacing` (see §10); `safelist: ['prose', 'prose-v3']`.
 - Plugins: `@tailwindcss/forms`, `@tailwindcss/typography`, the theme plugin, the `lucide-*` icon plugin.
 - Base layer: `:root` = light CSS variables, `[data-theme="dark"]` = dark variables; `html { font-family: InterVar, <sans> }`; global `:focus-visible { outline: var(--focus-outline-default) }`; `p:not(:where(.prose, .ProseMirror) *) { line-height: 1.5 }`; a chevron background on every `<select>`; list-column rules for `frappe-ui/list`.
-- Components layer: `.form-input/.form-textarea/.form-select` (h-7, rounded-4, `bg-surface-gray-2`, `text-base text-ink-gray-8`, focus to `bg-surface-base`), `.form-checkbox`, the `text-<size>-<weight>` classes, `.focus-ring*`, and (1.2.0) `truncate`, `text-ellipsis`, `overflow-ellipsis`, `text-clip`: Tailwind's `textOverflow` core plugin is off and `truncate` is `overflow-x: clip; text-overflow: ellipsis; white-space: nowrap; min-width: 0; min-height: 0` — it no longer clips vertically, so tight line heights keep their descenders; add `overflow-hidden` where `truncate` used to hide extra lines (`plugin.js:201-219,238,251`).
-- `content` (`content.js`): globs for `src/**`, `icons/**`, the re-exported `experimental/*` folders and `vitepress/**`. Tailwind v3 does **not** merge a preset's `content`: spread it into yours or frappe-ui's own classes are purged.
+- Components layer: `.form-input/.form-textarea/.form-select` (h-7, rounded-4, `bg-surface-gray-2`, `text-base text-ink-gray-8`, focus to `bg-surface-base`), `.form-checkbox`, the `text-<size>-<weight>` classes, `.focus-ring*`, and (1.2.0) `truncate`, `text-ellipsis`, `overflow-ellipsis`, `text-clip`: Tailwind's `textOverflow` core plugin is off and `truncate` is `overflow-x: clip; text-overflow: ellipsis; white-space: nowrap; min-width: 0; min-height: 0` — it no longer clips vertically, so tight line heights keep their descenders; add `overflow-hidden` where `truncate` used to hide extra lines (`plugin.js:201-219,238,257`).
+- `content` (`content.js`): globs for `src/**`, `icons/**`, the re-exported `experimental/*` folders, since 1.3.0 `experimental/openui/**` (a subpath export of its own, `content.js:27-33,60-61`), and `vitepress/**`. Tailwind v3 does **not** merge a preset's `content`: spread it into yours or frappe-ui's own classes are purged.
 
 ## 5. Color tokens
 
@@ -128,7 +129,7 @@ The tokens in §5–§9 are Espresso 2.0's (Frappe's design system), exported fr
 
 Five semantic categories, each a CSS variable `--<category>-<name>` that flips under `[data-theme="dark"]`. Use them; they need no `dark:` variant. The opacity modifier works (`bg-surface-gray-2/50`) through `color-mix` (`colorPalette.js:84-96`).
 
-| Category | Utilities that accept it (`plugin.js:271-307`) | Names |
+| Category | Utilities that accept it (`plugin.js:277-313`) | Names |
 |---|---|---|
 | `surface` | `bg-`, `fill-`, gradient stops | `base`, `gray-1…10`, `sidebar`, `elevation-1…3`, `{red,blue,green,amber,violet,yellow,orange,teal,cyan,purple,pink}-1…10` |
 | `surface-alpha` | `bg-`, gradient stops | `base`, `gray-1…10`, `sidebar`, `elevation-1…3` |
@@ -136,7 +137,7 @@ Five semantic categories, each a CSS variable `--<category>-<name>` that flips u
 | `outline` | `border-`, `ring-`, `divide-`, gradient stops | `base`, `gray-1…9`, `{11 hues}-1…10`, `elevation-1…2` |
 | `outline-alpha` | `border-`, `ring-`, `divide-`, gradient stops | `base`, `gray-1…9`, `elevation-1…2` |
 
-So: `bg-surface-*`, `text-ink-*`, `border-outline-*`. There is no `text-surface-*`, `bg-ink-*`, `bg-outline-*`. Plain `border` = `var(--outline-gray-1)` (`plugin.js:295-299`).
+So: `bg-surface-*`, `text-ink-*`, `border-outline-*`. There is no `text-surface-*`, `bg-ink-*`, `bg-outline-*`. Plain `border` = `var(--outline-gray-1)` (`plugin.js:301-305`).
 
 What the gray steps are (light → dark theme), from `tokens/colors.js` `themedVariables`:
 
@@ -144,7 +145,7 @@ What the gray steps are (light → dark theme), from `tokens/colors.js` `themedV
 |---|---|---|---|
 | `surface-base` | white | gray-950 | page / card background |
 | `surface-gray-1…3` | gray-50/100/200 | gray-900/700/600 | subtle fills, inputs (`gray-2`), hover (`gray-3`) |
-| `surface-gray-7…10` | gray-600…900 | gray-300…50 | strong fills: solid gray Button `bg-surface-gray-10 text-ink-base` (`Button.vue:106`), tooltip (`TooltipBubble.vue:54`) |
+| `surface-gray-7…10` | gray-600…900 | gray-300…50 | strong fills: solid gray Button `bg-surface-gray-10 text-ink-base` (`Button.vue:140`), tooltip (`TooltipBubble.vue:54`) |
 | `surface-sidebar` | gray-50 | transparent | sidebar |
 | `surface-elevation-1/2/3` | white | gray-900/800/600 | 1 = dialog (`Dialog.vue`), 2 = popover/menu/chart card (`PopoverPanel.vue:60`, `ChartCard.vue:22`), 3 = selected item (`SidebarItem.vue:9`, tabs) |
 | `ink-gray-9` | gray-950 | gray-50 | strongest text |
@@ -181,7 +182,7 @@ Font sizes (`tokens/typography.js` via `tokens.js:173-193`); each class also set
 - Paragraph family `text-p-2xs … text-p-4xl`: same sizes, looser line-height (1.6 for 2xs/xs, 1.5 for sm…2xl, 1.48 for 3xl, 1.4 for 4xl) — use for multi-line copy.
 - Weights: `text-<size>-medium|semibold|bold` and `text-p-<size>-medium|semibold|bold` are self-contained classes (size + line-height + weight + the per-weight tracking) (`plugin.js:54-62,97-138`). Prefer them to `text-base font-medium` (works, but keeps regular tracking). `-black` classes were removed.
 - Weights: regular **420**, medium 500, semibold 600, bold 700 (`tokens.js:195-200`).
-- `leading-tighter` = 1.15 for single-line chrome (`plugin.js:264-270`).
+- `leading-tighter` = 1.15 for single-line chrome (`plugin.js:270-276`).
 - A bare `<p>` outside `.prose`/`.ProseMirror` gets line-height 1.5 (`plugin.js:156-163`).
 - Prose: `prose` (colors from `--ink-gray-*`), `prose-sm`, `prose-v3` (editor style: 15px via `--prose-font-size`, zero paragraph margins, headings 600), `prose-p-spacing` (restores paragraph margins). `prose` and `prose-v3` are safelisted.
 
@@ -209,6 +210,7 @@ Global `:focus-visible { outline: var(--focus-outline-default) }` (2px light / 3
 - Screens: `sm 640px`, `md 768px`, `lg 1024px`, `xl 1280px` only — no `2xl:` (`tokens.js:232-238`). No JS breakpoint helper is exported; read the same widths with VueUse `useBreakpoints` (design.md §2.7).
 - `container` has `xl` padding `5rem`.
 - List utilities: `list-gap-<spacing>`, `list-row-px-<spacing>` set `--list-gap` / `--list-row-padding-x` for `frappe-ui/list`.
+- Menu utility (since 1.3.0): `menu-max-w-<maxWidth step>` (`menu-max-w-80`, `menu-max-w-xs`…) sets `--menu-max-width`, the cap of a `Dropdown`/`ContextMenu` and its submenus (`plugin.js:249-254`; overlays.md «Dropdown»).
 
 ## 11. Icon classes `lucide-*`
 
@@ -236,7 +238,7 @@ The preset adds a component class for every `lucide-static` icon (`tailwind/luci
 ## 13. Fonts and `style.css`
 
 - `src/style.css`: `@import './fonts/Inter/inter.css'`, `@tailwind base; components; utilities`, `.no-transition *{transition:none!important}` (used by `setColorScheme`), and an iOS standalone `html { min-height }` fix for `MobileShell`.
-- `inter.css`: `InterVar` and `Inter` families (normal + italic) from `Inter.var.woff2` / `Inter-Italic.var.woff2`, weights 100–900, `font-display: swap`, Latin/Greek/Cyrillic/Hebrew/CJK/Hangul ranges.
+- `inter.css`: `InterVar` and `Inter` families (normal + italic) from `Inter.var.woff2` / `Inter-Italic.var.woff2`, weights 100–900, `font-display: swap`, Latin/Greek/Cyrillic/Hebrew/CJK/Hangul ranges; since 1.3.0 also General Punctuation (`U+2000-200B`, `U+2010-2027`, `U+202F-205F`: dashes, curly quotes, `…`, thin and narrow no-break spaces) and Currency Symbols (`U+20A0-20BF`: `€`) (`inter.css:18-19,33`). In 1.2.0 those characters fell back to the system font: an `–`, a `’` or a `€` in Italian text now draws in Inter, matching the digits beside it (`1.234,56 €` with a narrow no-break space).
 - Base: `html { font-family: InterVar, <tailwind sans>; font-optical-sizing: auto }` and `font-variation-settings: 'opsz' 24, 'cv11' 1` on `html, body, button, p, span, div` (`plugin.js:140-149`).
 - Sub-entries bring their own CSS when imported: `frappe-ui/editor`, `/code-editor`, `/list`, `/charts`.
 
@@ -248,7 +250,7 @@ Plain data, no Tailwind import, usable in Node (`tokens.js`): `colors` (`light`,
 
 1. Old names emit nothing, silently: `rounded-lg`, `rounded`, `shadow-inner`, `2xl:`, `bg-surface-white`, `bg-surface-cards`, `text-ink-white`, `border-outline-gray-modals` (`plugin.js:38-52`, `migrate-tokens-v2.js:88-131`).
 2. `text-base` is 14px and `text-lg` 16px (preset replaces Tailwind's scale); body copy is `text-base`/`text-p-base`.
-3. Category ↔ utility is fixed: `bg-surface-*`, `text-ink-*`, `border-outline-*` (`plugin.js:271-307`).
+3. Category ↔ utility is fixed: `bg-surface-*`, `text-ink-*`, `border-outline-*` (`plugin.js:277-313`).
 4. Primitive ramps (`bg-gray-100`, `text-red-600`) do not flip in dark mode; only semantic tokens do.
 5. `content` from the preset is ignored by Tailwind v3 — spread `content` from `frappe-ui/tailwind` (`preset.js:7-11`).
 6. Dynamic `lucide-${x}` class names are not generated (JIT, `iconPackPlugin.js:16-17`).
@@ -271,7 +273,7 @@ Gotcha: with no `systemTimezone` configured both are plain `dayjs(s)` — no con
 
 ## 16. Tests, type-check, formatting, symlinked apps, `@framework/ui`
 
-Found while building a Frappe v16 app (Frappe 16.60) on frappe-ui 1.2.0; checked against the source, and the Vitest, vue-tsc and Prettier ones reproduced.
+Found while building a Frappe v16 app (Frappe 16.60) on frappe-ui 1.2.0; checked against the source, and the Vitest, vue-tsc and Prettier ones reproduced. Read again on 1.3.0: its `vite/` and `src/resources/` are unchanged, and so is `experimental/ListView/index.ts`.
 
 **Vitest.** In Node, `import … from 'frappe-ui'` fails: Vitest inlines frappe-ui's `.ts`/`.vue` files but hands its `.js` files to Node, and `resources/plugin.js:2` imports `'./resources'` without an extension → «Cannot find module …/src/resources/resources imported from …/src/resources/plugin.js». Either mock it in tests of app logic (`vi.mock('frappe-ui', () => ({ call: vi.fn(), toast: { success: vi.fn(), error: vi.fn() } }))` in a setup file), or let Vite transform all of it:
 ```ts

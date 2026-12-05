@@ -1,4 +1,4 @@
-# frappe-ui/list — lists and tables built from parts (frappe-ui 1.2.0)
+# frappe-ui/list — lists and tables built from parts (frappe-ui 1.3.0)
 
 > **In NPM2's boilerplate** a page never composes `frappe-ui/list` by hand: the kit's `CollectionPage`
 > and `DataTable` are built on it and draw every cell from one registry. Read
@@ -181,7 +181,7 @@ Click order (ListRow.vue:56-69): selection mode with a `value` → toggle only, 
   </ListRows>
 </List>
 ```
-Rows are `position: relative` (style.css:102). Drop the link while `selectable` is on (`v-if="!selecting"`), or a click both navigates and toggles the checkbox (ListRow.vue:56-69). A button repeated on every row names its row in `label` (it becomes the `aria-label`, Button.vue:347) — a screen reader's list of buttons otherwise reads "Actions, Actions, Actions" — and shows the short word in a `Tooltip` around the `Dropdown` (as recipe:TasksDesktop.vue:1055-1069 does). Do not put "Open" in the row's menu: menu `route` items render no `<a>` (overlays.md).
+Rows are `position: relative` (style.css:102). Drop the link while `selectable` is on (`v-if="!selecting"`), or a click both navigates and toggles the checkbox (ListRow.vue:56-69). A button repeated on every row names its row in `label` (it becomes the `aria-label`, Button.vue:93-98,383; since 1.3.0 an explicit `aria-label` wins over it) — a screen reader's list of buttons otherwise reads "Actions, Actions, Actions" — and shows the short word in a `Tooltip` around the `Dropdown` (as recipe:TasksDesktop.vue:1055-1069 does). Do not put "Open" in the row's menu: menu `route` items render no `<a>` (overlays.md).
 
 ## Selection
 
@@ -220,7 +220,7 @@ Rows are `position: relative` (style.css:102). Drop the link while `selectable` 
 </List>
 ```
 - Needs `rowHeight` on `List`; without it `virtual` is ignored (all rows render) with a console warning (ListRows.vue:73).
-- Scrolls in the **nearest scrollable ancestor** (useVirtualRows.ts:85) — the shell's ScrollArea viewport, a `SettingsBody`, or your `overflow-y-auto` pane. With no scrollable ancestor (window/page scrolling, or `DesktopShell :scroll="false"` without an `overflow-y-auto` pane) the viewport measures 0 and only the first `overscan` rows ever render (useVirtualRows.ts:52-62).
+- Scrolls in the **nearest scrollable ancestor** (useVirtualRows.ts:85-97) — the shell's ScrollArea viewport, a `SettingsBody`, or your `overflow-y-auto` pane. Since 1.3.0 a `ScrollArea` viewport is matched by its `data-slot="scroll-area-viewport"` (useVirtualRows.ts:88-89), because ScrollArea sets its overflow only after mount: in 1.2.0 a virtual list mounted with a ScrollArea could pick a farther ancestor. With no scrollable ancestor (window/page scrolling, or `DesktopShell :scroll="false"` without an `overflow-y-auto` pane) the viewport measures 0 and only the first `overscan` rows ever render (useVirtualRows.ts:52-62).
 - `rowHeight` is one number at every width; responsive heights only for non-virtual lists (height classes on rows).
 
 ## Empty and loading states

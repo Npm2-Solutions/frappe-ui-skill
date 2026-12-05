@@ -1,6 +1,6 @@
 # frappe-ui recipes: eight full app screens, read from source and seen rendered
 
-What is in this file: the eight "recipes" frappe-ui 1.2.0 ships on https://ui.frappe.io (Discussions, Compose, Deals,
+What is in this file: the eight "recipes" frappe-ui 1.3.0 ships on https://ui.frappe.io (Discussions, Compose, Deals,
 Tickets, Mail, Files, Tasks, Accounting). Each is a complete app screen built only from frappe-ui parts, in a desktop
 and a mobile layout. For each one you get the screen, its skeleton, the components and the props that matter (with
 file:line), the patterns worth copying, how the mobile version changes it, and the screenshots. The last sections
@@ -31,11 +31,11 @@ Sections
 - [9. Patterns across the recipes](#9-patterns-across-the-recipes) - the house style, 14 rules with examples
 - [10. Measures](#10-measures) - row heights, widths, paddings, type sizes in one table
 
-Paths: every `File.vue:N` below is in `docs/components/recipes/` of https://github.com/frappe/frappe-ui (tag v1.2.0).
+Paths: every `File.vue:N` below is in `docs/components/recipes/` of https://github.com/frappe/frappe-ui (tag v1.3.0; the recipe files are the same as at v1.2.0).
 Screenshots: `assets/recipes/` in this skill (light theme, viewport shots, 1440x900 desktop,
 390x844 phone), taken 10 Nov 2026 from the live site (v1.1.0). v1.2.0 changes only comments in five recipe files
 (Discussions desktop and mobile, Files, Tasks and Tickets mobile) and the line numbers after them; the layouts, and so
-the screenshots, are the same.
+the screenshots, are the same. v1.3.0 changes no recipe file (`git diff v1.2.0 v1.3.0 -- docs/components/recipes` is empty); a few components they use draw differently (a `Badge` is a `<span>` that truncates, an `error` field has a red border, the shell's page is a `<main>`), which the screenshots do not show.
 
 ---
 
@@ -137,7 +137,7 @@ Feed row, the canonical two-line row (`DiscussionsDesktop.vue:695-718`):
 - Body container for a reading feed: `mx-auto mt-5 w-full max-w-[940px] px-3 pb-10 sm:px-5` (`:665`).
 - Settings page grammar: panels of `section`s `space-y-11 pt-6`, section titles `text-lg-semibold text-ink-gray-8`, rows of
   `SettingsRow` (title + description left, one control right) in `divide-y divide-outline-gray-1` (`:802-862`).
-- Icon-only buttons always carry `label` (it becomes the `aria-label`, text sr-only: `Button.vue:327,347`), e.g. `label="Space actions"` (`:654-658`).
+- Icon-only buttons always carry `label` (it becomes the `aria-label`, text sr-only: `Button.vue:361,383`; since 1.3.0 an explicit `aria-label` attribute wins over it), e.g. `label="Space actions"` (`:654-658`).
 
 **Mobile changes** (`DiscussionsMobile.vue`)
 - `MobileShell` + `PageHeaderMobile title="Home"`: `#prefix` ghost `lucide-panel-left` opens the spaces sheet, `#suffix` ghost `lucide-square-pen` = new (`:97-114`).
@@ -239,7 +239,7 @@ Hover-only action that still works on touch (`DealCard.vue:43-50`):
 ```
 
 **Worth copying**
-- `DesktopShell :scroll="false"` for any screen whose panes scroll on their own (board, split view) instead of `h-[calc(100vh-…)]` hacks (`DesktopShell.vue:22-31`).
+- `DesktopShell :scroll="false"` for any screen whose panes scroll on their own (board, split view) instead of `h-[calc(100vh-…)]` hacks (`DesktopShell.vue:27-36`).
 - Stage color as a small dot with semantic surface tokens (`bg-surface-amber-7`), names stay gray.
 - Drag starts after 4px for a mouse, after a 250ms still hold for touch; a click on a `button` inside the card is never a drag (`:211-215`, `:250-255`). The dragged item never leaves the data model; FLIP via `TransitionGroup name="deals"` + `.deals-move { transition: transform .2s }` (`:552-556`, `:618-620`).
 

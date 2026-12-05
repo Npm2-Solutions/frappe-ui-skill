@@ -1,6 +1,6 @@
-# Navigation and app shell — tabs, tree, sidebar, rail, shells, headers, shortcuts (frappe-ui 1.2.0)
+# Navigation and app shell — tabs, tree, sidebar, rail, shells, headers, shortcuts (frappe-ui 1.3.0)
 
-How a screen is framed and moved through, read from `src/` of frappe-ui 1.2.0. `file:line` is relative to `src/components/` unless it starts with `utils/`, `composables/` or `index.ts`.
+How a screen is framed and moved through, read from `src/` of frappe-ui 1.3.0. `file:line` is relative to `src/components/` unless it starts with `utils/`, `composables/` or `index.ts`.
 
 Sections: [App frame at a glance](#app-frame-at-a-glance) · [FrappeUIProvider](#frappeuiprovider) · [DesktopShell](#desktopshell) · [MobileShell](#mobileshell) · [MobileNav / MobileNavItem](#mobilenav--mobilenavitem) · [Sidebar family](#sidebar-family) · [SidebarRail / SidebarRailItem](#sidebarrail--sidebarrailitem) · [PageHeader family](#pageheader-family) · [Breadcrumbs](#breadcrumbs) · [Tabs (Tabs, TabList, TabTrigger, TabPanel)](#tabs-tabs-tablist-tabtrigger-tabpanel) · [TabButtons](#tabbuttons) · [Tree](#tree) · [ScrollArea](#scrollarea) · [useShellScrolled / shellScrollContainer](#useshellscrolled--shellscrollcontainer) · [usePageMeta](#usepagemeta) · [useKeyboardShortcut](#usekeyboardshortcut)
 
@@ -48,7 +48,7 @@ In a Frappe v16 app, desk-like parts (link fields, form layout, filters, activit
 
 ## FrappeUIProvider
 
-**For** the app root: mounts `<ToastProvider />` before the slot and `<Dialogs />` after it (FrappeUIProvider.vue:17-19), no wrapper element. Needed only for `toast.*` / `dialog.*`.
+**For** the app root: mounts `<ToastProvider />` before the slot and `<Dialogs />` after it (FrappeUIProvider.vue:21-30), no wrapper element. Needed for `toast.*` / `dialog.*` and, since 1.3.0, for a page that can be right to left: unless the app already wraps its own Reka `ConfigProvider`, it wraps all three in `PageDirection` (`FrappeUIProvider/PageDirection.ts`), a Reka `ConfigProvider` with `dir` read from `<html dir>` and followed if it changes after mount, so Tabs, menus, selects, sliders and scroll areas lay out right to left (FrappeUIProvider.md «Direction»). An app with its own `ConfigProvider` (even only for `nonce` or `useId`) keeps it and passes `:dir` to it itself: the provider cannot tell whether that one set `dir`, Reka defaults it to `ltr`. `PageDirection` is internal (not exported); editor popups mounted with their own `createApp` wrap themselves in it.
 **Import** `import { FrappeUIProvider } from 'frappe-ui'` · no props · slot `#default`.
 **Gotchas** It does not provide a `TooltipProvider` or a portal target. Don't also mount `ToastProvider` (double toasts) or `Dialogs` (dev warning).
 
@@ -66,15 +66,17 @@ In a Frappe v16 app, desk-like parts (link fields, form layout, filters, activit
 Slots: `#rail`, `#sidebar`, `#default` (routed content).
 
 **Gotchas**
-- Root is `flex h-full` (DesktopShell/DesktopShell.vue:2): its parent must have a height (`h-screen`), or nothing scrolls.
-- `scroll=true` wraps content in `ScrollArea` (DesktopShell.vue:18); reka puts the slot in an auto-height div, so `h-full` on a page root does not fill, and horizontal overflow is clipped (vertical ScrollArea sets `overflow-x: hidden`). For list+detail splits, boards or full-height panes use `:scroll="false"` and let panes own `overflow-y-auto`.
+- Root is `flex h-full` (DesktopShell/DesktopShell.vue:2-5): its parent must have a height (`h-screen`), or nothing scrolls.
+- Since 1.3.0 the page column is a `<main>` element (DesktopShell.vue:9-37; MobileShell.vue:18-26 too), the page's main landmark: do not put another `<main>` inside the shell's page (two `main` landmarks), use a `<div>` or `<section>`.
+- `navSide` (since 1.3.0, `'left' | 'right'`, default `'left'`, DesktopShell/types.ts:15-29): `'right'` draws rail and sidebar on the right with `flex-row-reverse`, the DOM order (and so Tab) staying rail, sidebar, page. It is a physical side, not start/end; `SidebarRailItem` and a collapsed `SidebarItem` read it (through an internal injection, `shared/navSide.ts`) to open their tooltips toward the page and put the rail's active bar on the outer edge. Borders, resize handles and chevrons are not mirrored.
+- `scroll=true` wraps content in `ScrollArea` (DesktopShell.vue:23); reka puts the slot in an auto-height div, so `h-full` on a page root does not fill, and horizontal overflow is clipped (vertical ScrollArea sets `overflow-x: hidden`). For list+detail splits, boards or full-height panes use `:scroll="false"` and let panes own `overflow-y-auto`.
 - `scroll=false` → no shell scroll element: `useShellScrolled()` stays false, `shellScrollContainer` null, `ListRows virtual` needs its own scroller.
 - Renders the `PageHeaderTarget` and provides it + the scroll element to its subtree.
 
 ## MobileShell
 
 **For** the mobile frame: `fixed inset-0` column, header target, native momentum scroll, bottom nav (MobileShell/MobileShell.vue:4).
-**Import** `import { MobileShell } from 'frappe-ui'` · no props · slots `#default`, `#nav` (MobileShell.vue:26).
+**Import** `import { MobileShell } from 'frappe-ui'` · no props · slots `#default`, `#nav` (MobileShell.vue:28).
 **Gotchas** Adds safe-area top padding in standalone PWA. Swap shells with `v-if` on a breakpoint; the header-target and scroll registries hand over cleanly.
 
 ## MobileNav / MobileNavItem
@@ -128,12 +130,12 @@ Emits `click`. Slot `#default {active}` replaces the icon. `MobileNav` = equal-w
 **Gotchas**
 - Unbound `collapsed` (`null`) auto-collapses below Tailwind `sm`; `collapsible=false` never collapses even if bound true (Sidebar/Sidebar.vue:52).
 - `Sidebar` does not scroll: wrap the item list in `flex-1 overflow-y-auto` yourself.
-- `SidebarItem` active state, when `active` is unset, is **exact** route-name equality (or path when the target has no name) (Sidebar/SidebarItem.vue:216): `/jobs/123` does not light "Jobs". Pass `:active="route.path.startsWith('/jobs')"` for section highlighting.
-- Attr split: `class`, `style`, `on*` listeners stay on the row wrapper; everything else (`target`, `id`, `data-*`, `aria-*`) goes to the inner link/button (SidebarItem.vue:153).
+- `SidebarItem` active state, when `active` is unset, is **exact** route-name equality (or path when the target has no name) (Sidebar/SidebarItem.vue:223): `/jobs/123` does not light "Jobs". Pass `:active="route.path.startsWith('/jobs')"` for section highlighting.
+- Attr split: `class`, `style`, `on*` listeners stay on the row wrapper; everything else (`target`, `id`, `data-*`, `aria-*`) goes to the inner link/button (SidebarItem.vue:154).
 - Without a router, `route` renders a plain `<a>` with `href` only when `route` is a string (shared/navLink.ts:30-36, shared by `SidebarItem`, `SidebarRailItem`, `MobileNavItem`).
 - Since 1.2.0 an `href` (or a string `route` without a router) is rendered only when relative or `http`/`https`/`mailto`/`tel` (shared/navLink.ts:34-35, utils/url-safety.ts:24-31); `slack:`, `zoommtg:`, `webcal:` give a link with no `href` that goes nowhere — open those from `@click`.
 - `icon` strings other than `lucide-*`/emoji render nothing (dev warning) — initials go in `#prefix`.
-- Collapsed items get a right-side tooltip from `label` or the slot's text.
+- Collapsed items get a tooltip from `label` or the slot's text, on the right — on the left since 1.3.0 when the `DesktopShell` has `navSide="right"` (SidebarItem.vue:38,80,195-200).
 - `SidebarCard` never hides itself; handle `@dismiss`.
 
 ## SidebarRail / SidebarRailItem
@@ -153,7 +155,7 @@ Emits `click`. Slot `#default {active}` replaces the icon. `MobileNav` = equal-w
 | `variant` | `'subtle'` (filled cell, left bar when active — avatars/workspaces) \| `'ghost'` (transparent — icon shortcuts) | `'subtle'` |
 
 Emits `click`. Slot `#default` (image, avatar, initials). `SidebarRail`: no props, slot `#default`, plain flex (no scroll).
-**Gotchas** Default variant is `subtle` (SidebarRailItem.vue:88) — icon shortcuts look like tiles unless `variant="ghost"`. Rail wraps items in `TooltipProvider :hover-delay="0"` (SidebarRail.vue:8). Attrs go to the clickable cell (SidebarRailItem.vue:85). Badge count is teleported to body. aria-label folds the count in ("Inbox, 3 unread"). `href` schemes are filtered as on `SidebarItem` (1.2.0, shared/navLink.ts:34-35).
+**Gotchas** Default variant is `subtle` (SidebarRailItem.vue:91) — icon shortcuts look like tiles unless `variant="ghost"`. Rail wraps items in `TooltipProvider :hover-delay="0"` (SidebarRail.vue:8). Attrs go to the clickable cell (SidebarRailItem.vue:88). Since 1.3.0 both badges are drawn inside the item (SidebarRailItemBadge.vue:1-29; the count was teleported to `<body>` in 1.2.0): they scroll and clip with it, the pill sits 8px above the item within its width — leave 8px of padding above the first item of a scrolling rail, or the first pill is cut. «99+» gets tighter padding and `text-2xs`. With the shell's `navSide="right"` the tooltip opens to the left and the active bar sits on the right edge (SidebarRailItem.vue:104-111). aria-label folds the count in ("Inbox, 3 unread"). `href` schemes are filtered as on `SidebarItem` (1.2.0, shared/navLink.ts:34-35).
 
 ---
 
@@ -197,7 +199,7 @@ Prop `items: BreadcrumbItem[]` = `{ label (req), route?, href?, onClick?(event),
 <Breadcrumbs :items="[{ label: 'Jobs', route: { name: 'Jobs' } }, { label: job.title }]" />
 ```
 
-**Gotchas** Crumbs are keyed by `label` (Breadcrumbs/Breadcrumbs.vue:19) — duplicate labels collide. When the row overflows and there are >2 items, all but the last two move into a "…" Dropdown (Breadcrumbs.vue:3); there an `href`-only item does nothing and a `route` item navigates without calling its `onClick`. `href` + `onClick`: plain click runs `onClick` only, modified clicks follow the URL. Since 1.2.0 `href` passes `safeHref` (Breadcrumbs.vue:42): only relative, `http(s)`, `mailto`, `tel`. No `<nav>` landmark — wrap it yourself.
+**Gotchas** Since 1.3.0 crumbs are keyed by position (Breadcrumbs/Breadcrumbs.vue:19-20), so duplicate labels no longer collide, and the last crumb carries `aria-current="page"` (Breadcrumbs.vue:25,46,66). When the row overflows and there are >2 items, all but the last two move into a "…" Dropdown (Breadcrumbs.vue:3), whose button is labelled «Show hidden pages» in English (Breadcrumbs.vue:5); there an `href`-only item is followed with `window.location.assign` since 1.3.0 (Breadcrumbs.vue:140-142; it did nothing in 1.2.0) and a `route` item navigates without calling its `onClick`. `href` + `onClick`: plain click runs `onClick` only, modified clicks follow the URL. Since 1.2.0 `href` passes `safeHref` (Breadcrumbs.vue:44): only relative, `http(s)`, `mailto`, `tel`. No `<nav>` landmark — wrap it yourself.
 
 ---
 
@@ -236,10 +238,11 @@ Prop `items: BreadcrumbItem[]` = `{ label (req), route?, href?, onClick?(event),
 
 **Gotchas**
 - `variant`/`size`/`edge` on `<Tabs>` apply only in shorthand (`tabs`) mode (Tabs/types.ts:25-31); in composed mode set them on `<TabList>`.
-- `vertical` changes orientation and arrow keys only; composed mode adds no layout — add `class="flex"` (shorthand mode lays itself out, Tabs.vue:382).
-- `tabs` + default-slot children → children ignored, dev warning (Tabs.vue:57).
-- Route mode = no `v-model` bound + a route trigger (Tabs.vue:195): selection follows the route, arrow keys only move focus (manual activation). Activation mode is fixed before first render from the vnodes (Tabs.vue:118): a `TabTrigger` wrapped in your own component, or route triggers that arrive later, keep automatic activation (dev warning, Tabs.vue:144). `route` must be set when the trigger is created (TabTrigger.vue:48).
-- Bound model pointing at a missing/disabled tab → the first selectable tab is chosen **and emitted** (Tabs.vue:321); a `ref()` starting `undefined` gets filled.
+- Direction (since 1.3.0): the `dir` prop wins, then an `rtl` from a Reka `ConfigProvider` above, then the page's `<html dir>`, followed after mount (Tabs.vue:363-369, `utils/document.ts`). A provider's `ltr` is not trusted, because Reka defaults to it.
+- `vertical` changes orientation and arrow keys only; composed mode adds no layout — add `class="flex"` (shorthand mode lays itself out, Tabs.vue:384).
+- `tabs` + default-slot children → children ignored, dev warning (Tabs.vue:58).
+- Route mode = no `v-model` bound + a route trigger (Tabs.vue:196): selection follows the route, arrow keys only move focus (manual activation). Activation mode is fixed before first render from the vnodes (Tabs.vue:119): a `TabTrigger` wrapped in your own component, or route triggers that arrive later, keep automatic activation (dev warning, Tabs.vue:145). `route` must be set when the trigger is created (TabTrigger.vue:48).
+- Bound model pointing at a missing/disabled tab → the first selectable tab is chosen **and emitted** (Tabs.vue:322); a `ref()` starting `undefined` gets filled.
 - `TabPanel` unmounts when not selected (TabPanel.vue:13) and has no keep-mounted option — keep form state outside the panel.
 - `icon` makes the trigger icon-only, even with `label` (TabTrigger.vue:87). Icon + text = `iconLeft`.
 
@@ -288,7 +291,7 @@ Emits: `update:expanded`, `drag-start (node)`, `drag-end (DropInfo | null)` — 
 Slots: `#item` (whole row) `{node, level, expanded, hasChildren, focused, disabled, toggle}`; `#item-prefix`, `#item-label`, `#item-suffix` (same minus `toggle`); `#empty`.
 Exposed: `expand(key)`, `collapse(key)`, `toggle(key)`, `expandAll()`, `collapseAll()`.
 CSS hooks: `--tree-row-height` (32px), `--tree-indent` (24px); on `li[data-slot=item]`: `data-state` (expanded/collapsed), `data-level`, `data-has-children`, `data-disabled`, `data-dragging`, `data-drop`; inside it `div[data-slot=row]` and the chevron `button[data-slot=toggle]` (TreeItem.vue:2-45). Style them from the tree's own `class`, e.g. `[&_[data-slot=row]]:h-9`.
-Look (TreeItem.vue:21-25): rows are `flex items-center gap-1.5 rounded-5 px-1.5` with `hover:bg-surface-gray-2` — the hover is dropped when you use `#item` (you own the row surface then); label `text-base text-ink-gray-8`. The whole tree is `select-none` (Tree.vue:6): add `select-text` on a code or quantity people copy. The drag label uses `text-ink-white` (Tree.vue:43), a removed token with no CSS, so its text takes `body`'s colour on `bg-surface-gray-7`: with `draggable`, set `.frappe-tree-drag-label { color: var(--ink-base) }` in the app CSS.
+Look (TreeItem.vue:19-26): rows are `flex items-center gap-1.5 rounded-5 px-1.5` with `hover:bg-surface-gray-2` — the hover is dropped when you use `#item` (you own the row surface then); label `text-base text-ink-gray-8`. The whole tree is `select-none` (Tree.vue:6): add `select-text` on a code or quantity people copy. The drag label uses `text-ink-white` (Tree.vue:39), a removed token with no CSS, so its text takes `body`'s colour on `bg-surface-gray-7`: with `draggable`, set `.frappe-tree-drag-label { color: var(--ink-base) }` in the app CSS.
 
 **A tree with columns.** `Tree` has none. Put the values in `#item-suffix` (it sits in `ml-auto flex items-center`), one fixed-width cell each (`w-20 shrink-0 text-right tabular-nums`): every row ends at the same right edge whatever its indent, so fixed cells line up across levels while the label column narrows with depth. A header row above the tree is your own `div` with the same widths, visual only — `role=tree` has no column headers, so a screen reader hears the row as one string ("Frame 2 120 kg"): put the column name in each cell as `sr-only` text. Controls inside rows follow the keyboard gotcha below and all stay in the Tab order (the roving tabindex covers the rows only). When editing many values per row is the job, a `frappe-ui/list` table with indented first cells serves better than a tree.
 
@@ -307,14 +310,15 @@ function onMove(info: DropInfo | null) {
 
 **Gotchas**
 - The tree never mutates `nodes`; a drop only emits `drag-end` — apply the move to your data yourself (Tree/useTreeDragDrop.ts:38).
-- Clicking anywhere on a row toggles it (Tree/TreeItem.vue:28, 164); there is no select/activate event or selected state. A link, button or input in a slot needs `@click.stop` to avoid toggling (and `@keydown.stop`, below).
-- `#item` replaces the chevron too, but the row's click-to-toggle stays (TreeItem.vue:28, 36); call `toggle` only from a `.stop` handler or you double-toggle.
-- `children: []` is a leaf: no chevron, can't expand (Tree.vue:120). For lazy loading give unloaded parents a placeholder child, or call `expand(key)` before the children arrive (it opens when they land).
+- Clicking anywhere on a row toggles it (Tree/TreeItem.vue:28,162); there is no select/activate event or selected state. A link, button or input in a slot needs `@click.stop` to avoid toggling (and `@keydown.stop`, below).
+- `#item` replaces the chevron too, but the row's click-to-toggle stays (TreeItem.vue:28, 36; since 1.3.0 `Tree` always forwards `#item` and the rows read `ctx.hasItemSlot`, Tree.vue:20, TreeItem.vue:25); call `toggle` only from a `.stop` handler or you double-toggle.
+- `children: []` is a leaf: no chevron, can't expand (Tree.vue:119). For lazy loading give unloaded parents a placeholder child, or call `expand(key)` before the children arrive (it opens when they land).
 - Expansion lives only in `v-model:expanded`; a node's own `expanded` field is ignored (dev warning), and the v0 boolean `v-model:expanded` warns and is treated as `[]`.
-- `nodeKey` defaults to `'key'` (Tree.vue:78): Frappe docs use `name` — set `node-key="name"`.
-- **Keyboard inside a row.** The `<ul>`'s keydown handler runs for every key that bubbles from any descendant (Tree.vue:8, useTreeKeyboard.ts:64-108): Enter/Space are `preventDefault`ed and toggle the tree's *focused* item — the last row that had focus, or the first root (Tree.vue:231-234; a control taking focus does not move it, the `li` listens to `@focus`, not focusin, TreeItem.vue:17) — not the row holding the control; arrows, Home and End are `preventDefault`ed (the caret cannot move); a printable key runs typeahead and moves focus to a matching row. So an input cannot take a space, Enter submits nothing, and typing jumps away. Interactive slot content needs `@click.stop` and `@keydown.stop` on it or on its wrapper; inside a `Dialog`, let Escape through (`@keydown="(e) => e.key !== 'Escape' && e.stopPropagation()"`), since overlays listen for it on `window`.
+- `nodeKey` defaults to `'key'` (Tree.vue:75): Frappe docs use `name` — set `node-key="name"`.
+- **Keyboard inside a row.** The `<ul>`'s keydown handler runs for every key that bubbles from any descendant (Tree.vue:8, useTreeKeyboard.ts:65-115): Enter/Space are `preventDefault`ed and toggle the tree's *focused* item — the last row that had focus, or the first root (Tree.vue:230-233; a control taking focus does not move it, the `li` listens to `@focus`, not focusin, TreeItem.vue:17) — not the row holding the control; arrows, Home and End are `preventDefault`ed (the caret cannot move); a printable key runs typeahead and moves focus to a matching row. So an input cannot take a space, Enter submits nothing, and typing jumps away. Interactive slot content needs `@click.stop` and `@keydown.stop` on it or on its wrapper; inside a `Dialog`, let Escape through (`@keydown="(e) => e.key !== 'Escape' && e.stopPropagation()"`), since overlays listen for it on `window`.
 - Drop zones: top 25% = before, bottom 25% = after, middle = inside (useTreeDragDrop.ts:71); "inside" onto the current parent is rejected (useTreeDragDrop.ts:90).
 - `class` lands on the `<ul role=tree>` (Tree.vue:4).
+- Since 1.3.0 the focused row shows the library's focus outline (`--focus-outline-default`) on `[data-slot=row]`, no longer a blue 2px outline on the whole `li` (TreeItem.vue styles); on a `dir="rtl"` page ArrowLeft opens and ArrowRight closes (useTreeKeyboard.ts:73-78), and indents, guides and the chevron mirror.
 
 ---
 
@@ -350,7 +354,7 @@ Props: `orientation='vertical'` (`'vertical'\|'horizontal'\|'both'`), `scrollHid
 usePageMeta(() => ({ title: job.value ? `${job.value.title} · Jobs` : 'Jobs', emoji: '🔧' }))
 ```
 
-**Gotchas** There is no `pageMeta` component option in 1.2.0 (the `FrappeUI` plugin installs no such mixin, utils/plugin.ts) — only the composable. Favicon changes need a `<link rel="icon">` in `index.html` (utils/pageMeta.ts:22). Returning `null` or no `title` changes nothing (utils/pageMeta.ts:48-51): the old title stays after unmount.
+**Gotchas** There is no `pageMeta` component option in 1.3.0 (the `FrappeUI` plugin installs no such mixin, utils/plugin.ts) — only the composable. Favicon changes need a `<link rel="icon">` in `index.html` (utils/pageMeta.ts:22). Returning `null` or no `title` changes nothing (utils/pageMeta.ts:48-51): the old title stays after unmount.
 
 ## useKeyboardShortcut
 
@@ -380,9 +384,9 @@ useKeyboardShortcut([
 ```
 
 **Gotchas**
-- Must be called in `setup()`; otherwise it throws (composables/useKeyboardShortcut.ts:294).
+- Must be called in `setup()`; otherwise it throws (composables/useKeyboardShortcut.ts:295).
 - Name keys, never characters: `'?'`, `'/'`, `','`, `'cmd+s'` are invalid — dev warning once, never fires (utils/keyboardShortcutCombo.ts:291). `?` is `Shift+Slash`. The v0 `{ key, ctrl, shift }` config is gone (utils/keyboardShortcutCombo.ts:247).
 - Modifiers must match exactly: `Mod+S` does not fire while Shift is also held (utils/keyboardShortcutCombo.ts:316).
-- By default ignored while typing in a field and inside any dialog (composables/useKeyboardShortcut.ts:132-133) — a Save shortcut for a form needs `allowInInput: true`; one used in a Dialog needs `allowInDialog: true`.
-- Same combo registered twice: the last live registration wins, dev warning names both (composables/useKeyboardShortcut.ts:127). `SettingsDialog` registers `Mod+Shift+Comma`.
-- `preventDefault` is on by default (composables/useKeyboardShortcut.ts:142): `Mod+P`, `Mod+F` replace the browser's.
+- By default ignored while typing in a field and inside any dialog (composables/useKeyboardShortcut.ts:133-134); since 1.3.0 both checks read `event.composedPath()`, so a field or a `[role=dialog]` inside a shadow root counts too (useKeyboardShortcut.ts:106-120) — a Save shortcut for a form needs `allowInInput: true`; one used in a Dialog needs `allowInDialog: true`.
+- Same combo registered twice: the last live registration wins, dev warning names both (composables/useKeyboardShortcut.ts:128). `SettingsDialog` registers `Mod+Shift+Comma`.
+- `preventDefault` is on by default (composables/useKeyboardShortcut.ts:143): `Mod+P`, `Mod+F` replace the browser's.

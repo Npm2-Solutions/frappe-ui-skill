@@ -1,6 +1,6 @@
 # frappe-ui-screens — an Agent Skill for building app screens with frappe-ui
 
-An Agent Skill ([what skills are](https://github.com/anthropics/skills)) that teaches a coding agent (Claude Code, or any tool that loads `SKILL.md` skills) to build and review Vue screens with [frappe-ui](https://github.com/frappe/frappe-ui) **1.2.0** — lists, record pages, forms, dialogs, shells and sidebars, tabs, trees, menus, toasts, charts, editors — and to fetch Frappe data with `useCall`, `useList`, `useDoc`, `useDoctype` and `useNewDoc`.
+An Agent Skill ([what skills are](https://github.com/anthropics/skills)) that teaches a coding agent (Claude Code, or any tool that loads `SKILL.md` skills) to build and review Vue screens with [frappe-ui](https://github.com/frappe/frappe-ui) **1.3.0** — lists, record pages, forms, dialogs, shells and sidebars, tabs, trees, menus, toasts, charts, editors — and to fetch Frappe data with `useCall`, `useList`, `useDoc`, `useDoctype` and `useNewDoc`.
 
 frappe-ui mistakes usually fail silently: a class that produces no CSS, a slot that is never drawn, a `useCall` that returns `null` with no error. Everything here was read from frappe-ui's own source, and every gotcha cites the file and line, so the agent can check it instead of guessing.
 
@@ -39,11 +39,11 @@ The agent loads it when a task touches a frappe-ui screen; you can also ask for 
 
 ## How it relates to frappe-ui's own skill
 
-frappe-ui keeps a short skill of its own in its repo (`skills/frappe-ui`: `SKILL.md`, `CORE.md` with the core rules, `DATA.md`, `SETUP.md`, plus evals). It is not in the npm package: take it from the repo at the tag you run (`git clone --depth 1 --branch v1.2.0 https://github.com/frappe/frappe-ui` and copy `skills/frappe-ui`). In 1.2.0 it changed only one line (the v0 `TextEditor` is gone). This one goes further — every component's API read from source, the gotchas, the recipes walked through, design rules for app screens, what changed in 1.2.0, the tooling traps of a real Frappe v16 app — and cites frappe-ui's skill where it agrees. It has a different name (`frappe-ui-screens`), so both can be installed side by side.
+frappe-ui keeps a short skill of its own in its repo (`skills/frappe-ui`: `SKILL.md`, `CORE.md` with the core rules, `DATA.md`, `SETUP.md`, plus evals). It is not in the npm package: take it from the repo at the tag you run (`git clone --depth 1 --branch v1.3.0 https://github.com/frappe/frappe-ui` and copy `skills/frappe-ui`). In 1.2.0 it changed only one line (the v0 `TextEditor` is gone), in 1.3.0 one line again (the date pickers' `week-start`). This one goes further — every component's API read from source, the gotchas, the recipes walked through, design rules for app screens, what changed in 1.2.0 and in 1.3.0, the tooling traps of a real Frappe v16 app — and cites frappe-ui's skill where it agrees. It has a different name (`frappe-ui-screens`), so both can be installed side by side.
 
 ## Version
 
-Written against frappe-ui **1.2.0** (updated from 1.1.0: «Changed in 1.2.0» in `SKILL.md` lists what moved). Later versions may change props, slots and line numbers: where this skill and the installed code disagree, the code wins.
+Written against frappe-ui **1.3.0** (updated from 1.2.0: «Changed in 1.3.0» in `SKILL.md` lists what moved; «Changed in 1.2.0», kept below it, what moved from 1.1.0). Later versions may change props, slots and line numbers: where this skill and the installed code disagree, the code wins.
 
 ## Licence and credits
 

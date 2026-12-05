@@ -1,4 +1,4 @@
-# Form controls — frappe-ui 1.2.0
+# Form controls — frappe-ui 1.3.0
 
 Every form control in frappe-ui (buttons, text, selection, toggles, pickers, upload), read from `src/components/*` and `src/utils/*`. Paths below are relative to `node_modules/frappe-ui/src/`.
 
@@ -40,11 +40,11 @@ All imports are from the root: `import { X } from 'frappe-ui'`, except where sta
 | `ToggleSize` | `xs` `sm` `md` (`sm`) | — | Checkbox, RadioGroup, Switch |
 | `RangeSize` | `sm` `md` (`sm`) | — | Slider |
 
-- `xl` was removed in 1.0.0 (inputTypes.ts:10). On the input family, an unknown size falls back to the default and logs one dev warning (`utils/resolvePropValue.ts:56`). **Button does not do this.** An unknown `size`/`theme`/`variant` drops its classes, and the button renders unstyled (Button.vue:105–229).
+- `xl` was removed in 1.0.0 (inputTypes.ts:10). On the input family, an unknown size falls back to the default and logs one dev warning (`utils/resolvePropValue.ts:56`). **Button does not do this.** An unknown `size`/`theme`/`variant` drops its classes, and the button renders unstyled (Button.vue:139–263).
 - Type exports: `InputSize`, `InputVariant`, `ToggleSize`, `RangeSize`, `InputExposed` (index.ts:177).
 
 ### Variants
-- `InputVariant` = `subtle` (default) · `outline` · `ghost`. Accepted by TextInput, Textarea, Password, Select, Combobox, MultiSelect, the date pickers, TimePicker and Duration. `ghost` has no border and no background (TextInput.vue:248). `disabled` replaces the variant look with `bg-surface-gray-1`. **NPM2: a page never writes `variant` on a field** — the kit picks it from the ground the field sits on (gray `subtle` where it can change, quiet only in the filter bar and inside a row's cell that is itself gray (`ground="table"`), `outline` on a gray ground; `kit/inputs/fieldStyles.ts` and `look-rules.spec.ts` in NPM2's boilerplate, founding rule 8), and a value that cannot change is text with its reason, not a disabled box (founding rule 9).
+- `InputVariant` = `subtle` (default) · `outline` · `ghost`. Accepted by TextInput, Textarea, Password, Select, Combobox, MultiSelect, the date pickers, TimePicker and Duration. `ghost` has no border and no background (TextInput.vue:249). `disabled` replaces the variant look with `bg-surface-gray-1`. **NPM2: a page never writes `variant` on a field** — the kit picks it from the ground the field sits on (gray `subtle` where it can change, quiet only in the filter bar and inside a row's cell that is itself gray (`ground="table"`), `outline` on a gray ground; `kit/inputs/fieldStyles.ts` and `look-rules.spec.ts` in NPM2's boilerplate, founding rule 8), and a value that cannot change is text with its reason, not a disabled box (founding rule 9).
 - Button: `variant` `solid`·`subtle`(default)·`outline`·`ghost` × `theme` `gray`(default)·`blue`·`green`·`red`. Button has no `amber` or `violet`.
 - Checkbox, Radio and Switch have no variant.
 
@@ -53,6 +53,7 @@ All imports are from the root: `import { X } from 'frappe-ui'`, except where sta
 
 - `error`: `string | string[] | Error & { messages?: string | string[] }`. An `Error` renders its `messages` when it has any, and its `message` otherwise. `''`, `[]` and an Error with neither mean no error (utils/errorLines.ts:23).
 - When `error` is set: the `description` prop is hidden, but a `#description` slot still renders, above the error (useInputLabeling.ts:85). The control gets `aria-invalid`, `aria-errormessage="<id>-error"` and `data-state="invalid"`.
+- Since 1.3.0 an `error` also turns the field's border red, at rest, on hover and on focus (`border-outline-red-4`, `hover:`/`focus:`/`focus-within:border-outline-red-5`): `withInvalidBorder` (`utils/invalidBorder.ts`) swaps the gray border colours out of the variant's classes rather than layering red under them. On `TextInput`, `Textarea`, `Password`, the date pickers and `TimePicker` (through TextInput), `Select`, `Combobox`, `MultiSelect` (TextInput.vue:255-257, Textarea.vue:175-177, Select.vue:158-161, Combobox.vue:211-214, MultiSelect.vue:363-366); never on a disabled field, and a borderless variant (`ghost`, `border-0`, a transparent border) stays borderless, so a quiet field shows its error only in the text below. It is internal (not exported): a field of your own copies the four classes. NPM2: the kit's field looks sit on top of this (kit-forms.md, `fields.css`).
 - `required` draws a red `*` with sr-only "(required)" and sets `required`/`aria-required` on the control, where its role allows it.
 - Generated ids: `<id>-label`, `<id>-description`, `<id>-error`. Without an `id`, it is `frappe-ui-<vue useId>` (utils/useId.ts).
 - `#label="{ required }"` replaces the label text **and** the asterisk. `#description` replaces the description text. The 3 date pickers have neither slot.
@@ -61,7 +62,7 @@ All imports are from the root: `import { X } from 'frappe-ui'`, except where sta
 
 ### Where attributes go
 Most inputs set `inheritAttrs: false`:
-- `class` and `style` go on the **outer wrapper while a label, description or error renders**, and otherwise on the control box. Your `class` therefore moves when a label or an error appears (TextInput.vue:1–20, Select.vue:316–343).
+- `class` and `style` go on the **outer wrapper while a label, description or error renders**, and otherwise on the control box. Your `class` therefore moves when a label or an error appears (TextInput.vue:1–20, Select.vue:320–347).
 - Every other attribute and listener (`name`, `aria-*`, `@blur`, `@keydown`…) goes on the native control: the `<input>`, the trigger `<button>`, or the reka root.
 - Checkbox, Switch and RadioGroup always put `class`/`style` on their outer wrapper.
 
@@ -97,7 +98,7 @@ Every input exposes `focus(options?)` (`InputExposed`). On top of that:
 | `href` | `string` | — → `<a target="_blank">` |
 | `type` | `'button'\|'submit'\|'reset'` | `'button'` |
 
-Slots: `prefix`, `icon`, `default` (replaces `label`), `suffix`. None take props. No declared emits: `@click` is a native listener on the root. Pressed look: set the attribute `data-state="active"` (or `"open"`); there is no `active` prop (Button.vue:99).
+Slots: `prefix`, `icon`, `default` (replaces `label`), `suffix`. None take props. No declared emits: `@click` is a native listener on the root. Pressed look: set the attribute `data-state="active"` (or `"open"`); there is no `active` prop (Button.vue:133).
 
 ```vue
 <Button variant="solid" icon-left="lucide-plus" label="New job" @click="create" />
@@ -106,12 +107,12 @@ Slots: `prefix`, `icon`, `default` (replaces `label`), `suffix`. None take props
 ```
 
 **Gotchas**
-- `icon` means icon-only. The `label` becomes `sr-only` text plus `aria-label` (Button.vue:71, :327). For an icon next to visible text, use `icon-left` or `icon-right`.
-- Icon strings must start with `lucide-`. Any other string renders nothing, and that includes an emoji: Button skips the dev warning for emoji but still renders nothing (Button.vue:275–286). A Component also works (`:icon-left="LucidePlus"`).
-- `href` always opens a new tab (`target="_blank"`) (Button.vue:259). For in-app links use `route`.
-- When `disabled` or `loading`, the button always renders a native `<button disabled>`, and `route`/`href` are ignored (Button.vue:247–268).
-- `loading` does **not** dim the button. It shows a spinner in place of `icon-left`, sets `aria-busy` and `pointer-events-none`. Only `disabled` dims (Button.vue:238).
-- The `label` prop wins over an `aria-label` attribute (Button.vue:347).
+- `icon` means icon-only. The `label` becomes `sr-only` text plus `aria-label` (Button.vue:81, :327). For an icon next to visible text, use `icon-left` or `icon-right`.
+- Icon strings must start with `lucide-`. Any other string renders nothing, and that includes an emoji: Button skips the dev warning for emoji but still renders nothing (Button.vue:309–320). A Component also works (`:icon-left="LucidePlus"`).
+- `href` always opens a new tab (`target="_blank"`) (Button.vue:293). For in-app links use `route`.
+- When `disabled` or `loading`, the button always renders a native `<button disabled>`, and `route`/`href` are ignored (Button.vue:281–302).
+- `loading` does **not** dim the button. It shows a spinner in place of `icon-left`, sets `aria-busy` and `pointer-events-none`. Only `disabled` dims (Button.vue:272).
+- Since 1.3.0 an `aria-label` attribute wins over the `label` prop, and an icon-only button with neither takes its `tooltip` as its name (Button.vue:93-98,383); in 1.2.0 `label` won. An icon-only button with no name at all warns once per icon in the dev console (Button.vue:100-110).
 - With `tooltip` set, the button is wrapped in a reka `TooltipProvider`, unless it already sits inside one.
 
 ---
@@ -138,9 +139,9 @@ Emits: `update:modelValue` [string]. Slots: `prefix`, `suffix`, `label({required
 ```
 
 **Gotchas**
-- It always emits a **string**, even with `type="number"`. Use `v-model.number`, and expect `''` when the field is empty (TextInput.vue:286).
+- It always emits a **string**, even with `type="number"`. Use `v-model.number`, and expect `''` when the field is empty (TextInput.vue:289).
 - It emits on both `input` and `change` (TextInput.vue:49–50). A side effect bound to `@update:modelValue` runs on every keystroke and once more on blur.
-- `debounce` is read once, at setup (TextInput.vue:281). Changing it later has no effect.
+- `debounce` is read once, at setup (TextInput.vue:284). Changing it later has no effect.
 - The input is bound one way, `:value="modelValue"` (TextInput.vue:39): whenever it renders, the field shows exactly the parent's value. A model the parent normalises — trimmed, or read back from `route.query` — eats the trailing space while the person types "steel bea…". Bind a local ref that is never rewritten, derive the trimmed value from it (design.md §1.14 has the URL-synced search).
 - `required` is the native attribute on the `<input>` (TextInput.vue:41; Textarea.vue:27): inside your own `<form>` the browser blocks the submit with its own bubble before your validation runs — write `<form novalidate @submit.prevent="…">`, as `dialog.prompt` does (utils/dialog.ts:680-684).
 - `autocomplete="off" is set by default. Pass your own `autocomplete` to override it (TextInput.vue:47).
@@ -156,7 +157,7 @@ Emits: `update:modelValue` [string]. Slots: `prefix`, `suffix`, `label({required
 Props: `size` (`'sm'`), `variant` (`'subtle'`), `placeholder`, `disabled`, `modelValue: string`, `debounce`, `rows` (`3`), plus the labeling props. Emits `update:modelValue` [string]. Slots: `label`, `description`. Exposed: `focus`, `inputElement` (`HTMLTextAreaElement`).
 
 **Gotchas**
-- `size` changes padding, radius and min-height only. Text stays 13px at every size (Textarea.vue:78).
+- `size` changes padding, radius and min-height only. Text stays 13px at every size (Textarea.vue:79).
 - There are no `prefix`/`suffix` slots and no auto-grow. It sets no `autocomplete` default.
 - Like TextInput, it emits on both `input` and `change`, and `debounce` is read once.
 
@@ -169,10 +170,10 @@ Props: `size` (`'sm'`), `variant` (`'subtle'`), `placeholder`, `disabled`, `mode
 Props: `size`, `variant`, `placeholder`, `disabled`, plus the labeling props. `v-model: string`. Slots: `prefix`, `label`, `description` (the eye takes the suffix). Exposed: `focus`, `inputElement`.
 
 **Gotchas**
-- The eye is hidden while the value contains `*` (Password.vue:74), so a Frappe masked value `*****` cannot be revealed.
+- The eye is hidden only while the value is all asterisks (Password.vue:76, since 1.3.0), so a Frappe masked value `*****` cannot be revealed; a `*` typed inside a real password no longer hides it (in 1.2.0 any `*` did).
 - `Mod+I` toggles visibility (Password.vue:15).
 - There is no `debounce` prop.
-- `FormControl type="password"` renders a plain TextInput with no eye (§5).
+- Since 1.3.0 `FormControl type="password"` renders this component, eye included (§5).
 
 ---
 
@@ -184,18 +185,19 @@ Declared props: `type` (`'text'`), `size` (`'sm'`), `variant` (`'subtle'`, typed
 
 | `type` | Renders | Notes |
 |---|---|---|
-| `text` (default), `email`, `password`, `number`, `search`, `tel`, `url`, `file`, `range`, `month`, `week`, `datetime-local`, any other string | `TextInput` with that HTML `type` | `password` gets no eye toggle |
+| `text` (default), `email`, `number`, `search`, `tel`, `url`, `file`, `range`, `month`, `week`, `datetime-local`, any other string | `TextInput` with that HTML `type` | |
+| `password` | `Password` (since 1.3.0; a `TextInput type="password"` with no eye in 1.2.0) | eye toggle; a forwarded `type` is dropped so it cannot pin the input (FormControl.vue:93-96,140-142) |
 | `textarea` | `Textarea` | |
 | `select` | `Select` | `w-full` |
 | `combobox` | `Combobox` | `w-full` |
 | `multiselect` | `MultiSelect` | `w-full`, value is an array |
-| `checkbox` | `Checkbox` | no `variant` forwarded; `size="lg"` becomes `md` (FormControl.vue:114) |
+| `checkbox` | `Checkbox` | no `variant` forwarded; `size="lg"` becomes `md` (FormControl.vue:123) |
 | `date` | `DatePicker` | **not** the native input; `w-full` |
 | `daterange` | `DateRangePicker` | `w-full` |
 | `datetime` | `DateTimePicker` | `w-full` |
 | `time` | `TimePicker` | **not** the native input; `w-full` |
 
-(FormControl.vue:66–101.)
+(FormControl.vue:71–110.)
 
 ```vue
 <FormControl v-for="f in fields" :key="f.name" v-model="doc[f.name]"
@@ -203,8 +205,8 @@ Declared props: `type` (`'text'`), `size` (`'sm'`), `variant` (`'subtle'`, typed
 ```
 
 **Gotchas**
-- `type="autocomplete"` was removed in 1.0. It falls through to a plain text box and logs `console.error` in dev (FormControl.vue:50). Use `combobox`.
-- A `#default` slot is declared (FormControl.vue:170), but none of the rendered controls has a default slot, so it renders nothing.
+- `type="autocomplete"` was removed in 1.0. It falls through to a plain text box and logs `console.error` in dev (FormControl.vue:55). Use `combobox`.
+- A `#default` slot is declared (FormControl.vue:182), but none of the rendered controls has a default slot, so it renders nothing.
 - For a native date input, use `type="datetime-local"`, or `<TextInput type="date">`.
 - Nothing checks the `v-model` shape for each type. It follows the child component.
 
@@ -308,9 +310,9 @@ Exposed: `clear`, `focus`. The attributes `name` and `autocomplete` go to the ro
 ```
 
 **Gotchas**
-- By default the menu is **item-aligned**: it opens over the trigger. Setting any of `side`, `align` or `offset` switches to popper placement below the trigger (Select.vue:85).
-- `#suffix` replaces the chevron (Select.vue:426).
-- The trigger hugs its value. It goes full-width only when a label, description or error shows, or with `class="w-full"` (Select.vue:340).
+- By default the menu is **item-aligned**: it opens over the trigger. Setting any of `side`, `align` or `offset` switches to popper placement below the trigger (Select.vue:86); since 1.3.0 a popper menu is capped at the space reka finds on screen and scrolls (Select.vue:444-448) — in 1.2.0 a long list ran off the screen.
+- `#suffix` replaces the chevron (Select.vue:430).
+- The trigger hugs its value. It goes full-width only when a label, description or error shows, or with `class="w-full"` (Select.vue:344).
 - Options whose `value` is `null` or `undefined` are dropped. There are no groups.
 - `''` is a real value: a `{ label: 'None', value: '' }` option round-trips.
 - `#item-prefix` also renders on the trigger for the selected option, and so does `option.icon`.
@@ -367,14 +369,15 @@ const options = computed(() => [...tags.value, { type: 'custom', key: 'new', lab
 ```
 
 **Gotchas**
-- Typed text never becomes the value. Only picking an option, or a custom row's `onClick`, commits (Combobox.vue:340, :376).
-- In input mode, clearing the input text clears the model (Combobox.vue:359).
-- A `#trigger` slot switches the component into button mode, with the search input moved into the popover (Combobox.vue:228).
-- Binding or listening to `update:query` makes you the owner of the query: the component stops resetting it on open (Combobox.vue:427+, docs "Search query").
-- For server search, pass `:filterable="false"` and keep the selected option in `options`. Otherwise the trigger falls back to showing the raw value (Combobox.vue:196).
+- Typed text never becomes the value. Only picking an option, or a custom row's `onClick`, commits (Combobox.vue:358, :376).
+- In input mode, clearing the input text clears the model (Combobox.vue:377).
+- A `#trigger` slot switches the component into button mode, with the search input moved into the popover (Combobox.vue:232).
+- Binding or listening to `update:query` makes you the owner of the query: the component stops resetting it on open (Combobox.vue:445+, docs "Search query").
+- For server search, pass `:filterable="false"` and keep the selected option in `options`. Otherwise the trigger falls back to showing the raw value (Combobox.vue:197).
 - A group written `{ group, items }` (the old Autocomplete shape) throws a `TypeError` (shared/selection/utils.ts:162).
 - A custom row's `condition` still runs when `filterable` is `false`.
 - `#suffix` replaces the chevron. In a clear button placed there, use `@click.stop` and `@pointerdown.stop`.
+- Since 1.3.0, when `options` grows by appending (a server page loaded at the end of the list) with the earlier options unchanged, the highlighted row and the scroll position stay (Combobox.vue:265-281); any other change of the options highlights the first row again.
 
 ---
 
@@ -406,10 +409,11 @@ Exposed: `clear`, `focus`.
 
 **Gotchas**
 - **Plain string options are silently dropped.** Options must be objects with a `value` (MultiSelect/utils.ts:48).
-- The trigger shows the label when one option is picked, and "N selected" for two or more (MultiSelect.vue:188). Use `#summary` for something else.
-- The default footer has Clear All and Select All. `selectAll` picks every enabled option in every group, including options hidden by the current search (MultiSelect.vue:251). A `#footer` slot replaces both buttons.
+- The trigger shows the label when one option is picked, and "N selected" for two or more (MultiSelect.vue:189). Use `#summary` for something else.
+- The default footer has Clear All and Select All. `selectAll` picks every enabled option in every group, including options hidden by the current search (MultiSelect.vue:252). A `#footer` slot replaces both buttons.
 - A value missing from `options` stays in the model but does not show in the trigger.
 - `loading` shows a spinner in the search row and keeps the options pickable. With `hideSearch`, a loading row replaces the list instead.
+- Since 1.3.0 a click on the field's label while the list is open closes it and leaves it closed (MultiSelect.vue:260-272,418-419); in 1.2.0 it closed and reopened at once.
 
 ---
 
@@ -559,6 +563,8 @@ Common props (`CommonDatePickerProps`):
 | `keepOpen` | `boolean` | `false` |
 | `min` / `max` | `'YYYY-MM-DD'` (DateTimePicker also takes `'YYYY-MM-DD HH:mm:ss'`) | — |
 | `isDateUnavailable` | `(d: Dayjs) => boolean` | — |
+| `naturalLanguage` | `boolean` (since 1.3.0): parse typed English phrases such as `tomorrow`, `next friday`, `may 4`, `+5d` (`last 7 days`, `this month`, `may 4 to may 26` in `DateRangePicker`), `DatePicker/naturalDate.ts` | `true` |
+| `weekStart` | `DatePicker` and `DateRangePicker` only (since 1.3.0): `'sunday'` … `'saturday'` (`Weekday`, `utils/weekdays.ts`), the first column of the calendar | `'sunday'` |
 | `side` / `align` / `offset` | | `'bottom'` / `'start'` / `4` |
 | + labeling props | | |
 
@@ -583,16 +589,20 @@ Emits: `update:modelValue`, `update:open`, `change`. Slots: `trigger`, `prefix`,
 ```
 
 **Gotchas**
-- A cleared value is `''`, not `null` (DatePicker.vue:239), or `[]` for a range.
-- With `:clearable="false"` and an empty model, the field **shows today** without emitting anything (DatePicker.vue:188).
+- A cleared value is `''`, not `null` (DatePicker.vue:245), or `[]` for a range.
+- With `:clearable="false"` and an empty model, the field **shows today** without emitting anything (DatePicker.vue:194).
 - `DateRangePicker` emits only when both ends are set, and shows "A to B" (DateRangePicker.vue:311, :253).
 - `DateTimePicker` stays open after a date click and moves focus to the time input.
-- Timezones: `DateTimePicker` emits through `dayjsSystem`, converting local time to `setConfig('systemTimezone')` (DateTimePicker.vue:368). It reads the model back with plain `dayjs`, without converting it back (DateTimePicker.vue:240). When `systemTimezone` differs from the browser's zone, the field shows the system-zone string after a pick, so test that case before relying on it.
+- Timezones: `DateTimePicker` emits through `dayjsSystem`, converting local time to `setConfig('systemTimezone')` (DateTimePicker.vue:384). It reads the model back with plain `dayjs`, without converting it back (DateTimePicker.vue:245). When `systemTimezone` differs from the browser's zone, the field shows the system-zone string after a pick, so test that case before relying on it.
 - The pickers have no `#label` or `#description` slot. A `#trigger` slot replaces the TextInput, and the label, description and error go with it.
 - Typed text commits on blur or Enter. Text that does not parse, or a date outside `min`/`max`, reverts.
-- Typed dates with a `format` (1.2.0, DatePicker/composables.ts:104-122, DatePicker/utils.ts:56-107): numbers alone read in the format's order — under `DD-MM-YYYY`, `3-11-2026`, `3/11/26` and `03.11.2026` are 3 November (1.1.0 read them month-first). No leading zeros, a two-digit year, `-` `/` `.` as separator, a date-time without seconds or without its time, and AM/PM in either case are accepted; numeric text that fits none of these is rejected rather than guessed. ISO text (`2026-11-03`) and text with a month name still parse loosely. Without `format` typed text goes to `dayjs()` as before.
-- A focus and blur with no edit keeps the value (1.2.0, DatePicker.vue:257-262, DateTimePicker.vue:323-328): a `format` that hides the seconds no longer drops them.
-- `class` and other attributes land on a wrapper `<div>` around the trigger (shared/picker/PickerShell.vue:15).
+- Typed dates with a `format` (1.2.0, DatePicker/composables.ts:105-126, DatePicker/utils.ts:66-117): numbers alone read in the format's order — under `DD-MM-YYYY`, `3-11-2026`, `3/11/26` and `03.11.2026` are 3 November (1.1.0 read them month-first). No leading zeros, a two-digit year, `-` `/` `.` as separator, a date-time without seconds or without its time, and AM/PM in either case are accepted; numeric text that fits none of these is rejected rather than guessed. ISO text (`2026-11-03`) and text with a month name still parse loosely. Without `format` typed text goes to `dayjs()` as before.
+- A focus and blur with no edit keeps the value (1.2.0, DatePicker.vue:263-268, DateTimePicker.vue:328-333): a `format` that hides the seconds no longer drops them.
+- Typed phrases (since 1.3.0, `naturalLanguage`, default `true`; DatePicker.md «Typing a phrase»): the order is the strict `format`, then the format's typed numbers, then the phrase parser, then the loose `dayjs()` parse (DatePicker/composables.ts:108-146). The vocabulary is **English only** (`naturalDate.ts`: «English vocabulary, kept in one table so a locale map can be added later»): `domani`, `lunedì prossimo`, `4 maggio` are not phrases, and the loose parse does not read them either, so they revert. In an Italian product say nothing about phrases in the UI, and set `:natural-language="false"` where an English word typed by mistake must not become a date. `DateRangePicker` tries the whole text as a range phrase before splitting it (DateRangePicker.vue:267-271); its split now takes `to`, then ` - `, and a comma only when the text is not itself one date (`parseRangeInput`, DatePicker/utils.ts:202-230), so `Oct 03, 2025` is one date. `DateTimePicker` keeps the field's time for a date phrase (`tomorrow`) and takes the time only from `now` (DateTimePicker.vue:337-353).
+- A date typed without a year (`15 oct`) is read in the current year since 1.3.0 (Chrome read it as 2001; composables.ts:136-145).
+- `weekStart` defaults to `'sunday'` and does **not** follow the dayjs locale (DatePicker.vue:103, DateRangePicker.vue:110): an Italian calendar starts on Monday only with `week-start="monday"`. `DateTimePicker` has no `weekStart`: its calendar starts where the dayjs locale's week does (`startOf('week')`, DatePicker/utils.ts:28-34). Home and End move to the first and last selectable day of the row.
+- The calendar's weekday header is the first letter of the English weekday names (`M T W T F S S`), each column's `aria-label` the English name (CalendarPanel.vue:72-78,421-423); a day's accessible name is `dddd, D MMMM YYYY` in the dayjs locale, plus an English « (Today)» (CalendarPanel.vue:431-436). Arrow keys follow the reading direction on a `dir="rtl"` page.
+- `class` and other attributes land on a wrapper `<div>` around the trigger (shared/picker/PickerShell.vue:15); since 1.3.0 `aria-label` and `aria-labelledby` go to the input instead (PickerShell.vue:41,88-96).
 
 ---
 
@@ -690,9 +700,11 @@ Emits: `success` [UploadedFile: `{ file_name, file_url, file_size, name?, is_pri
 `FileUploadHandler` is the class FileUploader is built on. The package exports it under this name; there is no `fileUploadHandler` export. Use `new FileUploadHandler()`, then `.on('start'|'progress'|'finish'|'error', fn)` and `.upload(file, options)`.
 
 **Gotchas**
-- **Uploads are private by default** (`useFileUpload.ts:33`, `FileUploader.vue:51`).
-- FileUploader takes one file. Its `<input>` value is never reset, so **choosing the same file again does not fire** (FileUploader.vue:106–125).
+- **Uploads are private by default** (`useFileUpload.ts:47`, `FileUploader.vue:51`).
+- FileUploader takes one file. Since 1.3.0 its `<input>` value is reset after each pick (FileUploader.vue:112-113), so choosing the same file again uploads it again; in 1.2.0 it did not fire. Its built-in words are English: «Upload file», «Uploading N%», «Error uploading file» (FileUploader.vue:25,158,192; «Upload File» and «Error Uploading File» before 1.3.0) — pass the default slot to say them in the app's language.
 - The slot prop `message` is always `''` (FileUploader.vue:66).
 - FileUploader props are camelCase (`uploadEndpoint`); `UploadOptions` are snake_case (`upload_endpoint`). FileUploader has no `max_width`/`max_height`.
-- `FileUploadHandler.upload` ignores `params`, `signal` and `onProgress`, which only `upload()`/`useFileUpload()` honour (fileUploadHandler.ts:158–199).
+- Since 1.3.0 `FileUploadHandler.upload` is a wrapper around `upload()` (fileUploadHandler.ts:30-53): it honours `params`, `signal`, `onProgress` and `chunkSize` like `upload()`, and its `error` event carries the server's response or `{ message, httpStatus }`. In 1.2.0 it ignored the first three.
 - Size limit: `setConfig('maxFileSize', bytes)` rejects a file before any request, with `kind: 'file-size'` (utils/fileSize.ts:31). The CSRF header comes from `window.csrf_token`.
+- Since 1.3.0 a 413 from a proxy in front of Frappe (nginx, Cloudflare) rejects with `kind: 'file-size'` and the English «This file is N MB, which is more than the server accepts.» (`serverSizeLimitMessage`, utils/fileSize.ts:38-46; useFileUpload.ts:384-394); through `FileUploader` and `FileUploadHandler` a status-0 failure is now a `network` error (1.2.0 reported it as a size error).
+- Chunked upload (since 1.3.0): `UploadOptions.chunkSize` (bytes, or `false`), defaulting to `setConfig('uploadChunkSize', n)`, sends a file larger than one piece in consecutive requests (`chunk_index`, `total_chunk_count`, `chunk_byte_offset`, `total_file_size`; useFileUpload.ts:23-30,240-277). The server must support it — **Frappe v17 and later**: Frappe v16 saves every piece as a separate, broken file. Leave both unset on v16.
