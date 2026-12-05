@@ -1,5 +1,23 @@
 # Navigation and app shell — tabs, tree, sidebar, rail, shells, headers, shortcuts (frappe-ui 1.3.0)
 
+**Contents**
+- [App frame at a glance](#app-frame-at-a-glance)
+- [FrappeUIProvider](#frappeuiprovider)
+- [DesktopShell](#desktopshell)
+- [MobileShell](#mobileshell)
+- [MobileNav / MobileNavItem](#mobilenav--mobilenavitem)
+- [Sidebar family](#sidebar-family)
+- [SidebarRail / SidebarRailItem](#sidebarrail--sidebarrailitem)
+- [PageHeader family](#pageheader-family)
+- [Breadcrumbs](#breadcrumbs)
+- [Tabs (Tabs, TabList, TabTrigger, TabPanel)](#tabs-tabs-tablist-tabtrigger-tabpanel)
+- [TabButtons](#tabbuttons)
+- [Tree](#tree)
+- [ScrollArea](#scrollarea)
+- [useShellScrolled / shellScrollContainer](#useshellscrolled--shellscrollcontainer)
+- [usePageMeta](#usepagemeta)
+- [useKeyboardShortcut](#usekeyboardshortcut)
+
 How a screen is framed and moved through. `file:line` is relative to `src/components/`.
 
 

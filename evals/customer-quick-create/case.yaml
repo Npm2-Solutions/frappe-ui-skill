@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: customer-quick-create
+# What a good result looks like (the graders check it; this is for the reader):
+# - A quick create: FormDialog around a declared form (defineForm + useForm + DeclaredForm part='create').
+# - On save it routes to the new record's page; no Cancel button (the × closes); a VAT number as MaskedInput or the declared field.
+# - Every new string with its Italian in it.po.
+context:
+  # the repository the agent works in: evals/<case>/ → the repository root (check before the first run)
+  add_dirs: ["../../../../.."]

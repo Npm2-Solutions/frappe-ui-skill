@@ -2,6 +2,10 @@
 
 Paths, pieces, live pages and decisions are NPM2's boilerplate's ([npm2-frappe-boilerplate](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate)).
 
+**Contents**
+- [The map, by what the person is doing](#the-map-by-what-the-person-is-doing)
+- [Mounted once, not by a page](#mounted-once-not-by-a-page)
+
 Every piece of `@/kit` (`@/kit/chat`, `@/kit/scheduler`) by **what the person is doing**. For each part of a
 screen take the best fit, not the first that works (founding rule 31); if none fits, build it in the kit (AGENTS.md rule
 13), never by hand in a page. Live: a word is a catalogue route `/kit/<word>` under the app's base (index: `/kit`); a
@@ -9,6 +13,8 @@ path is under `frontend/src/pages/` (`kit/…`, `settings/…`: under `frontend/
 section in [kit-lists.md](kit-lists.md), [kit-collection.md](kit-collection.md), [kit-record.md](kit-record.md),
 [kit-forms.md](kit-forms.md), [kit-display.md](kit-display.md) or [kit-domain.md](kit-domain.md).
 Guard: `frontend/tests/unit/skill-kit-map.spec.ts` (a row per exported piece).
+
+## The map, by what the person is doing
 
 | Piece | Fits (not) | Live |
 |---|---|---|
@@ -163,9 +169,9 @@ Guard: `frontend/tests/unit/skill-kit-map.spec.ts` (a row per exported piece).
 | `ReportTable` | A report as a table, figures as links | `analytics/ReportPage.vue` |
 | `ReportChart` | A report as a chart. Not `ChartPanel` | `examples/lists/Revenue.vue` |
 | `useReportTiles` | A page's figures in one call | `examples/lists/Today.vue` |
-| `KpiStrip` | 1–6 figures in a strip vs the period before | `examples/Dashboard.vue` |
+| `KpiStrip` | 1–6 figures vs the period before; over a list, from a report the module declares (`<module>/analytics.py`, 0052) | `examples/types/JobsWorklist.vue` |
 | `DashboardView` | A dashboard a module declares | `analytics/DashboardPage.vue` |
-| `useListTotals` | A filtered list's totals, from the server | `kit/reports/useListTotals.ts` |
+| `useListTotals` | A filtered list's totals, from the server; never a sum of the loaded rows | `kit/reports/useListTotals.ts` |
 | `PivotTable` | A pivot of data in memory | `examples/Reports.vue` |
 | `ChartPanel` | A card for frappe-ui's charts | index |
 | `Meter` | A value against its total | `display` |

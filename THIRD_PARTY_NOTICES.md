@@ -38,4 +38,6 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+`references/design.md` §1.1 bis paraphrases, with attribution, a few principles of Anthropic's `frontend-design` skill (https://github.com/anthropics/skills/tree/main/skills/frontend-design), distributed under the Apache License, Version 2.0 (its `LICENSE.txt`; https://www.apache.org/licenses/LICENSE-2.0). No file of it is copied; the shape of this skill (table of contents on long references, degrees of freedom, `evals/`) follows Anthropic's published «Skill authoring best practices».
+
 The other UI/UX guides named in `references/design.md` (Vercel, Primer, GOV.UK, Nielsen Norman Group, Atlassian, Shopify Polaris, Apple, Linear, Refactoring UI, impeccable, ui-ux-pro-max, Anthropic skills) are paraphrased in our own words with attribution; `references/design.md` §5 lists each one with its URL and licence. No text from them is reproduced beyond short attributed phrases.

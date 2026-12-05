@@ -2,6 +2,29 @@
 
 Paths, pieces, live pages and decisions are NPM2's boilerplate's ([npm2-frappe-boilerplate](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate)).
 
+**Contents**
+- [Index](#index)
+- [Following the steps of a process](#following-the-steps-of-a-process)
+- [Checking whether something is in order](#checking-whether-something-is-in-order)
+- [Reading one figure](#reading-one-figure)
+- [Reading figures the server computed](#reading-figures-the-server-computed)
+- [Adding up rows already in memory](#adding-up-rows-already-in-memory)
+- [Seeing the next days](#seeing-the-next-days)
+- [Seeing who someone is](#seeing-who-someone-is)
+- [Reading a status or a level](#reading-a-status-or-a-level)
+- [Reading what happened and what changed](#reading-what-happened-and-what-changed)
+- [Reading and copying technical values](#reading-and-copying-technical-values)
+- [Looking at pictures and files](#looking-at-pictures-and-files)
+- [Timing work](#timing-work)
+- [Reading a notice for everyone](#reading-a-notice-for-everyone)
+- [Waiting, finding nothing, meeting an error](#waiting-finding-nothing-meeting-an-error)
+- [Acting: main act, menus, shortcuts, windows from code](#acting-main-act-menus-shortcuts-windows-from-code)
+- [Arranging the page](#arranging-the-page)
+- [Finding anything: the command palette's model](#finding-anything-the-command-palettes-model)
+- [Learning the product](#learning-the-product)
+- [Seeing the brand](#seeing-the-brand)
+- [Internal files](#internal-files)
+
 The pieces of `@/kit` that **show** something (`kit/display`, `kit/dashboard`, `kit/reports`, `kit/activity`,
 `kit/brand`), that **answer** the person (`kit/feedback`) or that **hold the page together** (`kit/layout`,
 `kit/navigation`, `kit/mobile`, `kit/guides`); also `DayStrip` and `LevelBadge`. Pick the piece in
@@ -291,8 +314,25 @@ Props `items: Kpi[]`, `loading`. `Kpi`:
 | `tone` | `'red' \| 'amber'`: a figure that asks for attention (red to act on, amber soon) tints its cell and puts a dot in its corner; leave it out at rest |
 | `to` | a route: the cell links to the records it counts (a view, a filter) |
 
+**Figures over a list are a report declared on the server.** The module declares it in `<module>/analytics.py`
+(`Report(…, measures=(Measure("quotes", …, "count"), Measure("value", …, "sum", "grand_total")), filters=(…))`, decision
+0052); the page asks it with `useReportTiles` and gives each tile the **same conditions as the view** its `to` opens, so
+a figure and its view count the same rows. Never a count or a sum of the rows the list loaded: they are one page of the
+set, and the person's row rules apply only on the server. Keep each view's conditions in one function the views and
+the tiles both read, so they cannot drift:
+
+```ts
+export const jobViews = () => ({ overdue: ['status:is:Planned,In Progress', 'due:before:@today'], today: [...] })
+// the list:  views: [{ key: 'overdue', filters: jobViews().overdue, sort: 'due' }, …]
+// the tiles: useReportTiles(() => [{ report: 'jobs.board', measure: 'jobs', label: __('Overdue'), conditions: jobViews().overdue }])
+// the strip: kpis.map((k, i) => ({ ...k, to: { name: 'Jobs', query: { view: KEYS[i] } } }))
+```
+
+The analytics engine's example report: `boilerplate/sales/analytics.py`. In memory (no server), the same shape:
+`/examples/types/worklist` (`pages/examples/types/jobs.ts`, `jobViews()` and `jobFigures()`).
+
 **Phone:** cells stack. **Gotcha:** tint and dot are `aria-hidden`: the title says what the figure means. **Live:**
-`pages/examples/Dashboard.vue`.
+`pages/examples/Dashboard.vue`, `pages/examples/types/JobsWorklist.vue`.
 
 ### `DashboardView`
 
@@ -311,7 +351,8 @@ server; the view draws and emits. **Live:** `pages/analytics/DashboardPage.vue`.
 ### `useListTotals`
 
 A list's totals over the **whole filtered set**, from the server. `DataTable` and `useCollection` call it for their
-footer; a page does not.
+footer; a page does not. It sums one field over the list's filters; anything grouped, compared or shown as a figure
+above the list is a declared report (`useReportTiles`, above).
 
 `useListTotals(doctype, filters, fields: TotalAsk[], orFilters = null)` → `{ value, error, loading, refresh }`;
 `TotalAsk = { field, aggregate: 'sum' | 'avg' | 'min' | 'max' }`; `value.value` is `{ count, totals: { [field]: { sum?,

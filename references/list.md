@@ -1,5 +1,21 @@
 # frappe-ui/list — lists and tables built from parts (frappe-ui 1.3.0)
 
+**Contents**
+- [What it is](#what-it-is)
+- [Import](#import)
+- [Parts and API](#parts-and-api)
+- [Table with header, sort, selection](#table-with-header-sort-selection)
+- [Composition of a list page](#composition-of-a-list-page)
+- [Columns and layout](#columns-and-layout)
+- [Rows: link, button or div](#rows-link-button-or-div)
+- [Selection](#selection)
+- [Active row (master–detail)](#active-row-masterdetail)
+- [Sorting](#sorting)
+- [Groups](#groups)
+- [Virtual rows](#virtual-rows)
+- [Spacing hooks](#spacing-hooks)
+- [Gotchas](#gotchas)
+
 > **In NPM2's boilerplate** a page never composes `frappe-ui/list` by hand: the kit's `CollectionPage`
 > and `DataTable` are built on it and draw every cell from one registry. Read
 > [kit-lists.md](kit-lists.md) first; this file is for the kit's own code and for apps without it.

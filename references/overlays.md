@@ -1,5 +1,23 @@
 # Overlays — dialogs, popovers, menus, tooltips, sheets, toasts (frappe-ui 1.3.0)
 
+**Contents**
+- [Shared rules](#shared-rules)
+- [Dialog](#dialog)
+- [dialog() functions + Dialogs](#dialog-functions--dialogs)
+- [Popover](#popover)
+- [Dropdown](#dropdown)
+- [Menu options shape (Dropdown + ContextMenu)](#menu-options-shape-dropdown--contextmenu)
+- [ContextMenu](#contextmenu)
+- [HoverCard](#hovercard)
+- [Tooltip + TooltipProvider](#tooltip--tooltipprovider)
+- [BottomSheet (+ useSheetDrag)](#bottomsheet--usesheetdrag)
+- [Toast](#toast)
+- [KeyboardShortcutsDialog](#keyboardshortcutsdialog)
+- [SettingsDialog family](#settingsdialog-family)
+- [usePortalTarget](#useportaltarget)
+- [vOnOutsideClick](#vonoutsideclick)
+- [useAutofocusOnOpen / vFocus](#useautofocusonopen--vfocus)
+
 Everything that floats over the page. `file:line` is relative to `src/components/` unless it names another folder.
 
 

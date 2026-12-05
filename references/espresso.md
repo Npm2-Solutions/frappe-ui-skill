@@ -1,5 +1,16 @@
 # Espresso: Frappe's design system, the design reference behind frappe-ui
 
+**Contents**
+- [1. What Espresso is](#1-what-espresso-is)
+- [2. Which wins](#2-which-wins)
+- [3. Principles](#3-principles)
+- [4. Espresso's own rules](#4-espressos-own-rules)
+- [5. Foundations as frappe-ui classes](#5-foundations-as-frappe-ui-classes)
+- [6. Where frappe-ui departs from the Figma export](#6-where-frappe-ui-departs-from-the-figma-export)
+- [7. From an Espresso frame to code](#7-from-an-espresso-frame-to-code)
+- [8. Building what frappe-ui does not have](#8-building-what-frappe-ui-does-not-have)
+- [9. Sources](#9-sources)
+
 What Espresso is, its foundations as frappe-ui classes, where frappe-ui departs from the Figma file, how to read a frame into code, and how to build what frappe-ui lacks so it still looks like Espresso. Composing whole screens: [design.md](design.md). Token tables: [setup-and-tokens.md](setup-and-tokens.md) §5–§9.
 
 ## 1. What Espresso is

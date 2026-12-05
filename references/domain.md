@@ -1,7 +1,14 @@
 # The shared domain and the companies: the recipes (decision 0053)
 
+Paths, pieces, live pages and decisions are NPM2's boilerplate's ([npm2-frappe-boilerplate](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate)).
+
+**Contents**
+- [1. A document with lines, VAT and totals](#1-a-document-with-lines-vat-and-totals)
+- [2. A record of a company](#2-a-record-of-a-company)
+- [3. Words](#3-words)
+
 Items, price books, tax rates, payment terms, units and the trade profile of a party live in npm2_core's module `trade`; a product
-offers it (`Module("trade", shared=True)`) and never makes a DocType of its own for them. In Italian, for people: `docs/DOMINIO.md`. Paths, the kit's pieces and the example are NPM2's boilerplate's ([npm2-frappe-boilerplate](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate)).
+offers it (`Module("trade", shared=True)`) and never makes a DocType of its own for them. In Italian, for people: `docs/DOMINIO.md`.
 
 ## 1. A document with lines, VAT and totals
 
@@ -13,10 +20,94 @@ offers it (`Module("trade", shared=True)`) and never makes a DocType of its own 
 4. Its API answers the figures as text with the currency's decimals (`npm2_core.trade.money.precision`), never floats; the page
    shows them with `formatCurrency`, and **never sums** (no `computeTotals`, no `LinesTotals` on a real document: they are for
    the showcase in memory).
-5. The lines on the page: `DataTable :lines` with `useLines` + `useLinesSource` over a `useDraft` whose door posts the lines to the
-   API (the example: `frontend/src/pages/quotes/QuoteRecord.vue`); the amount column is `readonly` with «Calculated by the server
-   when the lines are saved.»; the add bar's catalogue is the items (`itemsCatalogue`), their price comes on Save from the price book.
+5. The lines on the page: `DataTable :lines` with `useLines` + `useLinesSource` over a `useDraft` whose door posts the lines to
+   the module's API (the whole wiring below; the product's real one: `frontend/src/pages/quotes/QuoteRecord.vue`); the amount column is `readonly` with «Calculated by the server when the lines are
+   saved.»; the add bar's catalogue is the items, their price comes on Save from the price book.
 6. Test: the server's figures for a case with two rates, a discount, split payment (`boilerplate/tests/test_quotes.py`).
+
+### The lines' wiring, whole
+
+One record page, two surfaces (founding rule 12): the conditions written at once (`useRecordEdit`), the lines under
+their own heading kept with «Save lines» (`useDraft` + `EditBar`). In `pages/<resource>/<resource>.ts`:
+
+```ts
+export const quoteLines = (currency: () => string | null) => defineLines({
+  key: 'quotes.lines', label: __('Lines'), main: 'description', idField: 'line_id',
+  totalsRow: false,                                   // the totals are the server's, under the table
+  fields: [
+    { key: 'description', label: __('Description'), type: 'text', priority: 1, required: true, pin: 'left' },
+    { key: 'item', label: __('Item', null, 'Catalogue'), type: 'link', doctype: 'Catalog Item', priority: 2 },
+    { key: 'qty', label: __('Qty'), type: 'float', priority: 1, required: true },
+    { key: 'rate', label: __('Price'), type: 'currency', priority: 1, currency },
+    { key: 'amount', label: __('Amount'), type: 'currency', priority: 1, pin: 'right', currency,
+      readonly: () => __('Calculated by the server when the lines are saved.') },
+  ],
+  roles: { amount: 'amount', qty: 'qty', price: 'rate', code: 'item' },
+  newLine: () => ({ item: null, description: '', qty: 1, rate: null }),
+})
+
+/** «Add from the price list…»: words, code and unit; the price comes on Save. */
+export const catalogueOf = (items: { name: string; item_name: string; uom: string | null }[]): LinesCatalogItem[] =>
+  items.map((i) => ({ code: i.name, label: i.item_name, hint: [i.name, i.uom].filter(Boolean).join(' · '),
+    values: { item: i.name, description: i.item_name, uom: i.uom, qty: 1 } }))
+
+/** Why the lines no longer change, or null while they may: one sentence, shown above the table. */
+export const linesLocked = (q: Row | null) =>
+  !q || q.status === 'Draft' ? null
+    : q.status === 'Sent' ? __('Sent: the customer has these lines. Put it back to draft to change them.')
+    : __('The customer answered: these lines no longer change.')
+```
+
+In the record page (`<script setup>`, beside `useRecord` and `useRecordEdit`):
+
+```ts
+const totals = ref<Totals | null>(null)                 // the server's figures, as text with the currency's decimals
+const draft = useDraft<{ items: Row[] }>({
+  name: () => props.name, what: __('the lines of the quote'),
+  initial: () => ({ items: JSON.parse(JSON.stringify(doc.value?.items ?? [])) }),  // a copy, never the record's rows
+  tables: { items: { key: 'line_id' } },               // a child table, matched by line id
+  guard: true,                                          // «Leave without saving?»
+  door: {                                               // the module's method: @require_capability, replaces the lines, returns the totals
+    async save({ values }) {
+      try { totals.value = await post<Totals>('api.quotes.save_lines', { name: props.name, lines: values.items }) }
+      catch (e) { return { ok: false, error: errorMessage(e) } }
+      await view.reload(true)
+      return { ok: true, name: props.name }
+    },
+  },
+})
+const catalogue = useList({ doctype: 'Catalog Item', fields: ['name', 'item_name', 'uom'], filters: { disabled: 0 }, limit: 500 })
+const declaration = quoteLines(() => doc.value?.currency ?? null)
+const source = useLinesSource(() => draft.draft, declaration, { lines: 'items', sublines: null })
+const lines = useLines({
+  declaration, source,
+  readOnly: () => linesLocked(doc.value),               // a reason string: the table turns to text and says it
+  errors: () => draft.errors.value, conflicts: () => draft.conflicts.value,
+  catalog: () => catalogueOf(catalogue.data ?? []),
+})
+// what the server holds comes in while the person has changed nothing; the totals follow each save
+watch(() => doc.value?.modified, async () => {
+  if (doc.value && !draft.dirty.value) draft.reset()
+  totals.value = await get<Totals>('api.quotes.totals', { name: props.name })
+}, { immediate: true })
+```
+
+```vue
+<template #part-lines>
+  <LinesConflicts :lines="lines" @keep-theirs="(f) => draft.keepTheirs(f)" @keep-mine="(f) => draft.keepMine(f)" />
+  <DataTable :lines="lines" :label="__('Lines')" />
+  <LinesAdd :lines="lines" />                            <!-- hidden while readOnly -->
+  <TotalsSummary v-if="totals" :rows="totalRows" :currency="currency" />  <!-- the server's figures, never summed here -->
+  <EditBar v-if="draft.dirty.value || draft.state.value.status !== 'idle'" :draft="draft"
+           :outcomes="[{ key: 'save', label: __('Save lines'), primary: true }]" />
+</template>
+```
+
+The server method is the lines' one door: it checks the capability and the item's permission, replaces the child
+rows, lets `npm2_core.trade.totals.apply` count, and answers the figures (`totalRows` turns them into `TotalsSummary`
+rows: taxable, VAT by rate, total). Live: `frontend/src/pages/quotes/QuoteRecord.vue` on the real DocType; the same
+wiring in memory, with `LinesTotals` (allowed there) and lines read-only by state, at `/examples/types/object-page`
+(`pages/examples/types/JobPage.vue`).
 
 ## 2. A record of a company
 

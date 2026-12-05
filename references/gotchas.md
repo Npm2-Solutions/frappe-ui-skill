@@ -2,6 +2,21 @@
 
 Paths, pieces, live pages and decisions are NPM2's boilerplate's ([npm2-frappe-boilerplate](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate)).
 
+**Contents**
+- [Data](#data)
+- [Styling](#styling)
+- [Overlays and menus](#overlays-and-menus)
+- [Inputs](#inputs)
+- [Lists, trees, navigation](#lists-trees-navigation)
+- [Slots](#slots)
+- [Accessibility](#accessibility)
+- [Words frappe-ui writes in English](#words-frappe-ui-writes-in-english)
+- [Frappe and tooling](#frappe-and-tooling)
+- [Changed in 1.3.0](#changed-in-130)
+- [Changed in 1.2.0](#changed-in-120)
+- [Names that do not exist in 1.3.0](#names-that-do-not-exist-in-130)
+- [The slot scanner](#the-slot-scanner)
+
 Each entry: what you see → why → what to do, with the source. Paths are in `node_modules/frappe-ui/src/` (a bare folder such
 as `Dialog/` is in `src/components/`) unless they start with `tailwind/`, `vite/`, `experimental/` or a Frappe path. Read
 against frappe-ui 1.3.0; where this and the code disagree, the code wins.

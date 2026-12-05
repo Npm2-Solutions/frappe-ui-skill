@@ -1,5 +1,24 @@
 # Setup, Vite plugins, Tailwind preset and design tokens (frappe-ui 1.3.0)
 
+**Contents**
+- [1. Package entries (package.json exports)](#1-package-entries-packagejson-exports)
+- [2. Wiring an app](#2-wiring-an-app)
+- [3. Vite plugin frappe-ui/vite](#3-vite-plugin-frappe-uivite)
+- [4. Tailwind preset frappe-ui/tailwind](#4-tailwind-preset-frappe-uitailwind)
+- [5. Color tokens](#5-color-tokens)
+- [6. Typography](#6-typography)
+- [7. Radius](#7-radius)
+- [8. Shadows / elevation](#8-shadows--elevation)
+- [9. Focus ring](#9-focus-ring)
+- [10. Spacing, sizing, screens, misc](#10-spacing-sizing-screens-misc)
+- [11. Icon classes lucide-](#11-icon-classes-lucide-)
+- [12. Dark mode](#12-dark-mode)
+- [13. Fonts and style.css](#13-fonts-and-stylecss)
+- [14. frappe-ui/tailwind/tokens](#14-frappe-uitailwindtokens)
+- [15. Gotchas (ranked)](#15-gotchas-ranked)
+- [Dates: dayjs, dayjsLocal, dayjsSystem (src/utils/dayjs.ts)](#dates-dayjs-dayjslocal-dayjssystem-srcutilsdayjsts)
+- [16. Tests, type-check, formatting, symlinked apps, @framework/ui](#16-tests-type-check-formatting-symlinked-apps-frameworkui)
+
 How a frappe-ui app is wired, and every token the preset defines. Source: `package.json`, `vite/*.js`, `tailwind/{preset,plugin,tokens,colorPalette,content,iconPackPlugin}.js`, `src/style.css`, `src/composables/useColorScheme.ts`.
 
 

@@ -2,6 +2,23 @@
 
 Paths, pieces, live pages and decisions are NPM2's boilerplate's ([npm2-frappe-boilerplate](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate)).
 
+**Contents**
+- [Which one](#which-one)
+- [The column declaration (Column)](#the-column-declaration-column)
+- [The table: rows inside a page](#the-table-rows-inside-a-page)
+- [Rows under rows: sub-rows](#rows-under-rows-sub-rows)
+- [Widths and pins of a table's columns](#widths-and-pins-of-a-tables-columns)
+- [One value: drawing a cell](#one-value-drawing-a-cell)
+- [The text of a value](#the-text-of-a-value)
+- [Rich cells' data: one call per column](#rich-cells-data-one-call-per-column)
+- [Changing a value where it stands](#changing-a-value-where-it-stands)
+- [Walking a hierarchy: the tree](#walking-a-hierarchy-the-tree)
+- [People and their reports: the org chart](#people-and-their-reports-the-org-chart)
+- [Choosing some of many, writing conditions](#choosing-some-of-many-writing-conditions)
+- [Moving things by hand](#moving-things-by-hand)
+- [The lines of a document: DataTable :lines](#the-lines-of-a-document-datatable-lines)
+- [Gotchas across these folders](#gotchas-across-these-folders)
+
 `kit/lists` (the one table), `kit/cells` (columns, kinds, texts, editors), `kit/data`, `kit/tree`, `kit/dnd`, read from
 the code. Which piece for what: [kit-map.md](kit-map.md). The common list, its modes and lines: [kit-collection.md](kit-collection.md).
 Founding rules 1, 22, 30, 31; decisions 0020, 0027, 0029, 0030, 0047, 0048. Live: `/kit/datatable` (`?case=row|dialog|acts|page`,
@@ -93,7 +110,7 @@ Defaults: align · width · priority (weight when it counts: per row at most 1 `
 
 | Kind | Reads | Options |
 |---|---|---|
-| `due` | a date | `done(row)`, `warnDays` (0): «3 days late» red, «Today» amber; priority 1 |
+| `due` | a date | `done(row)` (gray, the date alone), `warnDays` (0: days ahead that read amber, «soon»), `expires` (the day something runs out — a validity, a certificate — not work owed: «Expires in 4 days», «Expired 3 days ago» instead of «In 4 days», «3 days late»): late red, today and soon amber, past a month the date; priority 1 |
 | `delta` | a number vs a reference | `previousField`, `target`/`targetField`, `goodWhen`, `as: percent\|amount` |
 | `trend`, `sparkline` | a series | `goodWhen`, `label`, `source`; sparkline `type: line\|area\|bar\|winloss`, `reference` |
 | `progress` | a number on a total | `max`/`maxField`, `as: bar\|ring`, `limit`, `invert`, `text: percent\|amount` |

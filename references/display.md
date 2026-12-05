@@ -1,5 +1,20 @@
 # Display components and icons — frappe-ui 1.3.0
 
+**Contents**
+- [0. Theme, size and variant values](#0-theme-size-and-variant-values)
+- [1. Icons](#1-icons)
+- [2. Alert](#2-alert)
+- [3. Avatar](#3-avatar)
+- [4. Badge](#4-badge)
+- [5. Breadcrumbs](#5-breadcrumbs)
+- [6. Divider](#6-divider)
+- [7. Progress](#7-progress)
+- [8. Skeleton](#8-skeleton)
+- [9. Spinner / LoadingIndicator](#9-spinner--loadingindicator)
+- [10. LoadingText](#10-loadingtext)
+- [11. KeyboardShortcut](#11-keyboardshortcut)
+- [12. ItemListRow](#12-itemlistrow)
+
 Components that show rather than take input, and how icons work. Read from `src/components/*`, `src/utils/iconString.ts`, `tailwind/`, `vite/`. All import from `frappe-ui`.
 
 

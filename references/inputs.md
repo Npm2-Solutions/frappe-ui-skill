@@ -1,5 +1,28 @@
 # Form controls — frappe-ui 1.3.0
 
+**Contents**
+- [0. Shared rules](#0-shared-rules)
+- [1. Button](#1-button)
+- [2. TextInput](#2-textinput)
+- [3. Textarea](#3-textarea)
+- [4. Password](#4-password)
+- [5. FormControl](#5-formcontrol)
+- [6. FormLabel](#6-formlabel)
+- [7. InputLabeling + useInputLabeling](#7-inputlabeling--useinputlabeling)
+- [8. ErrorMessage](#8-errormessage)
+- [9. Select](#9-select)
+- [10. Combobox](#10-combobox)
+- [11. MultiSelect](#11-multiselect)
+- [12. Checkbox](#12-checkbox)
+- [13. RadioGroup + Radio](#13-radiogroup--radio)
+- [14. Switch](#14-switch)
+- [15. Slider](#15-slider)
+- [16. Rating](#16-rating)
+- [17. DatePicker, DateRangePicker, DateTimePicker](#17-datepicker-daterangepicker-datetimepicker)
+- [18. TimePicker](#18-timepicker)
+- [19. Duration](#19-duration)
+- [20. FileUploader / useFileUpload / upload / FileUploadHandler](#20-fileuploader--usefileupload--upload--fileuploadhandler)
+
 Every form control, read from `node_modules/frappe-ui/src/components/*` (paths below are relative to `src/`). All import from `frappe-ui` unless stated.
 
 

@@ -2,6 +2,39 @@
 
 Paths, pieces, live pages and decisions are NPM2's boilerplate's ([npm2-frappe-boilerplate](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate)).
 
+**Contents**
+- [1. One clear way to do each thing](#1-one-clear-way-to-do-each-thing)
+- [2. People never see the Desk](#2-people-never-see-the-desk)
+- [3. Capabilities are checked on the server](#3-capabilities-are-checked-on-the-server)
+- [4. States are computed on the server](#4-states-are-computed-on-the-server)
+- [5. Every string translated, in the same commit](#5-every-string-translated-in-the-same-commit)
+- [6. Numbers and dates in the site's format](#6-numbers-and-dates-in-the-sites-format)
+- [7. Only frappe-ui's tokens](#7-only-frappe-uis-tokens)
+- [8. Gray means it can change](#8-gray-means-it-can-change)
+- [9. Read-only is text with its reason](#9-read-only-is-text-with-its-reason)
+- [10. Empty is «—»](#10-empty-is-)
+- [11. One red](#11-one-red)
+- [12. Saving: at once, or on Save](#12-saving-at-once-or-on-save)
+- [13. Delete with Undo; one undo per page](#13-delete-with-undo-one-undo-per-page)
+- [14. Offline is said in words](#14-offline-is-said-in-words)
+- [15. Lists: one table, the kind from the field type](#15-lists-one-table-the-kind-from-the-field-type)
+- [16. A record page: a few things fixed, the rest designed for that record](#16-a-record-page-a-few-things-fixed-the-rest-designed-for-that-record)
+- [17. Every state designed](#17-every-state-designed)
+- [18. The phone is the same screen re-laid](#18-the-phone-is-the-same-screen-re-laid)
+- [19. Accessibility minimums](#19-accessibility-minimums)
+- [20. Tests and screenshots before saying done](#20-tests-and-screenshots-before-saying-done)
+- [21. A shared dev site gets no leftovers](#21-a-shared-dev-site-gets-no-leftovers)
+- [22. Rows in a page: one DataTable, declared once — its changes, its head, its modes, its scroll, its window](#22-rows-in-a-page-one-datatable-declared-once--its-changes-its-head-its-modes-its-scroll-its-window)
+- [23. Who someone is lives in npm2_core](#23-who-someone-is-lives-in-npm2_core)
+- [24. Warnings and blocks go through the core's rules](#24-warnings-and-blocks-go-through-the-cores-rules)
+- [25. Every API method is an agent's tool, or says why not](#25-every-api-method-is-an-agents-tool-or-says-why-not)
+- [26. Modules: one declaration, off means off, linked when on and written when off](#26-modules-one-declaration-off-means-off-linked-when-on-and-written-when-off)
+- [27. Coexistence: never tread on another app's toes](#27-coexistence-never-tread-on-another-apps-toes)
+- [28. Settings: declared once, decided up a chain, with their source](#28-settings-declared-once-decided-up-a-chain-with-their-source)
+- [29. A new person learns by doing: first steps the server ticks, guides on the page's named parts](#29-a-new-person-learns-by-doing-first-steps-the-server-ticks-guides-on-the-pages-named-parts)
+- [30. Views, tables, tabs and statuses come from the kit](#30-views-tables-tabs-and-statuses-come-from-the-kit)
+- [31. The right piece: pages designed for their purpose, from the piece that fits best](#31-the-right-piece-pages-designed-for-their-purpose-from-the-piece-that-fits-best)
+
 The rules every NPM2 product keeps, on the kit or not; `SKILL.md` lists them in short with the same numbers. Decisions are
 NPM2's, in Italian, in `docs/decisions/`. Paths are from the repository root; `<app>` is the app's folder (`boilerplate` here).
 
@@ -125,7 +158,11 @@ read as three severities. **Guard.** `frontend/tests/unit/look-rules.spec.ts`.
 
 ## 12. Saving: at once, or on Save
 
-**House style** (decision 0022). Per surface, never both: **at once** on commit for what exists and stands alone (commit = a
+**House style** (decision 0022). A **surface** is a part of a screen with its own heading and its own way of keeping
+what is written: a page's field area, a section of lines with its `EditBar`, a dialog, a wizard. One page may hold two
+surfaces: a quote's conditions written at once (`useRecordEdit` + the page's `SaveIndicator`) and its lines under their
+own heading, kept with «Save lines» (`useDraft` + `EditBar`) — the domain.md §1 recipe. What is forbidden is both models
+inside one surface (a field at once beside fields waiting for the same Save). Per surface, never both: **at once** on commit for what exists and stands alone (commit = a
 pick, Enter, leaving the field, long text after 1 s; Escape puts back; never per keystroke); **on Save** for what is new or
 valid only together (dialog, edit page, wizard, document with lines), one button per outcome. Write only through a door
 (`useRecordEdit`, `useDraft`, `list.change`, `edit.door`), which sends the value seen and answers per field (written, refused,

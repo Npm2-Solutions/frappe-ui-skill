@@ -1,7 +1,24 @@
 # First steps and guides: the recipes (decision 0039)
 
+Paths, pieces, live pages and decisions are NPM2's boilerplate's ([npm2-frappe-boilerplate](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate)).
+
+**Contents**
+- [0. Before a guide, the screen](#0-before-a-guide-the-screen)
+- [1. Where the declarations live](#1-where-the-declarations-live)
+- [2. A first step](#2-a-first-step)
+- [3. Recognising an act: one way each](#3-recognising-an-act-one-way-each)
+- [4. Naming a part](#4-naming-a-part)
+- [5. A tour](#5-a-tour)
+- [6. A walkthrough](#6-a-walkthrough)
+- [7. News](#7-news)
+- [8. The words](#8-the-words)
+- [9. Starting a guide](#9-starting-a-guide)
+- [10. Proving it](#10-proving-it)
+- [10 bis. The owner's first access (decision 0042)](#10-bis-the-owners-first-access-decision-0042)
+- [11. Review list of a screen (beside design.md's)](#11-review-list-of-a-screen-beside-designmds)
+
 The rule is founding rule 29 ([founding-rules.md](founding-rules.md)). Here, each path step by step, with the files and the
-test. `<app>` is the product's app (`boilerplate` in NPM2's boilerplate, [npm2-frappe-boilerplate](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate), whose paths these are), `<key>` the module's key. The live example is the dispatch module
+test. `<app>` is the product's app (`boilerplate` here), `<key>` the module's key. The live example is the dispatch module
 (`boilerplate/examples/dispatch_guides.py`, the parts in `frontend/src/pages/dispatch/`); the product's core declares its
 own in `<app>/guides.py` (the person, the company, the members).
 

@@ -2,6 +2,18 @@
 
 Paths, pieces, live pages and decisions are NPM2's boilerplate's ([npm2-frappe-boilerplate](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate)).
 
+**Contents**
+- [The contract between the list and its modes](#the-contract-between-the-list-and-its-modes)
+- [The page of a kind of records](#the-page-of-a-kind-of-records)
+- [The modes](#the-modes)
+- [A product's own mode](#a-products-own-mode)
+- [Time helpers for a tool](#time-helpers-for-a-tool)
+- [The address and the filters](#the-address-and-the-filters)
+- [A document's lines](#a-documents-lines)
+- [The grid's engine (internal)](#the-grids-engine-internal)
+- [Constants](#constants)
+- [Gotchas across the list](#gotchas-across-the-list)
+
 Read from the code (`kit/collection`, `kit/modes`, `kit/grid`): where docs/KIT.md or docs/LISTA-E-MODI.md differ, the code
 is right. Which piece for what: [kit-map.md](kit-map.md). Columns, cells, acts, `DataTable`, `TreeView`, `kit/dnd`:
 [kit-lists.md](kit-lists.md); `RecordPane`, `peek`: [kit-record.md](kit-record.md); `ResourceTimeline`:
@@ -49,7 +61,7 @@ export const notesCollection = (start: (defaults: Record<string, unknown>) => vo
 | `columns` | required: `Column[]` ([kit-lists.md](kit-lists.md)) or `'auto'` (title, up to six In List View fields, `modified`) |
 | `scope` | `() => string[] \| null`: **where the page stands** (`folder:is:<id>`); rows are read and created with it, but it is not the person's filter (not in Filter, the address, «Clear filters»); `null`: not known yet |
 | `views` | required: `{ key, label, filters?, sort?, group?, empty? }[]` (`filters` as in the address) |
-| `modes` | required; the first is the default; Feed follows `table` by itself |
+| `modes` | required; the first is the default; Feed follows `table` by itself (decision 0047) unless `{ kind: 'table', feed: false }` — then a list with one mode shows no mode switch |
 | `open(row)` | where a row opens (the record's route) |
 | `record` | `defineRecord`: the row's page, the cards' facts, the preview |
 | `peek` | `boolean \| ModeKind[]`: the preview beside (default board, timeline, calendar, agenda, matrix; a list **replaces** them; `table`: the List's popup) |
@@ -158,7 +170,7 @@ Grid come with the list; the others are registered once in `kit/modes/register.t
 | Kind | Offered for | The gesture writes | Display | Address | Phone |
 |---|---|---|---|---|---|
 | `table` | always | cells with `edit` | Compact, Columns, Group by | — | the kit's cards |
-| `feed` | after `table` | — | — | — | not offered |
+| `feed` | after `table`, unless `feed: false` | — | — | — | not offered |
 | `grid` | a picture or a face | — | Card data (3) | — | 1 column, 2 from 600 px |
 | `board` | a Select/Link with few values | lane, `rankField` | Columns by, empty lanes, Card fields | `lane`, `cards`, `empty` | a lane at a time |
 | `calendar` | a Date/Datetime | start, end; create in a slot | Colour by | `cal`, `date`, `colour` | Agenda first |
@@ -616,8 +628,11 @@ two acts with one name. Asserted by `one-way.spec.ts`.
 ## A document's lines
 
 `kit/grid/lines`, the engine behind `DataTable :lines` (decisions 0024, 0027, 0029; founding rule 22). How the table draws
-them: [kit-lists.md](kit-lists.md). **Never** fields in a `v-for` over `lines`/`items`, `DataTable :rows` of lines,
-`EditableTable`, `DataGrid`, `LinePanel` (`lines-sources.spec.ts`). Live `/kit/lines` (`?mode=row`),
+them: [kit-lists.md](kit-lists.md). Never fields in a `v-for` over `lines`/`items`, `DataTable :rows` of lines,
+`EditableTable`, `DataGrid`, `LinePanel` (`lines-sources.spec.ts`): each lost the phone's pop-up, the keyboard, the
+conflicts or the errors on the cell. **The whole wiring on a real document** (catalogue for `LinesAdd`, `useDraft` `tables`
++ `useLinesSource` + `useLines`, `EditBar`, the server's `TotalsSummary`, lines read-only by state): [domain.md](domain.md)
+§1, «The lines' wiring, whole». Live `/kit/lines` (`?mode=row`),
 `pages/examples/WorkOrderForm.vue`, `complex/TimesheetEdit.vue` (row mode), `complex/InspectionReport.vue` (at once).
 
 ### `defineLines`
@@ -666,7 +681,18 @@ const lines = useLines({ declaration: quoteLines, source, readOnly: () => reason
 // <DataTable ref="table" :lines="lines" :label="__('Lines')" /> <LinesAdd :lines="lines" /> <LinesTotals :lines="lines" />
 ```
 
-Options `declaration`, `source` (required), `readOnly?`, `errors?` (`items.<line id>.<field>`), `conflicts?`, `catalog?`
+**Read-only by state.** `readOnly` takes a reason, not a boolean: return a sentence while the lines may not change (the
+document was sent, approved, invoiced) and `null` while they may. The table turns to text, `LinesAdd` hides, the
+sentence is shown above the lines:
+
+```ts
+readOnly: () => (doc.value?.status === 'Draft' ? null
+  : __('Sent on {0}: the customer has these lines. Put it back to draft to change them.', [formatDate(doc.value.sent_on)])),
+```
+
+One line locked while the rest may change is the declaration's `locked(row)` instead.
+
+Options `declaration`, `source` (required), `readOnly?` (a reason or `null`), `errors?` (`items.<line id>.<field>`), `conflicts?`, `catalog?`
 (`{ code, label, hint?, values }[]`). Returns `rows`, `rowOf`, `rowName`, `columns`, `fieldOf`, `readonlyOf`, `problemOf`,
 `lockedOf`, `subRows`, `open`, `toggle`, `openRow(key, field?)`, `add(kind?)` (opens a new line's pop-up), `addSubline`,
 `addFromCatalog`, `addByCode(text)`, `totals` (`{ subtotal, discount, vatGroups, total }`), `subtotals`, `lineCount`,

@@ -2,6 +2,15 @@
 
 Paths, pieces, live pages and decisions are NPM2's boilerplate's ([npm2-frappe-boilerplate](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate)).
 
+**Contents**
+- [Print and numbering: declare, never build](#print-and-numbering-declare-never-build)
+- [The public check](#the-public-check)
+- [Signatures and the company stamp](#signatures-and-the-company-stamp)
+- [A product's own paper, in ten lines](#a-products-own-paper-in-ten-lines)
+- [The page in millimetres](#the-page-in-millimetres)
+- [A long paper](#a-long-paper)
+- [The language of an issued document](#the-language-of-an-issued-document)
+
 Read before any printed document, document number, signature, stamp or template. The engines are npm2_core's: a product
 declares, the core draws. Decisions [0032](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0032-stampa-e-numerazione.md) (print and numbering),
 [0035](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0035-firme-e-timbro.md) (signatures), [0036](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0036-verifica-pubblica.md)

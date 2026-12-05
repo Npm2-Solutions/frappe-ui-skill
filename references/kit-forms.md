@@ -2,6 +2,24 @@
 
 Paths, pieces, live pages and decisions are NPM2's boilerplate's ([npm2-frappe-boilerplate](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate)).
 
+**Contents**
+- [Declared forms and the window they sit in](#declared-forms-and-the-window-they-sit-in)
+- [Answering in steps](#answering-in-steps)
+- [Money under figures in memory](#money-under-figures-in-memory)
+- [Adding files in a form](#adding-files-in-a-form)
+- [A signature in a form](#a-signature-in-a-form)
+- [Choosing among a few options](#choosing-among-a-few-options)
+- [A date, a time, a period](#a-date-a-time-a-period)
+- [A number, a code, free words, a colour](#a-number-a-code-free-words-a-colour)
+- [A node of a hierarchy](#a-node-of-a-hierarchy)
+- [A title changed in place](#a-title-changed-in-place)
+- [A row of tools](#a-row-of-tools)
+- [The look of a field (by path)](#the-look-of-a-field-by-path)
+- [Settings of a level](#settings-of-a-level)
+- [Export and import](#export-and-import)
+- [Deprecated: never in a new screen](#deprecated-never-in-a-new-screen)
+- [Internal parts (not for pages)](#internal-parts-not-for-pages)
+
 `frontend/src/kit/forms`, `kit/inputs`, `kit/settings`, `kit/transfer`: every option, read from the code (the code wins).
 Which piece fits which purpose: [kit-map.md](kit-map.md). Elsewhere: save models, `useDraft`, `EditBar`, `useRecordEdit`,
 `EditField`, `SaveIndicator`, `LinkField`, `RecordEditPage` in [kit-record.md](kit-record.md); frappe-ui's own controls in
@@ -119,6 +137,10 @@ fields. Draws `ErrorState` with Retry, `FormSkeleton`, required/shown/read-only 
 
 A few fields saved together in a window: a new record, a section's «Edit», a change on a selection, a linked record
 created on the spot (`detour`). Not more than one section or lines (`RecordEditPage`), not a question (`ask`).
+A **quick create with first items** is still a `FormDialog`: the declared fields, then an `ItemsPick` of the catalogue
+under them, written into the draft as one line each (`draft.items = codes.map((item) => ({ item, qty: 1 }))`); quantities
+and prices are set on the record's page, where the lines editor is. A pick list is no lines editor, so rule 1 holds
+(`pages/examples/types/NewJobDialog.vue`, live at `/examples/types/quick-create`).
 
 ```vue
 <FormDialog v-model:open="open" :draft="d" :title="__('New note')" :submit-label="__('Create note')" another :keep="['city']"
@@ -424,7 +446,9 @@ thing with `why` is not offered and said under the button. Not people (`PeoplePi
 | `disabled` | `false` | Rows only. |
 | `context` | `'Status'` | The status words' context. |
 
-`v-model: string[]`. States: nothing chosen, some, all (no button), nothing found, some not offered.
+`v-model: string[]`. States: nothing chosen, some, all (no button), nothing found, some not offered. Inside a
+`FormDialog` or `DeclaredForm` its label takes the form's label style by itself (`kit/forms/inForm.ts`: `provideInForm`
+/ `useInForm`), so first items under a declared form line up with its fields (`pages/examples/types/NewJobDialog.vue`).
 
 ### `ChoiceCards`
 

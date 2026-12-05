@@ -1,5 +1,18 @@
 # frappe-ui recipes: eight full app screens
 
+**Contents**
+- [0. Where they live, how to view them](#0-where-they-live-how-to-view-them)
+- [1. Discussions](#1-discussions)
+- [2. Compose](#2-compose)
+- [3. Deals](#3-deals)
+- [4. Tickets](#4-tickets)
+- [5. Mail](#5-mail)
+- [6. Files](#6-files)
+- [7. Tasks](#7-tasks)
+- [8. Accounting](#8-accounting)
+- [9. Patterns across the recipes](#9-patterns-across-the-recipes)
+- [10. Measures](#10-measures)
+
 The eight "recipes" frappe-ui 1.3.0 ships on https://ui.frappe.io — Discussions, Compose, Deals, Tickets, Mail, Files, Tasks, Accounting. Each is a complete screen built only from frappe-ui parts, desktop and mobile. For each: what it shows, its layout, the file to open, the screenshots, what is worth copying. Then what all eight do the same way, and their measures. Use them as references for composition, not as templates: each screen is designed for its own job ([design.md](design.md) §1.1).
 
 > **In an NPM2 product the founding rules win where a recipe does otherwise** ([founding-rules.md](founding-rules.md)). Known differences: `TabButtons` for Board / List or Open / All (NPM2: the list's modes and quick filters, in its band, founding rule 30); «Sort» beside a sortable header (NPM2: the header only); bulk acts in the page header (NPM2: the bar at the bottom); «Cancel» beside a dialog's × (NPM2: the × only); `Select variant="ghost"` in a filter bar (NPM2: no field `variant`); a page's own status colour map (NPM2: `registerStatusThemes`); the side panel as chips on a phone (NPM2: the panel's fields after the header, none dropped); status text in `ink-green-5`/`ink-red-5` (NPM2: the measured steps, design.md §1.7); `focus-visible:ring-outline-gray-3` (1.7:1; use `focus-ring`). Copy their layout, measures and composition; not those.

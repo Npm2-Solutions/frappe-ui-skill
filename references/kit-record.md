@@ -2,6 +2,24 @@
 
 Paths, pieces, live pages and decisions are NPM2's boilerplate's ([npm2-frappe-boilerplate](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate)).
 
+**Contents**
+- [Declaring a kind of record](#declaring-a-kind-of-record)
+- [Opening one record](#opening-one-record)
+- [The page's parts](#the-pages-parts)
+- [Acting on the record](#acting-on-the-record)
+- [Moving a record through its states](#moving-a-record-through-its-states)
+- [The others, previous and next](#the-others-previous-and-next)
+- [Beside a list, or in passing](#beside-a-list-or-in-passing)
+- [Changing a field at once (decision 0022)](#changing-a-field-at-once-decision-0022)
+- [Rows inside a record, each at once](#rows-inside-a-record-each-at-once)
+- [Writing on Save (a draft)](#writing-on-save-a-draft)
+- [Duplicating](#duplicating)
+- [Undo and delete](#undo-and-delete)
+- [Drawing a control of your own: the pure core](#drawing-a-control-of-your-own-the-pure-core)
+- [How the fields look (decision 0023)](#how-the-fields-look-decision-0023)
+- [The body's parts: which piece](#the-bodys-parts-which-piece)
+- [Not built yet](#not-built-yet)
+
 One record's page and how its values change (decisions 0021–0023; rules in [SKILL.md](../SKILL.md), purposes in
 [kit-map.md](kit-map.md)). The code (`frontend/src/kit/record`, `kit/edit`) wins over this file.
 
@@ -75,7 +93,7 @@ reason }`, `amended_from`, `on_submit`, `workflow { state, states, transitions, 
 **`'auto'`** (`kit/record/auto.ts`): title, leading from `title_field`, `image_field`. Evidence (`evidenceOf`): the amount
 (a bold Currency, else In Preview, else a total by name — `grand_total`, `rounded_total`, `total`, `outstanding_amount`… —
 else the only Currency) and a day that runs out (a Date named `valid_until`, `expiry_date`, `due_date`, `deadline`,
-`end_date`…). Facts: In Preview (≤ 4, not title, status, evidence), else required short ones. Panel: short fields,
+`end_date`…; one named `valid_*` or `expir*` gets `options: { expires: true }`, so it reads «Expires in 4 days»). Facts: In Preview (≤ 4, not title, status, evidence), else required short ones. Panel: short fields,
 required pinned; on the automatic page the fields shown as facts or evidence are marked `above`. Body: long texts by
 section; **each child table a `lines` part** («#», then the child's In List View columns, else its first ≤ 6 short ones;
 the child's meta is in `loadMeta(…).children`); **a `files` part «Documents», `quiet`**. Tabs: a Tab Break, or two own
@@ -185,7 +203,9 @@ share one undo stack. Guards `record-*`, `one-way`, `look-rules`; examples `page
 
 By path `@/kit/record/RecordEvidence.vue`; `RecordPage` draws it from `decl.evidence` when there is no `#hero` (decision
 0060). Props `evidence: { amount?, until? }`, `doc`, `fields`. Amount in large type; until with its year and the `due`
-words («3 days late») on a tile: late red, today/soon amber, later green, far gray. Empty values are left out; nothing
+words of the **declared options** (`warnDays`, `done`, `expires`: «3 days late», «Expires in 4 days») on a tile: late
+red, today and soon amber, later green, far or done gray — and done or past a month the date once, without words that
+would repeat it. Empty values are left out; nothing
 left, nothing drawn (`data-record-evidence`).
 
 ### `useRecord`
@@ -289,6 +309,74 @@ Correct opens the copy). `RecordPage` uses it; a page does not draw these button
 
 `changeWithUndo(view, undo, patch, { label, said })` (`@/kit/record/changeStep`): a gesture with one Undo step and a
 toast. **Must:** a page writes through a door, never `set_value`.
+
+## Moving a record through its states
+
+A record that is no submittable document (a quote: Draft → Sent → Accepted, or Lost) moves on the server, never by a
+field written from the page (founding rule 4). A sketch to adapt (the names are the example's; the method lives in your
+module's `api/<module>.py`). Live, in memory: `/examples/types/object-page` (`pages/examples/types/JobPage.vue`, its
+moves in `jobs.ts`).
+
+1. **The server owns the moves.** One whitelisted method under `@require_capability`, a table of allowed moves, the
+   checks each move needs, and the side facts it writes (`sent_on`, `lost_reason`):
+
+   ```py
+   MOVES = {"Draft": ("Sent",), "Sent": ("Accepted", "Lost", "Draft"), "Accepted": ("Sent",), "Lost": ("Sent",)}
+
+   @frappe.whitelist(methods=["POST"])
+   @require_capability("quotes.write")
+   def move(name: str, to: str, reason: str | None = None) -> dict:
+       doc = frappe.get_doc("Quote", name); doc.check_permission("write")
+       if to not in MOVES.get(doc.status or "Draft", ()):
+           frappe.throw(_("A quote {0} cannot become {1}.").format(_(doc.status), _(to)))
+       if to == "Sent" and not doc.items: frappe.throw(_("Add at least one line before sending the quote."))
+       if to == "Lost" and not (reason or "").strip(): frappe.throw(_("Say why the quote was lost."))
+       doc.lost_reason = reason.strip() if to == "Lost" else None
+       doc.status = to; doc.save()
+       return figures(doc)
+   ```
+
+   The `status` field is read-only in the DocType, so no other door writes it.
+2. **The solid act changes with the status.** Each move is a `RecordAct` with `on: 'record'` and `visible(doc)`; the
+   next step forward is `primary: 'record'`, the others go in ⋯ (one solid act per status):
+
+   ```ts
+   acts: [
+     { key: 'send', label: __('Mark as sent'), icon: 'lucide-send', on: 'record', primary: 'record',
+       can: 'quotes.write', visible: (q) => (q.status ?? 'Draft') === 'Draft', run: () => move('Sent') },
+     { key: 'accept', label: __('Mark accepted'), on: 'record', primary: 'record', can: 'quotes.write',
+       visible: (q) => q.status === 'Sent', run: () => move('Accepted') },
+     { key: 'lose', label: __('Mark lost…'), on: 'record', can: 'quotes.write',
+       visible: (q) => q.status === 'Sent', run: () => openLost() },      // «…»: it asks something first
+     { key: 'draft', label: __('Back to draft'), on: 'record', can: 'quotes.write',
+       visible: (q) => q.status === 'Sent', run: () => move('Draft') },
+   ]
+   ```
+
+   `path: { field: 'status', steps: ['Draft', 'Sent', 'Accepted'], off: ['Lost'] }` draws where it is and what comes
+   next (no `pick`: the path shows, the acts move).
+3. **Undo is the reverse move.** After the call, reload the record and offer the step back in the toast; a move with no
+   way back (reopening loses the answer) has no Undo:
+
+   ```ts
+   const BACK: Record<string, Status> = { 'Draft>Sent': 'Draft', 'Sent>Accepted': 'Sent', 'Sent>Lost': 'Sent', 'Sent>Draft': 'Sent' }
+   async function move(to: Status, reason?: string, quiet = false) {
+     const from = status.value
+     const out = await attempt(() => post('api.quotes.move', { name: props.name, to, reason: reason ?? null }))  // your module's method
+     if (!out.ok) return                                    // attempt() already toasted the server's sentence
+     await view.reload(true)
+     const back = BACK[`${from}>${to}`]
+     if (!quiet) toast.success(DONE[to], back ? { action: { label: __('Undo'), onClick: () => void move(back, undefined, true) } } : {})
+   }
+   ```
+4. **A move that needs a reason opens a form.** «Mark lost…» is a `FormDialog` around a declared form whose door posts
+   the move with the reason (`defineForm({ door, create: ['reason'], fields: { reason: { type: 'text', required: true } } })`);
+   on `@saved` reload and toast with the same Undo.
+5. **What the state locks says so.** Fields and lines that no longer change get a reason: `lockedReason(doc)` for the
+   whole record, `useLines({ readOnly })` for the lines ([kit-collection.md](kit-collection.md#uselines)).
+
+A submittable document or one with a Frappe workflow does not need this: `RecordPage` draws Submit, Cancel and the
+transitions from `DocLife` ([`documentActs`](#documentacts)).
 
 ## The others, previous and next
 
@@ -435,8 +523,9 @@ unsent. Read-only: text with its reason. Shows the error or `FieldConflict` unde
 
 ### `EditFieldText`
 
-Internal: the Text Editor `EditField` draws (async; `modelValue`, `label`, `invalid?`). Use `EditField
-kind="texteditor"`.
+Internal: the Text Editor `EditField` draws (async; `modelValue`, `label`, `invalid?`, `placeholder?`, `ground?`). Use
+`EditField kind="texteditor"`. Empty, it reads «—» at rest on a record's panel (founding rule 10), nothing (or the
+page's hint) in a form; the hint («Write something…» or `placeholder`) shows only while it has the focus.
 
 ### `ChoiceSheet`
 

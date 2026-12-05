@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: units-of-measure-settings
+# What a good result looks like (the graders check it; this is for the reader):
+# - A settings page: a panel registered in frontend/src/settings/registry.ts, not a route in the main menu.
+# - The units as a DataTable with edit (row mode or a dialog) through a door, not a hand-made table or a v-for of inputs.
+# - Every new string with its Italian in it.po.
+context:
+  # the repository the agent works in: evals/<case>/ → the repository root (check before the first run)
+  add_dirs: ["../../../../.."]

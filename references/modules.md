@@ -1,7 +1,9 @@
 # Modules: the recipes (decision 0037)
 
+Paths, pieces, live pages and decisions are NPM2's boilerplate's ([npm2-frappe-boilerplate](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate)).
+
 The rule is founding rule 26 ([founding-rules.md](founding-rules.md)); coexistence is rule 27. Here, each path step by step, with the
-files and the test. `<app>` is the product's app (`boilerplate` in NPM2's boilerplate, [npm2-frappe-boilerplate](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate), whose paths these are), `<key>` the module's key.
+files and the test. `<app>` is the product's app (`boilerplate` here), `<key>` the module's key.
 
 ## 1. Add a module
 

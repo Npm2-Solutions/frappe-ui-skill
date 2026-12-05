@@ -1,0 +1,129 @@
+# Page types and the four places for actions
+
+Paths, pieces, live pages and decisions are NPM2's boilerplate's ([npm2-frappe-boilerplate](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate)).
+
+A closed list of the pages an NPM2 product is made of, each drawn by one kit piece, and the four places an action can
+live. The idea is borrowed from SAP Fiori's floorplans: name the page's job first, then its layout follows. A screen
+that fits none of these is rare: say why in its three lines (SKILL.md, «How to work» step 2) before inventing a ninth.
+Each type is *Guidance* on what fits; what the kit already draws for it (header, states, selection bar) is fixed.
+Live: every example route is under `/boilerplate`; the index of all of them is `/examples/types`.
+
+**Contents**
+- [How to pick](#how-to-pick)
+- [The eight types](#the-eight-types)
+- [The four places for actions](#the-four-places-for-actions)
+- [What never goes where](#what-never-goes-where)
+
+## How to pick
+
+| The person's question | Type | Piece |
+|---|---|---|
+| «Where is that record? Which ones match?» | List report | `CollectionPage` |
+| «What do I do first today?» | Worklist | `CollectionPage` + `KpiStrip` (a declared report) |
+| «What is this one, and what comes next for it?» | Object page | `RecordPage` |
+| «How is my area doing, across modules?» | Overview page | `Panel`, `KpiStrip`, `DataTable look="feed"`, `AgendaList`, `DashboardView` |
+| «How does the product behave? Which codes, units, reasons exist?» | Settings page | the Settings panels, `DataTable edit` |
+| «Walk me through this, once» | Guided task | `FormWizard` |
+| «Start one now, I will finish it on its page» | Quick create | `FormDialog` + `defineForm` |
+| «Who works on what, and when?» | Planner | `ResourceTimeline`, `CalendarMode`, `TimelineMode` |
+
+Two questions on one screen usually mean two pages, or one page and a window: a worklist's figures open its views, they
+are not a dashboard beside it.
+
+## The eight types
+
+### List report
+- **Use when** the person browses or hunts records of one kind in a large set: filters, saved views, export, a few modes.
+- **Don't use when** the list answers «what first?» (Worklist) or the rows belong to one record (`DataTable` in the record).
+- **Piece** `CollectionPage` + `defineCollection` in a `.ts` factory (`memorySource` without a DocType).
+- **Example** `/examples/customers`, `/examples/invoices`.
+- **Open** which views ship (3–6, by the person's words); which columns fold first on a phone (`priority`); whether a
+  second mode (board, calendar) earns its place.
+
+### Worklist
+- **Use when** the person works through items that need action, most urgent first, and returns every day.
+- **Don't use when** nothing is sorted by urgency (List report) or the person only reads figures (Overview page).
+- **Piece** `CollectionPage` with views sorted by urgency, `KpiStrip` in `#intro` from `useReportTiles` (a report the
+  module declares in `<module>/analytics.py`, decision 0052); each figure's `to` opens the view that lists what it counts,
+  with the same conditions.
+- **Example** `/examples/types/worklist` (service jobs); `/examples/lists/approvals` (expense reports).
+- **Open** the default view and its sort; which figure is red or amber (`tone`) and at what threshold; the row's one
+  inline act, if any.
+
+### Object page
+- **Use when** one record is seen, changed and moved through its states.
+- **Don't use when** a glance beside a list is enough (`RecordPane`, `peek`) or the record is only started (Quick create).
+- **Piece** `RecordPage` from `defineRecord` (`status`, `path`, `evidence`, `acts`, `body`); values at once with
+  `useRecordEdit`; lines on Save with `useDraft` + `useLines` (the recipe in [domain.md](domain.md) §1); status moves on the
+  server ([kit-record.md](kit-record.md#moving-a-record-through-its-states)).
+- **Example** `/examples/types/object-page` (a service job: parts on Save, moves with Undo, a reason to cancel);
+  `/examples/purchase-orders/<name>`; on a real DocType `pages/quotes/QuoteRecord.vue`.
+- **Open** a side panel or the full width; tabs or one page read top to bottom; what goes in evidence (≤ 2).
+
+### Overview page
+- **Use when** one role needs cards across modules: a few figures, short lists, the next days, what changed.
+- **Don't use when** the cards are one list cut in pieces (Worklist with views) or a module's figures alone
+  (`DashboardView` from its declaration).
+- **Piece** `Panel`s laid by the page; `KpiStrip`, `DataTable look="feed"`, `AgendaList`, `ActivityTimeline`, `NewsCard`,
+  `ChecklistCard`; figures from `useReportTiles`.
+- **Example** `/examples/dashboard`, `/examples/lists/today`; the product's own `Home.vue`.
+- **Open** which card leads (one finding in a sentence, then the rest); how many cards (≤ 6); the phone's order.
+
+### Settings page
+- **Use when** configuration or set-up data (units, reasons, price lists, numbering) is touched rarely, by few people.
+- **Don't use when** the records are daily work (List report); a setting the code reads is a declared `Setting`
+  ([settings.md](settings.md)), drawn for you by `DeclaredPanel`.
+- **Piece** a panel in `frontend/src/settings/registry.ts` (`SettingsHeader` / `SettingsBody` / `SettingsRow`);
+  set-up rows as `DataTable` with `edit: { mode: 'row', door }`; values with `useRecordEdit` + `SaveIndicator`.
+- **Example** `/examples/lists/rates` (set-up rows), `/examples/invoicing-settings` (values with dependencies).
+- **Open** one panel or a panel per kind; which rows are locked and why (`locked`, `readOnly`).
+
+### Guided task (wizard)
+- **Use when** a few steps are done once, in order, and an answer decides the next question.
+- **Don't use when** the fields are independent (Quick create, or the record's own page) or the work repeats daily.
+- **Piece** `FormWizard` with `useDraft` (inside `RecordEditPage` when it belongs to a record).
+- **Example** `/examples/contracts/<name>/renew`.
+- **Open** how many steps (3–5); what the summary step shows; where «Done» lands.
+
+### Quick create
+- **Use when** a record is started fast — the two or three facts that make it — and finished on its own page.
+- **Don't use when** the record needs sections or many lines at birth (`RecordEditPage` + `EditBar`).
+- **Piece** `FormDialog` around `useForm(defineForm({ create: [...] }))` + `DeclaredForm part="create"`; first items as
+  `ItemsPick` under the form, sent with the draft (blessed: a pick list is no lines editor); `@saved` routes to the page.
+- **Example** `/examples/types/quick-create` («New job» with first parts, then the job's page).
+- **Open** which fields are asked (the required ones and no more); whether «Create and add another» helps.
+
+### Planner
+- **Use when** work is placed in time over people or resources: who is free, what overlaps, what moves.
+- **Don't use when** dates are only a column (List report with a `due` cell) or the next days on a home (`AgendaList`).
+- **Piece** `ResourceTimeline` (dispatch: hours, capacity, a queue); a list's `CalendarMode` / `TimelineMode`
+  (records on dates); `AgendaMode` (a column per resource).
+- **Example** `/examples/bookings`; `/kit/scheduler`, `/kit/calendar`, `/kit/timeline`.
+- **Open** the zoom that opens first; what a drag refuses and how it says so; the phone's list instead of the grid.
+
+## The four places for actions
+
+On each surface an act has one place and one gesture (founding rule 1). The kit draws all four; a page declares acts,
+it does not draw buttons.
+
+| Place | Acts on | Drawn by | Declared as |
+|---|---|---|---|
+| **Page header** | the whole page or record: one solid act, the rest in ⋯ | `RecordPage` header; `CollectionPage`'s «New» | `RecordAct` `primary: 'record'` (one per status), others `on: 'record'` (≤ 4 own acts in ⋯); `create:` on the collection |
+| **List toolbar and selection bar** | many records | `CollectionPage` toolbar (search, filters, modes, sort, columns); the floating selection bar | the list's declaration; `Act` `on: 'selection'` or `'both'`, `bulkEdit` |
+| **Row** | one row | the row's inline act and its ⋯ | `Act` `on: 'row'`; **one** `primary` shows in the row, the rest in its ⋯ (`tableProblems` refuses a second) |
+| **Record footer / edit bar** | a draft being written | `EditBar` (Discard, the outcomes), `FormDialog`'s footer | `useDraft`; `outcomes` on `EditBar` |
+
+The solid act in the header changes with the status: the record's `acts` carry `visible(doc)`, so Draft shows «Mark as
+sent», Sent shows «Mark accepted». Status moves are server calls with Undo by the reverse move
+([kit-record.md](kit-record.md#moving-a-record-through-its-states)).
+
+## What never goes where
+
+- **Never «Open», «Edit», «View» as an act**: the row's title is the link, a field changes in place (`tableProblems`,
+  `recordNoise`).
+- **Never a selection act in the toolbar or the header**: acting on many is the selection bar's job only.
+- **Never Save in the header**: a draft's Save is the edit bar's; values written at once have no Save at all (rule 12).
+- **Never a second solid act in a header**: one per status; the rest go in ⋯ so the eye finds the next step.
+- **Never a row act that duplicates a cell's gesture** (a status changed in its `StatusPick` is not also a menu item;
+  `oneWay` drops it).
+- **Never a page's own button bar under a table**: lines come in through `LinesAdd`, rows through the table's `add`.

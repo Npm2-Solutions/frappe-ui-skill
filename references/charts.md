@@ -1,5 +1,21 @@
 # Charts — `frappe-ui/charts` (frappe-ui 1.3.0)
 
+**Contents**
+- [1. Overview](#1-overview)
+- [2. Props every chart shares (ChartBaseProps, types.ts:808-822)](#2-props-every-chart-shares-chartbaseprops-typests808-822)
+- [3. Axis charts — BarChart, LineChart, AreaChart](#3-axis-charts--barchart-linechart-areachart)
+- [4. DonutChart, PercentageBarChart](#4-donutchart-percentagebarchart)
+- [5. FunnelChart](#5-funnelchart)
+- [6. HeatmapChart, CalendarHeatmapChart](#6-heatmapchart-calendarheatmapchart)
+- [7. ScatterChart](#7-scatterchart)
+- [8. SankeyChart](#8-sankeychart)
+- [9. NumberCard](#9-numbercard)
+- [10. Chrome parts](#10-chrome-parts)
+- [11. Custom plots](#11-custom-plots)
+- [12. Colors and theming](#12-colors-and-theming)
+- [13. Gotchas (ranked)](#13-gotchas-ranked)
+- [NPM2: the figures of records come from the server (decision 0052)](#npm2-the-figures-of-records-come-from-the-server-decision-0052)
+
 The eleven charts, the chrome parts, `useChart` & co. Source: `src/charts/` (`types.ts` is the prop source of truth, `docs/*.md`), `style.css`, `core/useChart.ts`.
 
 ## 1. Overview

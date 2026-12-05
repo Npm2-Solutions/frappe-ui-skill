@@ -1,6 +1,6 @@
 ---
 name: frappe-ui-screens
-description: Build and change app screens with frappe-ui 1.3.0 (Vue 3 + Tailwind) — lists, record pages, forms, dialogs, shells, tabs, trees, menus, toasts, charts, rich-text editors — and fetch Frappe data with useCall, useList, useDoc, useDoctype and useNewDoc. Holds the 31 founding rules of every NPM2 product (one clear way to do each thing, no Desk, capabilities and states on the server, every string with its Italian, the site's formats, frappe-ui tokens only, every state designed) and the map of NPM2's boilerplate kit (`@/kit`). Read from frappe-ui's source, with Espresso as the design reference. Use it before writing or reviewing ANY screen of an NPM2 app, and any Vue screen that imports frappe-ui or frappe-ui/list in any Frappe app, even a small change, because frappe-ui mistakes fail silently (no CSS, no error, data null).
+description: Build and change app screens with frappe-ui 1.3.0 (Vue 3 + Tailwind) — lists, record pages, forms, dialogs, settings, wizards, planners, dashboards, charts, rich-text editors — and fetch Frappe data with useCall, useList, useDoc, useDoctype and useNewDoc. Holds the 31 founding rules of every NPM2 product (one clear way to do each thing, no Desk, capabilities and states on the server, every string with its Italian, frappe-ui tokens only, every state designed), the closed list of page types with the four places for actions, and the map of NPM2's boilerplate kit (`@/kit`). Use it before writing, changing or reviewing ANY screen of an NPM2 app, and any Vue file that imports frappe-ui or frappe-ui/list in any Frappe app — even a one-line change, a new column or a button — because frappe-ui mistakes fail silently (no CSS, no error, data null) and the kit already draws most of what you would hand-write.
 ---
 
 # frappe-ui screens for NPM2 products
@@ -11,20 +11,33 @@ guidance**. Rules carry a tier. **Must**: correctness, security, data; breaking 
 **House style**: NPM2's chosen conventions, binding for consistency, a choice rather than a UX truth. **Guidance**: design
 judgment — the best fit for the screen's purpose, not uniformity ([decision 0060](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0060-ogni-schermata-il-suo-disegno.md)).
 
-**Where the kit lives.** The kit (`@/kit`), its paths (`frontend/src/kit/…`, `frontend/tests/unit/…`, `<app>/…`, `scripts/…`), the documents it names (`docs/…`, `docs/decisions/…`) and its live pages (`/kit/…`) are in [NPM2's boilerplate](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate), the one home of this skill. In an app not built on it, the founding rules still hold and the kit's references show what to build.
+**Where the kit lives.** The kit (`@/kit`), its paths (`frontend/src/kit/…`, `frontend/tests/unit/…`, `<app>/…`, `scripts/…`), the documents it names (`docs/…`, `docs/decisions/…`) and its live pages (`/kit/…`, `/examples/…`) are in [NPM2's boilerplate](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate), the one home of this skill. In an app not built on it, the founding rules and the page types still hold and the kit's references show what to build.
 
 ## How to work
 
-1. **Kit map first.** Read [kit-map.md](references/kit-map.md) and the live catalogue at `/boilerplate/kit`.
-2. **Pick the piece that fits what the person does** on each part of the screen (following a process, comparing, planning
-   in time, choosing among few…), not the first that works; then read its section in its area (`references/kit-*.md`).
-   Write three lines first: what the person does here, the layout, why. None fits: build it in the kit (AGENTS.md rule 13).
+1. **Name the page type.** [page-types.md](references/page-types.md): eight types (list report, worklist, object page,
+   overview, settings, guided task, quick create, planner), each with its piece and a live example, and the four places
+   an action may live. Then the [kit map](references/kit-map.md) and the live catalogue at `/boilerplate/kit`.
+2. **Plan, build, critique.** Write three lines first: what the person does here, the layout, why (and what you set
+   aside). Pick the piece that fits what the person does on each part (following a process, comparing, planning in time,
+   choosing among few…), not the first that works; read its section in `references/kit-*.md`. None fits: build it in the
+   kit (AGENTS.md rule 13). After building, look at it and critique it against design.md §3 before calling it done.
 3. **frappe-ui components**: open the component's reference (table below); props and slots are not guessable.
 4. **Tokens only** (`text-ink-*`, `bg-surface-*`, `border-outline-*`, `rounded-0`…`9`): [setup-and-tokens.md](references/setup-and-tokens.md).
 5. **Data through the `use*` composables**: [data.md](references/data.md); on the kit, through its doors.
 6. **Every state**: loading, empty by cause, error with Retry, saving, refused, offline, read-only (rule 17).
 7. **Render and look** at 1440, 1280 and 390 px, light and dark; run design.md §3's review.
 8. **Tests**: typecheck, lint, Vitest (the guards), the backend tests and e2e touched (rule 20).
+
+## Degrees of freedom
+
+Some parts of a screen are a narrow bridge, some an open field (Anthropic's skill best practices).
+- **Narrow bridge — do exactly what is written:** the silent failures (gotchas.md), the tokens, the data composables and
+  the kit's doors, the *Must* rules. A guess here compiles, renders nothing or saves nothing, and nobody notices.
+- **Marked path — follow it, unless the screen gives a reason:** the *House style* rules and the page types. They keep
+  products alike; a departure is said in the page's three lines.
+- **Open field — design it:** layout inside the kit's frames, which piece leads, the composition of a record's body, the
+  copy. Spend the boldness in one place (design.md §1.1 bis); the rules above say what not to break, not what to draw.
 
 ## Founding rules of NPM2 products
 
@@ -41,7 +54,7 @@ In full: [founding-rules.md](references/founding-rules.md). Paths from the repos
 9. **Read-only is text with its reason.** *House style.* Never a silent disabled box.
 10. **Empty is «—».** *House style.* Never a hint word at rest; empty is `null`.
 11. **One red.** *House style.* Errors in `text-ink-red-6`, one red mark per object.
-12. **Saving: at once, or on Save — never both on one surface.** *House style.* One door, one `SaveIndicator`, Save never disabled ([decision 0022](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0022-come-si-modifica.md)).
+12. **Saving: at once, or on Save — never both on one surface.** *House style.* A surface is a part with its own heading and its own save (a page's fields, a lines section with its `EditBar`, a dialog): one page may hold one of each. One door, one `SaveIndicator`, Save never disabled ([decision 0022](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0022-come-si-modifica.md)).
 13. **Delete with Undo; one undo per page.** *Must.* Ask only when it would not come back.
 14. **Offline is said in words.** *Must.* The kit waits, refuses or retries; never a check of your own.
 15. **Lists: one table, the kind from the field type.** *House style.* A column is `{ field }`; a cell writes only by a gesture.
@@ -136,7 +149,8 @@ recipes.md. Where a reference contradicts a rule, the rule wins: follow it and f
 ## References
 
 - [founding-rules.md](references/founding-rules.md): the 31 rules in full. [gotchas.md](references/gotchas.md): every silent failure, English words, tooling, changes in 1.3.0 and 1.2.0, the slot scanner.
-- [kit-map.md](references/kit-map.md) and the six `kit-*.md` areas: the kit.
+- [page-types.md](references/page-types.md): the eight page types and the four places for actions. [kit-map.md](references/kit-map.md) and the six `kit-*.md` areas: the kit.
+- `evals/`: test cases for this skill (`claude plugin eval`), one folder per case; not run on every change.
 - [design.md](references/design.md) (per screen type; review checklist §3), [espresso.md](references/espresso.md), [recipes.md](references/recipes.md) (`assets/recipes/`): design.
 - [inputs.md](references/inputs.md), [display.md](references/display.md), [overlays.md](references/overlays.md), [navigation.md](references/navigation.md), [list.md](references/list.md), [charts.md](references/charts.md), [editors.md](references/editors.md): frappe-ui's components.
 - [data.md](references/data.md): the composables. [setup-and-tokens.md](references/setup-and-tokens.md): packages, tokens, dark mode, tooling.

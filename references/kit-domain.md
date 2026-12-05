@@ -2,6 +2,22 @@
 
 Paths, pieces, live pages and decisions are NPM2's boilerplate's ([npm2-frappe-boilerplate](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate)).
 
+**Contents**
+- [A record's files and documents](#a-records-files-and-documents)
+- [Folders](#folders)
+- [Document control](#document-control)
+- [Pictures](#pictures)
+- [The camera](#the-camera)
+- [Signatures and the stamp](#signatures-and-the-stamp)
+- [The rules' blocks](#the-rules-blocks)
+- [Paper and numbers](#paper-and-numbers)
+- [Work in the background](#work-in-the-background)
+- [The assistant and its chat](#the-assistant-and-its-chat)
+- [The scheduler](#the-scheduler)
+- [The agenda](#the-agenda)
+- [Dispatch rules on the client](#dispatch-rules-on-the-client)
+- [Build plugins](#build-plugins)
+
 How each domain piece works. Pick the piece in [kit-map.md](kit-map.md) first (founding rule 31). Print and numbering rules: [print.md](print.md#print-and-numbering-declare-never-build);
 signature rules: [print.md](print.md#signatures-and-the-company-stamp); a record page's parts: [kit-record.md](kit-record.md).
 Where this file and `frontend/src/kit/` differ, the code wins.

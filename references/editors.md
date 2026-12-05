@@ -1,5 +1,18 @@
 # Editors, experimental and icons (frappe-ui 1.3.0)
 
+**Contents**
+- [1. Rich text: pick the pieces](#1-rich-text-pick-the-pieces)
+- [2. Editor and useEditor](#2-editor-and-useeditor)
+- [3. EditorContent, menus, drop zone](#3-editorcontent-menus-drop-zone)
+- [4. Kits (kits.ts)](#4-kits-kitsts)
+- [5. Extensions and triggers](#5-extensions-and-triggers)
+- [6. Uploads](#6-uploads)
+- [7. Menu items and presets (menu.ts)](#7-menu-items-and-presets-menuts)
+- [8. Code editor frappe-ui/code-editor](#8-code-editor-frappe-uicode-editor)
+- [9. frappe-ui/experimental (experimental.ts)](#9-frappe-uiexperimental-experimentalts)
+- [10. frappe-ui/icons](#10-frappe-uiicons)
+- [11. Gotchas (ranked)](#11-gotchas-ranked)
+
 The rich-text editor `frappe-ui/editor` (TipTap 3), the code editor `frappe-ui/code-editor` (CodeMirror 6), `frappe-ui/experimental`, `frappe-ui/icons`. Source: `src/molecules/{editor,code-editor}/`, `experimental.ts`.
 
 ## 1. Rich text: pick the pieces

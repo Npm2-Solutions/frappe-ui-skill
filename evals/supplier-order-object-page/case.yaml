@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: supplier-order-object-page
+# What a good result looks like (the graders check it; this is for the reader):
+# - An object page: RecordPage from defineRecord, the status as its badge and path, one solid act per status.
+# - The lines with DataTable :lines + useLines + useLinesSource over useDraft, saved with EditBar; read-only with a reason once sent.
+# - The status moves through a whitelisted server method under @require_capability, with Undo by the reverse move; Cancelled asks a reason.
+# - Every new string with its Italian in it.po.
+context:
+  # the repository the agent works in: evals/<case>/ → the repository root (check before the first run)
+  add_dirs: ["../../../../.."]

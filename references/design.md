@@ -1,12 +1,18 @@
 # Design guidance for app screens built with frappe-ui (1.3.0)
 
+**Contents**
+- [1. Principles](#1-principles)
+- [2. Screen types](#2-screen-types)
+- [3. Review checklist](#3-review-checklist)
+- [4. What not to do](#4-what-not-to-do)
+- [5. Sources](#5-sources)
+
 How to make a frappe-ui screen well designed, not only correct: principles, the usual shape of each screen type, a review checklist, the slop to avoid, the guides behind it. It is **guidance**: composition is free and follows the screen's purpose ([decision 0060](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0060-ogni-schermata-il-suo-disegno.md)). Only **Must** (accessibility, correctness) binds; NPM2's **house style** is in [founding-rules.md](founding-rules.md), only pointed to here.
 
 Token tables: [setup-and-tokens.md](setup-and-tokens.md). Espresso, the design system behind the tokens: [espresso.md](espresso.md). frappe-ui's own full screens: [recipes.md](recipes.md). Which kit piece does what: [kit-map.md](kit-map.md).
 
 **Precedence.** In an NPM2 product the founding rules and `docs/decisions` win; then frappe-ui's code (for what its components and tokens do); then Espresso (the look of what frappe-ui does not ship); then this file and the guides it cites, for what those leave open.
 
-Sections: 1 Principles (1.1–1.14) · 2 Screen types (2.0 shell · 2.1 list · 2.2 record · 2.3 dashboard · 2.4 settings · 2.5 form and dialog · 2.6 board · 2.7 mobile · 2.8 chat and AI) · 3 Review checklist · 4 What not to do · 5 Sources
 
 ---
 
@@ -18,6 +24,13 @@ Every screen — a page, a record, a panel — is designed for what the person d
 - Every block answers a next question. Avoid the stock order (KPI row → big chart → two small charts → table) unless it fits.
 - Pick the piece that fits each part best ([kit-map.md](kit-map.md), founding rule 31): the steps of a process are a `Timeline`, a record's history an `ActivityTimeline`, a value against its total a `Meter`. Dialogs and pickers too: a dialog shows what is needed to decide (a preview, the consequences); a picker shows its things as they are (people with faces, folders as a tree, states in colour, the chosen ones in view). What others will need goes in the kit.
 - Data tells the truth: a fact shown twice is one variable; totals from the values shown; a delta names its baseline ("+5 vs last Monday"); no lorem or Acme. The trade's own nouns.
+
+### 1.1 bis One bold thing, the rest quiet
+Paraphrased from Anthropic's `frontend-design` skill (§5), fitted to app screens, where the brand and the tokens are fixed and the boldness goes into structure, not into new colours or fonts.
+- **Spend your boldness in one place.** Each screen gets one element that is clearly its own — a quote's total and validity, a technician's day as a strip, an inspection's outcome — and everything around it stays quiet and disciplined. Two bold things cancel each other.
+- **Let one element be the memorable thing.** Ask what the person should remember after closing the page; make that the largest, most contrasted block (the `#hero`, the first figure, the lane that is late) and cut decoration that does not serve it.
+- **Visual structure is information.** Grouping, order, alignment and weight say what belongs together and what comes first before any word is read; a border, a tint or a size change must mean something (1.7), or go.
+- **Plan → build → critique.** Plan in three lines (1.1) plus the one memorable thing; check the plan against the person's question and revise it before code; build from the kit; then render it (1440, 390, dark) and critique it against §3 as a stranger would, fixing what you find before calling it done.
 
 ### 1.2 Hierarchy, not flat
 One thing reads first, then the next. Flat — every block the same weight, every record the same panel — is the failure decision 0060 names.
@@ -162,7 +175,7 @@ Motion is feedback only, short: press, hover, a menu opening, a row arriving. No
 
 ## 2. Screen types
 
-The usual shape of each screen, as a starting point — then fit it to the job (1.1). NPM2 builds most of them from the kit (`CollectionPage`, `RecordPage`, `FormDialog`, settings doors): [kit-map.md](kit-map.md).
+The usual shape of each screen, as a starting point — then fit it to the job (1.1). The closed list of page types, their pieces and examples, and the four places for actions: [page-types.md](page-types.md). NPM2 builds most of them from the kit (`CollectionPage`, `RecordPage`, `FormDialog`, settings doors): [kit-map.md](kit-map.md).
 
 ### 2.0 The shell
 `DesktopShell` + `Sidebar width="14rem" class="border-r"`; `SidebarHeader` names product and scope. Counts only on queues that need action. `PageHeader` is the only top bar. Split panes: `DesktopShell :scroll="false"`, each pane its own `ScrollArea`.
@@ -292,7 +305,7 @@ Espresso ([espresso.md](espresso.md)) ranks first for look and feel. The guides 
 - **GOV.UK** validation — design-system.service.gov.uk/patterns/validation (OGL v3.0).
 - **Linear** — linear.app/now/how-we-redesigned-the-linear-ui (© Linear): density with calm.
 - **Refactoring UI** — refactoringui.com (© The UI Company): chapter titles only.
-- **Anthropic skills** — github.com/anthropics/skills: `frontend-design` (Apache-2.0), `webapp-testing` (see its LICENSE.txt).
+- **Anthropic skills** — github.com/anthropics/skills: `frontend-design` (Apache-2.0, its LICENSE.txt; §1.1 bis paraphrases «spend your boldness in one place», «let one element be the memorable thing», the quiet around it and its plan → review → build → critique loop), `webapp-testing` (see its LICENSE.txt). The agent-skill shape of this skill (a short SKILL.md, a table of contents on long references, degrees of freedom, evaluations) follows Anthropic's «Skill authoring best practices» (platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices).
 - **Frappe's apps** — CRM, Helpdesk, Gameplan, Drive, Insights: real screens to compare (decision 0060).
 
 Left out as unfit for app screens: hero-first marketing pages, a distinctive typeface, per-project hex palettes, Title Case, illustrated empty states, mobile-first everywhere.

@@ -1,5 +1,20 @@
 # Data fetching (frappe-ui 1.3.0)
 
+**Contents**
+- [1. Which one to use](#1-which-one-to-use)
+- [2. Shared rules](#2-shared-rules)
+- [3. useCall](#3-usecall)
+- [4. useList](#4-uselist)
+- [5. useDoc](#5-usedoc)
+- [6. useDoctype](#6-usedoctype)
+- [7. useNewDoc](#7-usenewdoc)
+- [8. Internals (not exported)](#8-internals-not-exported)
+- [9. v1: createResource](#9-v1-createresource)
+- [10. v1: createListResource](#10-v1-createlistresource)
+- [11. v1: createDocumentResource](#11-v1-createdocumentresource)
+- [12. Transports and config](#12-transports-and-config)
+- [13. Gotchas (ranked)](#13-gotchas-ranked)
+
 > **In an NPM2 product on the kit** pages read through the kit (`useCollection`, `useRecord`) and write only
 > through its doors (`useRecordEdit`, `useDraft`, `list.change`, the grid's `write`): a page that calls
 > `setValue.submit`, `useDoctype(…).setValue` or `frappe.client.set_value`/`save`/`insert` fails
