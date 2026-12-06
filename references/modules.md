@@ -16,7 +16,17 @@ files and the test. `<app>` is the product's app (`boilerplate` here), `<key>` t
    <!-- --- end onboarding --- -->
 2. Make its DocTypes (module of Frappe: the app's own, e.g. «Boilerplate») and list them in `records`, each with its two words.
 3. Its pages in `frontend/src/pages/<key>/`, their routes with `meta.module: '<key>'`.
-4. `reload_doc`, then `bench --site <site> run-tests --module <app>.tests.test_modules` (the declaration guard).
+4. Its **menu section** (decision 0062): `section=Section("<Label>", "lucide-…", <order>)` on its declaration, or the key
+   of the module whose section it joins (`section="trade"`). Its routes' `nav` carries no `section`: they land there by
+   themselves, the main screen first. At most 7 entries, each with a label and an icon no other entry has; no entry for a
+   child record, set-up data or a report. Guard: `frontend/tests/unit/shell-menu.spec.ts`.
+5. `reload_doc`, then `bench --site <site> run-tests --module <app>.tests.test_modules` (the declaration guard).
+
+**Offered and available** (decision 0062 §4): `Module(offered=False)` keeps a module out of the product, in code; which offered
+modules a customer has is NPM2's, the site_config key `npm2_modules_available` (a list; absent, all). Not available = off, not
+listed in Settings › Modules, refused by `switch`; a module depending on one not available is not available. Read it with
+`modules.available(key)` (npm2_core's `product_modules.available`), never site_config by hand. The company (`modules.manage`)
+switches only among the available ones.
 
 ## 2. Add a page, a method, a rule, a print, a tool, a settings tab, a job
 

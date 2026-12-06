@@ -1,6 +1,6 @@
 ---
 name: frappe-ui-screens
-description: Build and change app screens with frappe-ui 1.3.0 (Vue 3 + Tailwind) — lists, record pages, forms, dialogs, settings, wizards, planners, dashboards, charts, rich-text editors — and fetch Frappe data with useCall, useList, useDoc, useDoctype and useNewDoc. Holds the 32 founding rules of every NPM2 product (one clear way to do each thing, no Desk, capabilities and states on the server, every string with its Italian, frappe-ui tokens only, every state designed), the closed list of page types with the four places for actions, and the map of NPM2's boilerplate kit (`@/kit`). Use it before writing, changing or reviewing ANY screen of an NPM2 app, and any Vue file that imports frappe-ui or frappe-ui/list in any Frappe app — even a one-line change, a new column or a button — because frappe-ui mistakes fail silently (no CSS, no error, data null) and the kit already draws most of what you would hand-write.
+description: Build, change and review the screens and the structure of NPM2 business apps with frappe-ui 1.3.0 (Vue 3 + Tailwind) — lists, record pages, forms, dialogs, settings, wizards, planners, dashboards, charts — and fetch Frappe data with useCall, useList, useDoc, useDoctype and useNewDoc. Holds the 32 founding rules of every NPM2 product (one clear way to do each thing, no Desk, capabilities and states on the server, every string with its Italian, frappe-ui tokens only, every state designed), the decided app structure (the shell, a menu section per module, Settings, the main screen by the object's shape, twelve product shapes, three ways to work: new product, change, review), the eight page types and the map of NPM2's boilerplate kit (`@/kit`). Use it before planning a new product and before writing, changing or reviewing ANY screen of an NPM2 app or any Vue file importing frappe-ui — even a one-line change — because frappe-ui mistakes fail silently and the kit already draws most of what you would hand-write.
 ---
 
 # frappe-ui screens for NPM2 products
@@ -10,6 +10,19 @@ frappe-ui component does what, its options and slots, the gotchas that fail sile
 guidance**. Rules carry a tier. **Must**: correctness, security, data; breaking it is a bug, a guard fails where one exists.
 **House style**: NPM2's chosen conventions, binding for consistency, a choice rather than a UX truth. **Guidance**: design
 judgment — the best fit for the screen's purpose, not uniformity ([decision 0060](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0060-ogni-schermata-il-suo-disegno.md)).
+
+## Three ways to use it
+
+Before any code, name the way ([app-structure.md](references/app-structure.md#three-ways-to-work)):
+- **A new product**: recognise its shapes ([product-shapes.md](references/product-shapes.md)), write the one-page product
+  plan, wait for a yes, build the plan and nothing more.
+- **A change**: do exactly what is asked, placed by the structure's rules; extras are a closing list of proposals, never code.
+- **A review**: compare the product with the structure, the page types and the founding rules; hand over findings by
+  severity; change nothing until NPM2 picks.
+
+The app's structure is decided, not designed per product: the shell, a menu section per module (at most 7 entries), what
+gets a menu entry and what lives in Settings, Home, and an object's main screen from its shape
+([app-structure.md](references/app-structure.md), decision 0062).
 
 **Where the kit lives.** The kit (`@/kit`), its paths (`frontend/src/kit/…`, `frontend/tests/unit/…`, `<app>/…`, `scripts/…`), the documents it names (`docs/…`, `docs/decisions/…`) and its live pages (`/kit/…`, `/examples/…`) are in [NPM2's boilerplate](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate), the one home of this skill. In an app not built on it, the founding rules and the page types still hold and the kit's references show what to build.
 
@@ -150,6 +163,7 @@ recipes.md. Where a reference contradicts a rule, the rule wins: follow it and f
 ## References
 
 - [founding-rules.md](references/founding-rules.md): the 32 rules in full. [gotchas.md](references/gotchas.md): every silent failure, English words, tooling, changes in 1.3.0 and 1.2.0, the slot scanner.
+- [app-structure.md](references/app-structure.md): the three ways to work, the product plan, the shell, the menu, Settings, Home, the main screen by shape. [product-shapes.md](references/product-shapes.md): twelve kinds of business app and what each has on day one.
 - [page-types.md](references/page-types.md): the eight page types and the four places for actions. [kit-map.md](references/kit-map.md) and the six `kit-*.md` areas: the kit.
 - `evals/`: test cases for this skill (`claude plugin eval`), one folder per case; not run on every change.
 - [design.md](references/design.md) (per screen type; review checklist §3), [espresso.md](references/espresso.md), [recipes.md](references/recipes.md) (`assets/recipes/`): design.

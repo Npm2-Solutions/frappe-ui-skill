@@ -1,0 +1,142 @@
+# The structure of a business app
+
+Paths, pieces, live pages and decisions are NPM2's boilerplate's ([npm2-frappe-boilerplate](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate)).
+
+**Contents**
+- [Three ways to work](#three-ways-to-work)
+- [The product plan](#the-product-plan)
+- [Scope: what a first version holds](#scope-what-a-first-version-holds)
+- [The shell is fixed](#the-shell-is-fixed)
+- [The menu: a section per module](#the-menu-a-section-per-module)
+- [What gets a menu entry](#what-gets-a-menu-entry)
+- [Settings: four groups, two deciders](#settings-four-groups-two-deciders)
+- [Home](#home)
+- [An object's main screen, from its shape](#an-objects-main-screen-from-its-shape)
+
+These are decisions already taken ([decision 0062](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0062-il-guscio-del-prodotto.md), 0061, 0037,
+0038): apply them, do not reopen them. Where a product truly needs otherwise, say it in the plan and ask NPM2. Sources: SAP
+Fiori, Odoo, Dynamics 365, Material 3, Apple HIG, Fluent, Carbon, NN/g (in 0062).
+
+## Three ways to work
+
+Name the way before touching code; each has its own output.
+
+| Way | When | What you do | What you hand over |
+|---|---|---|---|
+| **New product** | «build me a … system», an empty product | Recognise its shapes ([product-shapes.md](product-shapes.md)), write [the product plan](#the-product-plan), wait for a yes, build the plan and nothing else | The plan, then the product |
+| **A change** | «add», «change», «fix» in a product that exists | Do exactly what is asked, placed by the rules below (module, menu or Settings, main screen by shape); reuse what is there | The change, then «Not done, could follow» as a short list |
+| **A review** | «review», «align», «what is wrong» | Read the product against this page, the page types and the founding rules; open its screens | A list of findings by severity, each with file and fix; change nothing until NPM2 picks |
+
+**Do what is asked.** A request names a scope; the extras you think of go in the closing list as proposals, never into the
+code. No invented modules, dashboards, settings, roles, automations or AI features. When the request is ambiguous on
+something that changes the structure (a new module, a new menu section), ask one question; otherwise apply the default here.
+
+## The product plan
+
+One page, before any code, in this order:
+
+1. **Shapes**: which shapes of [product-shapes.md](product-shapes.md) the request is (often one, at most three).
+2. **Modules**: key, label, icon; one module per shape or per job; which depend on which.
+3. **Menu**: per module its entries in order (main screen first), at most 7; the Company block is already there.
+4. **Main screens**: per entry its page type ([page-types.md](page-types.md)) and the main piece (by shape, below).
+5. **Objects**: DocTypes, their states (computed on the server), what links to what; who someone is comes from `npm2_core`.
+6. **Settings**: per module, its set-up lists (`defineSetup`) and its declared settings; nothing else.
+7. **Roles**: which capabilities a Manager and a User get per module.
+8. **Not in this version**: the shape's «not v1» items you leave out.
+
+## Scope: what a first version holds
+
+A first version is small but already has the **shape of its category**: someone who has used a product of the kind finds
+the main screen where they expect it. It holds:
+
+- the shape's **main screen** (product-shapes.md);
+- the main object's **life**: create, its states with the one act that moves it on, close or archive, delete with Undo;
+- **search and filters** on its list;
+- **the one signal that matters**: overdue, expiring, assigned to me (on Home and in the list);
+- its **set-up data** in Settings and its **print** if the object is a document sent out.
+
+It leaves out: integrations, automations and rules engines, analytics beyond the module's report, multi-currency,
+multi-company or multi-warehouse, public portals, AI features. Test for each extra: is it better than what they have now
+without it? Could they ship without it? If yes, it waits.
+
+## The shell is fixed
+
+Every product has the same shell; a product never moves its parts:
+
+- **Top block**: brand with the account menu (Settings, apps, Desk for System Manager, Log out), Search (⌘K), Assistant
+  (side panel, its button opens and closes it), Help, Notifications. One place each.
+- **Home** first; then **one section per module**; then the **Company** block (Registry, Documents, Expiry calendar,
+  Reports); **Development** (kit, examples) only in developer mode.
+- **Layout** is decided by the number of entries a person sees (`layouts/autoLayout.ts`): up to 7 → `simple`; more than
+  15 in 3–7 sections → `rail`; any other → `collapsible`. Neither the company nor a person chooses it; NPM2 may force one
+  per site in Settings › Product (setting `boilerplate.default_layout`, capability `product.manage`).
+- **Phone**: Home, the first three module entries with `nav.mobile`, «You» (the assistant opens from «You»).
+
+## The menu: a section per module
+
+- A module declares its section once in `<app>/modules.py`: `section=Section("Instruments", "lucide-gauge", 30)`, or
+  `section="trade"` to join another module's section. A route with `meta.module` and `meta.nav` (`label`, `icon`,
+  `order`, `mobile`) lands in it by itself; an entry of a fixed block says `nav.section` (`main`, `company`,
+  `development`). Never a hand-written menu.
+- `frontend/tests/unit/shell-menu.spec.ts` fails on an entry with no module or block, a section over 7 entries, two
+  entries with the same label or icon, an «Assistant» outside the top block.
+- Inside a section: the module's **main screen first**, then the other objects people work on every week. **At most 7
+  entries**; more means the module is two modules.
+- Sections in the order of use of the main role; Home is first, Company and Development last.
+- Labels: short plural nouns («Quotes», «Instruments»), never «Manage …» or «… list». One icon per entry, never shared.
+- A person sees only what they may open: an entry they cannot use is hidden, never disabled; an empty section is hidden.
+
+## What gets a menu entry
+
+| The thing | Where it lives |
+|---|---|
+| The object of someone's work, or one they create or change every week | A menu entry in its module's section |
+| A child record (a line, a visit of a job, a revision) | Opened from its parent; no entry |
+| Set-up data: made once, then picked from a link field (types, categories, units, rates, terms, templates, stages) | Settings › its module ([kit-forms.md](kit-forms.md), `defineSetup`; rule 32) |
+| A report or a dashboard of a module | Reports (the Company block), declared by the module |
+| A tool used now and then (import, export, a bulk change) | The list's menu or the record's ⋯, never an entry |
+| A person's preferences, a view's sort, filter, columns | On the screen they change, or Settings › Account |
+
+## Settings: four groups, two deciders
+
+| Group | Holds | Who changes it |
+|---|---|---|
+| **Account** | The person: profile, preferences, notifications, security, signature | The person |
+| **Workspace** | The company: its name and logo, members, roles, controls, print, numbering, documents | The company admin |
+| **By module** | Each module's set-up lists and declared settings; modules switched on among those made available | The company admin |
+| **System** | The product: modules made available, layout, product brand, AI provider, keys and budgets, email accounts | NPM2 (System Manager) |
+
+The company admin sets up the company; the product is NPM2's, by contract. The product's controls are **system
+capabilities** (`Capability(system=True)`: `product.manage`, `assistant.manage`), held only by System Manager and
+Administrator and never grantable to an app role; a setting of the product names one as its capability. The modules
+made available are `npm2_modules_available` in `site_config.json` (absent: every module the product offers); a module
+the product keeps out has `offered=False` in `modules.py`. A setting the code reads is a declared `Setting`
+([settings.md](settings.md)), never a field of a Single.
+
+## Home
+
+Home is the person's work, by role, never a welcome page: what is **overdue, expiring or assigned to them** first, then the
+first steps while they last ([guides.md](guides.md)), then a few figures of their modules (`KpiStrip`) and what they opened
+last. A module adds its to-dos and figures to Home; it does not get a dashboard entry of its own in the menu.
+
+## An object's main screen, from its shape
+
+The main screen follows the shape of the object, not habit. Every object keeps its table (`CollectionPage`, mode `table`)
+for searching and export; the shape decides which view opens first.
+
+| The object… | Opens on | Piece |
+|---|---|---|
+| moves through stages people drag it along | a board | `BoardMode` |
+| is a day or a period | a calendar | `CalendarMode` |
+| is people or machines given work over hours | a planner | `ResourceTimeline` |
+| is a plan over weeks with dependencies | a timeline | `TimelineMode` |
+| is filled in as rows × days or × other records | a matrix | `matrix` mode |
+| is files in folders | a file browser | `FolderBrowser` with `FolderTree` |
+| is a conversation (a request, a ticket) | an inbox with a reading pane | `SplitView`, `ActivityTimeline`, `CommentComposer` |
+| is a hierarchy | a tree | `TreeMode` |
+| is known by a picture | cards | `GridMode` |
+| is a document with lines sent out (quote, order, invoice) | a list, then the document page | `CollectionPage`, `RecordPage` with `DataTable :lines` |
+| none of these | a list | `CollectionPage` |
+
+When the shape's piece is missing from the kit, it is built in the kit (AGENTS.md rule 13), never as a list that imitates
+it (a «folder» column is not a file browser).

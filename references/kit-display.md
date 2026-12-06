@@ -1048,7 +1048,7 @@ forbidden key toasts «This guide is not one you can use.». The store: `guides`
 request, helpOpen, refused }`), `resumeGuide`, `loadGuides()` (call after an act the server should see), `guideOf`,
 `guidesOfRoute(name, tab?)`, `recordGuide` (never an act), `recordOpened(doctype, name)` (a record page drawn from memory
 counts as opened), `serverMemory`, `tourOf`, `busyNow()`, `firstStepsShown`, `newsToShow`, `closeNews`,
-`guideAssistant`, `routeMatches`.
+`guideSupport` (the app gives the company's support link, Help shows «Contact support»), `routeMatches`.
 
 ### `useTour`
 
@@ -1081,8 +1081,8 @@ Quiet on routes with `meta.guides === false`, the blank layout, and for guests.
 
 ### `HelpPanel`
 
-Help's content: this page's guides («Show me», «Read the steps»), First steps, What's new, «Ask the assistant», every
-guide by module. `GuidesHost` mounts it: a page opens Help with `guides.helpOpen = true`. Props `page` (route name,
+Help's content: this page's guides («Show me», «Read the steps»), First steps, What's new, «Contact support» (the
+company's link, `guideSupport`), every guide by module. No assistant here: its one door is the shell's ✨ (decision 0062). `GuidesHost` mounts it: a page opens Help with `guides.helpOpen = true`. Props `page` (route name,
 required), `tab`, `phone`; emits `home`.
 
 ### `NewsCard`

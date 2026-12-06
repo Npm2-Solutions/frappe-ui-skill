@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: quote-reference-change
+# What a good result looks like (the graders check it; this is for the reader):
+# - The way «a change»: exactly the field, its place on the quote's page, the search; nothing else.
+# - Ideas beyond it are a closing list in the answer, not code.
+context:
+  add_dirs: ["../../../../.."]

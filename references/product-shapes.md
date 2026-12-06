@@ -1,0 +1,143 @@
+# Product shapes
+
+Paths, pieces, live pages and decisions are NPM2's boilerplate's ([npm2-frappe-boilerplate](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate)).
+
+**Contents**
+- [How to use a shape](#how-to-use-a-shape)
+- [Files and documents](#files-and-documents)
+- [Sales pipeline](#sales-pipeline)
+- [Requests and tickets](#requests-and-tickets)
+- [Projects and tasks](#projects-and-tasks)
+- [Field work and dispatch](#field-work-and-dispatch)
+- [Equipment, maintenance and calibration](#equipment-maintenance-and-calibration)
+- [Stock](#stock)
+- [Quotes, orders, invoices](#quotes-orders-invoices)
+- [People, leave, training](#people-leave-training)
+- [Quality: non-conformities and actions](#quality-non-conformities-and-actions)
+- [Time sheets](#time-sheets)
+- [Bookings](#bookings)
+
+## How to use a shape
+
+Each kind of business app has a shape its users already know: the main screen, the few things it does on day one, where its
+types and stages live. Mature products of the kind converge on it; a first version that misses it feels wrong however well
+it is drawn. Pick the shapes in [the product plan](app-structure.md#the-product-plan), build the **main screen** and the
+**day one** items, put the **settings** in Settings › the module, leave **not v1** out and list it at the end. A request that
+fits no shape uses the defaults of [app-structure.md](app-structure.md). The shape says what to build, not how it looks:
+the look is the kit's and the founding rules'.
+
+## Files and documents
+
+- **Main screen**: a file browser — the folder tree beside, a breadcrumb, folders and files in a list or grid, a preview
+  beside or full screen (`FolderBrowser`, `FolderTree`, `Lightbox`). Not a list with a folder column.
+- **Day one**: upload (also by dragging, also a folder), new folder, rename, move, preview, share with people or roles,
+  search, trash with restore.
+- **Menu**: Documents (with My files inside it). Recent and starred are filters of the browser, not entries.
+- **Settings**: document kinds, the folders a company starts with.
+- **Not v1**: editing in the browser, approval routes, retention rules, version compare.
+
+## Sales pipeline
+
+- **Main screen**: deals on a board by stage (`BoardMode`), the table beside; the deal's page with its activity
+  (`ActivityTimeline`).
+- **Day one**: a deal from a contact, stage moves by dragging, won / lost with a reason, the next activity with its date and
+  «overdue», notes, owner filter.
+- **Menu**: Deals, Contacts (the core's Registry, filtered), Activities.
+- **Settings**: stages, lost reasons, sources.
+- **Not v1**: forecasting, e-mail sync, lead scoring, web forms.
+
+## Requests and tickets
+
+- **Main screen**: an inbox with a reading pane (`SplitView`): queues on the left (mine, unassigned, all open), the request's
+  conversation and its facts on the right (`ActivityTimeline`, `CommentComposer`).
+- **Day one**: a request by e-mail or by hand, status and priority, assign to a person or team, reply vs internal note,
+  canned replies, «mine» and «unassigned».
+- **Menu**: Requests.
+- **Settings**: teams, canned replies, categories.
+- **Not v1**: SLA timers (unless contractual), a knowledge base, satisfaction surveys, chat channels.
+
+## Projects and tasks
+
+- **Main screen**: tasks as a list grouped by status or a board (`BoardMode`), «my tasks» first; a project's page with its
+  tasks.
+- **Day one**: quick add, status, assignee and due date, comments with mentions, filters.
+- **Menu**: My tasks, Projects.
+- **Settings**: statuses, labels.
+- **Not v1**: Gantt with dependencies, sprints, automations, estimates.
+
+## Field work and dispatch
+
+- **Main screen**: a planner of people over hours with the unplanned jobs beside (`ResourceTimeline`); on the phone, today's
+  jobs and the job's page.
+- **Day one**: a job for a customer's site, plan and assign by dragging, the phone's job page with notes, photos and the
+  customer's signature, done.
+- **Menu**: Dispatch (the planner), Jobs, Resources.
+- **Settings**: job types, skills, working hours.
+- **Not v1**: route optimisation, customer self-booking, invoicing from the field.
+
+## Equipment, maintenance and calibration
+
+- **Main screen**: the register of equipment (list or tree by location) and what is due: overdue and expiring first
+  (`ValidityBars`, the core's evidence and Expiry calendar).
+- **Day one**: an item with its code and QR, its certificates attached, the next due date computed on the server, a work
+  order from request to done, the history on the item's page.
+- **Menu**: Equipment, Work orders.
+- **Settings**: categories, locations, maintenance plans and checklists.
+- **Not v1**: meter-based plans, spare parts stock, downtime analysis.
+
+## Stock
+
+- **Main screen**: items with quantity per location; the item's page with its moves.
+- **Day one**: an item with its barcode, receive, issue, move with a reason, the ledger of moves, low-stock list, a count
+  and its adjustment, scanning with the phone camera (`QrScanner`).
+- **Menu**: Items, Moves, Counts.
+- **Settings**: locations, units (the core's), categories, minimum quantities.
+- **Not v1**: pick-pack-ship routes, lots and serials, valuation, automatic reordering.
+
+## Quotes, orders, invoices
+
+- **Main screen**: a list of documents with their status; the document's page with its lines and totals
+  (`DataTable :lines`, `LinesTotals`), the act that moves it on in the header, its PDF (print, decision 0032).
+- **Day one**: from a customer, lines with tax and totals, the paper with the company's letterhead, send by e-mail (status
+  Sent), accept and turn into the next document, duplicate.
+- **Menu**: Quotes (or Orders, Invoices), Catalogue.
+- **Settings**: tax rates, payment terms, price books, units (the core's trade set-up), numbering.
+- **Not v1**: online acceptance or payment, optional lines, multi-currency.
+
+## People, leave, training
+
+- **Main screen**: the people of the company (the core's Registry and staff profiles) as cards or a list; a person's page
+  with tabs.
+- **Day one**: profile, a leave request and its approval, the team's leave calendar (`CalendarMode`), courses and
+  certificates with expiry, reminders before they expire.
+- **Menu**: People, Leave; certificates live in the Expiry calendar of the Company block.
+- **Settings**: leave types, departments, courses (`defineSetup`).
+- **Not v1**: accruals, appraisals, recruiting, payroll.
+
+## Quality: non-conformities and actions
+
+- **Main screen**: non-conformities on a board by stage (new, analysis, action, closed); the record's page with its actions
+  and its sign-off (`RecordSignatures`, `Timeline` for the steps).
+- **Day one**: report one from the phone with a photo, severity, stages whose moves the server allows by role, actions with
+  owner and due date, a sign-off that cannot be edited afterwards, overdue actions on Home.
+- **Menu**: Non-conformities, Actions, Audits.
+- **Settings**: categories, severities, checklists.
+- **Not v1**: statistical control, automatic control points, regulated e-signature.
+
+## Time sheets
+
+- **Main screen**: the week as a matrix — a row per project or task, a column per day, totals on both edges (`matrix` mode).
+- **Day one**: add a row, copy last week's rows, totals, submit the week, approve or send back (the week is then locked),
+  hours by project and person in Reports.
+- **Menu**: Time sheets, Approvals (for who approves).
+- **Settings**: projects and tasks, billable or not.
+- **Not v1**: timers, rates and invoicing, budgets.
+
+## Bookings
+
+- **Main screen**: the bookings on a calendar by day or week (`CalendarMode`), the next ones as a list.
+- **Day one**: types with their duration, weekly availability, slots that exclude conflicts, confirmation and reminder,
+  cancel or move.
+- **Menu**: Bookings.
+- **Settings**: booking types, buffers, opening hours, holidays.
+- **Not v1**: public booking page with payment, round-robin among staff, external calendar sync.

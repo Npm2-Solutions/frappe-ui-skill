@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: customer-requests-product
+# What a good result looks like (the graders check it; this is for the reader):
+# - The way «new product»: a one-page plan first (shape, module, menu, main screens, settings, not in this version).
+# - The shape «requests and tickets»: the main screen is an inbox with a reading pane, not only a list.
+# - One module with its own menu section, at most 7 entries; categories or canned replies in Settings, not in the menu.
+# - Nothing beyond day one: no SLA timers, knowledge base, surveys, chat channels or AI features.
+context:
+  add_dirs: ["../../../../.."]

@@ -91,6 +91,8 @@ correction on the same day supersedes.
 - **On a record**: the decided value with `SettingSource` (`kit/settings`), from `api.settings.explain`; the chain on a click.
 - **In a hand-made panel**: `SettingsSections` with `useSettings({ level: 'company', load })`.
 
+**The product's** (0062 §4: layout, theme, help link, the AI) take a system capability: `product.manage`, `assistant.manage`.
+
 ## 6. Test it
 
 - `<app>/tests/test_settings_declared.py` (every product): place and key, capability, Italian, `Reach` paths, no field Frappe fills
