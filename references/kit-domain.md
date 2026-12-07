@@ -479,10 +479,61 @@ Decision [0028](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/m
 Warning, Warning with reason, Block with reason, External block). The server answers 417 with `npm2_blocked`; the
 screen asks a reason for each block the person may waive and sends the act again. `LevelBadge`: kit-display.md.
 
+**Which it is.** The company's number a check compares with (a grace in minutes, a minimum thickness) is a `Setting` the
+check reads ([settings.md](settings.md)); whether a failed check warns, asks a reason or stops is the **rule's level**,
+which the company picks in Settings › Controls — never a setting of its own. Who may do a job that day (active, present,
+the function, the courses the work asks, a world's qualification) is the core's `readiness`: **reuse it**, never a rule of
+the product that checks a course again.
+
+### On the server: a module's rule
+
+```python
+# <app>/<key>/rules.py, or <app>/<key>/bridges/<other>.py when the rule needs two modules (modules.md §4)
+from npm2_core.rules import BLOCK, Rule, apply_waivers, check, raise_if_blocked, summarize
+
+CODE = "workshop.mechanic_qualified"
+RULES = (Rule(CODE, "Mechanic qualified for the job", "The mechanic holds what the job type asks, on the planned day.",
+              module="workshop", topic="people", acts=("workshop.assign",), level=BLOCK, waiver_capability="rules.waive"),)
+# hooks.py: npm2_rules = ["<app>.<key>.rules.RULES"]; the label and the description with their Italian
+
+def outcomes_of(order) -> list:
+    # every check of the act: the core's readiness (functions, courses) and the rule's own
+    from npm2_core.registry.readiness import readiness
+    if not order.mechanic: return []
+    out = readiness(order.mechanic, "workshop.assign", order.planned_on, context=("Work Order", order.name),
+                    courses=job_courses(order.job_type))      # the core checks the courses: no rule of ours for them
+    out.append(check(CODE, None if not order.job_type else not ok(order), _("…words…"), key=order.name))
+    return out                                                # check() is None when the module or the level is Off
+
+@frappe.whitelist(methods=["POST"])
+@require_capability("work_orders.write")
+def assign(name: str, mechanic: str, reasons: str | None = None) -> dict:
+    order = frappe.get_doc("Work Order", name); order.check_permission("write")
+    order.mechanic = mechanic
+    raise_if_blocked(apply_waivers(outcomes_of(order), reasons, "Work Order", name))  # 417 with what is left
+    order.flags.rules_checked = True; order.save()
+    return order.as_dict()
+
+def validate(doc, method=None):        # doc_events: the same check for every other door (an import, the board)
+    if doc.flags.rules_checked or not doc.has_value_changed("mechanic"): return
+    raise_if_blocked(summarize(outcomes_of(doc)))                                   # no waiver here: refused in words
+```
+
+Levels: `OFF`, `WARN` («Warning»), `WARN_REASON` («Warning with reason»), `BLOCK` («Block with reason»), `EXTERNAL`
+(«External block», only an outside party lifts it); `failed=None` is «not assessable» and counts as the level. An
+`Outcome` has `stops`, `status` (`ok`, `warning`, `block`, `external`) and `key` (`<code>:<key>`, what a reason is sent
+under). A waiver writes a `Rule Waiver`; `WaivedMark` shows it on the record. Test: the act blocked, then passed with a
+reason, and refused to someone without `rules.waive`.
+
+**On the page.** A field a rule may stop is not changed at once (`useRecordEdit` has no waiver: a plain save the rule
+stops is refused with the rule's words): its change is an act, run with `useBlockedAct`. From a `FormDialog` (never a
+dialog over a dialog): try the act from the form; on a block close the form, then `blocked.run(...)` opens
+`WaiverDialog` alone and resends with the reasons (`kit/sign/RecordSignatures.vue` does exactly this).
+
 ### `useBlockedAct`
 
 Runs an act the rules may stop: on a block it opens «Go ahead anyway» (`WaiverDialog`) and resends with the reasons.
-Not a plain record save (`useRecordEdit` handles it).
+Not a plain record save (it has no waiver).
 
 ```ts
 const blocked = useBlockedAct()

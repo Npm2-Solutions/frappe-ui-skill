@@ -10,6 +10,8 @@ frappe-ui component does what, its options and slots, the gotchas that fail sile
 guidance**. Rules carry a tier. **Must**: correctness, security, data; breaking it is a bug, a guard fails where one exists.
 **House style**: NPM2's chosen conventions, binding for consistency, a choice rather than a UX truth. **Guidance**: design
 judgment — the best fit for the screen's purpose, not uniformity ([decision 0060](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0060-ogni-schermata-il-suo-disegno.md)).
+So: a *Must* and the silent failures (gotchas.md) exactly as written — a guess compiles and saves nothing; a *House style*
+unless the page's three lines say why not; the layout inside the kit's frames is yours to design.
 
 ## What you are doing → what to read
 
@@ -22,22 +24,33 @@ menu section per module, Settings, Home, what the core already gives, the main s
 
 | You are… | Read | Rules first | Check |
 |---|---|---|---|
-| making a product or a module from scratch | [app-structure.md](references/app-structure.md) (the plan, the layers, the shell, the menu), [known-parts.md](references/known-parts.md), [modules.md](references/modules.md); write the one-page plan, wait for a yes, build the plan only | 26, 28, 32 | `shell-menu.spec.ts`, `test_modules.py` |
+| making a product from scratch | `python3 scripts/new_product.py --name <app> --title "<Title>" --without-example [--with qualifications] [--with safety] --dest <folder>` makes it (docs/NUOVO-PRODOTTO.md); then [app-structure.md](references/app-structure.md) (the plan, the layers, the shell, the menu), [known-parts.md](references/known-parts.md); write the one-page plan, wait for a yes, build the plan only | 26, 28, 32 | `shell-menu.spec.ts`, `test_modules.py` |
+| adding a module of the product | `python3 scripts/new_module.py <key> "<Label>"` writes its declaration, package, door, empty settings, a method, its capabilities, a test on and off and its Italian marked TODO; then [modules.md](references/modules.md#2-add-a-page-a-method-a-rule-a-print-a-tool-a-settings-tab-a-job) (its pages in `frontend/src/pages/<key>/`) | 26, 27 | `test_modules.py`, `test_modules_boundaries.py` |
 | adding a list of records or a worklist | [page-types.md](references/page-types.md), [kit-collection.md](references/kit-collection.md), [kit-lists.md](references/kit-lists.md) | 15, 22, 30 | `kit-rules.spec.ts`, `table-head-sources.spec.ts` |
 | making a record's page | page-types.md (object page), [kit-record.md](references/kit-record.md), [design.md](references/design.md) | 12, 13, 16 | `record-anatomy.spec.ts`, `one-way.spec.ts` |
+| moving a record through its states (an order: Accepted → In progress → Done) | [kit-record.md › Moving a record through its states](references/kit-record.md#moving-a-record-through-its-states): which of the three ways, then the recipe | 4, 13 | the module's tests of each move |
 | making a form, a quick create or a guided task | [kit-forms.md](references/kit-forms.md), [inputs.md](references/inputs.md) | 8, 9, 12 | `look-rules.spec.ts`, `edit-rules.spec.ts` |
-| adding a setting or set-up data (types, units, rates) | [settings.md](references/settings.md), kit-forms.md (`defineSetup`) | 28, 32 | `setup-data.spec.ts`, `test_settings_declared.py` |
+| adding a setting or set-up data (types, units, rates) | [settings.md](references/settings.md) (§1 says which it is), kit-forms.md (`defineSetup`) | 28, 32 | `setup-data.spec.ts`, `test_settings_declared.py` |
 | placing a menu entry or changing Home | app-structure.md (the menu, what gets an entry, Home) | 26, 32 | `shell-menu.spec.ts` |
 | planning work in time: a planner, a board, a calendar | page-types.md (planner), [kit-domain.md](references/kit-domain.md) (scheduler), kit-collection.md (modes) | 17, 30 | `kit-rules.spec.ts` |
 | showing figures: a report, a dashboard, a chart | [kit-map.md](references/kit-map.md) (figures), [charts.md](references/charts.md) | 4, 17 | `test_analytics.py` |
-| printing, numbering, signing, filing | [print.md](references/print.md), kit-domain.md | 23, 24 | `test_printing.py` |
+| printing, numbering, signing, filing | [print.md](references/print.md), kit-domain.md | 23, 24 | a test of the module's print (the boilerplate's `test_printing.py` is one) |
 | lines, VAT, prices, companies | [domain.md](references/domain.md) | 4, 6 | the module's tests |
-| an API method, a rule or a capability on the server | [founding-rules.md](references/founding-rules.md) (3, 4, 24, 25, 27) | 3, 4, 25 | `test_access.py`, `test_declarations.py` |
-| adding an optional module (qualifications, Safety, document control, trade), or a world of qualifications of the product's own (welders, NDT operators, authorisations) | modules.md (optional modules; a world of qualifications) | 23, 26 | `test_modules.py`, `test_registry.py` |
+| a check that warns or stops an act (a rule), or who may do a job that day | [kit-domain.md › The rules' blocks](references/kit-domain.md#the-rules-blocks): the rule, its check, the waiver, `readiness` | 24, 23 | the module's tests of the block and its waiver |
+| an API method or a capability on the server | [founding-rules.md](references/founding-rules.md) (3, 4, 25, 27) | 3, 4, 25 | `test_access.py`, `test_declarations.py` |
+| adding an optional module (qualifications, Safety, document control, trade), or a new kind of certificate (welders, NDT operators, authorisations) | [modules.md](references/modules.md) §7 (optional modules), [§8](references/modules.md#8-a-world-of-qualifications-of-the-products-own) (a course or a world of its own) | 23, 26 | `test_modules.py`, `test_registry.py` |
 | fixing one line in a screen | [gotchas.md](references/gotchas.md), the reference of the piece you touch | the rule the line touches | that rule's guard |
 | reviewing a product or a screen | the rows of what you review, page-types.md, founding-rules.md | all | every guard; hand over findings by severity with file and fix, change nothing until NPM2 picks |
 
 **Where the kit lives.** The kit (`@/kit`), its paths (`frontend/src/kit/…`, `frontend/tests/unit/…`, `<app>/…`, `scripts/…`), the documents it names (`docs/…`, `docs/decisions/…`) and its live pages (`/kit/…`, `/examples/…`) are in [NPM2's boilerplate](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate), the one home of this skill. In an app not built on it, the founding rules and the page types still hold and the kit's references show what to build.
+
+**Words used here.** *Door*: the one way a thing is written or read — a page's write channel (`recordDoor`,
+`frappeDoor`, `list.change`), or the functions a module lets the others call (`doors.py`, `door.ts`, modules.md §5).
+*Bridge*: code that exists only with two modules on (`<a>/bridges/<b>.py`). *Ground*: the surface under a field; the kit
+picks the field's look from it (rule 8). *Solid act*: the one solid button of a record, its next step. *Surface*: a part
+with its own heading and its own save (rule 12). *Set-up data*: records made once and picked from a link (units, rates,
+courses; rule 32). *Evidence*: a dated record a person confirmed (a course's record, a welder's qualification). *World*: a
+kind of qualification with a DocType of its own (modules.md §8).
 
 ## Building a screen, step by step
 
@@ -54,16 +67,6 @@ menu section per module, Settings, Home, what the core already gives, the main s
 6. **Every state**: loading, empty by cause, error with Retry, saving, refused, offline, read-only (rule 17).
 7. **Render and look** at 1440, 1280 and 390 px, light and dark; run design.md §3's review.
 8. **Tests**: typecheck, lint, Vitest (the guards), the backend tests and e2e touched (rule 20).
-
-## Degrees of freedom
-
-Some parts of a screen are a narrow bridge, some an open field (Anthropic's skill best practices).
-- **Narrow bridge — do exactly what is written:** the silent failures (gotchas.md), the tokens, the data composables and
-  the kit's doors, the *Must* rules. A guess here compiles, renders nothing or saves nothing, and nobody notices.
-- **Marked path — follow it, unless the screen gives a reason:** the *House style* rules and the page types. They keep
-  products alike; a departure is said in the page's three lines.
-- **Open field — design it:** layout inside the kit's frames, which piece leads, the composition of a record's body, the
-  copy. Spend the boldness in one place (design.md §1.1 bis); the rules above say what not to break, not what to draw.
 
 ## Founding rules of NPM2 products
 
@@ -110,12 +113,19 @@ In full: [founding-rules.md](references/founding-rules.md). Paths from the repos
 (record pages, editing at once), [kit-forms.md](references/kit-forms.md) (declared forms, inputs),
 [kit-display.md](references/kit-display.md) (showing, states, shell), [kit-domain.md](references/kit-domain.md) (files,
 signatures, rules, print, scheduler, chat). Example pages (`pages/notes/`, `pages/examples/`…) exist only in the boilerplate.
+**In a product made `--without-example`** the example pages, files and tests named in these references
+(`pages/examples/…`, `pages/notes/…`, `pages/dispatch/…`, `boilerplate/examples/…`, `work_order.html`, `test_printing.py`,
+the «Boilerplate Job») are not there: each recipe's code stands on its own; to see one whole, read it in the boilerplate at
+the commit `.boilerplate.json` names (`gh api repos/Npm2-Solutions/npm2-frappe-boilerplate/contents/<path>?ref=<commit>`).
+The kit's live catalogue (`/kit/…`) is in every product.
 
 Ask, and take the first yes:
 - **Records on a list page of their own** (a DocType, or in memory)? `CollectionPage` + `defineCollection` (`columns: 'auto'`,
   `memorySource`, modes table to matrix, `registerMode`), declared in a `.ts` factory.
 - **Rows inside a page** (a tab, a panel, a dialog)? `defineTable` + `DataTable` (rule 22); a short feed `look="feed"`; rows
-  under rows `subRows`. **A document's lines?** `DataTable :lines` + `useLines(defineLines({ mode }))`.
+  under rows `subRows`. **A document's lines?** `DataTable :lines` + `useLines({ declaration: defineLines(…), source })`: the source is
+  `useLinesSource` when they are saved with the document (`useDraft`, `EditBar`), `useLinesAtOnce` when each cell saves alone
+  ([domain.md](references/domain.md) §1, the whole wiring).
 - **Figures over records?** A report declared by the module (`analytics.py`), `useReport`, `KpiStrip`, `DashboardView`,
   `useListTotals` (decision 0052); never a sum of the loaded page.
 - **One record?** `RecordPage` from `defineRecord`; a look from a board or calendar `RecordPane`; from the List the row's popup
@@ -175,7 +185,7 @@ recipes.md. Where a reference contradicts a rule, the rule wins: follow it and f
 
 ## References
 
-- [founding-rules.md](references/founding-rules.md): the 32 rules in full. [gotchas.md](references/gotchas.md): every silent failure, English words, tooling, changes in 1.3.0 and 1.2.0, the slot scanner.
+- [founding-rules.md](references/founding-rules.md): the 32 rules in full. [gotchas.md](references/gotchas.md): every silent failure, English words, tooling, changes in 1.3.0, the slot scanner.
 - [app-structure.md](references/app-structure.md): doing what is asked, the product plan, the layers (what the core gives, the optional modules), the shell, the menu, Settings, Home, the main screen by shape. [known-parts.md](references/known-parts.md): twelve parts a product mixes (documents, planning, equipment…), each one's main screen and day one.
 - [page-types.md](references/page-types.md): the eight page types and the four places for actions. [kit-map.md](references/kit-map.md) and the six `kit-*.md` areas: the kit.
 - `evals/`: test cases for this skill (`claude plugin eval`), one folder per case; not run on every change.

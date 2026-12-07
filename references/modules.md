@@ -110,7 +110,13 @@ An optional module keeps its pieces between `module:<key>` markers or in files o
 ## 8. A world of qualifications of the product's own
 
 Decision 0064. Welders (ISO 9606), NDT operators (ISO 9712), internal authorisations (ISO/IEC 17025), calibrations: each
-is a **world of its own**, never a generic «Qualification» with a type field. For each:
+is a **world of its own**, never a generic «Qualification» with a type field.
+
+**A course or a world?** A certificate that says only «attended, valid until» (A/C gas, high voltage, first aid, forklift)
+is a **course** of the qualifications module: a `Training Course` row in Settings › Training, its records `Training Record`,
+asked by a function or by the work (`readiness(..., courses=[…])`) — no code. It is a **world** when it has fields of its
+own that the work is matched against (process and position, method and level, a scope) or a standard's own life
+(periodic confirmations, a prerequisite such as the yearly vision test). For a world:
 
 1. **Its DocType** in the product's module, with its own fields (process and position; method, level and sector) and the
    evidence fields the core asks (`npm2_core.registry.evidence.FIELDS`: `valid_from`, `valid_until`, `no_expiry`,
@@ -126,3 +132,6 @@ is a **world of its own**, never a generic «Qualification» with a type field. 
 3. **Its readiness check** (`npm2_registry["readiness"]`): the world's own rules (a method and level the work asks, a
    prerequisite such as the yearly vision test, itself an evidence of its own), with a rule code of the module.
 4. **Its page**, registered by DocType (`defineRecord` in `records.ts`): the Expiry calendar and the person's tab open it.
+   Those two are the qualifications module's pages (`frontend/src/pages/qualifications/`): a product with worlds of its
+   own offers `qualifications` (`new_product.py --with qualifications`, §7); without it a world has its page and its
+   readiness check, and nothing lists what expires.

@@ -2,6 +2,14 @@
 
 Paths, pieces, live pages and decisions are NPM2's boilerplate's ([npm2-frappe-boilerplate](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate)).
 
+**Contents**
+- [1. Is it a setting?](#1-is-it-a-setting)
+- [2. Declare one](#2-declare-one)
+- [3. Read it](#3-read-it)
+- [4. Write it](#4-write-it)
+- [5. The screens](#5-the-screens)
+- [6. Test it](#6-test-it)
+
 The rule is founding rule 28 ([founding-rules.md](founding-rules.md)). Here, each path step by step, with the files and the test.
 `<app>` is the product's app (`boilerplate` here), `<key>` a module's key. The engine is npm2_core's (`npm2_core.settings`); the API,
 the screens and the declarations are the product's.
@@ -12,6 +20,8 @@ One question: *is it a value that decides how the code works, chosen once by the
 names or has several of* (a DocType: a file, a print look, a document type, a role, a row of a price list, a profile)? Facts of the
 relationship with a customer (its contract, its code in the ERP) stay in the product's own records; an answer that changes with the
 facts of the work (thickness, regime) is a norm (decision 0028). Never a field of a Single DocType: the guard refuses it.
+A number a check compares with is a setting; whether breaking it warns, asks a reason or stops is the rule's level, never
+a setting ([kit-domain.md › The rules' blocks](kit-domain.md#the-rules-blocks)).
 
 ## 2. Declare one
 

@@ -13,7 +13,6 @@ Paths, pieces, live pages and decisions are NPM2's boilerplate's ([npm2-frappe-b
 - [Words frappe-ui writes in English](#words-frappe-ui-writes-in-english)
 - [Frappe and tooling](#frappe-and-tooling)
 - [Changed in 1.3.0](#changed-in-130)
-- [Changed in 1.2.0](#changed-in-120)
 - [Names that do not exist in 1.3.0](#names-that-do-not-exist-in-130)
 - [The slot scanner](#the-slot-scanner)
 
@@ -216,15 +215,6 @@ Code written for 1.2.0 may behave differently. The full list: `docs/frappe-ui-1.
 - Right to left: classes became logical (see Styling). Charts: a tap keeps the reading. Editor: `v-model` leaves out media still
   uploading; a pasted platform URL becomes a link with «Embed». `CommandPalette` returns focus to its opener. Inter covers `€`,
   `’`, `…`. New subpath `frappe-ui/experimental/openui`.
-
-## Changed in 1.2.0
-
-- `truncate` clips only sideways (see Styling).
-- Nav links render `href` only for safe schemes (see Lists).
-- `Tooltip` and `HoverCard` mount on first hover or focus (see Overlays).
-- `dialog.prompt` lazy-loads `FormControl`; date pickers with a `format` read typed numbers in its order.
-- The v0 `TextEditor` family is gone from `frappe-ui/experimental`; frappe-ui no longer depends on `tippy.js` or
-  `@tiptap/starter-kit` (declare them if you import them); an editor embed of the app's own origin is refused.
 
 ## Names that do not exist in 1.3.0
 

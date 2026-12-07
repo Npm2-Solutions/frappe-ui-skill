@@ -15,8 +15,7 @@ Paths, pieces, live pages and decisions are NPM2's boilerplate's ([npm2-frappe-b
 - [An object's main screen, from its shape](#an-objects-main-screen-from-its-shape)
 
 These are decisions already taken ([decision 0062](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0062-il-guscio-del-prodotto.md), 0061, 0037,
-0038): apply them, do not reopen them. Where a product truly needs otherwise, say it in the plan and ask NPM2. Sources: SAP
-Fiori, Odoo, Dynamics 365, Material 3, Apple HIG, Fluent, Carbon, NN/g (in 0062).
+0038): apply them, do not reopen them. Where a product truly needs otherwise, say it in the plan and ask NPM2.
 
 ## Do what is asked
 

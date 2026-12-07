@@ -100,8 +100,10 @@ computed on the server and shown as it comes; the interface never writes it, nev
 **Must.** English source in `__()` (interface), `_()`/`_lt()` (server): a whole sentence with `{0}`, never `${…}` or `+`
 inside, a context where one word has two Italian ones (`__('Open', null, 'Status')`). Its Italian in `<app>/locale/it.po` in
 the same commit. frappe-ui's English words are overridden by props or slots ([gotchas.md](gotchas.md) «Words frappe-ui writes
-in English»). **Why.** A missing Italian shows English; half a sentence cannot be translated. **Guard.**
-`frontend/tests/unit/translations.spec.ts`; server `_()`: none.
+in English»). In a product, a word the boilerplate already translates otherwise (its kit's «Work order» is «Intervento») takes
+the module's context — `__('Work order', null, 'Workshop')` and `msgctxt "Workshop"` in `it.po` — never a change to the
+boilerplate's entry: the kit's own pages say it too, and an update that touches it conflicts. **Why.** A missing Italian shows English; half a sentence
+cannot be translated. **Guard.** `frontend/tests/unit/translations.spec.ts`; server `_()`: none.
 
 ## 6. Numbers and dates in the site's format
 
@@ -275,7 +277,7 @@ in three tables. **Guard.** `<app>/tests/test_registry.py`.
 Warning with reason, Block with reason, External block. Server: `check(code, failed, message, context=…, answer=…)`
 (`failed=None` = «not assessable», counts as the level), `apply_waivers` with reasons, `raise_if_blocked`. Interface: only
 `useBlockedAct` (catches the 417 with `npm2_blocked`, opens `WaiverDialog`), `WaivedMark` («In deroga»), `OutcomeList`. Looser
-levels wait for a second person. **Why.** A block passed in silence is what an audit finds. **Guard.**
+levels wait for a second person. The recipe, server and page: [kit-domain.md › The rules' blocks](kit-domain.md#the-rules-blocks). **Why.** A block passed in silence is what an audit finds. **Guard.**
 `<app>/tests/test_registry.py`.
 
 ## 25. Every API method is an agent's tool, or says why not

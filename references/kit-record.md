@@ -312,31 +312,48 @@ toast. **Must:** a page writes through a door, never `set_value`.
 
 ## Moving a record through its states
 
-A record that is no submittable document (a quote: Draft → Sent → Accepted, or Lost) moves on the server, never by a
-field written from the page (founding rule 4). A sketch to adapt (the names are the example's; the method lives in your
-module's `api/<module>.py`). Live, in memory: `/examples/types/object-page` (`pages/examples/types/JobPage.vue`, its
-moves in `jobs.ts`).
+**Which of three ways** (founding rule 4: the server moves a state, never a field written from the page):
+- **Submittable** (`is_submittable`, the resource `submittable=True`, decision 0049): a document that once issued is
+  fixed and only corrected by a revision — an invoice, a delivery note, a signed report, a certificate. `RecordPage`
+  draws Submit, Cancel and Correct from `DocLife` ([`documentActs`](#documentacts)); nothing below.
+- **Approval steps a company sets per document type** (who reviews, who approves): the core's document control
+  (decision 0057, module `document_control`). Never a Frappe Workflow: a product creates none (decisions 0037, 0057);
+  the kit only shows one a company made.
+- **Work that goes forward and back** (a quote: Draft → Sent → Accepted or Lost; a work order: Accepted → In progress ⇄
+  Waiting for parts → Ready → Delivered): the module's own table of moves, the recipe below. Its first state is where a
+  new record starts; a closing state (Delivered, Cancelled) has no move out unless the company may reopen it.
 
-1. **The server owns the moves.** One whitelisted method under `@require_capability`, a table of allowed moves, the
-   checks each move needs, and the side facts it writes (`sent_on`, `lost_reason`):
+Live, in memory: `/examples/types/object-page` (in the boilerplate: `pages/examples/types/JobPage.vue`, its moves in
+`jobs.ts`). The names below are a quote's; the method lives in your module's `api/<module>.py`.
+
+1. **The server owns the moves, in the controller.** The table and the checks each move needs are in the DocType's
+   `validate`, so every door obeys them — the page's acts, a board's drag on its `status` lane, an import. One whitelisted
+   method under `@require_capability` makes a move with its side facts (`sent_on`, `lost_reason`) and says the way back:
 
    ```py
    MOVES = {"Draft": ("Sent",), "Sent": ("Accepted", "Lost", "Draft"), "Accepted": ("Sent",), "Lost": ("Sent",)}
+   BACK = {("Draft", "Sent"): "Draft", ("Sent", "Accepted"): "Sent", ("Sent", "Lost"): "Sent", ("Sent", "Draft"): "Sent"}
+
+   class Quote(Document):
+       def validate(self):
+           before = (self.get_doc_before_save() or frappe._dict(status="Draft")).status or "Draft"
+           if self.status != before and self.status not in MOVES.get(before, ()):
+               frappe.throw(_("A quote {0} cannot become {1}.").format(_(before), _(self.status)))
+           if self.status == "Sent" and not self.items: frappe.throw(_("Add at least one line before sending the quote."))
+           if self.status == "Lost" and not (self.lost_reason or "").strip(): frappe.throw(_("Say why the quote was lost."))
 
    @frappe.whitelist(methods=["POST"])
    @require_capability("quotes.write")
    def move(name: str, to: str, reason: str | None = None) -> dict:
        doc = frappe.get_doc("Quote", name); doc.check_permission("write")
-       if to not in MOVES.get(doc.status or "Draft", ()):
-           frappe.throw(_("A quote {0} cannot become {1}.").format(_(doc.status), _(to)))
-       if to == "Sent" and not doc.items: frappe.throw(_("Add at least one line before sending the quote."))
-       if to == "Lost" and not (reason or "").strip(): frappe.throw(_("Say why the quote was lost."))
-       doc.lost_reason = reason.strip() if to == "Lost" else None
-       doc.status = to; doc.save()
-       return figures(doc)
+       was = doc.status or "Draft"
+       doc.lost_reason = (reason or "").strip() or None if to == "Lost" else None
+       doc.status = to; doc.save()                                     # validate refuses a move the table has not
+       return {**figures(doc), "back": BACK.get((was, to))}            # None: no Undo (reopening would lose the answer)
    ```
 
-   The `status` field is read-only in the DocType, so no other door writes it.
+   The `status` field is read-only in the DocType. A board on `status` (`laneField: 'status'`) needs nothing more: a drop
+   the table refuses comes back with the server's sentence.
 2. **The solid act changes with the status.** Each move is a `RecordAct` with `on: 'record'` and `visible(doc)`; the
    next step forward is `primary: 'record'`, the others go in ⋯ (one solid act per status):
 
@@ -355,17 +372,15 @@ moves in `jobs.ts`).
 
    `path: { field: 'status', steps: ['Draft', 'Sent', 'Accepted'], off: ['Lost'] }` draws where it is and what comes
    next (no `pick`: the path shows, the acts move).
-3. **Undo is the reverse move.** After the call, reload the record and offer the step back in the toast; a move with no
-   way back (reopening loses the answer) has no Undo:
+3. **Undo is the way back the server said.** After the call, reload the record and offer the step back in the toast;
+   the client keeps no table of its own:
 
    ```ts
-   const BACK: Record<string, Status> = { 'Draft>Sent': 'Draft', 'Sent>Accepted': 'Sent', 'Sent>Lost': 'Sent', 'Sent>Draft': 'Sent' }
    async function move(to: Status, reason?: string, quiet = false) {
-     const from = status.value
      const out = await attempt(() => post('api.quotes.move', { name: props.name, to, reason: reason ?? null }))  // your module's method
      if (!out.ok) return                                    // attempt() already toasted the server's sentence
      await view.reload(true)
-     const back = BACK[`${from}>${to}`]
+     const back = (out.data as { back: Status | null }).back
      if (!quiet) toast.success(DONE[to], back ? { action: { label: __('Undo'), onClick: () => void move(back, undefined, true) } } : {})
    }
    ```
@@ -374,9 +389,7 @@ moves in `jobs.ts`).
    on `@saved` reload and toast with the same Undo.
 5. **What the state locks says so.** Fields and lines that no longer change get a reason: `lockedReason(doc)` for the
    whole record, `useLines({ readOnly })` for the lines ([kit-collection.md](kit-collection.md#uselines)).
-
-A submittable document or one with a Frappe workflow does not need this: `RecordPage` draws Submit, Cancel and the
-transitions from `DocLife` ([`documentActs`](#documentacts)).
+6. **Test each move** on the server: allowed, refused with its sentence, its side facts, its way back.
 
 ## The others, previous and next
 
@@ -546,13 +559,21 @@ The one conflict box: who, when, theirs/yours, «Keep theirs · Keep mine». Pro
 ### `LinkField`
 
 Picks a linked record by title while typing; text without a choice never becomes a value. Props `doctype?` (server
-search, 20 rows) or `options?`, `label?`, `title?`, `create?(text)` (in a dialog use `FormDialog`'s `detour`), `words?
+search, 20 rows) or `options?`, `filters?` (the server search narrowed: Frappe's filter dict or list, `LinkFilters` —
+`{ is_active: 1 }`, `[['company', '=', company]]` — passed to `search_link`, and to a product's registered search;
+the same filters in a new object search nothing again, a change searches again; they narrow what is offered, not the
+value held), `label?`, `title?`, `create?(text)` (in a dialog use `FormDialog`'s `detour`), `words?
 { notFound?, create? }`, `required?`, `placeholder?`, `emptyText?`, `error?`, `size?`, `ground?` (`form`), `id?`;
-`v-model: string | null`.
+`v-model: string | null`. `EditField` passes its own `filters?` to the `LinkField` it draws for a Link; a declared
+form's Link takes `FormFieldDecl.filters` (kit-forms.md).
+
+```vue
+<LinkField v-model="job.type" doctype="Job Type" :filters="{ is_active: 1 }" :label="__('Type')" />
+```
 
 ### `linkSearch`
 
-`linkSearch(doctype) → (text) → Promise<LinkOption[]>`.
+`linkSearch(doctype, filters?) → (text) → Promise<LinkOption[]>`; `filters` are sent only when they narrow something.
 
 ### `linkOptions`
 

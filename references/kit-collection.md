@@ -560,7 +560,8 @@ Options `scale`, `anchor` (required refs), `zone?`, `dayWidth?(scale)`, `hourWid
 
 The list's state is in the address (`kit/collection/query.ts`):
 `?view=open&mode=board&q=boiler&f=status:is:Open&f=date:before:@today&sort=-modified&group=status&page=2`, plus the
-modes' keys (`lane`, `cards`, `empty`, `colour`, `rows`, `cal`, `date`, `scale`) and a product mode's. `@me`, `@today` mean
+modes' keys (`lane`, `cards`, `empty`, `colour`, `rows`, `cal`, `date`, `scale`) and a product mode's. `@me` (the user),
+`@person` (their person in the core, for a Link to `Party`: «My work orders» where a mechanic is a person) and `@today` mean
 the reader; `f=` empty means «no filters». Other keys stay untouched. Operators (`OPERATORS`): text `has is not set unset`
 · choice/link `is not set unset` · date `on before after set unset` · number `is lt gt set unset` · check `is`; `is`/`not`
 take comma lists. The person's views live on the server (`Boilerplate User Settings`, ≤ 20 per page). A page rarely calls
