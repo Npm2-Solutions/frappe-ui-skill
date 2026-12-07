@@ -75,7 +75,9 @@ carries `@when_on` (which reads «a+b» from the path). A bridge may name the Do
 
 B's reads for the others: `<app>/<b>/doors.py`, functions with `@door(empty=…)` that answer small dicts or lists, and «not there»
 while B is off. B's acts for the others' pages: `frontend/src/pages/<b>/door.ts`, components loaded when used
-(`defineAsyncComponent`). Never B's tables, never B's pages directly.
+(`defineAsyncComponent`). Never B's tables, never B's pages directly. B's part on Home comes the same way: `door.ts`
+exports it, Home shows it under `moduleOn('<b>')` and its capability, between `module:<b>` markers (the Qualifications'
+«Expiring soon»).
 
 ## 6. Test a module on and off
 
