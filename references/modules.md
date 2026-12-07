@@ -5,6 +5,16 @@ Paths, pieces, live pages and decisions are NPM2's boilerplate's ([npm2-frappe-b
 The rule is founding rule 26 ([founding-rules.md](founding-rules.md)); coexistence is rule 27. Here, each path step by step, with the
 files and the test. `<app>` is the product's app (`boilerplate` here), `<key>` the module's key.
 
+**Contents**
+- [1. Add a module](#1-add-a-module)
+- [2. Add a page, a method, a rule, a print, a tool, a settings tab, a job](#2-add-a-page-a-method-a-rule-a-print-a-tool-a-settings-tab-a-job)
+- [3. Link two modules with a soft link](#3-link-two-modules-with-a-soft-link)
+- [4. A bridge](#4-a-bridge)
+- [5. A door](#5-a-door)
+- [6. Test a module on and off](#6-test-a-module-on-and-off)
+- [7. Optional modules: the core's, and apps of their own](#7-optional-modules-the-cores-and-apps-of-their-own)
+- [8. A world of qualifications of the product's own](#8-a-world-of-qualifications-of-the-products-own)
+
 ## 1. Add a module
 
 1. `python3 scripts/new_module.py <key> "<Label>"` writes the declaration in `<app>/modules.py`, the package `<app>/<key>/`
