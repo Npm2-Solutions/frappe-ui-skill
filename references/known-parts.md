@@ -25,8 +25,9 @@ into one of these parts, and never stretch a request until it fits one.
 
 Read the request as the things people do, and for each one ask, in this order:
 
-1. **Does the product already have it?** Documents, Registry, Expiry calendar and Reports are in every product (the
-   core's, the Company block); a module may already hold it. Use it; never build a second one.
+1. **Does the product already have it?** Documents, Registry and Reports are in every product (the core's, the Company
+   block); an optional module may hold it (Safety: courses, certificates, fitness, the Expiry calendar — `--with
+   safety`); a module of the product may already hold it. Use it; never build a second one.
 2. **Is it one of the parts below?** Then its **main screen** is the starting point, and its **day one** says what that
    part needs to be usable — take only the items the request needs, the others go in the closing list. Its **settings**
    go in Settings › its module. Its **not v1** stays out.
@@ -119,10 +120,11 @@ what to build, not how it looks: the look is the kit's and the founding rules'.
 
 - **Main screen**: the people of the company (the core's Registry and staff profiles) as cards or a list; a person's page
   with tabs.
-- **Day one**: profile, a leave request and its approval, the team's leave calendar (`CalendarMode`), courses and
-  certificates with expiry, reminders before they expire.
-- **Menu**: People, Leave; certificates live in the Expiry calendar of the Company block.
-- **Settings**: leave types, departments, courses (`defineSetup`).
+- **Day one**: profile, a leave request and its approval, the team's leave calendar (`CalendarMode`). Courses,
+  certificates and fitness for the job are the Safety module (`npm2_safety`, `--with safety`): ask for it, never rebuild
+  them.
+- **Menu**: People, Leave; with Safety, its section holds the Expiry calendar.
+- **Settings**: leave types, departments (`defineSetup`); the courses are Safety's.
 - **Not v1**: accruals, appraisals, recruiting, payroll.
 
 ## Quality: non-conformities and actions

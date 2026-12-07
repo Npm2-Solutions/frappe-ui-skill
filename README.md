@@ -10,10 +10,10 @@ It also holds the founding rules of every NPM2 product and the screen kit (`@/ki
 
 | Path | Holds |
 |---|---|
-| `SKILL.md` | How to work, the founding rules of NPM2 products in one line each with their tier (Must, House style, Guidance), the questions to ask on the kit, frappe-ui in brief and the most dangerous silent failures |
+| `SKILL.md` | What to read for what you are doing (one table, no modes), how to build a screen, the founding rules of NPM2 products in one line each with their tier (Must, House style, Guidance), the questions to ask on the kit, frappe-ui in brief and the most dangerous silent failures |
 | `references/gotchas.md` | Every silent failure of frappe-ui (symptom, cause, fix), the words it writes in English, tooling, what changed in 1.3.0 and 1.2.0, the slot scanner |
 | `references/founding-rules.md` | The founding rules in full: each with its tier, its why, and the test that guards it |
-| `references/app-structure.md` | The decided structure of a business app: the three ways to work (new product, a change, a review), the product plan, what a first version holds, the fixed shell, a menu section per module, what gets a menu entry, Settings and who decides, Home, an object's main screen by its shape |
+| `references/app-structure.md` | The decided structure of a business app: do what is asked, the product plan, what a first version holds, the layers (what the core gives, the optional modules), the fixed shell, a menu section per module, what gets a menu entry, Settings and who decides, Home, an object's main screen by its shape |
 | `references/known-parts.md` | A product is a mix of parts: first what it already has, then twelve known parts (files, sales pipeline, requests, projects, field work, equipment, stock, quotes and invoices, people, quality, time sheets, bookings), each one's main screen, day one, menu, settings and what waits; the rest designed from the object's shape |
 | `references/page-types.md` | The closed list of page types (list report, worklist, object page, overview, settings, guided task, quick create, planner), each with use when / not when and its kit piece, and the four places for actions |
 | `references/kit-map.md` | Every piece of the boilerplate's kit (`@/kit`) by what the person is doing: when it fits, when not, where to see it live — read before building (founding rule 31) |

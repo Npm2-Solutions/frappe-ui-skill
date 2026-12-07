@@ -1,6 +1,6 @@
 ---
 name: frappe-ui-screens
-description: Build, change and review the screens and the structure of NPM2 business apps with frappe-ui 1.3.0 (Vue 3 + Tailwind) — lists, record pages, forms, dialogs, settings, wizards, planners, dashboards, charts — and fetch Frappe data with useCall, useList, useDoc, useDoctype and useNewDoc. Holds the 32 founding rules of every NPM2 product (one clear way to do each thing, no Desk, capabilities and states on the server, every string with its Italian, frappe-ui tokens only, every state designed), the decided app structure (the shell, a menu section per module, Settings, the main screen by the object's shape, twelve known parts, three ways to work: new product, change, review), the eight page types and the map of NPM2's boilerplate kit (`@/kit`). Use it before planning a new product and before writing, changing or reviewing ANY screen of an NPM2 app or any Vue file importing frappe-ui — even a one-line change — because frappe-ui mistakes fail silently and the kit already draws most of what you would hand-write.
+description: Build, change and review the screens and the structure of NPM2 business apps with frappe-ui 1.3.0 (Vue 3 + Tailwind) — lists, record pages, forms, dialogs, settings, wizards, planners, dashboards, charts — and fetch Frappe data with useCall, useList, useDoc, useDoctype and useNewDoc. Holds the 32 founding rules of every NPM2 product (one clear way to do each thing, no Desk, capabilities and states on the server, every string with its Italian, frappe-ui tokens only, every state designed), what to read for each task, the app structure (the shell, a menu section per module, Settings, the main screen by the object's shape, twelve known parts, the core's optional modules), the eight page types and the map of NPM2's boilerplate kit (`@/kit`). Use it before planning a new product and before writing, changing or reviewing ANY screen of an NPM2 app or any Vue file importing frappe-ui — even a one-line change — because frappe-ui mistakes fail silently and the kit already draws most of what you would hand-write.
 ---
 
 # frappe-ui screens for NPM2 products
@@ -11,23 +11,35 @@ guidance**. Rules carry a tier. **Must**: correctness, security, data; breaking 
 **House style**: NPM2's chosen conventions, binding for consistency, a choice rather than a UX truth. **Guidance**: design
 judgment — the best fit for the screen's purpose, not uniformity ([decision 0060](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0060-ogni-schermata-il-suo-disegno.md)).
 
-## Three ways to use it
+## What you are doing → what to read
 
-Before any code, name the way ([app-structure.md](references/app-structure.md#three-ways-to-work)):
-- **A new product**: read the request as its parts — a product is a mix: what it already has, known parts
-  ([known-parts.md](references/known-parts.md)), parts of its own — then write the one-page product plan, wait for a
-  yes, build the plan and nothing more.
-- **A change**: do exactly what is asked, placed by the structure's rules; extras are a closing list of proposals, never code.
-- **A review**: compare the product with the structure, the page types and the founding rules; hand over findings by
-  severity; change nothing until NPM2 picks.
+There is no mode to pick: find the row of what you are doing, read its references, keep its rules first, run its check.
+Two things hold in every row. **Do what is asked**: the request names the scope; what you think of beyond it goes in a
+closing list of proposals, never into the code — no invented modules, dashboards, settings, roles, automations or AI
+features; ask one question only when the request is ambiguous on the structure (a new module, a new menu section).
+**The structure is decided** ([app-structure.md](references/app-structure.md), decisions 0062 and 0063): the shell, a
+menu section per module, Settings, Home, what the core already gives, the main screen by the object's shape.
 
-The app's structure is decided, not designed per product: the shell, a menu section per module (at most 7 entries), what
-gets a menu entry and what lives in Settings, Home, and an object's main screen from its shape
-([app-structure.md](references/app-structure.md), decision 0062).
+| You are… | Read | Rules first | Check |
+|---|---|---|---|
+| making a product or a module from scratch | [app-structure.md](references/app-structure.md) (the plan, the layers, the shell, the menu), [known-parts.md](references/known-parts.md), [modules.md](references/modules.md); write the one-page plan, wait for a yes, build the plan only | 26, 28, 32 | `shell-menu.spec.ts`, `test_modules.py` |
+| adding a list of records or a worklist | [page-types.md](references/page-types.md), [kit-collection.md](references/kit-collection.md), [kit-lists.md](references/kit-lists.md) | 15, 22, 30 | `kit-rules.spec.ts`, `table-head-sources.spec.ts` |
+| making a record's page | page-types.md (object page), [kit-record.md](references/kit-record.md), [design.md](references/design.md) | 12, 13, 16 | `record-anatomy.spec.ts`, `one-way.spec.ts` |
+| making a form, a quick create or a guided task | [kit-forms.md](references/kit-forms.md), [inputs.md](references/inputs.md) | 8, 9, 12 | `look-rules.spec.ts`, `edit-rules.spec.ts` |
+| adding a setting or set-up data (types, units, rates) | [settings.md](references/settings.md), kit-forms.md (`defineSetup`) | 28, 32 | `setup-data.spec.ts`, `test_settings_declared.py` |
+| placing a menu entry or changing Home | app-structure.md (the menu, what gets an entry, Home) | 26, 32 | `shell-menu.spec.ts` |
+| planning work in time: a planner, a board, a calendar | page-types.md (planner), [kit-domain.md](references/kit-domain.md) (scheduler), kit-collection.md (modes) | 17, 30 | `kit-rules.spec.ts` |
+| showing figures: a report, a dashboard, a chart | [kit-map.md](references/kit-map.md) (figures), [charts.md](references/charts.md) | 4, 17 | `test_analytics.py` |
+| printing, numbering, signing, filing | [print.md](references/print.md), kit-domain.md | 23, 24 | `test_printing.py` |
+| lines, VAT, prices, companies | [domain.md](references/domain.md) | 4, 6 | the module's tests |
+| an API method, a rule or a capability on the server | [founding-rules.md](references/founding-rules.md) (3, 4, 24, 25, 27) | 3, 4, 25 | `test_access.py`, `test_declarations.py` |
+| adding an optional module (Safety, document control, trade) | modules.md (optional modules) | 26 | `test_modules.py` |
+| fixing one line in a screen | [gotchas.md](references/gotchas.md), the reference of the piece you touch | the rule the line touches | that rule's guard |
+| reviewing a product or a screen | the rows of what you review, page-types.md, founding-rules.md | all | every guard; hand over findings by severity with file and fix, change nothing until NPM2 picks |
 
 **Where the kit lives.** The kit (`@/kit`), its paths (`frontend/src/kit/…`, `frontend/tests/unit/…`, `<app>/…`, `scripts/…`), the documents it names (`docs/…`, `docs/decisions/…`) and its live pages (`/kit/…`, `/examples/…`) are in [NPM2's boilerplate](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate), the one home of this skill. In an app not built on it, the founding rules and the page types still hold and the kit's references show what to build.
 
-## How to work
+## Building a screen, step by step
 
 1. **Name the page type.** [page-types.md](references/page-types.md): eight types (list report, worklist, object page,
    overview, settings, guided task, quick create, planner), each with its piece and a live example, and the four places
@@ -164,7 +176,7 @@ recipes.md. Where a reference contradicts a rule, the rule wins: follow it and f
 ## References
 
 - [founding-rules.md](references/founding-rules.md): the 32 rules in full. [gotchas.md](references/gotchas.md): every silent failure, English words, tooling, changes in 1.3.0 and 1.2.0, the slot scanner.
-- [app-structure.md](references/app-structure.md): the three ways to work, the product plan, the shell, the menu, Settings, Home, the main screen by shape. [known-parts.md](references/known-parts.md): twelve parts a product mixes (documents, planning, equipment…), each one's main screen and day one.
+- [app-structure.md](references/app-structure.md): doing what is asked, the product plan, the layers (what the core gives, the optional modules), the shell, the menu, Settings, Home, the main screen by shape. [known-parts.md](references/known-parts.md): twelve parts a product mixes (documents, planning, equipment…), each one's main screen and day one.
 - [page-types.md](references/page-types.md): the eight page types and the four places for actions. [kit-map.md](references/kit-map.md) and the six `kit-*.md` areas: the kit.
 - `evals/`: test cases for this skill (`claude plugin eval`), one folder per case; not run on every change.
 - [design.md](references/design.md) (per screen type; review checklist §3), [espresso.md](references/espresso.md), [recipes.md](references/recipes.md) (`assets/recipes/`): design.

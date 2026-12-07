@@ -80,3 +80,16 @@ with product_modules.switched({"instruments": False}):
 
 And an e2e at 1280, 1920 and 390: Settings › Modules (`[data-module=<key>]`, the preview `[data-module-preview]`), a page of the
 module (`[data-module-off]`), a record that links to it (`[data-soft-link][data-mode=off]`). Put the module back on in `afterAll`.
+
+## 7. Optional modules: the core's, and apps of their own
+
+Decision 0063. Before writing a module, check that it is not one of these: ask for it instead.
+
+| Module | Whose | How a product gets it |
+|---|---|---|
+| `documents`, `document_control` (the levels of 0057), `customer_settings` | npm2_core | offered in `<app>/modules.py` (`Module("<key>", shared=True)`); NPM2 makes it available, the company switches it on |
+| `trade` (items, prices, taxes, terms) | npm2_core | offered with `SELLS = True` in `<app>/modules.py`, only by a product that sells |
+| `safety` (courses, certificates, required courses, fitness, the Expiry calendar) | `npm2_safety`, an app of its own | `new_product.py --with safety`; later: add `"safety"` to `options.modules` in `.boilerplate.json` and run `scripts/update_from_boilerplate.py` |
+
+A module of an app of its own keeps its pieces between `module:<key>` markers or in files of its own
+(`<app>/api/<key>.py`, `frontend/src/pages/<key>/`), with the app in `required_apps`: a product without it has none of them.

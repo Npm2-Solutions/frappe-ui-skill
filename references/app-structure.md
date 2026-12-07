@@ -3,8 +3,9 @@
 Paths, pieces, live pages and decisions are NPM2's boilerplate's ([npm2-frappe-boilerplate](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate)).
 
 **Contents**
-- [Three ways to work](#three-ways-to-work)
+- [Do what is asked](#do-what-is-asked)
 - [The product plan](#the-product-plan)
+- [The layers: what the core gives, what a module adds](#the-layers-what-the-core-gives-what-a-module-adds)
 - [Scope: what a first version holds](#scope-what-a-first-version-holds)
 - [The shell is fixed](#the-shell-is-fixed)
 - [The menu: a section per module](#the-menu-a-section-per-module)
@@ -17,26 +18,21 @@ These are decisions already taken ([decision 0062](https://github.com/Npm2-Solut
 0038): apply them, do not reopen them. Where a product truly needs otherwise, say it in the plan and ask NPM2. Sources: SAP
 Fiori, Odoo, Dynamics 365, Material 3, Apple HIG, Fluent, Carbon, NN/g (in 0062).
 
-## Three ways to work
+## Do what is asked
 
-Name the way before touching code; each has its own output.
-
-| Way | When | What you do | What you hand over |
-|---|---|---|---|
-| **New product** | «build me a … system», an empty product | Read the request as its parts (what people do), check each against what the product has and [known-parts.md](known-parts.md), write [the product plan](#the-product-plan), wait for a yes, build the plan and nothing else | The plan, then the product |
-| **A change** | «add», «change», «fix» in a product that exists | Do exactly what is asked, placed by the rules below (module, menu or Settings, main screen by shape); reuse what is there | The change, then «Not done, could follow» as a short list |
-| **A review** | «review», «align», «what is wrong» | Read the product against this page, the page types and the founding rules; open its screens | A list of findings by severity, each with file and fix; change nothing until NPM2 picks |
-
-**Do what is asked.** A request names a scope; the extras you think of go in the closing list as proposals, never into the
-code. No invented modules, dashboards, settings, roles, automations or AI features. When the request is ambiguous on
-something that changes the structure (a new module, a new menu section), ask one question; otherwise apply the default here.
+There is no mode to pick: what you are doing says what to read (SKILL.md's table). In every case a request names a scope;
+the extras you think of go in a closing list, «Not done, could follow», as proposals, never into the code. No invented
+modules, dashboards, settings, roles, automations or AI features. When the request is ambiguous on something that changes
+the structure (a new module, a new menu section), ask one question; otherwise apply the default here. A product or a
+module from scratch starts with [the product plan](#the-product-plan) and waits for a yes; a review hands over findings by
+severity, each with file and fix, and changes nothing until NPM2 picks.
 
 ## The product plan
 
 One page, before any code, in this order:
 
-1. **Parts**: the things people do, from the request. For each: already in the product (Documents, Registry, Expiry
-   calendar, a module), a known part ([known-parts.md](known-parts.md)), or its own. A product is usually a mix.
+1. **Parts**: the things people do, from the request. For each: already in the product (the core's layers below, a
+   module), a known part ([known-parts.md](known-parts.md)), or its own. A product is usually a mix.
 2. **Modules**: key, label, icon; one module per shape or per job; which depend on which.
 3. **Menu**: per module its entries in order (main screen first), at most 7; the Company block is already there.
 4. **Main screens**: per entry its page type ([page-types.md](page-types.md)) and the main piece (by shape, below).
@@ -60,14 +56,27 @@ It leaves out: integrations, automations and rules engines, analytics beyond the
 multi-company or multi-warehouse, public portals, AI features. Test for each extra: is it better than what they have now
 without it? Could they ship without it? If yes, it waits.
 
+## The layers: what the core gives, what a module adds
+
+Decision 0063. Never rebuild what a layer already has; never put in the core what only some products need.
+
+| Layer | Holds | In a product |
+|---|---|---|
+| **Core, always** | users, roles and capabilities; the companies of the group; the registry of companies and people (who they are, whom they work for, their functions, their absences); documents with versions, folders, «My files», a record's files; settings, modules, numbering, print and e-mail, notifications and to-dos, first steps and guides; the assistant | every product, no choice |
+| **Core tools** | rules and readiness; signatures and the public check; reports, dashboards, import and export; evidence that expires, with the expiry calendar | no menu entry of their own: a module uses them; the expiry calendar shows only with a module that registers evidence |
+| **Core modules, per product** | `document_control` (the levels of decision 0057), `trade` (items, prices, taxes: offered with `SELLS`), `customer_settings` | NPM2 makes them available (`npm2_modules_available`), the company switches them on |
+| **Apps of their own** | Safety, `npm2_safety`: courses, certificates, required courses, fitness for the job | asked when the product is made (`new_product.py --with safety`), see [modules.md](modules.md) |
+| **Boilerplate** | the shell, the kit, a small marked example | every product starts here; the showcase stays apart |
+
 ## The shell is fixed
 
 Every product has the same shell; a product never moves its parts:
 
 - **Top block**: brand with the account menu (Settings, apps, Desk for System Manager, Log out), Search (⌘K), Assistant
   (side panel, its button opens and closes it), Help, Notifications. One place each.
-- **Home** first; then **one section per module**; then the **Company** block (Registry, Documents, Expiry calendar,
-  Reports); **Development** (kit, examples) only in developer mode.
+- **Home** first; then **one section per module**; then the **Company** block (Registry, Documents, Reports); the
+  Expiry calendar is in the section of the module that registers evidence (Safety); **Development** (kit, examples)
+  only in developer mode.
 - **Layout** is decided by the number of entries a person sees (`layouts/autoLayout.ts`): up to 7 → `simple`; more than
   15 in 3–7 sections → `rail`; any other → `collapsible`. Neither the company nor a person chooses it; NPM2 may force one
   per site in Settings › Product (setting `boilerplate.default_layout`, capability `product.manage`).
