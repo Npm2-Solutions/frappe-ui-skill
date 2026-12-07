@@ -101,7 +101,7 @@ Decisions 0063 and 0064. Before writing a module, check that it is not one of th
 |---|---|---|
 | `documents`, `document_control` (the levels of 0057), `customer_settings` | npm2_core | offered in `<app>/modules.py` (`Module("<key>", shared=True)`); NPM2 makes it available, the company switches it on |
 | `trade` (items, prices, taxes, terms) | npm2_core | offered with `SELLS = True` in `<app>/modules.py`, only by a product that sells |
-| `qualifications` (courses, certificates, required courses, the Expiry calendar of every kind) | npm2_core | `new_product.py --with qualifications`; later: add `"qualifications"` to `options.modules` in `.boilerplate.json` and run `scripts/update_from_boilerplate.py` |
+| `qualifications` (courses, certificates, required courses, the Expiry calendar of every kind) | npm2_core | `new_product.py --with qualifications`; later: add `"qualifications"` to `options.modules` in `.boilerplate.json` and run `scripts/update_from_boilerplate.py`. Without it, `modules.py` keeps the core's offer out (`QUALIFIES = False`) |
 | `safety` (fitness for the job; depends on `qualifications`) | `npm2_safety`, an app of its own | `new_product.py --with safety` (keeps the qualifications too); later the same way |
 
 An optional module keeps its pieces between `module:<key>` markers or in files of its own (`<app>/api/<key>.py`,
