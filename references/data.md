@@ -16,7 +16,7 @@
 - [13. Gotchas (ranked)](#13-gotchas-ranked)
 
 > **In an NPM2 product on the kit** pages read through the kit (`useCollection`, `useRecord`) and write only
-> through its doors (`useRecordEdit`, `useDraft`, `list.change`, a lines door's `write`): a page that calls
+> through its doors (`useRecordEdit`, `useDraft`, `list.change`, the grid's `write`): a page that calls
 > `setValue.submit`, `useDoctype(…).setValue` or `frappe.client.set_value`/`save`/`insert` fails
 > `edit-rules.spec.ts` (founding rule 12). This file is the library under the kit, and for apps without it.
 

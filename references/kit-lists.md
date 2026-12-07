@@ -373,8 +373,8 @@ One value drawn by its column's kind on any surface. A page writes a `Column`; i
 <Cell :column="resolveColumn({ field: 'amount', kind: 'currency' }, fields)" :row="row" surface="card" :loaded="cells.loadedOf(col, row)" />
 ```
 
-Props: `column` (resolved), `row` (required); `surface` (`table|card|phone|field`), `density`, `loaded`
-(`{ state: loading|ready|failed, value?, error? }`), `write(next)`, `locked`, `rowTone`, `rowTitle`. Empty is
+Props: `column` (resolved), `row` (required); `surface` (`table|card|phone|field|grid`), `density`, `loaded`
+(`{ state: loading|ready|failed, value?, error? }`), `write(next)`, `locked`, `rowTone`, `rowTitle`, `purpose`. Empty is
 «—» («Empty» to readers), never an invented zero; a server-read value shows a skeleton, then «—» with «Could not be read».
 Gotchas: an unresolved `Column` breaks it; a rich column without `loaded` stays a skeleton.
 
