@@ -746,11 +746,6 @@ Props: `error` (anything; read through `errorMessage`, default «Something went 
 Gray bars while a list or a block loads, `aria-busy`. Props `rows` (5), `rowHeight` (48 px): match the real rows'
 height so nothing jumps.
 
-### `RecordSkeleton`
-
-A record laid out by hand while it loads, in `RecordLayout`'s shape. Props `sections` (2), `fields` (5; 0: no side
-panel), `editableTitle`. `role="status"` «Loading…». **Live:** `/boilerplate/kit/navigation`.
-
 ### `FormSkeleton`
 
 A form or a dialog's fields while they load (a dialog opens at once with this). Props `fields` (4), `columns` (`1 | 2`),
@@ -781,8 +776,8 @@ Props: `title`, `done`, `total` (0: no bar), `status` (`queued` · `running` · 
 
 **By path, mounted once in `App.vue`.** The thin bar while the router navigates: shows after 150 ms, creeps to 90 %,
 fills and fades; still with reduced motion. `startProgress()` / `finishProgress()` show it for other work (no counting:
-the first finish ends it). `progressReducer` is its pure state machine. **Gotcha:** `kit/files/control/RouteProgress.vue`
-is a different piece (an approval route, kit-domain.md).
+the first finish ends it). `progressReducer` is its pure state machine. An approval route as it goes is `ApprovalRoute`
+(kit-domain.md).
 
 ### `ask`
 

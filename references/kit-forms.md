@@ -18,7 +18,6 @@ Paths, pieces, live pages and decisions are NPM2's boilerplate's ([npm2-frappe-b
 - [Settings of a level](#settings-of-a-level)
 - [Set-up data in Settings](#set-up-data-in-settings)
 - [Export and import](#export-and-import)
-- [Deprecated: never in a new screen](#deprecated-never-in-a-new-screen)
 - [Internal parts (not for pages)](#internal-parts-not-for-pages)
 
 `frontend/src/kit/forms`, `kit/inputs`, `kit/settings`, `kit/transfer`: every option, read from the code (the code wins).
@@ -994,27 +993,9 @@ kind of record, in a `FormWizard` — the file, the columns (create / update by 
 check (first 20 rows tried and taken back) — then a background task and its report. «Only try» keeps nothing. Prop
 `doctype`; events `ready(title)`, `done()`.
 
-## Deprecated: never in a new screen
-
-Decision 0022: one `SaveIndicator` per surface, fed by its door.
-
-### `useAutosave`
-
-Old: `useAutosave(source, save, { delay? = 600, savedFor? = 2000, deep?, enabled? })` → `{ status, error, savedAt,
-pending, note, retry, flush }`, saving a moment after changes stop. Instead: `useRecordEdit` + `SaveIndicator`.
-
-### `SavedNote`
-
-Old: props `status` (`idle | pending | saving | saved | error`), `error?`, `align?` (`'end'`); event `retry`. «Saving…»,
-«Saved», «Couldn't save · Retry». Instead: `SaveIndicator`.
-
-### `autosaveReducer`
-
-`autosaveReducer(state, event)`: the old state machine. Instead: the door's own state.
-
 ## Internal parts (not for pages)
 
 Exported for the kit and tests only: `declaredForm.ts` (`resolveField`, `resolveSections`, `checkValues`, `startValues`…),
-`uploads.ts`, `signature.ts`, `autosave.ts`, `PeriodGrid.vue`, `calendarDates.ts`, `pickerWords.ts` (frappe-ui's date
+`uploads.ts`, `signature.ts`, `PeriodGrid.vue`, `calendarDates.ts`, `pickerWords.ts` (frappe-ui's date
 pickers in the app's language), `treeSelect.ts`, `fields.css`, `settings/door.ts`, `settings/words.ts`,
 `transfer/transfer.ts`.

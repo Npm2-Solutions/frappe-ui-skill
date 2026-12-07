@@ -27,8 +27,8 @@ Where this file and `frontend/src/kit/` differ, the code wins.
 | `@/kit` | files, media, sign, rules, `PrintSheet`, `openPrint`, `SchemeBuilder`, tasks, `useCamera`, `ResourceTimeline` (async) with the scheduler's light helpers |
 | `@/kit/chat` | every chat piece; never through `@/kit` (it carries marked, DOMPurify, highlight.js) |
 | `@/kit/scheduler` | the scheduler whole, with `TimelineBlock`, `TimelineCell` |
-| `@/kit/agenda` | the agenda's pieces (only `DayStrip` is in `@/kit`, see [kit-display.md](kit-display.md#daystrip)) |
-| by path | `kit/files/control/*`, `kit/files/control.ts`, `kit/files/{FolderTree,FolderPath,FolderPickDialog,DocumentGlance,NoFileForm}.vue`, `kit/files/documents.ts`, `kit/files/versionDrop.ts`, `kit/numbering/NumberHolder.vue`, `kit/print/print.ts`, `kit/tools/dispatch`, `kit/build/*` |
+| `@/kit/agenda/…` | the agenda's pieces, by path one file at a time (no barrel; only `DayStrip` is in `@/kit`, see [kit-display.md](kit-display.md#daystrip)) |
+| by path | `kit/files/control/*`, `kit/files/control.ts`, `kit/files/{FolderTree,FolderPickDialog,DocumentGlance,NoFileForm}.vue`, `kit/files/documents.ts`, `kit/files/versionDrop.ts`, `kit/numbering/NumberHolder.vue`, `kit/print/print.ts`, `kit/tools/dispatch`, `kit/build/*` |
 
 ## A record's files and documents
 
@@ -175,12 +175,6 @@ server's words; roots and closed records' folders are refused already. Pure part
 `FolderTree`: `folderLabel`, `folderMeta`, `folderPath`, `folderNodes`, `rootNodes`. **Gotcha:** `documents.ts` has
 older `folderNodes`/`folderPath`; import from `folderNodes.ts`.
 
-### `FolderPath`
-
-By path. A register's path («Documents › Contracts › 2026») and its sub-folders as tiles with counts, for a register
-without the tree (the Documents page uses `FolderTree`). Props `v-model:folder`, `tree` (required), `canAdd`, `mine`
-(route of «My files»), `phone`. **Event** `add()`.
-
 ## Document control
 
 Decisions [0056](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0056-i-documenti-che-un-record-chiede.md) and
@@ -240,14 +234,13 @@ the revision in force. Its place is the record's side panel (`#panel-top`).
 Prop `control`. **Gotcha:** guard the slot with `approvalTimeline(control)` (pure, `→ { title, code, events } | null`):
 an empty `#panel-top` still opens the panel's space.
 
-### `RouteProgress`
+### `ApprovalRoute`
 
-`@/kit/files/control/RouteProgress.vue` (always by its full path: `kit/feedback/RouteProgress.vue` is the page-loading
-bar, see kit-display.md). A revision's approval route inside a window: the module's check, then each step with who
-signs, hands, «n of m», who signed, the day or lateness; without `progress`, the route to come.
+`@/kit/files/control/ApprovalRoute.vue`. A revision's approval route inside a window: the module's check, then each step
+with who signs, hands, «n of m», who signed, the day or lateness; without `progress`, the route to come.
 
 ```vue
-<RouteProgress :steps="approval.steps" :checks="approval.checks" progress />
+<ApprovalRoute :steps="approval.steps" :checks="approval.checks" progress />
 ```
 
 Props `steps` (required; `name`, `signer`, `hands`, `days`; in progress `state: done | now | waiting`, `due`,
@@ -360,7 +353,9 @@ A control state: the server's word, coloured by its key from the map you name; h
 ### `LateBadge`
 
 Late, and whose: «ours · 2 d» red, «client · 13 d» amber; heard «Late on our side by 2 days». Prop `late: { whose:
-'ours' | 'client'; days } | null`; nothing without a deadline.
+'ours' | 'client'; days } | null`; nothing without a deadline. The words are `lateWords(late)` (`kit/files/control/lateWords.ts`:
+`{ short, heard, tone }`, or `null`): a list's «Late» column takes `short`, its row tone `{ tone, label: heard }`; never
+write them again.
 
 ### Control API
 
@@ -791,7 +786,8 @@ Internal: one resource's day at the week zooms, booked of open and a strip of th
 ## The agenda
 
 Resources in columns, time running down. `AgendaMode` (kit-collection.md) is the list mode built on these; a page uses
-them by hand only for a board of its own. From `@/kit/agenda`.
+them by hand only for a board of its own. By path, one file at a time: `@/kit/agenda/AgendaGrid.vue`, `AgendaBlock.vue`,
+`AgendaMonth.vue`, `WhosePicker.vue`, `carry.ts`, `rules.ts`, `types.ts` (there is no barrel).
 
 ### `AgendaGrid`
 
@@ -821,10 +817,6 @@ A month: each day's entries as lines, «+3» when they do not fit, today ringed.
 
 Whose agenda: one, several or all, from a menu with avatars. `v-model` (`string[] | string`), props `options`, `single?`,
 `heading`, `all`, `many(n)`, `empty?`.
-
-### `TickFilters`
-
-Filters as ticks in groups behind one button («Filters, 2 on»). `v-model: Record<string, string[]>`, prop `groups`.
 
 ### `startCarry`
 

@@ -117,8 +117,6 @@ Guard: `frontend/tests/unit/skill-kit-map.spec.ts` (a row per exported piece).
 | `FormWizard` | Answers decide the next questions | `forms` |
 | `FormSkeleton` | A form while its data loads | `navigation` |
 | `useFieldSize` | `lg` on phones, `sm` elsewhere | `editing` |
-| `useAutosave` | Deprecated: `useRecordEdit` + `SaveIndicator` | `forms` |
-| `SavedNote` | Deprecated (0022): `SaveIndicator` | `forms` |
 | **A few options** | | |
 | `ChoiceCards` | Options that need explaining, as cards | `forms` |
 | `ItemsPick` | Several things with a state, not people | `/examples/showcase/job/JOB-2026-0418` |
@@ -198,7 +196,6 @@ Guard: `frontend/tests/unit/skill-kit-map.spec.ts` (a row per exported piece).
 | `EmptyState` | An empty block by its cause, one next step | `states` |
 | `ErrorState` | An error in the failed block, Retry | `states` |
 | `ListSkeleton` | A list while it loads | index |
-| `RecordSkeleton` | A hand-laid record while it loads | `navigation` |
 | `OfflineBanner` | The connection gone, what happens now | index |
 | `JobProgress` | A long job's progress on the page | index |
 | `TaskProgress` | A `startTask` background task (0049) | `tasks` |
@@ -280,7 +277,7 @@ Guard: `frontend/tests/unit/skill-kit-map.spec.ts` (a row per exported piece).
 | `useCollectionDragging` | Tells the list a gesture is under way | `kit/collection/dragging.ts` |
 | **Document control** | | |
 | `DocumentControl` (by path: `kit/files/control/DocumentControl.vue`) | A document's state, route, revisions | `documents/DocumentPage.vue` |
-| `RouteProgress` (by path: `kit/files/control/RouteProgress.vue`) | An approval route as it goes, drawn as `Timeline` | `kit/files/control/ApproveDialog.vue` |
+| `ApprovalRoute` (by path: `kit/files/control/ApprovalRoute.vue`) | An approval route as it goes, drawn as `Timeline` | `kit/files/control/ApproveDialog.vue` |
 | `RecordDocumentList` (by path: `kit/files/control/RecordDocumentList.vue`) | The documents a record requires | `documents/DocumentsPage.vue` |
 | `RecordTransmittals` (by path: `kit/files/control/RecordTransmittals.vue`) | A record's transmittals, newest first | `documents/DocumentsPage.vue` |
 | `ModuleDocumentBar` (by path: `kit/files/control/ModuleDocumentBar.vue`) | Top of a module record that is a document | its file |
