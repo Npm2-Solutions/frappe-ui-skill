@@ -516,7 +516,7 @@ How hard a rule bites: Off gray, Warning and Warning with reason amber, Block wi
 ```
 
 Props: `level` (`string | null`), `size` (`sm | md | lg`). Words in context «Rule level». **Gotcha:** null draws
-nothing (not «—»). **Live:** `pages/settings/panels/RulePanel.vue`.
+nothing (not «—»). **Live:** `settings/panels/RulePanel.vue`.
 
 ## Reading what happened and what changed
 
@@ -909,7 +909,7 @@ Props `title` (required), `description`, `count`, `v-model:open` (false). The he
 
 Read-only label / value pairs (`<dl>`). With `fields` and `row`, values are drawn by the kit's cells (`field` surface):
 a status its badge, a person their face, money its currency, a check «Yes» or «No» (gray). Missing values «—». Not
-fields to edit (`EditableField`, `FieldGrid`).
+fields to edit (`EditField` with `useRecordEdit`, or the record's `RecordPanel`).
 
 ```vue
 <DescriptionList :items="[{ label: __('Customer'), value: doc.customer }]" />

@@ -433,7 +433,7 @@ Decision [0035](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/m
 
 Signing a record and seeing who signed: the boxes its kind declares with state and the act the person may do, «n of m
 signed», the lock once all are signed, earlier signatures, the issue line ([0036](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0036-verifica-pubblica.md)).
-Not a drawn-signature field (`SignatureField`).
+Not a drawn-signature field in a form (`SignaturePad`).
 
 ```ts
 { key: 'signatures', label: __('Signatures'), show: 'signatures', doctype: 'Boilerplate Job', subject: (row) => … }

@@ -18,7 +18,9 @@
 - [usePageMeta](#usepagemeta)
 - [useKeyboardShortcut](#usekeyboardshortcut)
 
-How a screen is framed and moved through. `file:line` is relative to `src/components/`.
+How a screen is framed and moved through. `file:line` is relative to `src/components/`. In NPM2 the shell below is
+already built and the same in every product (`layouts/`, [app-structure.md](app-structure.md) «The shell is fixed»): a
+page draws only its header (`AppPageHeader`, or the one `CollectionPage`, `RecordPage` and `RecordEditPage` draw) and its body.
 
 
 ## App frame at a glance

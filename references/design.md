@@ -179,6 +179,7 @@ The usual shape of each screen, as a starting point — then fit it to the job (
 
 ### 2.0 The shell
 `DesktopShell` + `Sidebar width="14rem" class="border-r"`; `SidebarHeader` names product and scope. Counts only on queues that need action. `PageHeader` is the only top bar. Split panes: `DesktopShell :scroll="false"`, each pane its own `ScrollArea`.
+**NPM2:** the shell is the product's, the same in every product ([app-structure.md](app-structure.md) «The shell is fixed», decision 0062): a page never mounts `DesktopShell`, a `Sidebar` or `MobileShell` and cannot set `:scroll`; a full-height or split pane takes its height from the kit's `useFillHeight`, each pane its own scroll.
 
 ### 2.1 List page
 Question: "which one do I open or do next?"
@@ -212,6 +213,7 @@ Question, e.g.: "is the shop on plan this week?"
 - `SettingsDialog`: nav left, one `SettingsPanel` per area (`SettingsHeader` + `SettingsBody`); `v-model:tab` on a route. `SettingsRow`: title + description left, control right; a linked description in `#description`.
 - Save model, house style (founding rule 12): what stands alone saves at once (`SaveIndicator` in `SettingsHeader #actions`); what is valid only together is a draft with Save.
 - A setting this person cannot change stays readable and says why; destructive last.
+- **NPM2:** the dialog is the product's; a value the code reads is a declared setting ([settings.md](settings.md)), set-up data is a `defineSetup` entry in `settings/setup.ts` (founding rule 32), and only a hand-drawn tab is registered in `settings/registry.ts`.
 
 ### 2.5 Form and dialog
 - A modal for a short task or a decision (rename, assign, move); a record with many fields is a page. The title names the task. One modal at a time.
@@ -223,20 +225,20 @@ Question, e.g.: "is the shop on plan this week?"
 
 ### 2.6 Board
 Question: "where is the work stuck?"
-- `DesktopShell :scroll="false"`; track `flex h-full gap-3 p-4` in `overflow-x-auto`; columns `w-72 shrink-0 rounded-6 bg-surface-gray-1 dark:bg-transparent dark:border`, each its own `ScrollArea`; cards `rounded-6 border bg-surface-elevation-1 p-3`.
+- `DesktopShell :scroll="false"` (NPM2: the track's height from `useFillHeight`); track `flex h-full gap-3 p-4` in `overflow-x-auto`; columns `w-72 shrink-0 rounded-6 bg-surface-gray-1 dark:bg-transparent dark:border`, each its own `ScrollArea`; cards `rounded-6 border bg-surface-elevation-1 p-3`.
 - Column header: state dot + name + gray count. Card: name, key figure, one outline `Badge`, owner, date.
 - Drag has a keyboard path («Move to…»). On a phone: snap-scrolling columns.
 
 ### 2.7 Mobile
 The same screen re-laid, not shrunk (founding rule 18).
 - `MobileShell` + `PageHeaderMobile` (back or menu in `#prefix`, one action or `…` in `#suffix`) + `MobileNav` (3–5 destinations, the last «You» with an `Avatar`).
-- frappe-ui exports no breakpoint helper: read the preset's widths with VueUse — `useBreakpoints({ sm: 640, md: 768, lg: 1024, xl: 1280 })`, `bp.smaller('sm')` for a phone (no `2xl` in the preset).
+- frappe-ui exports no breakpoint helper: read the preset's widths with VueUse — `useBreakpoints({ sm: 640, md: 768, lg: 1024, xl: 1280 })`, `bp.smaller('sm')` for a phone (no `2xl` in the preset). **NPM2:** the shell is already re-laid; a page asks `useIsMobile()` (`composables/useIsMobile.ts`, under 640 px), the one phone test.
 - Desktop → phone: sidebar → `BottomSheet`; panes → routes; action clusters → one `…`; titles `text-base` → `text-lg`, meta `text-sm` → `text-md`; Dialog → `BottomSheet` (no `actions` prop: a full-width Button in the slot).
 - Tables become two-line rows: fields move, none dropped; no sideways page scroll. KPIs in two columns.
 - **Must**: touch targets ~44px (`size="lg"` in `min-h-11`); inputs at 16px or iOS zooms (`lg` inputs; `Textarea` needs `class="text-lg"`); safe areas on pinned footers.
 
 ### 2.8 Chat and AI
-frappe-ui has no chat component: read Frappe's **Flow** (`apps/frappe/flow/harness/ui/core`) first; in NPM2 the kit's `ChatPanel` + `useChat`.
+frappe-ui has no chat component: read Frappe's **Flow** (`apps/frappe/flow/harness/ui/core`) first; in NPM2 the kit's `ChatPanel` + `useChat`. **NPM2:** the assistant is the shell's side panel (its button in the top block, decision 0062): a page never adds an assistant entry, only its context (`useAgentContext`).
 - A reading column (~48rem): the person's message a `bg-surface-gray-2 rounded-7` bubble on the right; the reply no bubble. Tools as one line in words («Searched notes · boiler»).
 - Anything that writes asks first (Approve / Deny); the tool runs as the person, on the server.
 - Stick to the bottom while the reply grows; `role="log"` + `aria-busy`; Markdown sanitized; Enter sends, never while an IME composes.

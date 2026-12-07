@@ -767,7 +767,7 @@ Props `lines`. Events `keepTheirs(field)`, `keepMine(field)` (`<table>.<line id>
 
 `DataGrid` is gone (decision 0047). Its engine stays for kit pieces; a page imports only its types (`GridRow`,
 `GridColumn`, `Op`). `kit/grid/core`: cell types, `parseCell`/`formatCell`, ops, history, paste, fill. `GridField.vue`: a
-value's field (row popup, «Edit…», `DeclaredForm`). `kit/grid/editors`, `kit/grid/sources/meta.ts`, phone cards. A copied
+value's field (row popup, «Edit…», `DeclaredForm`). `kit/grid/editors`, `kit/grid/sources/meta.ts`. A copied
 value's text is `cellText(column, row, { purpose: 'copy' })`.
 
 ## Constants

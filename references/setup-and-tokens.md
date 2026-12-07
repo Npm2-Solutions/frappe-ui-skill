@@ -179,7 +179,7 @@ Global `:focus-visible { outline: var(--focus-outline-default) }` (2px light, 3p
 ## 10. Spacing, sizing, screens, misc
 
 - Spacing extends Tailwind: every integer `1…128` and half step `0.5…19.5` (0.25rem per step).
-- Screens: `sm 640`, `md 768`, `lg 1024`, `xl 1280` only — no `2xl:`. No JS breakpoint helper: use VueUse `useBreakpoints` with the same widths (design.md §2.7).
+- Screens: `sm 640`, `md 768`, `lg 1024`, `xl 1280` only — no `2xl:`. No JS breakpoint helper: use VueUse `useBreakpoints` with the same widths (design.md §2.7); in NPM2 the phone test is `useIsMobile()` (under 640 px).
 - `list-gap-<spacing>`, `list-row-px-<spacing>`: CSS vars for `frappe-ui/list`.
 - `menu-max-w-<maxWidth step>` (`menu-max-w-80`, `menu-max-w-xs`): cap of a `Dropdown`/`ContextMenu` and submenus (overlays.md «Dropdown»).
 

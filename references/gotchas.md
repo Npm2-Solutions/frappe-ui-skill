@@ -55,7 +55,8 @@ against frappe-ui 1.3.0; where this and the code disagree, the code wins.
   slot (`Popover/Popover.vue:68`).
 - **An input's `class`/`style` lands on a wrapper** once a label, description or error shows (`TextInput.vue:1-20`).
 - **`h-full` does not fill, wide content clipped** — `DesktopShell` wraps the page in a ScrollArea by default → `:scroll="false"`
-  for full-height or split panes (`DesktopShell.vue:23`).
+  for full-height or split panes (`DesktopShell.vue:23`). In NPM2 the shell is the product's and a page cannot set it → the
+  kit's `useFillHeight` on the pane.
 - **A chart is 0 px tall** — charts fill their parent and draw no card → `<ChartCard class="h-80">` (`charts/ChartContainer.vue:5-9`).
 - **Dark mode never applies** — nothing sets `data-theme` until `useColorScheme()` is first called (`composables/useColorScheme.ts:133`).
 - **Native scrollbars light in dark mode** — nothing sets CSS `color-scheme` → set it in the app.
@@ -185,7 +186,7 @@ No translation hook in 1.3.0: pass your own words.
 - **Dates print in the browser's language** — `Intl.DateTimeFormat(undefined, …)`, `toLocaleDateString([], …)` → the app's
   helpers (`kit/format.ts`, `kit/time.ts`).
 - **A page and its shell switch layout at different widths** → one «phone» test for the app
-  (`useBreakpoints(breakpointsTailwind).smaller('md')`).
+  (`useBreakpoints(breakpointsTailwind).smaller('md')`); in NPM2 it is `useIsMobile()`, under 640 px, the shell's own.
 - **Vitest: «Cannot find module …/resources/resources»** — Node loads frappe-ui's `.js` without extensions → mock `frappe-ui`
   or inline it (setup-and-tokens.md §16).
 - **vue-tsc `TS2578` from `node_modules`** — importing `frappe-ui/experimental` type-checks its barrel; a `declare module
