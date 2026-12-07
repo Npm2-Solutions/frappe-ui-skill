@@ -1,6 +1,6 @@
 ---
 name: frappe-ui-screens
-description: Build, change and review the screens and the structure of NPM2 business apps with frappe-ui 1.3.0 (Vue 3 + Tailwind) — lists, record pages, forms, dialogs, settings, wizards, planners, dashboards, charts — and fetch Frappe data with useCall, useList, useDoc, useDoctype and useNewDoc. Holds the 32 founding rules of every NPM2 product (one clear way to do each thing, no Desk, capabilities and states on the server, every string with its Italian, frappe-ui tokens only, every state designed), the decided app structure (the shell, a menu section per module, Settings, the main screen by the object's shape, twelve product shapes, three ways to work: new product, change, review), the eight page types and the map of NPM2's boilerplate kit (`@/kit`). Use it before planning a new product and before writing, changing or reviewing ANY screen of an NPM2 app or any Vue file importing frappe-ui — even a one-line change — because frappe-ui mistakes fail silently and the kit already draws most of what you would hand-write.
+description: Build, change and review the screens and the structure of NPM2 business apps with frappe-ui 1.3.0 (Vue 3 + Tailwind) — lists, record pages, forms, dialogs, settings, wizards, planners, dashboards, charts — and fetch Frappe data with useCall, useList, useDoc, useDoctype and useNewDoc. Holds the 32 founding rules of every NPM2 product (one clear way to do each thing, no Desk, capabilities and states on the server, every string with its Italian, frappe-ui tokens only, every state designed), the decided app structure (the shell, a menu section per module, Settings, the main screen by the object's shape, twelve known parts, three ways to work: new product, change, review), the eight page types and the map of NPM2's boilerplate kit (`@/kit`). Use it before planning a new product and before writing, changing or reviewing ANY screen of an NPM2 app or any Vue file importing frappe-ui — even a one-line change — because frappe-ui mistakes fail silently and the kit already draws most of what you would hand-write.
 ---
 
 # frappe-ui screens for NPM2 products
@@ -14,8 +14,9 @@ judgment — the best fit for the screen's purpose, not uniformity ([decision 00
 ## Three ways to use it
 
 Before any code, name the way ([app-structure.md](references/app-structure.md#three-ways-to-work)):
-- **A new product**: recognise its shapes ([product-shapes.md](references/product-shapes.md)), write the one-page product
-  plan, wait for a yes, build the plan and nothing more.
+- **A new product**: read the request as its parts — a product is a mix: what it already has, known parts
+  ([known-parts.md](references/known-parts.md)), parts of its own — then write the one-page product plan, wait for a
+  yes, build the plan and nothing more.
 - **A change**: do exactly what is asked, placed by the structure's rules; extras are a closing list of proposals, never code.
 - **A review**: compare the product with the structure, the page types and the founding rules; hand over findings by
   severity; change nothing until NPM2 picks.
@@ -163,7 +164,7 @@ recipes.md. Where a reference contradicts a rule, the rule wins: follow it and f
 ## References
 
 - [founding-rules.md](references/founding-rules.md): the 32 rules in full. [gotchas.md](references/gotchas.md): every silent failure, English words, tooling, changes in 1.3.0 and 1.2.0, the slot scanner.
-- [app-structure.md](references/app-structure.md): the three ways to work, the product plan, the shell, the menu, Settings, Home, the main screen by shape. [product-shapes.md](references/product-shapes.md): twelve kinds of business app and what each has on day one.
+- [app-structure.md](references/app-structure.md): the three ways to work, the product plan, the shell, the menu, Settings, Home, the main screen by shape. [known-parts.md](references/known-parts.md): twelve parts a product mixes (documents, planning, equipment…), each one's main screen and day one.
 - [page-types.md](references/page-types.md): the eight page types and the four places for actions. [kit-map.md](references/kit-map.md) and the six `kit-*.md` areas: the kit.
 - `evals/`: test cases for this skill (`claude plugin eval`), one folder per case; not run on every change.
 - [design.md](references/design.md) (per screen type; review checklist §3), [espresso.md](references/espresso.md), [recipes.md](references/recipes.md) (`assets/recipes/`): design.

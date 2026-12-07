@@ -1,9 +1,9 @@
-# Product shapes
+# Known parts of a business app
 
 Paths, pieces, live pages and decisions are NPM2's boilerplate's ([npm2-frappe-boilerplate](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate)).
 
 **Contents**
-- [How to use a shape](#how-to-use-a-shape)
+- [A product is a mix of parts](#a-product-is-a-mix-of-parts)
 - [Files and documents](#files-and-documents)
 - [Sales pipeline](#sales-pipeline)
 - [Requests and tickets](#requests-and-tickets)
@@ -17,14 +17,25 @@ Paths, pieces, live pages and decisions are NPM2's boilerplate's ([npm2-frappe-b
 - [Time sheets](#time-sheets)
 - [Bookings](#bookings)
 
-## How to use a shape
+## A product is a mix of parts
 
-Each kind of business app has a shape its users already know: the main screen, the few things it does on day one, where its
-types and stages live. Mature products of the kind converge on it; a first version that misses it feels wrong however well
-it is drawn. Pick the shapes in [the product plan](app-structure.md#the-product-plan), build the **main screen** and the
-**day one** items, put the **settings** in Settings › the module, leave **not v1** out and list it at the end. A request that
-fits no shape uses the defaults of [app-structure.md](app-structure.md). The shape says what to build, not how it looks:
-the look is the kit's and the founding rules'.
+A product is not one kind of app. It is almost always a mix: the documents of the company, some planning of jobs, a
+register of equipment with its due dates, and work of its own that looks like nothing here. Never sort the product
+into one of these parts, and never stretch a request until it fits one.
+
+Read the request as the things people do, and for each one ask, in this order:
+
+1. **Does the product already have it?** Documents, Registry, Expiry calendar and Reports are in every product (the
+   core's, the Company block); a module may already hold it. Use it; never build a second one.
+2. **Is it one of the parts below?** Then its **main screen** is the starting point, and its **day one** says what that
+   part needs to be usable — take only the items the request needs, the others go in the closing list. Its **settings**
+   go in Settings › its module. Its **not v1** stays out.
+3. **Neither?** Design it from [app-structure.md](app-structure.md): the main screen from the object's shape, a list
+   otherwise.
+
+A part below is a ceiling, not a checklist: nothing is added because the part «usually has it». The menu line says the
+entries a part brings, in the section of the module that holds it; two parts may share one module. What a part says is
+what to build, not how it looks: the look is the kit's and the founding rules'.
 
 ## Files and documents
 

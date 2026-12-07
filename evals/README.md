@@ -10,4 +10,4 @@ They are not run on every change: run them before and after a large change to th
 
 Cases: a worklist of overdue jobs, an object page for a supplier order with lines, a settings section for units of
 measure, a quick create for a customer; and two of the app's structure (decision 0062): a new product for customer
-requests (plan first, the shape's main screen, nothing beyond day one) and a small change to quotes (only what is asked).
+requests (plan first, the part's main screen, nothing beyond day one) and a small change to quotes (only what is asked).

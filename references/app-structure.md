@@ -23,7 +23,7 @@ Name the way before touching code; each has its own output.
 
 | Way | When | What you do | What you hand over |
 |---|---|---|---|
-| **New product** | «build me a … system», an empty product | Recognise its shapes ([product-shapes.md](product-shapes.md)), write [the product plan](#the-product-plan), wait for a yes, build the plan and nothing else | The plan, then the product |
+| **New product** | «build me a … system», an empty product | Read the request as its parts (what people do), check each against what the product has and [known-parts.md](known-parts.md), write [the product plan](#the-product-plan), wait for a yes, build the plan and nothing else | The plan, then the product |
 | **A change** | «add», «change», «fix» in a product that exists | Do exactly what is asked, placed by the rules below (module, menu or Settings, main screen by shape); reuse what is there | The change, then «Not done, could follow» as a short list |
 | **A review** | «review», «align», «what is wrong» | Read the product against this page, the page types and the founding rules; open its screens | A list of findings by severity, each with file and fix; change nothing until NPM2 picks |
 
@@ -35,21 +35,22 @@ something that changes the structure (a new module, a new menu section), ask one
 
 One page, before any code, in this order:
 
-1. **Shapes**: which shapes of [product-shapes.md](product-shapes.md) the request is (often one, at most three).
+1. **Parts**: the things people do, from the request. For each: already in the product (Documents, Registry, Expiry
+   calendar, a module), a known part ([known-parts.md](known-parts.md)), or its own. A product is usually a mix.
 2. **Modules**: key, label, icon; one module per shape or per job; which depend on which.
 3. **Menu**: per module its entries in order (main screen first), at most 7; the Company block is already there.
 4. **Main screens**: per entry its page type ([page-types.md](page-types.md)) and the main piece (by shape, below).
 5. **Objects**: DocTypes, their states (computed on the server), what links to what; who someone is comes from `npm2_core`.
 6. **Settings**: per module, its set-up lists (`defineSetup`) and its declared settings; nothing else.
 7. **Roles**: which capabilities a Manager and a User get per module.
-8. **Not in this version**: the shape's «not v1» items you leave out.
+8. **Not in this version**: what the parts could have and the request did not ask, and their «not v1».
 
 ## Scope: what a first version holds
 
-A first version is small but already has the **shape of its category**: someone who has used a product of the kind finds
-the main screen where they expect it. It holds:
+A first version is small, but each of its parts has the form people already know: someone who has used a product with
+that part finds its main screen where they expect it. It holds:
 
-- the shape's **main screen** (product-shapes.md);
+- each part's **main screen** (known-parts.md, or by the object's shape below);
 - the main object's **life**: create, its states with the one act that moves it on, close or archive, delete with Undo;
 - **search and filters** on its list;
 - **the one signal that matters**: overdue, expiring, assigned to me (on Home and in the list);
