@@ -26,8 +26,9 @@ into one of these parts, and never stretch a request until it fits one.
 Read the request as the things people do, and for each one ask, in this order:
 
 1. **Does the product already have it?** Documents, Registry and Reports are in every product (the core's, the Company
-   block); an optional module may hold it (Safety: courses, certificates, fitness, the Expiry calendar — `--with
-   safety`); a module of the product may already hold it. Use it; never build a second one.
+   block); an optional module may hold it (Qualifications: courses, certificates, required courses, the Expiry
+   calendar — `--with qualifications`; Safety: fitness for the job — `--with safety`); a module of the product may
+   already hold it. Use it; never build a second one.
 2. **Is it one of the parts below?** Then its **main screen** is the starting point, and its **day one** says what that
    part needs to be usable — take only the items the request needs, the others go in the closing list. Its **settings**
    go in Settings › its module. Its **not v1** stays out.
@@ -90,7 +91,8 @@ what to build, not how it looks: the look is the kit's and the founding rules'.
 ## Equipment, maintenance and calibration
 
 - **Main screen**: the register of equipment (list or tree by location) and what is due: overdue and expiring first
-  (`ValidityBars`, the core's evidence and Expiry calendar).
+  (`ValidityBars`; a calibration is an evidence of the product with the equipment as its subject, in the Expiry
+  calendar of the Qualifications module).
 - **Day one**: an item with its code and QR, its certificates attached, the next due date computed on the server, a work
   order from request to done, the history on the item's page.
 - **Menu**: Equipment, Work orders.
@@ -121,10 +123,11 @@ what to build, not how it looks: the look is the kit's and the founding rules'.
 - **Main screen**: the people of the company (the core's Registry and staff profiles) as cards or a list; a person's page
   with tabs.
 - **Day one**: profile, a leave request and its approval, the team's leave calendar (`CalendarMode`). Courses,
-  certificates and fitness for the job are the Safety module (`npm2_safety`, `--with safety`): ask for it, never rebuild
-  them.
-- **Menu**: People, Leave; with Safety, its section holds the Expiry calendar.
-- **Settings**: leave types, departments (`defineSetup`); the courses are Safety's.
+  certificates and required courses are the core's Qualifications module (`--with qualifications`), fitness for the
+  job is Safety's (`npm2_safety`, `--with safety`): ask for them, never rebuild them. A trade's own qualifications
+  (welders, NDT operators, internal authorisations) are a world of the product's own ([modules.md](modules.md) §8).
+- **Menu**: People, Leave; with Qualifications, its section holds the Expiry calendar.
+- **Settings**: leave types, departments (`defineSetup`); the courses are the Qualifications' (Settings › Training).
 - **Not v1**: accruals, appraisals, recruiting, payroll.
 
 ## Quality: non-conformities and actions

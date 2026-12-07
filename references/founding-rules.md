@@ -263,7 +263,8 @@ of fields over `lines`; `EditableTable`, `TreeTable`, `DataGrid`. **Why.** Hand-
 (`kind`, `parent_party`); who did, signed, received is a `Link` to `Party`, never a `Dynamic Link` or a name in `Data`. What
 only one product needs goes in a 1:1 profile (`autoname = field:party`). What a person does is a `Work Function` held from a
 day to a day (`npm2_registry["functions"]`), never an app role. A qualification, certificate, fitness or calibration is an
-evidence with dates confirmed by a person (`npm2_registry["evidence"]`); may they work that day is `readiness()`. Never a
+evidence with dates confirmed by a person (`npm2_registry["evidence"]`), each world (courses, welders, NDT operators,
+fitness) with its own DocType and `group` (decision 0064); may they work that day is `readiness()`. Never a
 product DocType for people, companies, contacts, courses or absences, nor a «Person» select of users. **Why.** The same person
 in three tables. **Guard.** `<app>/tests/test_registry.py`.
 

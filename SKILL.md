@@ -33,7 +33,7 @@ menu section per module, Settings, Home, what the core already gives, the main s
 | printing, numbering, signing, filing | [print.md](references/print.md), kit-domain.md | 23, 24 | `test_printing.py` |
 | lines, VAT, prices, companies | [domain.md](references/domain.md) | 4, 6 | the module's tests |
 | an API method, a rule or a capability on the server | [founding-rules.md](references/founding-rules.md) (3, 4, 24, 25, 27) | 3, 4, 25 | `test_access.py`, `test_declarations.py` |
-| adding an optional module (Safety, document control, trade) | modules.md (optional modules) | 26 | `test_modules.py` |
+| adding an optional module (qualifications, Safety, document control, trade), or a world of qualifications of the product's own (welders, NDT operators, authorisations) | modules.md (optional modules; a world of qualifications) | 23, 26 | `test_modules.py`, `test_registry.py` |
 | fixing one line in a screen | [gotchas.md](references/gotchas.md), the reference of the piece you touch | the rule the line touches | that rule's guard |
 | reviewing a product or a screen | the rows of what you review, page-types.md, founding-rules.md | all | every guard; hand over findings by severity with file and fix, change nothing until NPM2 picks |
 
@@ -157,7 +157,7 @@ recipes.md. Where a reference contradicts a rule, the rule wins: follow it and f
 | Dates, times, upload | `DatePicker`, `DateRangePicker`, `TimePicker`, `FileUploader` | inputs.md |
 | Status word, message, person, loading, progress | `Badge`, `Alert`, `Avatar`, `Skeleton`/`Spinner`, `Progress` | display.md |
 | Modal, confirm, feedback, menu, anchored panel, phone sheet | `Dialog`, `dialog.*`, `toast`, `Dropdown`/`ContextMenu`, `Popover`/`Tooltip`, `BottomSheet` | overlays.md |
-| App frame, page head, tabs, hierarchy, shortcuts | `DesktopShell`/`MobileShell`, `PageHeader`, `Tabs` (`TabButtons` only for a value), `Tree`, `useKeyboardShortcut` | navigation.md |
+| App frame, page head, tabs, hierarchy, shortcuts | in NPM2 the shell is the product's (a page draws only its header and body); `PageHeader`, `Tabs` (`TabButtons` only for a value), `Tree`, `useKeyboardShortcut` | navigation.md |
 | Rows | the kit (`CollectionPage`, `DataTable`); `frappe-ui/list` only inside the kit | kit-lists.md, list.md |
 | Charts, rich text, code, palette | `frappe-ui/charts` in `ChartCard`, `frappe-ui/editor`, `frappe-ui/code-editor`, `CommandPalette` | charts.md, editors.md |
 
@@ -169,7 +169,7 @@ recipes.md. Where a reference contradicts a rule, the rule wins: follow it and f
 - A `Dialog` action's `onClick` does not close it: call `close()`.
 - `useList` appends pages: rows repeat after a filter change or `reload()`.
 - `useDoc().doc` is a shared cached object: mutating it saves nothing.
-- A chart outside a sized `ChartCard` is 0 px tall; `DesktopShell` clips full-height panes without `:scroll="false"`.
+- A chart outside a sized `ChartCard` is 0 px tall; a full-height pane needs its height from the shell (`useFillHeight` in NPM2), `h-full` alone is 0 px.
 - `ListRow` without `:value` has no checkbox; rows are keyed by `name` (set `row-key`).
 - `Badge theme="orange"` is gray; `Combobox` never commits typed text; `call()` always POSTs.
 

@@ -58,14 +58,14 @@ without it? Could they ship without it? If yes, it waits.
 
 ## The layers: what the core gives, what a module adds
 
-Decision 0063. Never rebuild what a layer already has; never put in the core what only some products need.
+Decisions 0063 and 0064. Never rebuild what a layer already has; never put in the core what only some products need.
 
 | Layer | Holds | In a product |
 |---|---|---|
 | **Core, always** | users, roles and capabilities; the companies of the group; the registry of companies and people (who they are, whom they work for, their functions, their absences); documents with versions, folders, «My files», a record's files; settings, modules, numbering, print and e-mail, notifications and to-dos, first steps and guides; the assistant | every product, no choice |
-| **Core tools** | rules and readiness; signatures and the public check; reports, dashboards, import and export; evidence that expires, with the expiry calendar | no menu entry of their own: a module uses them; the expiry calendar shows only with a module that registers evidence |
-| **Core modules, per product** | `document_control` (the levels of decision 0057), `trade` (items, prices, taxes: offered with `SELLS`), `customer_settings` | NPM2 makes them available (`npm2_modules_available`), the company switches them on |
-| **Apps of their own** | Safety, `npm2_safety`: courses, certificates, required courses, fitness for the job | asked when the product is made (`new_product.py --with safety`), see [modules.md](modules.md) |
+| **Core tools** | rules and readiness; signatures and the public check; reports, dashboards, import and export; the contract of evidence that expires (`npm2_registry["evidence"]`, its validity, periodic confirmations) | no menu entry of their own: a module uses them |
+| **Core modules, per product** | `qualifications` (courses, certificates, required courses, the expiry calendar of every kind of qualification: `new_product.py --with qualifications`), `document_control` (the levels of decision 0057), `trade` (items, prices, taxes: offered with `SELLS`), `customer_settings` | NPM2 makes them available (`npm2_modules_available`), the company switches them on |
+| **Apps of their own** | Safety, `npm2_safety`: fitness for the job (what the law asks; tomorrow the risk assessment), on the qualifications | asked when the product is made (`new_product.py --with safety`, which keeps the qualifications too), see [modules.md](modules.md) |
 | **Boilerplate** | the shell, the kit, a small marked example | every product starts here; the showcase stays apart |
 
 ## The shell is fixed
@@ -75,7 +75,7 @@ Every product has the same shell; a product never moves its parts:
 - **Top block**: brand with the account menu (Settings, apps, Desk for System Manager, Log out), Search (⌘K), Assistant
   (side panel, its button opens and closes it), Help, Notifications. One place each.
 - **Home** first; then **one section per module**; then the **Company** block (Registry, Documents, Reports); the
-  Expiry calendar is in the section of the module that registers evidence (Safety); **Development** (kit, examples)
+  Expiry calendar is in the Qualifications section, with that module; **Development** (kit, examples)
   only in developer mode.
 - **Layout** is decided by the number of entries a person sees (`layouts/autoLayout.ts`): up to 7 → `simple`; more than
   15 in 3–7 sections → `rail`; any other → `collapsible`. Neither the company nor a person chooses it; NPM2 may force one
@@ -111,10 +111,10 @@ Every product has the same shell; a product never moves its parts:
 
 | Group | Holds | Who changes it |
 |---|---|---|
-| **Account** | The person: profile, preferences, notifications, security, signature | The person |
-| **Workspace** | The company: its name and logo, members, roles, controls, print, numbering, documents | The company admin |
-| **By module** | Each module's set-up lists and declared settings; modules switched on among those made available | The company admin |
-| **System** | The product: modules made available, layout, product brand, AI provider, keys and budgets, email accounts | NPM2 (System Manager) |
+| **Account** | The person: profile, preferences, notifications, security, signature, assistant | The person |
+| **Workspace** | The company: its name and logo, language and region, members, roles, controls, print, numbering, the modules switched on among those made available, documents, customer profiles | The company admin |
+| **By module** | Each module's set-up lists and declared settings (Settings › Sales, Settings › Training…) | The company admin |
+| **System** | The product: layout, product brand, AI provider, keys and budgets, email accounts | NPM2 (System Manager); the modules made available are in `site_config.json`, not a tab |
 
 The company admin sets up the company; the product is NPM2's, by contract. The product's controls are **system
 capabilities** (`Capability(system=True)`: `product.manage`, `assistant.manage`), held only by System Manager and

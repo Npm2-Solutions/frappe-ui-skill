@@ -83,13 +83,34 @@ module (`[data-module-off]`), a record that links to it (`[data-soft-link][data-
 
 ## 7. Optional modules: the core's, and apps of their own
 
-Decision 0063. Before writing a module, check that it is not one of these: ask for it instead.
+Decisions 0063 and 0064. Before writing a module, check that it is not one of these: ask for it instead.
 
 | Module | Whose | How a product gets it |
 |---|---|---|
 | `documents`, `document_control` (the levels of 0057), `customer_settings` | npm2_core | offered in `<app>/modules.py` (`Module("<key>", shared=True)`); NPM2 makes it available, the company switches it on |
 | `trade` (items, prices, taxes, terms) | npm2_core | offered with `SELLS = True` in `<app>/modules.py`, only by a product that sells |
-| `safety` (courses, certificates, required courses, fitness, the Expiry calendar) | `npm2_safety`, an app of its own | `new_product.py --with safety`; later: add `"safety"` to `options.modules` in `.boilerplate.json` and run `scripts/update_from_boilerplate.py` |
+| `qualifications` (courses, certificates, required courses, the Expiry calendar of every kind) | npm2_core | `new_product.py --with qualifications`; later: add `"qualifications"` to `options.modules` in `.boilerplate.json` and run `scripts/update_from_boilerplate.py` |
+| `safety` (fitness for the job; depends on `qualifications`) | `npm2_safety`, an app of its own | `new_product.py --with safety` (keeps the qualifications too); later the same way |
 
-A module of an app of its own keeps its pieces between `module:<key>` markers or in files of its own
-(`<app>/api/<key>.py`, `frontend/src/pages/<key>/`), with the app in `required_apps`: a product without it has none of them.
+An optional module keeps its pieces between `module:<key>` markers or in files of its own (`<app>/api/<key>.py`,
+`frontend/src/pages/<key>/`), with its app, if it has one, in `required_apps`: a product without it has none of them.
+
+## 8. A world of qualifications of the product's own
+
+Decision 0064. Welders (ISO 9606), NDT operators (ISO 9712), internal authorisations (ISO/IEC 17025), calibrations: each
+is a **world of its own**, never a generic «Qualification» with a type field. For each:
+
+1. **Its DocType** in the product's module, with its own fields (process and position; method, level and sector) and the
+   evidence fields the core asks (`npm2_core.registry.evidence.FIELDS`: `valid_from`, `valid_until`, `no_expiry`,
+   `issuer`, `number`, `file`, `confirmed_by`, `confirmed_on`, `suspensions`, `supersedes`, `withdrawn_on`; the subject's
+   link; `confirmations` with periodic confirmations), its controller calling `validate_evidence`, and a test that
+   `missing_fields(doctype)` is empty. Nothing taken from a standard: durations and intervals are the company's values or
+   the product's declared settings.
+2. **Registered as evidence** in `hooks.py`: `npm2_registry = {"evidence": [{"doctype": "Welder Qualification",
+   "subject": "person", "field": "person", "group": "Welding", "title": "process", "module": "welding",
+   "confirm_every_months": 6}]}`. `group` is the world the person reads (a string in `it.po`), `title` the field that says
+   which, `module` hides it while off, `confirm_every_months` adds the periodic confirmations: without one in time it
+   lapses, and the Expiry calendar shows the confirmation due.
+3. **Its readiness check** (`npm2_registry["readiness"]`): the world's own rules (a method and level the work asks, a
+   prerequisite such as the yearly vision test, itself an evidence of its own), with a rule code of the module.
+4. **Its page**, registered by DocType (`defineRecord` in `records.ts`): the Expiry calendar and the person's tab open it.
