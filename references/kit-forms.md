@@ -69,7 +69,7 @@ defineForm<T>({ what: __('the work order'), door, tables: LINES_TABLE,          
 **`FormFieldDecl`** (each wins over the DocType): `label?` · `type?` (required without a DocType) · `options?` (array or
 `(values) => …`; the server's `choices` win) · `doctype?` (a Link's) · `filters?` (a Link's search narrowed: Frappe's
 filter dict or list — `{ is_active: 1 }` for «only active job types» — or `(values) => …` from what is typed so far —
-`(v) => ({ company: v.company })` for «people of this company»; sent to `search_widget`, searched again when they change;
+`(v) => ({ company: v.company })` for «people of this company»; sent to the one Link search (`columnSearch` → `search_link`), searched again when they change;
 they narrow what is offered, not the value already there) · `required?` (bool or fn; default `reqd`, else
 `mandatory_depends_on`) · `readOnly?` (why, string or fn; the server's reason first) · `show?(values)` (default
 `depends_on`) · `default?` · `validate?(value, values)` · `description?` (hidden while an error shows) · `precision?` ·

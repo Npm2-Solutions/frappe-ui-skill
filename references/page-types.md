@@ -126,6 +126,6 @@ sent», Sent shows «Mark accepted». Status moves are server calls with Undo by
 - **Never a selection act in the toolbar or the header**: acting on many is the selection bar's job only.
 - **Never Save in the header**: a draft's Save is the edit bar's; values written at once have no Save at all (rule 12).
 - **Never a second solid act in a header**: one per status; the rest go in ⋯ so the eye finds the next step.
-- **Never a row act that duplicates a cell's gesture** (a status changed in its `StatusPick` is not also a menu item;
+- **Never a row act that duplicates a cell's gesture** (a status changed in its `ChoicePick` is not also a menu item;
   `oneWay` drops it).
 - **Never a page's own button bar under a table**: lines come in through `LinesAdd`, rows through the table's `add`.

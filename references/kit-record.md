@@ -558,12 +558,13 @@ The one conflict box: who, when, theirs/yours, «Keep theirs · Keep mine». Pro
 
 ### `LinkField`
 
-Picks a linked record by title while typing; text without a choice never becomes a value. Props `doctype?` (server
-search, 20 rows) or `options?`, `filters?` (the server search narrowed: Frappe's filter dict or list, `LinkFilters` —
+Picks a linked record by its title: the one picker (`ChoicePick`, decision 0070) on a field's ground, with its label
+and error — a click opens the list with its search on top; what is typed is a search, never a value. Props `doctype?`
+(the one Link search, `linkSearch`: `search_link`, 20 rows) or `options?`, `filters?` (the server search narrowed: Frappe's filter dict or list, `LinkFilters` —
 `{ is_active: 1 }`, `[['company', '=', company]]` — passed to `search_link`, and to a product's registered search;
 the same filters in a new object search nothing again, a change searches again; they narrow what is offered, not the
 value held), `label?`, `title?`, `create?(text)` (in a dialog use `FormDialog`'s `detour`), `words?
-{ notFound?, create? }`, `required?`, `placeholder?`, `emptyText?`, `error?`, `size?`, `ground?` (`form`), `id?`;
+{ create? }`, `required?`, `placeholder?`, `emptyText?`, `error?`, `size?`, `ground?` (`form`), `id?`;
 `v-model: string | null`. `EditField` passes its own `filters?` to the `LinkField` it draws for a Link; a declared
 form's Link takes `FormFieldDecl.filters` (kit-forms.md).
 

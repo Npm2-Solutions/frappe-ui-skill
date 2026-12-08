@@ -561,37 +561,49 @@ off with the reason. On a phone they are ⋯ entries ([`writeEntries`](#writeent
 except the trailing status. The editors below are the cell registry's (0029): a page never mounts them; it declares the
 column or `edit.fields`. Only `typed` values get the gray box. Tests `cell-editors`, `cells-writes`.
 
-### `StatusPick`
+**One picker per field type, everywhere** ([decision 0070](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0070-un-tipo-un-modo-di-sceglierlo.md)):
+a Select, a status, a level, a Link, a Dynamic Link and a person are `ChoicePick`; a date is `DatePick` — in a table's cell,
+on a record's page (`EditField`, `LinkField`), in the Sheet (`PickEditor`), in a form and a row's pop-up (`GridField`),
+in «Edit…» and in a filter. Their values come from the list's declaration (`columnChoices`, `fieldChoices`), a Link's
+search is `linkSearch`/`columnSearch`. Never a `Select`, a `Combobox`, a `DatePicker` or a `Dropdown` of values of one's
+own for a field's value.
 
-A status changed where it stands: its `Badge` with a chevron; a `Dropdown` of every status as its badge (a bottom sheet
-on a phone), «—» last when it may be emptied. Read-only: the badge alone. Not a `Select` of statuses.
+### `ChoicePick`
 
-```vue
-<StatusPick :value="row.status" :choices="pickChoices(options, themeOfValue)" :name="__('Status: {0}', [title])" @pick="write" />
-```
-
-Props: `value`, `choices` (`{ value, label, theme, icon? }[]`), `name` (required); `editable` (`true`), `locked`,
-`emptyable`, `size: sm|md` (`md`), `sheet`, `tabbable` (`true`). Model `open`. Event `pick(value | null)` (only on change).
-Gotcha: a value no choice holds is drawn as its own word, gray.
-
-### `PersonPick`
-
-One person changed where they stand: avatar and name; a `Combobox` (button mode) with a search, the current one ticked,
-«Remove» last when emptyable. People from `people` or `search` (250 ms debounce).
+The one picker of a value chosen from a list: frappe-ui's `Combobox` in button mode (search on top, each value drawn as
+everywhere by `ChoiceFace`, the current one ticked, «—» last where it may be emptied); `MultiSelect` with the same rows
+for several values (`multiple`); a bottom sheet on a phone for a short list (`sheet`). Where it sits decides only its
+trigger (`ground`): `table` (a cell: the value as drawn, a light chevron; a status's badge carries it inside), a field's
+ground (`panel`, `form`, `gray`, `filter`: the gray box of 0023), `grid` (the Sheet's cell: the list open at once, Enter
+writes and goes down, Tab right, Shift+Tab left, Escape puts back).
 
 ```vue
-<PersonPick :value="row.owner" :text="row.__owner_name" :people="team" :name="__('Assigned to: {0}', [title])" emptyable @pick="(v) => write(v)" />
+<ChoicePick :value="row.status" :options="columnChoices(column, row)" look="status"
+            :name="__('Status: {0}', [title])" @pick="(v) => write(v)" />
+<ChoicePick :value="form.customer" :search="linkSearch('Customer')" ground="form" :name="__('Customer')" @pick="set" />
 ```
 
-Props: `value`, `name` (required); `text`, `image`, `people` (`{ value, label, image?, description? }[]`),
-`search(text)`, `editable`, `locked`, `emptyable`, `size: xs|sm`, `tabbable`, `seed` (typed letters start the search).
-Model `open`. Event `pick(value | null, person | null)`. States «Searching…», «Nobody found», a read error. Gotcha: the
-picture is read as `<field>.user_image as __<field>_image` ([`personImageKey`](#personimagekey)).
+Props: `name` (required); `value` / `values` + `multiple`, `text` (the value's words when the list has not them),
+`image`, `options` (`Choice[]`: `{ value, label, description?, theme?, icon?, image?, count? }`), `search(text)`
+(250 ms), `look: text|status|level|person` (`lookOf(kind, link)`), `ground` (`table`), `editable`, `locked` (reason
+in a tooltip), `emptyable`, `tabbable`, `seed`, `end`, `size: sm|md`, `fieldSize`, `sheet`, `create(text)` +
+`createLabel`, `placeholder`, `invalid`, `disabled`, `id`, `describedby`, `loading`, `notFound`, `width`/`height`
+(grid). Model `open`. Events `pick(value | null, how: click|enter|tab|back-tab, choice)`, `update:values`, `cancel`
+(closed without a pick on the `grid` ground). Default slot `{ choice, text }`: the cell's own drawing in the trigger
+(a level's bars). Gotchas: on a field's ground a value without `text` asks `search(value)` once for its title (never in
+a cell); `pick` does not fire for the same value except on the `grid` ground (Enter must still move).
+
+### `ChoiceFace`
+
+One value of a choice as every picker draws it, in its trigger and in each row: a status its `Badge`, a level its dot and
+word, a person their `Avatar` and name, else its words (and icon); empty «—» (a person's dashed face). Props `choice`
+(`Choice | null`), `look`, `size: xs|sm|md`, `chevron` (a status's, inside its badge), `badgeClass`, `mark` (the mark
+alone). Not a cell: a list draws a value with `Cell`; this is the picker's.
 
 ### `PeoplePick`
 
 Several people chosen in a field (signers, a team): pills with face, name and ×, then «Add a person» («Choose a
-person» when none) opening a `Combobox` of those not chosen. `PersonPick`'s plural, for a form or window. Never a `MultiSelect` of ids.
+person» when none) opening a `Combobox` of those not chosen. the plural of `ChoicePick`'s person, for a form or window. Never a `MultiSelect` of ids.
 
 ```vue
 <PeoplePick v-model="step.people" :people="team" :label="__('The people who sign')" :error="errors.people" />
@@ -603,34 +615,27 @@ button. An id `people` no longer holds keeps a pill named by its id ([`peoplePic
 or server search: the page reads the people first. Live: `kit/files/control/RouteDialog.vue`. Gotchas: keep `people` holding everyone the model may name; do not wrap it in a
 `FormControl` (it draws its label and error); it checks no count (the form's `validate` does).
 
-### `ChoicePick`
-
-A choice or link changed where it stands: its text, a light chevron; a `Combobox` (search for a link or more than 8
-options), «—» when emptyable. No gray box.
-
-Props: `value`, `name` (required); `text`, `options` (`{ label, value, description? }[]`), `search(text)`, `editable`,
-`emptyable`, `tabbable`, `seed`, `end`. Model `open`. Event `pick(value | null)`. Default slot `{ text }`. Gotcha: no
-`locked`; a read-only choice is `:editable="false"`, the cell says why.
-
 ### `DatePick`
 
-A date changed where it stands: its text, a small calendar on hover; opens frappe-ui's `DatePicker` (site format).
+The one picker of a date: frappe-ui's `DatePicker` in the site's format (`pickerFormat()`). On a field's ground the gray
+box («—» at rest on a panel); in a cell (`table`) its text with a small calendar on the row under the pointer, the picker
+once open; in the Sheet (`grid`) the cell's box, open at once.
 
-Props: `value` (`YYYY-MM-DD`), `name` (required); `text`, `open`, `tabbable`, `seed`, `end`. Events `pick(value | null)`,
-`update:open`. Default slot. Gotcha: no `editable`/`locked`: the table decides whether to mount it.
+Props: `value` (`YYYY-MM-DD`), `name` (required); `text`, `ground` (`table`), `open`, `tabbable`, `seed`, `end`,
+`fieldSize`, `placeholder`, `invalid`, `disabled`, `id`, `width`/`height`. Events `pick(value | null, how)` (a day
+picked, or the text the picker read), `type(text, how)` (a cell: Enter or Tab on the text typed, read by the cell in the
+site's format), `typing(text)`, `cancel` (Escape in a cell), `update:open`. Default slot: the cell's drawing at rest.
+Gotcha: no `editable`/`locked`: the place decides whether to mount it.
 
 ### `editorKind`
 `editorKind({ type, kind?, options?, doctype? })` → `status | person | choice | date | check | typed` (only `typed` is a
 gray box).
 
-### `pickChoices`
-`pickChoices(options, themeOf, icons?) → PickChoice[]`: a status's choices with colour and icon.
+### `lookOf`
+`lookOf(kind, link) → 'text' | 'status' | 'level' | 'person'`: how a choice's values are drawn (a Link to User is a person).
 
-### `choiceOf`
-`choiceOf(choices, value, fallback) → PickChoice | null`.
-
-### `peopleWithCurrent`
-`peopleWithCurrent(people, current)`: the current person first when the list lacks them.
+### `withCurrent`
+`withCurrent(choices, value, current)`: the value held now first when the list does not hold it.
 
 ### `peopleOfSearch`
 `peopleOfSearch(rows) → PersonChoice[]`: `search_link` rows for User as people.
@@ -653,6 +658,14 @@ or `{ locked: null }` (may). The person's own like ignores `canChange`.
 
 ### `writeEntries`
 `writeEntries(columns, row, rules) → WriteEntry[]`: a phone row's ⋯ entries for its writing cells.
+
+### `columnChoices`
+`columnChoices(column, row?) → Choice[]`: a column's values as every picker offers them — the list's words (the kind's
+text, in the field's context), a status's or level's colour (`themeOfValue`), its icon; a person column's `people`.
+The one derivation (0070): the table's cells, the Sheet, «Edit…», `meta.ts` and the record's page read it.
+
+### `fieldChoices`
+`fieldChoices(fieldInfo) → Choice[]`: the same for a field without a list (a record's page, a declared form).
 
 ### `choicesOf`
 `choicesOf(column) → string[]`: a Select's options, else the `themes` keys (in memory `pick` needs one of them).

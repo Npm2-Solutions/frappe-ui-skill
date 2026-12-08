@@ -51,11 +51,10 @@ Guard: `frontend/tests/unit/skill-kit-map.spec.ts` (a row per exported piece).
 | `Cell` | One value drawn by its kind. Never a formatter of one's own | `cells` |
 | `CellField` | A label and its cell. A block: `DescriptionList` | `cells` |
 | `useCellData` | Rich cells read once per column; tables own one | `kit/cells/useCellData.ts` |
-| `StatusPick` | A status changed in place, as its badge. Never a `Select` | `datatable` |
-| `PersonPick` | One person changed in place: face, name, search | `datatable` |
+| `ChoicePick` | The one picker of a choice, status, level, link or person, everywhere (0070). Never a `Select`/`Dropdown` of values | `datatable` |
+| `ChoiceFace` | A choice's value as the picker draws it (badge, dot, face). In a list: `Cell` | `datatable` |
 | `PeoplePick` | Several people in a field. Never a `MultiSelect` of ids | `kit/files/control/RouteDialog.vue` |
-| `ChoicePick` | A choice or link changed in place | `datatable` |
-| `DatePick` | A date changed in place, a small calendar | `datatable` |
+| `DatePick` | The one picker of a date, everywhere (0070) | `datatable` |
 | **A document's lines** | | |
 | `defineLines` | Declares a document's lines. Not page rows (`defineTable`) | `lines` |
 | `useLines` | The handle `DataTable :lines` binds | `lines` |

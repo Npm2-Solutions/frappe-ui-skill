@@ -231,6 +231,10 @@ modes: [{ kind: 'table' }, { kind: 'sheet' }]
   `writable: false` each say why on the cell.
 - **Phone**: `phone: false`; `?mode=sheet` opens the first mode with «Sheet is shown on a computer.». The grid's phone
   cards (`kit/grid/phone`) are for the catalogue's grid only.
+- **The same pickers and drawing** (decision 0070): a choice, a link and a date open the kit's one pickers on the `grid`
+  ground (`PickEditor` → `ChoicePick` / `DatePick`), with the list's values (`columnChoices`) and the one Link search
+  (`columnSearch`); a letter starts the search, Enter writes and goes down, Tab right, Escape puts back. A cell is drawn
+  by the list's cells (a status its badge, a link its title).
 
 Off by default: a list has List and Feed; declare the Sheet only where the product asks for it (no boilerplate list
 declares it). Live `/kit/one-list?mode=sheet` (refusals with why); the grid alone on memory sources: `/kit/grid`,
@@ -343,6 +347,10 @@ in a free time; only Datetime items move; a finger opens. Live `/kit/agenda`. Go
 
 A hierarchical DocType walked as a tree and moved by dragging, «Move to…» or keys. Not sub-rows, not a page's own tree
 (`TreeView`).
+
+**Declared, never on by default** (decision 0070 §8): an alternative to List and Feed for records with a parent (a Link
+to the same DocType); no boilerplate list declares it. It reads with the list, writes through its door, and a row's
+`rowFields` are the list's cells' words.
 
 `TreeModeDecl`: `parentField` (required), `isGroupField?`, `rankField?`, `rowFields?` (≤ 3), `allowRoot?` (`true`),
 `openLevels?` (1). Ancestors of matches are greyed and open; ≤ 1,000 matches. Drop onto a row puts it inside (`change(row, { [parentField]: new })`). Phone: one level at a time. Live
@@ -602,6 +610,10 @@ the reader; `f=` empty means «no filters». Other keys stay untouched. Operator
 · choice/link `is not set unset` · date `on before after set unset` · number `is lt gt set unset` · check `is`; `is`/`not`
 take comma lists. The person's views live on the server (`Boilerplate User Settings`, ≤ 20 per page). A page rarely calls
 these: tests, a link to a list, a tool.
+
+A quick filter and a Filter condition's value are the fields' own pickers (decision 0070): `ChoicePick` (several values:
+`multiple`, the same rows with boxes; «All» on top with its count) and `DatePick`, with the same words and colours as the
+cells. A Link filter offers the values the records hold, with their counts (`loadValues`), not a search of the DocType.
 
 ### `readState`
 

@@ -159,6 +159,11 @@ Gotchas: renders **HTML** (DOMPurify); an input's `error` is plain text in anoth
 
 One value from a short flat list, no search (Combobox for search/groups/async).
 
+**In an NPM2 product, a field's value is never a `Select`, `Combobox` or `DatePicker` of a page's own** (decision 0070):
+the kit's `ChoicePick` (choice, status, level, Link, person) and `DatePick` (date) are the one way, everywhere
+(kit-lists.md). These sections are for what is not a field's value (a period, a setting of the screen) and for reading
+how the kit's pickers work.
+
 | Prop | Default | Notes |
 |---|---|---|
 | `modelValue` | — | `string \| number \| null`; empty = `null` |

@@ -135,7 +135,7 @@ beside it; a section edited in a dialog has one «Edit» on its title and shows 
 | `panel`, `form` (panel, pane, dialog, sheet, edit page) | gray box; 16 px on a phone |
 | `gray` (on `surface-gray-1` or darker) | outlined white box |
 | `table` (a `DataTable` cell, `edit.mode: 'row'`) | plain text at rest; on the hovered or focused row only text cells show gray boxes; a locked cell says why; a lock icon only on a column header, a locked row's title or the one locked cell |
-| other values in a cell | no box: `StatusPick` (badge + chevron), `PersonPick` (face + name), `ChoicePick`, `DatePick`, `Checkbox`/`Switch` (`kit/cells/edit/`) |
+| other values in a cell | no box: `ChoicePick` (a status's badge + chevron, a person's face + name, a choice's or link's words), `DatePick`, `Checkbox`/`Switch` (`kit/cells/edit/`) — the same pickers as on the record's page, in the Sheet and in a filter (0070) |
 | the list's band, a column's funnel | gray boxes |
 | a document's lines | text in the table, gray boxes in the row's pop-up; `mode: 'row'` = `table` |
 

@@ -88,6 +88,11 @@ against frappe-ui 1.3.0; where this and the code disagree, the code wins.
 
 ## Inputs
 
+- **One picker per field type, everywhere** (decision 0070): a choice, a status, a level, a Link or a person is the kit's
+  `ChoicePick`, a date `DatePick` — in a cell, on a record's page, in the Sheet, in a form, in «Edit…», in a filter. A
+  `Select`, `Combobox`, `DatePicker` or `Dropdown` of a field's values written in a page or a kit piece of its own draws
+  the same value two ways (other words, no colours, another search): take the values from `columnChoices` /
+  `fieldChoices` and a Link's search from `linkSearch` / `columnSearch`.
 - **`Checkbox` gives `true`/`false`, never 1/0** (`Checkbox.vue:105`); **`MultiSelect` drops plain-string options**
   (`MultiSelect/utils.ts:48`); **`Combobox` never commits typed text** (`Combobox.vue:358`); **`DatePicker` clears to `''`,
   `DateRangePicker` to `[]`** (`DatePicker.vue:245`).
