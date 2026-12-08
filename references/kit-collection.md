@@ -232,9 +232,10 @@ modes: [{ kind: 'table' }, { kind: 'sheet' }]
 - **Phone**: `phone: false`; `?mode=sheet` opens the first mode with «Sheet is shown on a computer.». The grid's phone
   cards (`kit/grid/phone`) are for the catalogue's grid only.
 
-Live `/kit/one-list?mode=sheet` (refusals with why), `pages/instruments/collection.ts` (a DocType; a reader sees it
-read-only); the grid alone on memory sources: `/kit/grid`, `/kit/grid-editors`. Gotchas: a page never mounts
-`<DataGrid>` (`lines-sources.spec.ts`); `useDocTypeSource` is gone (records are the list's Sheet).
+Off by default: a list has List and Feed; declare the Sheet only where the product asks for it (no boilerplate list
+declares it). Live `/kit/one-list?mode=sheet` (refusals with why); the grid alone on memory sources: `/kit/grid`,
+`/kit/grid-editors`. Gotchas: a page never mounts `<DataGrid>` (`lines-sources.spec.ts`); `useDocTypeSource` is gone
+(records are the list's Sheet).
 
 ### `BoardMode`
 
