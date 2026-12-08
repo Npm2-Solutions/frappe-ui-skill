@@ -270,7 +270,11 @@ A kind with `validity` gives the revision its own valid from / until.
 ### `ReceiveDialog`
 
 «New revision arrived…» for a document we receive: file (or only the reference), the sender's code, date, arrival day
-and, for a kind with a validity, the revision's (0069 §2); the one before is superseded. Props `document`, `title`, `inForce?`; `v-model:open`; event `done(sentence)`.
+and, for a kind with a validity, the revision's (0069 §2); the one before is superseded. Props `document`, `title`,
+`inForce?`, `validity?`, `proposed?`, `mayBackdate?`; `v-model:open`; event `done(sentence)`. **Must** (0069 §6): the
+arrival day starts empty and required, with the Control's `proposed_arrived_on` (today) under it as a
+[`ProposedValue`](kit-forms.md#proposedvalue); a day before today only when the Control says `may_backdate` (who brings
+in the archive), a day to come never: the window says so before the server refuses.
 
 ### `ApproveDialog`
 
@@ -357,13 +361,18 @@ never here. Props `doctype`, `name`; exposed `reload()`; `ErrorState` with Retry
 ### `MarkSentDialog`
 
 «Mark as sent…»: the system sends no e-mail; the day and channel are written here. A sent transmittal never changes.
-Prop `transmittal`; `v-model:open`; event `sent(t)`.
+Prop `transmittal`; `v-model:open`; event `sent(t)`. **Must** (0069 §6): the day starts empty and required, with the
+transmittal's `proposed_sent_on` (today) as a `ProposedValue`; a day before today only with its `may_backdate`, a day to
+come never.
 
 ### `AnswerDialog`
 
 «Register the answer…»: per line the client's return code and comments, two optional files (their commented copy, proof
 of the answer) uploaded at once (`answerFileUrl`), who answered, the channel (`channelOptions()`), the day; a
-`FormSkeleton` while it loads. Prop `transmittal`; `v-model:open`; event `answered(t)`.
+`FormSkeleton` while it loads. Prop `transmittal`; `v-model:open`; event `answered(t)`. **Must** (0069 §6): the day
+starts empty, required once a line has its code, with the transmittal's `proposed_answered_on` (today) as a
+`ProposedValue`; a day before today only with its `may_backdate`, a day to come never. The three windows share
+`control/factDay.ts` (`proposedDayWords`, `factDayError`).
 
 ### `DocumentTodos`
 

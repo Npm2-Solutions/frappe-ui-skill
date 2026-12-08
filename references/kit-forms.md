@@ -476,7 +476,7 @@ Model `V | V[] | null`. A real radiogroup: one Tab stop, arrows, Space. A single
 ### `ProposedValue`
 
 A decisive field that starts empty (who makes a document, whether it goes to the client, the day a revision is in
-force: decision 0069 §6). The server proposes, the person confirms with one press or chooses another value in the field;
+force, the day a revision arrived, a transmittal was sent, the client answered: decision 0069 §6). The server proposes, the person confirms with one press or chooses another value in the field;
 nothing is written by default, and the server refuses the field empty with why. Not a placeholder (it says nothing
 chosen), not a default in `initial` (a default is a choice nobody made).
 
