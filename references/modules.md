@@ -38,6 +38,10 @@ listed in Settings › Modules, refused by `switch`; a module depending on one n
 `modules.available(key)` (npm2_core's `product_modules.available`), never site_config by hand. The company (`modules.manage`)
 switches only among the available ones.
 
+**Always on**: a module that is the product's work itself — without it the product does nothing (a laboratory's work and
+instruments in NDT Next) — is `Module(..., always=True)`: its section of the menu like any module, and the core keeps it on,
+never switched, never listed in Settings › Modules, as the core's documents (decision 0063 §1). The others stay switchable.
+
 ## 2. Add a page, a method, a rule, a print, a tool, a settings tab, a job
 
 | What | Where | How it finds its module |
