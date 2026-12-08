@@ -22,6 +22,7 @@ Paths, pieces, live pages and decisions are NPM2's boilerplate's ([npm2-frappe-b
 - [Arranging the page](#arranging-the-page)
 - [Finding anything: the command palette's model](#finding-anything-the-command-palettes-model)
 - [Learning the product](#learning-the-product)
+- [Opening a section](#opening-a-section)
 - [Seeing the brand](#seeing-the-brand)
 - [Internal files](#internal-files)
 
@@ -1098,6 +1099,26 @@ Getting started: the steps that make a new workspace useful, how many are done, 
 Props: `title` (required), `description`, `steps` (`{ key, label, description?, done, meta?, action?: { label, route?,
 onClick? } }[]`), `groups` (`{ key, title, steps }[]`, wins over `steps`), `dismissible`, `dismissLabel`. **Event**
 `dismiss`. **Slot** `step { step }`. **Live:** `components/onboarding/FirstStepsPanel.vue`.
+
+## Opening a section
+
+### `SectionHome`
+
+The page a module may give its menu section, opened from the section's name and its rail icon (decision 0065). A home,
+not a dashboard: Home narrowed to the module. Optional: declare it only when it serves.
+
+```vue
+<SectionHome module="qualifications">
+  <template #work="{ phone }"><ExpiringSoon :phone="phone" /></template>
+</SectionHome>
+```
+
+The route: `meta.module` and `meta.sectionHome: true`, no `nav`; one per section. Props `module` (required), `title`
+(default the section's label), `badge`. Slots, each given `{ phone }`: `work` (overdue, expiring, waiting, after what is
+assigned to the reader on the module's records), `figures` (the figures the module already gives Home), `recent`
+(replaces «Opened last», the module's records opened in this browser). Order: assigned, `#work`, the module's first
+steps, `#figures`, `#recent`. A part with nothing to say says a quiet line or nothing. **Never** a `KpiStrip` of its
+own. **Live:** `pages/dispatch/DispatchHome.vue` (`/boilerplate/dispatch/home`).
 
 ## Seeing the brand
 

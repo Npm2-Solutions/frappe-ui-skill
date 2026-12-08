@@ -30,10 +30,11 @@ severity, each with file and fix, and changes nothing until NPM2 picks.
 
 One page, before any code, in this order:
 
-1. **Parts**: the things people do, from the request. For each: already in the product (the core's layers below, a
-   module), a known part ([known-parts.md](known-parts.md)), or its own. A product is usually a mix.
+1. **Parts**: the things people do, from the request. For each: already in level 0 ([level-0.md](level-0.md)), a core
+   module to choose (`--with`), a known part ([known-parts.md](known-parts.md)), or its own. A product is usually a mix.
 2. **Modules**: key, label, icon; one module per shape or per job; which depend on which.
-3. **Menu**: per module its entries in order (main screen first), at most 7; the Company block is already there.
+3. **Menu**: per module its entries in order (main screen first), at most 7; whether it needs a section home and which
+   reports sit in its section (usually none); the Company block is already there.
 4. **Main screens**: per entry its page type ([page-types.md](page-types.md)) and the main piece (by shape, below).
 5. **Objects**: DocTypes, their states (computed on the server), what links to what; who someone is comes from `npm2_core`.
 6. **Settings**: per module, its set-up lists (`defineSetup`) and its declared settings; nothing else.
@@ -57,15 +58,16 @@ without it? Could they ship without it? If yes, it waits.
 
 ## The layers: what the core gives, what a module adds
 
-Decisions 0063 and 0064. Never rebuild what a layer already has; never put in the core what only some products need.
+Decisions 0063, 0064 and 0065 (level 0: [level-0.md](level-0.md) says, per piece, where it is and the one way to use
+it). Never rebuild what a layer already has; never put in the core what only some products need.
 
 | Layer | Holds | In a product |
 |---|---|---|
 | **Core, always** | users, roles and capabilities; the companies of the group; the registry of companies and people (who they are, whom they work for, their functions, their absences); documents with versions, folders, «My files», a record's files; settings, modules, numbering, print and e-mail, notifications and to-dos, first steps and guides; the assistant | every product, no choice |
 | **Core tools** | rules and readiness; signatures and the public check; reports, dashboards, import and export; the contract of evidence that expires (`npm2_registry["evidence"]`, its validity, periodic confirmations) | no menu entry of their own: a module uses them |
-| **Core modules, per product** | `qualifications` (courses, certificates, required courses, the expiry calendar of every kind of qualification: `new_product.py --with qualifications`), `document_control` (the levels of decision 0057), `trade` (items, prices, taxes: offered with `SELLS`), `customer_settings` | NPM2 makes them available (`npm2_modules_available`), the company switches them on |
+| **Core modules, chosen when the product is made** | `trade` (items, prices, taxes, units, payment terms), `document_control` (the levels of decision 0057), `customer_settings`, `qualifications` (courses, certificates, required courses, the expiry calendar of every kind of qualification) | `new_product.py --with <key>`: a product carries only the ones it chose, the others are not there; among those it carries, NPM2 makes them available (`npm2_modules_available`) and the company switches them on |
 | **Apps of their own** | Safety, `npm2_safety`: fitness for the job (what the law asks; tomorrow the risk assessment), on the qualifications | asked when the product is made (`new_product.py --with safety`, which keeps the qualifications too), see [modules.md](modules.md) |
-| **Boilerplate** | the shell, the kit, a small marked example | every product starts here; the showcase stays apart |
+| **Boilerplate** | the shell, the kit, and the examples (marked: a `README.md` in each example folder, `example:<key>` markers) | every product starts here, from level 0: `new_product.py` always leaves the examples and the kit's catalogue out |
 
 ## The shell is fixed
 
@@ -76,9 +78,10 @@ Every product has the same shell; a product never moves its parts:
 - **Home** first; then **one section per module**; then the **Company** block (Registry, Documents, Reports); the
   Expiry calendar is in the Qualifications section, with that module; **Development** (kit, examples)
   only in developer mode.
-- **Layout** is decided by the number of entries a person sees (`layouts/autoLayout.ts`): up to 7 → `simple`; more than
-  15 in 3–7 sections → `rail`; any other → `collapsible`. Neither the company nor a person chooses it; NPM2 may force one
-  per site in Settings › Product (setting `boilerplate.default_layout`, capability `product.manage`).
+- **Layout** is decided by the number of entries a person sees (`layouts/autoLayout.ts`): more than 15 in 3–7 sections →
+  `rail`; any other → `collapsible`. The fixed menu (`simple`) is never chosen by itself. Neither the company nor a person
+  chooses it; NPM2 may force any of the three per site in Settings › Product (setting `boilerplate.default_layout`,
+  capability `product.manage`).
 - **Phone**: Home, the first three module entries with `nav.mobile`, «You» (the assistant opens from «You»).
 
 ## The menu: a section per module
@@ -91,6 +94,12 @@ Every product has the same shell; a product never moves its parts:
   entries with the same label or icon, an «Assistant» outside the top block.
 - Inside a section: the module's **main screen first**, then the other objects people work on every week. **At most 7
   entries**; more means the module is two modules.
+- **A section's home**, optional (decision 0065 §5): only when it really serves, one route of the module with
+  `meta.sectionHome: true` beside `meta.module` and no `nav`. The section's name and its rail icon open it; without one they
+  open the first entry. It is a home, not a dashboard: `SectionHome`, scoped to the module (overdue, expiring,
+  assigned to me; its first steps; the figures it gives Home; what I opened last). Not an entry, not one of the 7.
+- **Reports in a section**, optional: the module's reports and dashboards declared `in_section=True` sit at the section's
+  end in a folding group «Reports»; not counted in the 7.
 - Sections in the order of use of the main role; Home is first, Company and Development last.
 - Labels: short plural nouns («Quotes», «Instruments»), never «Manage …» or «… list». One icon per entry, never shared.
 - A person sees only what they may open: an entry they cannot use is hidden, never disabled; an empty section is hidden.
@@ -102,7 +111,7 @@ Every product has the same shell; a product never moves its parts:
 | The object of someone's work, or one they create or change every week | A menu entry in its module's section |
 | A child record (a line, a visit of a job, a revision) | Opened from its parent; no entry |
 | Set-up data: made once, then picked from a link field (types, categories, units, rates, terms, templates, stages) | Settings › its module ([kit-forms.md](kit-forms.md), `defineSetup`; rule 32) |
-| A report or a dashboard of a module | Reports (the Company block), declared by the module |
+| A report or a dashboard of a module | Declared by the module (`analytics.py`): always in Reports (the Company block, across modules); also in its section's «Reports» group when `in_section=True`. Never a section's first page |
 | A tool used now and then (import, export, a bulk change) | The list's menu or the record's ⋯, never an entry |
 | A person's preferences, a view's sort, filter, columns | On the screen they change, or Settings › Account |
 
@@ -126,7 +135,8 @@ the product keeps out has `offered=False` in `modules.py`. A setting the code re
 
 Home is the person's work, by role, never a welcome page: what is **overdue, expiring or assigned to them** first, then the
 first steps while they last ([guides.md](guides.md)), then a few figures of their modules (`KpiStrip`) and what they opened
-last. A module adds its to-dos and figures to Home; it does not get a dashboard entry of its own in the menu.
+last. A module adds its to-dos and figures to Home; it does not get a dashboard entry of its own in the menu. When a
+module's work needs a page of its own of that kind, it is the section's home (above), never a dashboard.
 
 ## An object's main screen, from its shape
 

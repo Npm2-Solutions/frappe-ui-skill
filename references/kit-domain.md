@@ -359,9 +359,10 @@ write them again.
 
 ### Control API
 
-`import { controlApi, REVISION_THEMES, routeLine } from '@/kit/files/control'`: every call of
-`boilerplate.api.document_control` (levels, control, history, issue, sign, sendBack, slots, fillSlot, follow,
-documentList, transmittals, markSent, registerAnswer, todos, tree, linkToFolder, startDraft…). Pure: `receiveUrl`,
+`import { controlApi, REVISION_THEMES, routeLine } from '@/kit/files/control'`: the calls of the documents' API. Every
+product has `boilerplate.api.documents` (levels, slots, fillSlot, follow, tree, linkToFolder); the module
+`document_control`, when the product took it (`--with document_control`), adds `boilerplate.api.document_control`
+(control, history, issue, sign, sendBack, documentList, transmittals, markSent, registerAnswer, todos, startDraft…). Pure: `receiveUrl`,
 `answerFileUrl`, `themesByWord`, `latestFirst`, `ACT_ORDER`, `orderedActs`, `signerWords`, `routeLine` («Review →
 Approval»), `solidActIndex`.
 

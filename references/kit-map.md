@@ -224,6 +224,7 @@ Guard: `frontend/tests/unit/skill-kit-map.spec.ts` (a row per exported piece).
 | `MegaMenu` | Header navigation of a portal | index |
 | `useFillHeight` | A pane fills to the window's bottom | `scheduler` |
 | `useKeepInView` | A focused field stays above the keyboard | `examples/TechnicianRecord.vue` |
+| `SectionHome` | A section's home: its work, first steps, figures, opened last. Never a dashboard | `dispatch/DispatchHome.vue` |
 | **Learning the product** | | |
 | `useTour` | The one guide runner (`startGuide`) | `navigation` |
 | `HelpPanel` | The page's guides, first steps, news | `kit/guides/HelpPanel.vue` |

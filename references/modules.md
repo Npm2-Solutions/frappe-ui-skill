@@ -95,14 +95,21 @@ module (`[data-module-off]`), a record that links to it (`[data-soft-link][data-
 
 ## 7. Optional modules: the core's, and apps of their own
 
-Decisions 0063 and 0064. Before writing a module, check that it is not one of these: ask for it instead.
+Decisions 0063, 0064 and 0065. Before writing a module, check that it is not one of these: ask for it instead. Each is
+**chosen when the product is made**; a product carries only the ones it chose (the others leave no page, method, settings
+tab, menu entry or string, and the core keeps them out).
 
-| Module | Whose | How a product gets it |
+| Module | Whose | Choose it |
 |---|---|---|
-| `documents`, `document_control` (the levels of 0057), `customer_settings` | npm2_core | offered in `<app>/modules.py` (`Module("<key>", shared=True)`); NPM2 makes it available, the company switches it on |
-| `trade` (items, prices, taxes, terms) | npm2_core | offered with `SELLS = True` in `<app>/modules.py`, only by a product that sells |
-| `qualifications` (courses, certificates, required courses, the Expiry calendar of every kind) | npm2_core | `new_product.py --with qualifications`; later: add `"qualifications"` to `options.modules` in `.boilerplate.json` and run `scripts/update_from_boilerplate.py`. Without it, `modules.py` keeps the core's offer out (`QUALIFIES = False`) |
-| `safety` (fitness for the job; depends on `qualifications`) | `npm2_safety`, an app of its own | `new_product.py --with safety` (keeps the qualifications too); later the same way |
+| `trade` (items, price books, taxes, units, payment terms) | npm2_core | `--with trade`, by a product that sells |
+| `document_control` (revisions, review and approval, document lists and transmittals: the levels of 0057) | npm2_core | `--with document_control`. The documents of level 0 (archive, folders, «My files», a record's files) are in every product |
+| `customer_settings` (settings by customer, 0038) | npm2_core | `--with customer_settings` |
+| `qualifications` (courses, certificates, required courses, the Expiry calendar of every kind) | npm2_core | `--with qualifications` |
+| `safety` (fitness for the job; depends on `qualifications`) | `npm2_safety`, an app of its own | `--with safety` (keeps the qualifications too) |
+
+The command: `python3 scripts/new_product.py --name <app> --title "<Title>" --dest <folder> [--with <key>]…`. Later: add the
+key to `options.modules` in `.boilerplate.json` and run `scripts/update_from_boilerplate.py`. Among the modules a product
+carries, NPM2 makes them available per site (`npm2_modules_available`) and the company switches them on.
 
 An optional module keeps its pieces between `module:<key>` markers or in files of its own (`<app>/api/<key>.py`,
 `frontend/src/pages/<key>/`), with its app, if it has one, in `required_apps`: a product without it has none of them.
