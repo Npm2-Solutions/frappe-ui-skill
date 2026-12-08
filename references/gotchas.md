@@ -85,6 +85,10 @@ against frappe-ui 1.3.0; where this and the code disagree, the code wins.
 - **State in a `Tooltip`/`HoverCard` trigger resets** — they mount on first hover/focus and render the trigger anew
   (`shared/deferredTrigger.ts`); on touch a `Tooltip` never mounts.
 - **Toasts cover a fixed bar of your own** → set `--toast-offset-bottom` (`MobileShell` sets it for its tabs).
+- **A phone's sheet drags itself after a choice made with a mouse** — `useSheetDrag` ends its gesture only on a release
+  inside the sheet; a press released on a popup's option (portalled outside) leaves it on, and the next move drags the
+  sheet → call the kit's `installSheetDragGuard()` once in `main.ts` (`kit/mobile/sheetDragGuard.ts`), as the boilerplate
+  does; a product with its own `main.ts` must call it too. Touch is not affected.
 
 ## Inputs
 
