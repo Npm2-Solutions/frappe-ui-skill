@@ -1,4 +1,4 @@
-# The common list, its modes and the grid's engine: `kit/collection`, `kit/modes`, `kit/grid`
+# The common list, its modes, its Sheet and the grid's engine: `kit/collection`, `kit/modes`, `kit/grid`
 
 Paths, pieces, live pages and decisions are NPM2's boilerplate's ([npm2-frappe-boilerplate](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate)).
 
@@ -164,14 +164,15 @@ Gotcha: `write` must mutate the record `records()` returns.
 
 ## The modes
 
-Declared in `defineCollection({ modes })` (or `defineTable({ modes })`); never mounted by a product's page. Table, Feed and
-Grid come with the list; the others are registered once in `kit/modes/register.ts` (imported by `main.ts`).
+Declared in `defineCollection({ modes })` (or `defineTable({ modes })`); never mounted by a product's page. Table, Feed,
+Grid and Sheet come with the list; the others are registered once in `kit/modes/register.ts` (imported by `main.ts`).
 
 | Kind | Offered for | The gesture writes | Display | Address | Phone |
 |---|---|---|---|---|---|
 | `table` | always | cells with `edit` | Compact, Columns, Group by | — | the kit's cards |
 | `feed` | after `table`, unless `feed: false` | — | — | — | not offered |
 | `grid` | a picture or a face | — | Card data (3) | — | 1 column, 2 from 600 px |
+| `sheet` | work that changes many rows and fields at once (0068) | typed, pasted, filled cells | Columns, Sort | — | not offered |
 | `board` | a Select/Link with few values | lane, `rankField` | Columns by, empty lanes, Card fields | `lane`, `cards`, `empty` | a lane at a time |
 | `calendar` | a Date/Datetime | start, end; create in a slot | Colour by | `cal`, `date`, `colour` | Agenda first |
 | `timeline` | start and end; a resource | start, end, resource | Rows by resource | `scale`, `date`, `rows` | a list by day or resource |
@@ -200,6 +201,40 @@ Records known by their picture or face: cards of one height. Not files (`MediaGa
 columns), `initialsField?` (whose initials without a picture), `lightbox?` (`false`), `fullImageField?`. Without a picture,
 initials on a colour from the name. Live
 `/kit/list?mode=grid`. Gotcha: more than three `cardFields` are cut silently.
+
+### `SheetMode`
+
+**Declared, never imported** (`kit/collection/SheetMode.vue`, decision 0068): `CollectionPage` mounts the kit's Excel-like
+`DataGrid` over the list's rows for `{ kind: 'sheet' }`, «Sheet» beside List and Feed. For work that changes **many rows
+and fields at once**, each row with values of its own (a register to put in order, a control plan, a price list pasted
+from a file). Not for one value to many rows (the selection's «Edit…»), nor a value at a time (`edit: true` in the List),
+nor a document's lines (`DataTable :lines`). Never the first mode: the list opens on the List.
+
+```ts
+modes: [{ kind: 'table' }, { kind: 'sheet' }]
+```
+
+- **The same rows**: the page the list read, with its view, filters, search, sort and pages. The columns are the ones the
+  head shows (`sheetColumns`, `kit/collection/sheet.ts`): the type from the field (typing and paste read by it), the look
+  from the list's kind; a column read elsewhere (`remoteSourceOf`: a count) and the drag handle are left out.
+- **The head is the list's** (`DataGrid in-list`): no grid toolbar for sort, group or columns, no column drag, one count.
+  No insert, delete or move of rows; the row menu's «Open» goes to the record's page.
+- **The gestures**: arrows, ranges, type to replace, paste from Excel or Google Sheets (Italian numbers read), fill down
+  (handle, Ctrl+D), copy, find and replace, the Σ of the cells chosen, the sheet's own ↶ (a whole gesture at a time).
+- **One door**: every cell writes with `list.change(row, patch, { quiet: true, ownUndo: true })` through
+  `useListSource` (`kit/grid/sources/list.ts`), as the table's cells: `lockedReason`, refused offline, the server's
+  words on the cell. `ownUndo`: no step on the page's undo (the sheet keeps its own). Before writing it reads the rows
+  touched in one call (`readMany`): a value someone else changed is a conflict (who, when, «Keep theirs», «Keep mine»),
+  as the list's undo (`writeBack`).
+- **Read-only with why**: no `canChange` or a `readOnly` gives the list's one line above the rows and the reason in the
+  cell bar; a locked record, a computed column (`value` → «This column is computed»), a standard field, a column with
+  `writable: false` each say why on the cell.
+- **Phone**: `phone: false`; `?mode=sheet` opens the first mode with «Sheet is shown on a computer.». The grid's phone
+  cards (`kit/grid/phone`) are for the catalogue's grid only.
+
+Live `/kit/one-list?mode=sheet` (refusals with why), `pages/instruments/collection.ts` (a DocType; a reader sees it
+read-only); the grid alone on memory sources: `/kit/grid`, `/kit/grid-editors`. Gotchas: a page never mounts
+`<DataGrid>` (`lines-sources.spec.ts`); `useDocTypeSource` is gone (records are the list's Sheet).
 
 ### `BoardMode`
 
@@ -766,8 +801,8 @@ Props `lines`. Events `keepTheirs(field)`, `keepMine(field)` (`<table>.<line id>
 
 ## The grid's engine (internal)
 
-`DataGrid` is gone (decision 0047). Its engine stays for kit pieces; a page imports only its types (`GridRow`,
-`GridColumn`, `Op`). `kit/grid/core`: cell types, `parseCell`/`formatCell`, ops, history, paste, fill. `GridField.vue`: a
+`DataGrid` is the list's Sheet (`SheetMode`, decision 0068), never mounted by a page; its engine also serves other kit
+pieces, and a page imports only its types (`GridRow`, `GridColumn`, `Op`). `kit/grid/core`: cell types, `parseCell`/`formatCell`, ops, history, paste, fill. `GridField.vue`: a
 value's field (row popup, «Edit…», `DeclaredForm`). `kit/grid/editors`, `kit/grid/sources/meta.ts`. A copied
 value's text is `cellText(column, row, { purpose: 'copy' })`.
 

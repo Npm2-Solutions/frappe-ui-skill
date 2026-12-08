@@ -25,6 +25,7 @@ Guard: `frontend/tests/unit/skill-kit-map.spec.ts` (a row per exported piece).
 | `ListCount` | Count under rows that append, «Load more» | `data` |
 | `TablePager` | Pages under a table, rows per page | `datatable` |
 | `GridMode` | Cards of records known by a picture. Not `MediaGallery` | `list?mode=grid` |
+| `SheetMode` (by path: `kit/collection/SheetMode.vue`) | Many rows and fields changed at once, as in Excel: declare `{ kind: 'sheet' }`, never import it. Not «Edit…» (one value to many rows), not `edit: true` (a value at a time) | `one-list?mode=sheet` |
 | **Stages** | | |
 | `BoardMode` | Records moving through stages, cards dragged between lanes | `board` |
 | **Planning records on dates** | | |

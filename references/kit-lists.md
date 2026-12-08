@@ -41,7 +41,8 @@ Founding rules 1, 22, 30, 31; decisions 0020, 0027, 0029, 0030, 0047, 0048. Live
 
 Gone, never recreate (guard specs fail on them): `FeedList`, `SelectionBar`, `ListFooter`, `BulkAction`, `TableColumn`,
 `CellValue`, `DocListView`, `useDocList`, `usePagedDocList`, `EditableTable`, `RowDialog`, `ColumnSettings`, `Pagination`,
-`DataGrid` (0047), `TreeTable`, `expandable`, `FilterBar`.
+`TreeTable`, `expandable`, `FilterBar`. The Excel-like `DataGrid` is no piece of a page: it is the common list's Sheet
+mode, `{ kind: 'sheet' }` (decision 0068, [kit-collection.md](kit-collection.md#sheetmode)).
 
 ---
 
@@ -933,7 +934,7 @@ Undo. A `gesture` field writes in its cell. Read-only: the reason once above. `t
 computed figures are text with their why; a column no line changes has one header lock; saved into the draft or at once
 through `useLinesAtOnce`. On a phone: cards, a tap opens the pop-up.
 
-Guard `lines-sources.spec.ts`: no `DataGrid`, no `v-for` of fields over `lines`/`items`, no `DataTable :rows` of lines, no
+Guard `lines-sources.spec.ts`: no `<DataGrid>` in a page (the list mounts it as its Sheet), no `v-for` of fields over `lines`/`items`, no `DataTable :rows` of lines, no
 `EditableTable`. Live `/kit/lines`, `pages/examples/WorkOrderForm.vue`, `pages/examples/complex/TimesheetEdit.vue`.
 
 ---

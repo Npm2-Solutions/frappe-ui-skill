@@ -256,7 +256,7 @@ default the last word of `tableKey`: `plan.q`, `plan.f`). One scroll with the pa
 `window` the kit opens its own popup. A document's lines: `DataTable :lines` (`defineLines({ mode })`, kit-collection.md);
 rows under rows: `subRows`. Every option: kit-lists.md. **Never** a filter row, search, mode switch, scroller,
 `ResizeObserver`, `max-height`, row dialog or group header by hand; `rowOpen` beside `window`; a bumped `tableKey`; a `v-for`
-of fields over `lines`; `EditableTable`, `TreeTable`, `DataGrid`. **Why.** Hand-made copies drifted. **Guard.**
+of fields over `lines`; `EditableTable`, `TreeTable`; a `<DataGrid>` in a page (it is the list's Sheet, decision 0068). **Why.** Hand-made copies drifted. **Guard.**
 `frontend/tests/unit/table-pure.spec.ts`, `frontend/tests/unit/table-head-sources.spec.ts`,
 `frontend/tests/unit/table-window.spec.ts`, `frontend/tests/unit/lines-sources.spec.ts`,
 `frontend/tests/unit/sub-rows-sources.spec.ts`, `frontend/e2e/datatable-page.spec.ts`; `tableProblems` in the console.

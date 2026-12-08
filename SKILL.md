@@ -145,8 +145,9 @@ Decisive one-liners:
 - Write only through the kit's doors, never `setValue.submit` from a page.
 - Questions through `ask.confirm` / `ask.danger`.
 - Export and import are the list's `export:` / `import:` keys, never a CSV built in a page.
-- Retired, never recreate: `DataGrid`, `EditableTable`, `RowDialog`, `TreeTable`, `DocListView`, `FeedList`, `DocForm`
-  (the list in kit-lists.md). `TableMode` is internal.
+- Retired, never recreate: `EditableTable`, `RowDialog`, `TreeTable`, `DocListView`, `FeedList`, `DocForm` (the list in
+  kit-lists.md). `TableMode` is internal. The Excel-like `DataGrid` is the list's Sheet mode, declared
+  `{ kind: 'sheet' }` (decision 0068); a page never mounts it.
 
 ## frappe-ui in brief
 

@@ -98,7 +98,7 @@ note; they are told and reminded). Props `kind` (required), `record`, `folder`, 
 ### `DocumentGlance`
 
 By path. A document's quick look in the row window, in two parts so the window draws the file beside what is said of
-it. `part="file"` (the `side` part): a PDF's first page in the shape of a page, a picture whole, ⤢ (the caller opens the
+it. `part="file"` (the `side` part): a PDF's first page drawn by pdf.js (`PdfView`), a picture whole, ⤢ (the caller opens the
 `Lightbox`) and ↓ Download, its name, kind and size; without a file the place to drop it; a file with no preview, its
 icon. `part="about"`: with revision control the control line and the route of a revision in approval, the last version,
 the linked records. Without `part`, both. The two parts ask the server once.
@@ -400,6 +400,9 @@ One picture, PDF or video large over the page, the rest of its set a key away; a
 ```vue
 <Lightbox v-model:open="open" v-model:index="index" :items="items" :return-focus="(i) => tiles[i]" />
 ```
+
+A PDF's pages are drawn by pdf.js (`PdfView`), scrolled up and down; one that cannot be read says so with «Open the
+original». Never show a PDF in an `iframe` yourself: Android's browser shows nothing there.
 
 Props `items` (required), `returnFocus`. Draws name, «3 of 12», caption, Download, «Open the original». Keys ← → (wrap),
 Home/End, Esc, `0` fit, `1` 100 %, `+` `−`; pinch and Ctrl+wheel zoom (0.1–8), swipe turns.
