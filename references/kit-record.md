@@ -449,7 +449,7 @@ document acts, only `#banner` (or an `Alert` when locked).
 ### `usePeek`
 
 `?peek=<name>` over a mode of your own. `defineCollection({ record })` already does it for board, timeline, calendar,
-agenda and matrix (`PEEK_MODES`; `peek: false`, or a list of modes).
+agenda and matrix (`PEEK_MODES`; `parts: { peek: false }` turns it off, `peek` a list of modes).
 
 ```ts
 const peek = usePeek({ enabled, root: modeBox, rows: () => rows, routeOf })   // <div ref="modeBox" @click.capture="peek.onClick">

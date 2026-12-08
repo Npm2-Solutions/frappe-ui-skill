@@ -174,7 +174,7 @@ page (`CollectionPage`); never `frappe-ui/list` or `<table>` in a page (founding
 | `cellData`, `serverTotals` | the list's loader ([`useCellData`](#usecelldata)); totals over every match |
 | `look` (`table\|feed`), `density` (`comfortable\|compact`), `phone`, `fold` | looks; `phone` default below `sm` or under 560 px of own room |
 | `groups` | `{ value, label, count, rows, open?, more?, loading?, error? }[]` |
-| `totals`, `sortRows` (`true`; `false` when the server sorted), `banner` (`true`) | |
+| `sortRows` (`true`; `false` when the server sorted), `banner` (`true`) | |
 | `stickyTop`, `stickyHeader` (`true`), `maxHeight`, `rowHeight` | a box with its own scroll only when wanted |
 | `loading`, `error`, `emptyTitle`, `emptyDescription`, `emptyIcon`, `emptyNone` | states |
 | `selectable`, `bulkEdit`, `pageSize` (`25\|50\|100`) | boxes; «Edit…» fields; pages in memory |
@@ -185,6 +185,7 @@ page (`CollectionPage`); never `frappe-ui/list` or `<table>` in a page (founding
 | `filterable`, `filterInfo`, `filterValues`, `filterChips` (`true`) | funnels per header, chips above |
 | `tableKey`, `chooser` | the person's columns kept on the server; «Columns» without a key |
 | `head`, `modes`, `window`, `preview` | the list's band; other modes; the row's window; popup with «Open the page» |
+| `parts` | the pieces taken away, the common list's key ([`partsOf`](kit-collection.md#partsof)): `{ totals: false }`, `{ peek: false }`, `'bare'` |
 
 **Models** `sort`, `selection`, `selecting` (phone), `columnSizing`, `columnPinning`, `expanded`, `filters`, `page`,
 `search`, `mode`. **Events** `folded`, `toggleGroup`, `moreInGroup`, `act(act, names)`, `retry`. **Slots**
@@ -193,7 +194,7 @@ page (`CollectionPage`); never `frappe-ui/list` or `<table>` in a page (founding
 seen?)` (a page's own act, one ↶ step), `addRow(place?)` (a page's own «Add ▾»).
 
 **A click opens** one thing (`windowProblems` refuses two): `rowRoute`, `window`, `rowOpen`, else in a page (with `head`
-or `edit`) the kit's popup; `window: false` nothing.
+or `edit`) the kit's popup; `parts: { peek: false }` nothing.
 
 **How rows change** (`edit.mode`): none; `'row'` typed in the row; `'dialog'` the row's popup.
 - Row mode: a plain list at rest; the hovered or focused row shows text cells as gray boxes and other values with their
@@ -205,8 +206,8 @@ or `edit`) the kit's popup; `window: false` nothing.
   conflict («Keep theirs · Keep mine»). Without a door, into the rows (the page's draft and Save). One ↶ per change.
   Quick acts: Duplicate, «Add a sub-row», Delete with Undo, «Edit…» on a selection, «Add …» (`edit.add` + `insert`).
 
-**`head`**: `search`, `searchLabel`, `quick` (fields or `{ field, label?, options: [{ value, label, match?, count? }] }`),
-`filter`, `rows: memory|server` (server: the page reads `v-model:filters`/`search`, gives `count` and `total`), `total`,
+**`head`**: `search` (the fields it reads; the title's by default), `searchLabel`, `quick` (fields or `{ field, label?, options: [{ value, label, match?, count? }] }`),
+`rows: memory|server` (server: the page reads `v-model:filters`/`search`, gives `count` and `total`), `total`,
 `address` (prefix of `q`, `f`, `mode`; `false` in a dialog), `noun(n)`.
 **`modes`**: `{ kind: 'table' }` first, then `calendar`, `timeline` or `board` ([kit-collection.md](kit-collection.md));
 a drag writes through `edit.door`.
@@ -215,6 +216,21 @@ visible? }]` (`fields` written at once through `edit.door`; `filled`: only the v
 `side`: what the row is seen as — its file, its photo — beside the other parts from `md` up, first on the phone; one part
 at most), `related: { label, load, columns, acts, noun, empty, limit }`, `pager` (J/K), `size` (`2xl`; `4xl` with
 related; `3xl` with a `side` part).
+
+**`parts`** (decision 0071, [`partsOf`](kit-collection.md#partsof)): `false` takes a piece of the head (`search`,
+`quickFilters`, `filter`, `count`, `display` and its tools `columns`, `select`) or of the table (`headerSort`,
+`headerMenu`, `resize`, `funnels`, `pager`, `selection`, `totals`, `peek`) away, with the state it holds (the words and
+conditions in the address, the person's columns, widths, pins and page size are ignored). `'bare'`: headers and rows, no
+`head`. `true` turns nothing on: boxes still need `selectable`, pages `pageSize`, funnels `filterable`, the chooser
+`tableKey` or `chooser`, «Add a row» `edit.add`, the mode switch a second mode. A band with nothing left is not drawn.
+Never rows hidden in silence: without pages a table in memory shows every row; server rows (`head.rows: 'server'`) with no
+count in view say «50 of 220» under the table. Gone (use `parts`): `head.search: false`, `head.filter`, `window: false`,
+the `totals` prop.
+
+```ts
+defineTable({ tableKey: 'job.parts', columns, head: { noun }, parts: { quickFilters: false, filter: false, columns: false } })
+defineTable({ columns, parts: 'bare' })   // the headers and the rows
+```
 
 **Room** (0030): one scroll with the page; the header sticks; columns fold by priority (never the title, a 1, a total, or
 one the person touched), their values on the title's second line; the foot (totals, bar, pages) holds the window's bottom.
@@ -260,7 +276,15 @@ popup (with `window`, put it in a section). Row mode needs one column field that
 ### `tableProblems`
 `tableProblems(decl) → string[]`, pure: an act named «Open»/«Edit»/«View»/«Details»; two `primary`; «Edit…» on a field not
 in `edit.fields`; a row mode changing no column or typing a linked title; `add`/`subRow` without `insert`; head and mode
-problems; funnels with `head.filter: false`; [`windowProblems`](#windowproblems). Use it in a product's tests.
+problems; [`tablePartsProblems`](#tablepartsproblems); [`windowProblems`](#windowproblems). Use it in a product's tests.
+
+### `tablePartsProblems`
+`tablePartsProblems(decl) → string[]`, pure (decision 0071): a piece asked for and taken away by `parts` — `head.search`
+with `search: false`, `head.quick` with `quickFilters: false`, `filterable` with `funnels: false`, `selectable`,
+`bulkEdit` or a selection act with `selection: false`, `pageSize` with `pager: false`, `chooser` with `columns: false`,
+`pinnable` with `headerMenu: false`, `resizable` with `resize: false`, `edit.add` with `'bare'`, two modes with `'bare'`;
+funnels kept while a table with a head takes «Filter» away; a head on rows in memory whose band has no piece left.
+`defineTable` logs it in development, and `DataTable` itself when it is given `parts` (once per table and problem).
 
 ### `windowProblems`
 `windowProblems(decl) → string[]`: `window` with `rowOpen` or `rowRoute`; an empty window; a duplicated section key; a

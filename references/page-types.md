@@ -38,7 +38,8 @@ are not a dashboard beside it.
 - **Piece** `CollectionPage` + `defineCollection` in a `.ts` factory (`memorySource` without a DocType).
 - **Example** `/examples/customers`, `/examples/invoices`.
 - **Open** which views ship (3–6, by the person's words); which columns fold first on a phone (`priority`); whether a
-  second mode (board, calendar) earns its place.
+  second mode (board, calendar) earns its place; which pieces of the band and the table this list does without
+  (`parts`, decision 0071; `'bare'`: headers and rows).
 
 ### Worklist
 - **Use when** the person works through items that need action, most urgent first, and returns every day.
@@ -111,7 +112,7 @@ it does not draw buttons.
 | Place | Acts on | Drawn by | Declared as |
 |---|---|---|---|
 | **Page header** | the whole page or record: one solid act, the rest in ⋯ | `RecordPage` header; `CollectionPage`'s «New» | `RecordAct` `primary: 'record'` (one per status), others `on: 'record'` (≤ 4 own acts in ⋯); `create:` on the collection |
-| **List toolbar and selection bar** | many records | `CollectionPage` toolbar (search, filters, modes, sort, columns); the floating selection bar | the list's declaration; `Act` `on: 'selection'` or `'both'`, `bulkEdit` |
+| **List toolbar and selection bar** | many records | `CollectionPage` toolbar (search, filters, modes, sort, columns; each piece can go with `parts`); the floating selection bar | the list's declaration; `Act` `on: 'selection'` or `'both'`, `bulkEdit` |
 | **Row** | one row | the row's inline act and its ⋯ | `Act` `on: 'row'`; **one** `primary` shows in the row, the rest in its ⋯ (`tableProblems` refuses a second) |
 | **Record footer / edit bar** | a draft being written | `EditBar` (Discard, the outcomes), `FormDialog`'s footer | `useDraft`; `outcomes` on `EditBar` |
 

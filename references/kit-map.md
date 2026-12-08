@@ -21,7 +21,7 @@ Guard: `frontend/tests/unit/skill-kit-map.spec.ts` (a row per exported piece).
 | **Many records of one kind** | | |
 | `CollectionPage` | Every list page: views, filters, modes, selection | `list` |
 | `useCollection` | The list's state, always with `defineCollection` | `list` |
-| `defineCollection` | Declares a list page once, in a `.ts` file. Not `defineTable` | `notes/collection.ts` |
+| `defineCollection` | Declares a list page once, in a `.ts` file; `parts` takes pieces away (`'bare'`: headers and rows). Not `defineTable` | `notes/collection.ts` |
 | `ListCount` | Count under rows that append, «Load more» | `data` |
 | `TablePager` | Pages under a table, rows per page | `datatable` |
 | `GridMode` | Cards of records known by a picture. Not `MediaGallery` | `list?mode=grid` |
@@ -47,7 +47,7 @@ Guard: `frontend/tests/unit/skill-kit-map.spec.ts` (a row per exported piece).
 | `OrgChart` | People and their reports. Not things (`TreeView`) | `data` |
 | **Rows inside a page** | | |
 | `DataTable` | Rows in a tab, panel, dialog; a feed; lines. Not a list page | `datatable` |
-| `defineTable` | Declares a page's table once. Not `defineCollection` | `datatable?case=page` |
+| `defineTable` | Declares a page's table once; `parts`, the same key as the list's. Not `defineCollection` | `datatable?case=page` |
 | `Cell` | One value drawn by its kind. Never a formatter of one's own | `cells` |
 | `CellField` | A label and its cell. A block: `DescriptionList` | `cells` |
 | `useCellData` | Rich cells read once per column; tables own one | `kit/cells/useCellData.ts` |

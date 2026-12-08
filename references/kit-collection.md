@@ -64,7 +64,7 @@ export const notesCollection = (start: (defaults: Record<string, unknown>) => vo
 | `modes` | required; the first is the default; Feed follows `table` by itself (decision 0047) unless `{ kind: 'table', feed: false }` — then a list with one mode shows no mode switch |
 | `open(row)` | where a row opens (the record's route) |
 | `record` | `defineRecord`: the row's page, the cards' facts, the preview |
-| `peek` | `boolean \| ModeKind[]`: the preview beside (default board, timeline, calendar, agenda, matrix; a list **replaces** them; `table`: the List's popup) |
+| `peek` | `true \| ModeKind[]`: the preview beside (default board, timeline, calendar, agenda, matrix; a list **replaces** them; `table`: the List's popup); off with `parts: { peek: false }` |
 | `window` | the List's popup sections (with `peek: ['table']`); slot `#window-<key>` |
 | `empty` | required: `{ firstUse, firstUseText?, whoCreates?, none }` |
 | `titleField`, `titleOf`, `subtitleOf`, `leading`, `tone` | the title and the row's look |
@@ -81,10 +81,51 @@ export const notesCollection = (start: (defaults: Record<string, unknown>) => vo
 | `export`, `import` | `CapabilityCheck` (`export` may be `true`); Excel/CSV (memory: CSV); import → `/import/<DocType>` |
 | `pageSize` | 50 (the person picks 25/50/100) |
 | `source` | records not of a DocType: [`memorySource`](#memorysource) |
+| `parts` | `'bare' \| ListParts`: the pieces taken away, one by one ([`partsOf`](#partsof)); unsaid, every piece is there |
 
-Guards `one-way.spec.ts`, `kit-rules.spec.ts`, `collection-scope.spec.ts`. Live `/kit/list`, `/kit/doc/<DocType>`,
+Guards `one-way.spec.ts`, `kit-rules.spec.ts`, `collection-scope.spec.ts`; `oneWayCollection` (dev) says a piece asked
+for and taken away by `parts`. Live `/kit/list`, `/kit/doc/<DocType>`, `/kit/list-cases` («Pieces of the list»),
 `pages/notes/collection.ts`. Gotchas: it only types (a wrong `field` draws nothing); `scope` is a function, never a
 constant array nor a filter pushed into the address.
+
+### `partsOf`
+
+The pieces of a list, taken away one by one (decision 0071, «la lista nuda»): one key, `parts`, the same in
+`defineCollection`, `defineTable` and on `DataTable` (`kit/collection/parts.ts`). `partsOf(parts) → ResolvedParts` reads
+it (every key a boolean, plus `modes`, `tools`, `bare`); the kit calls it, a page only declares.
+
+```ts
+defineCollection({ ..., parts: { quickFilters: false, filter: false, columns: false } })   // no filters, no column chooser
+defineCollection({ ..., parts: 'bare' })                                                // the headers and the rows
+```
+
+| The piece | Key |
+|---|---|
+| Search, quick filters, «Filter», the count | `search`, `quickFilters`, `filter`, `count` |
+| «Display», whole (with it the groups, export and import) | `display` |
+| › Sort, the columns (a card's fields), Compact, the mode's settings | `sort`, `columns`, `compact`, `modeSettings` |
+| › «Select records», «Customise quick filters» | `select`, `customize` (also off with `quickFilters: false`) |
+| The header's order, its menu (pin, fit), the resize handles, the funnel | `headerSort`, `headerMenu`, `resize`, `funnels` |
+| The pages, the boxes and their bar, the totals row, the popup or preview | `pager`, `selection` (with it `select`), `totals`, `peek` |
+
+- `false` takes the piece away; unsaid or `true`, it is as the kit draws it. `true` never turns a piece on: groups need
+  `groupBy`, export `export`, a table's boxes `selectable`. Four pieces have no key, their own declaration is the one
+  switch: groups (`groupBy`), export/import, «Add a row» (`edit.add`), the mode switch (one mode: no switch). `'bare'`
+  turns every key off and draws none of the four (first mode only).
+- **Hiding is not losing**: a piece taken away takes its state with it — an old `?q=`, a «Filter» condition, an order, a
+  group, `?page=`, the mode in the address or the person's view; the person's columns, density, page size, widths and
+  pins are not read. The page view's own filters, order and group stay (they are the page's). Ignored, never deleted.
+- **Never rows hidden in silence**: with `pager: false` the list reads the first page and says «50 of 220 · Load more»
+  under the rows (`ListCount`), even with `count: false`; a reload keeps what was loaded.
+- **No empty band**: a band with no piece left is not drawn (`bandDraws`), on the phone too; a bare list on the phone is
+  its cards.
+- `partsProblems(parts, asked)` (dev, through `oneWayCollection` and [`tablePartsProblems`](kit-lists.md#tablepartsproblems)):
+  `searchFields` with `search: false`, `quickFilters` with `quickFilters: false`, `filterFields` with `filter: false`,
+  `groupBy` or `export` with `display: false`, `bulkEdit` or a selection act with `selection: false`, `window`/`peek` with
+  `peek: false`, several modes with `'bare'`.
+- Gone (use `parts`): `peek: false`; on a table `head.search: false`, `head.filter`, `window: false`, the `totals` prop.
+
+Live `/kit/list-cases`, row «Pieces of the list» (every piece, no filters nor chooser, bare), in both places.
 
 ### `useCollection`
 
@@ -120,7 +161,8 @@ Gotchas: `create()` calls `decl.create.start` without checking `create.can` ([go
 
 The page of a kind of records: band 1 (title, views, «View changed · Undo · Save as view…», the one «New …»), band 2
 (Search, quick filters, modes, Filter, Sort, Columns, Display), the mode, the states, the count, the floating selection,
-the preview. Every list page stands on it (0025). Not a block in a page.
+the preview. Every list page stands on it (0025). Not a block in a page. Each piece goes with `parts`
+([`partsOf`](#partsof)); band 2 with nothing left is not drawn.
 
 ```vue
 <CollectionPage :list="list" :title="pageTitle" :views="!recordTabs">
@@ -136,7 +178,7 @@ the same title: no band 2, mode, foot, views or «New …»), `#window-<key>`. N
 
 It draws (the page draws none of it): views and their menus; the states (skeletons, first use, a view empty by nature,
 no results with «Clear filters», errors with Retry, read-only once above, a stale saved view, window capped); the foot
-(`TablePager` or `ListCount`); the selection bar (other modes choose from Display › «Select records»); «Edit…»; the
+(`TablePager`, or `ListCount` with «Load more» when `parts.pager` is off); the selection bar (other modes choose from Display › «Select records»); «Edit…»; the
 preview (`?peek=`); the record's ‹ 3 of 48 ›.
 
 Phone: the shell's head; filters in a bottom sheet; modes in Display; no boxes, preview, Feed, or `phone: false` mode.
