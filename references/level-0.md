@@ -55,6 +55,7 @@ the linked reference only when you wire that piece.
 | A tree | `TreeMode` (a DocType), `TreeView` (the page's own) | [kit-collection.md](kit-collection.md) |
 | Photos and the camera | `MediaGallery`, `useCamera` | [kit-domain.md](kit-domain.md#pictures) |
 | A long job | `startTask` / `useTask`, `TaskProgress` | [kit-domain.md](kit-domain.md) |
+| The demo of the product (off; only on a site NPM2 marks as a demo site) | `<app>/demo.py`: `PEOPLE`, `NOTE`, `PATH` (steps with `until` and `anchor`) and `world()`; `SimulatedTag` on what the demo fakes. The banner, the path and `/demo` are the shell's | `docs/DEMO.md`, [kit-display.md](kit-display.md#simulatedtag) |
 
 ## 3. The core's modules, chosen when the product is made
 

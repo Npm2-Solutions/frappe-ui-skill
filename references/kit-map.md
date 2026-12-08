@@ -185,6 +185,7 @@ Guard: `frontend/tests/unit/skill-kit-map.spec.ts` (a row per exported piece).
 | **Status or level** | | |
 | `StatusBadge` | A status from the kit's map. Never a computed theme | `states` |
 | `LevelBadge` | A rule's level (0028). Not a status | `settings/panels/RulePanel.vue` |
+| `SimulatedTag` | What a demo only pretends to do: «AI · simulated» beside the result (0066) | `display` |
 | **Technical values** | | |
 | `CodeBlock` | Code to read and copy | `display` |
 | `JsonViewer` | JSON as a searchable tree | `display` |

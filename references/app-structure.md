@@ -30,16 +30,19 @@ severity, each with file and fix, and changes nothing until NPM2 picks.
 
 One page, before any code, in this order:
 
-1. **Parts**: the things people do, from the request. For each: already in level 0 ([level-0.md](level-0.md)), a core
+1. **The people and the path** (decision 0066): a table of the demo's people (key, name, department, roles) and of the
+   path's steps (who, which page, why, what to notice), the product's story from start to end. It becomes `<app>/demo.py`;
+   while the product is built the demo's guide says which steps are ready and which are still to build (docs/DEMO.md).
+2. **Parts**: the things people do, from the request. For each: already in level 0 ([level-0.md](level-0.md)), a core
    module to choose (`--with`), a known part ([known-parts.md](known-parts.md)), or its own. A product is usually a mix.
-2. **Modules**: key, label, icon; one module per shape or per job; which depend on which.
-3. **Menu**: per module its entries in order (main screen first), at most 7; whether it needs a section home and which
+3. **Modules**: key, label, icon; one module per shape or per job; which depend on which.
+4. **Menu**: per module its entries in order (main screen first), at most 7; whether it needs a section home and which
    reports sit in its section (usually none); the Company block is already there.
-4. **Main screens**: per entry its page type ([page-types.md](page-types.md)) and the main piece (by shape, below).
-5. **Objects**: DocTypes, their states (computed on the server), what links to what; who someone is comes from `npm2_core`.
-6. **Settings**: per module, its set-up lists (`defineSetup`) and its declared settings; nothing else.
-7. **Roles**: which capabilities a Manager and a User get per module.
-8. **Not in this version**: what the parts could have and the request did not ask, and their «not v1».
+5. **Main screens**: per entry its page type ([page-types.md](page-types.md)) and the main piece (by shape, below).
+6. **Objects**: DocTypes, their states (computed on the server), what links to what; who someone is comes from `npm2_core`.
+7. **Settings**: per module, its set-up lists (`defineSetup`) and its declared settings; nothing else.
+8. **Roles**: which capabilities a Manager and a User get per module.
+9. **Not in this version**: what the parts could have and the request did not ask, and their «not v1».
 
 ## Scope: what a first version holds
 

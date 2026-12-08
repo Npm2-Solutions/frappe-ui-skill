@@ -519,6 +519,20 @@ How hard a rule bites: Off gray, Warning and Warning with reason amber, Block wi
 Props: `level` (`string | null`), `size` (`sm | md | lg`). Words in context «Rule level». **Gotcha:** null draws
 nothing (not «—»). **Live:** `settings/panels/RulePanel.vue`.
 
+### `SimulatedTag`
+
+What a demo only pretends to do (decision 0066 §8): an AI reading, the answer of a service the demo does not call.
+«AI · simulated» beside the result; its tooltip says what the product does instead.
+
+```vue
+<SimulatedTag />
+<SimulatedTag :text="__('In the demo the route is made up: the product asks the maps service.')" />
+```
+
+Props: `text` (the tooltip; by default «In the demo the reading is simulated: the product sends the document to the AI
+service.»). **Gotcha:** only on what the demo fakes, never as a badge of a real AI result (that is the assistant's).
+The demo's banner, path and guide are the shell's (`components/demo/`), not the kit's.
+
 ## Reading what happened and what changed
 
 ### `ActivityTimeline`
