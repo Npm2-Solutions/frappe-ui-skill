@@ -97,17 +97,27 @@ note; they are told and reminded). Props `kind` (required), `record`, `folder`, 
 
 ### `DocumentGlance`
 
-By path. The top of a document's quick look (the row window's `#window-preview`): its file small (a press opens the
-`Lightbox`) or a place to drop it, the last version, the linked records; with revision control the control line and the
-route of a revision in approval.
+By path. A document's quick look in the row window, in two parts so the window draws the file beside what is said of
+it. `part="file"` (the `side` part): a PDF's first page in the shape of a page, a picture whole, ⤢ (the caller opens the
+`Lightbox`) and ↓ Download, its name, kind and size; without a file the place to drop it; a file with no preview, its
+icon. `part="about"`: with revision control the control line and the route of a revision in approval, the last version,
+the linked records. Without `part`, both. The two parts ask the server once.
 
-```vue
-<DocumentGlance :document="String(row.name)" :file-url="row.file_url" :file-name="row.file_name" :may-change="true"
-                @look="openFile(row.file_url)" @version="(f) => dropVersion(doc, f, undo, refresh)" />
+```ts
+window: { size: '3xl', sections: [{ key: 'file', side: true }, { key: 'about' }, { key: 'facts', filled: true, columns }] }
 ```
 
-Props `document`, `fileUrl`, `fileName`, `isImage`, `mayChange`. **Events** `look()` (the caller opens the `Lightbox`),
-`version(file)` (the caller makes it, with Undo).
+```vue
+<template #window-file="{ row }">
+  <DocumentGlance part="file" :document="String(row.name)" :file-url="row.file_url" :file-name="row.file_name"
+                  :file-size="row.file_size" :may-change="true" @look="lookLarger(row)"
+                  @version="(f) => dropVersion(doc, f, undo, refresh)" />
+</template>
+<template #window-about="{ row }"><DocumentGlance part="about" :document="String(row.name)" /></template>
+```
+
+Props `part`, `document`, `fileUrl`, `fileName`, `fileSize`, `isImage`, `mayChange`. **Events** `look()` (the caller
+opens the `Lightbox`, never a new tab), `version(file)` (the caller makes it, with Undo).
 
 ### File helpers
 

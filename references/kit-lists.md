@@ -209,9 +209,11 @@ or `edit`) the kit's popup; `window: false` nothing.
 `address` (prefix of `q`, `f`, `mode`; `false` in a dialog), `noun(n)`.
 **`modes`**: `{ kind: 'table' }` first, then `calendar`, `timeline` or `board` ([kit-collection.md](kit-collection.md));
 a drag writes through `edit.door`.
-**`window`**: `title(row)`, `subtitle(row)`, `sections: [{ key, label?, text?, columns?, wide?, fields?, visible? }]`
-(`fields` written at once through `edit.door`), `related: { label, load, columns, acts, noun, empty, limit }`, `pager`
-(J/K), `size` (`2xl`; `4xl` with related).
+**`window`**: `title(row)`, `subtitle(row)`, `sections: [{ key, label?, text?, columns?, filled?, wide?, fields?, side?,
+visible? }]` (`fields` written at once through `edit.door`; `filled`: only the values the row has, no line of «—»;
+`side`: what the row is seen as — its file, its photo — beside the other parts from `md` up, first on the phone; one part
+at most), `related: { label, load, columns, acts, noun, empty, limit }`, `pager` (J/K), `size` (`2xl`; `4xl` with
+related; `3xl` with a `side` part).
 
 **Room** (0030): one scroll with the page; the header sticks; columns fold by priority (never the title, a 1, a total, or
 one the person touched), their values on the title's second line; the foot (totals, bar, pages) holds the window's bottom.

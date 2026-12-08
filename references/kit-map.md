@@ -150,7 +150,7 @@ Guard: `frontend/tests/unit/skill-kit-map.spec.ts` (a row per exported piece).
 | `useCamera` | The one way to open a camera | `kit/media/useCamera.ts` |
 | `FolderTree` (by path: `kit/files/FolderTree.vue`) | The Documents page's tree | `documents/DocumentsPage.vue` |
 | `FolderPickDialog` (by path: `kit/files/FolderPickDialog.vue`) | A Documents folder picked | `documents/DocumentPage.vue` |
-| `DocumentGlance` (by path: `kit/files/DocumentGlance.vue`) | A document's quick look, top | `documents/DocumentsPage.vue` |
+| `DocumentGlance` (by path: `kit/files/DocumentGlance.vue`) | A document's quick look: its file beside its facts | `documents/DocumentsPage.vue` |
 | **Pictures** | | |
 | `MediaGallery` | Pictures and documents. Not records (`GridMode`) | `gallery` |
 | `Lightbox` | A file full screen. Never a `Dialog` preview | `gallery` |
