@@ -77,8 +77,10 @@ questions through `ask.confirm`/`ask.danger`); `frontend/tests/unit/one-way-grid
 **Must.** Members work only in the app: every link (screen, e-mail, notification, PDF) is an app route, never `/app/…` or
 `/desk/…`. App roles have `desk_access = 0`, made in code (`<app>/roles.py`), never fixtures; members are Website Users.
 **Watch:** `Role.desk_access` defaults to 1; Frappe's `get_url_to_form`/`get_link_to_form` write `/desk/…`, and a
-notification e-mail uses them unless `Notification Log.link` is set (a `before_insert` hook). Never copy frappe-ui's `/app/…`
-doc examples. **Why.** The Desk is another product, and it bypasses the app's capabilities. **Guard.**
+notification e-mail uses them unless `Notification Log.link` is set. A notification's link comes from the hook
+`npm2_notice_links` (decision 0067): each app answers where a record opens in it (`record_link(doctype, name, part)` → an app
+path, or `None`); a record no app opens is never linked to the Desk, its notice is not sent — a module with a record page adds
+its DocType to `boilerplate/notify.py` `RECORD_ROUTES`. Never copy frappe-ui's `/app/…` doc examples. **Why.** The Desk is another product, and it bypasses the app's capabilities. **Guard.**
 `<app>/tests/test_access.py`. [Decision 0001](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0001-utenti-solo-nella-spa.md).
 
 ## 3. Capabilities are checked on the server

@@ -33,7 +33,7 @@ the linked reference only when you wire that piece.
 | Registry: companies and people (`Party`) | npm2_core | a Link to `Party`; the reader's person is `person_of(user)`, `@person` in a list | [domain.md](domain.md), [kit-collection.md](kit-collection.md) |
 | Files and documents: a record's files, «My files», folders | npm2_core, `RecordFiles` | `RecordFiles` on the record's page | [kit-domain.md](kit-domain.md#a-records-files-and-documents) |
 | Numbering | npm2_core, Settings › Numbering | `numbering` in the DocType's `npm2_documents` entry | [print.md](print.md#print-and-numbering-declare-never-build) |
-| Notifications and to-dos | Frappe's, the bell | a to-do is Frappe's assignment (`assign_to`) | — |
+| Notifications and to-dos | npm2_core (`npm2_core.notify`, decision 0067), «Notifications» in the menu: a panel beside it, a page on the phone | a notice in `<app>/<key>/notices.py`, listed in `npm2_notices`, sent with `notify()`; a to-do is Frappe's assignment (`assign_to`), told by the core | [modules.md](modules.md#telling-a-person-a-notice-decision-0067) |
 | First steps, guides, news | npm2_core, Help | `<app>/<key>/guides.py`: the module's first step and its guide | [guides.md](guides.md) |
 | Assistant | the side panel | `@tool(…)` on a method a person may call | [modules.md](modules.md#2-add-a-page-a-method-a-rule-a-print-a-tool-a-settings-tab-a-job) |
 | Import and export | a list's menu, `/import/<DocType>` | nothing: every list has them | [kit-collection.md](kit-collection.md) |
