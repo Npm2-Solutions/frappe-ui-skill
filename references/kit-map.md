@@ -120,6 +120,7 @@ Guard: `frontend/tests/unit/skill-kit-map.spec.ts` (a row per exported piece).
 | `useFieldSize` | `lg` on phones, `sm` elsewhere | `editing` |
 | **A few options** | | |
 | `ChoiceCards` | Options that need explaining, as cards | `forms` |
+| `ProposedValue` | A decisive field left empty: «Proposed: …» and «Use it». Never a default written | index |
 | `ItemsPick` | Several things with a state, not people | `/examples/showcase/job/JOB-2026-0418` |
 | `ToggleGroup` | Pressed-or-not buttons. Never a view switch | index |
 | **Dates, times, periods** | | |

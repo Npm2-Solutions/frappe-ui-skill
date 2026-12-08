@@ -473,6 +473,24 @@ A few options that need explaining (a plan, a kind of visit), one or several. No
 
 Model `V | V[] | null`. A real radiogroup: one Tab stop, arrows, Space. A single choice cannot be cleared once made.
 
+### `ProposedValue`
+
+A decisive field that starts empty (who makes a document, whether it goes to the client, the day a revision is in
+force: decision 0069 §6). The server proposes, the person confirms with one press or chooses another value in the field;
+nothing is written by default, and the server refuses the field empty with why. Not a placeholder (it says nothing
+chosen), not a default in `initial` (a default is a choice nobody made).
+
+```vue
+<FormControl v-model="d.draft.made_by" type="select" :options="madeBy" :label="__('Who makes it')" />
+<ProposedValue v-if="!d.draft.made_by" :proposal="label(proposed.made_by)" @use="d.draft.made_by = proposed.made_by" />
+```
+
+| Prop | Default | Effect |
+|---|---|---|
+| `proposal` | required | The value proposed, in words; nothing drawn when empty. |
+
+Emits `use` (the page writes the proposal in its field). The proposal and its words come from the server.
+
 ### `ToggleGroup`
 
 Pressed-or-not buttons, one value or several (weekdays, quick filters). Not a view switch (`kit-rules.spec.ts` flags view
