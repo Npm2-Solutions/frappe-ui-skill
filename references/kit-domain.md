@@ -329,14 +329,18 @@ rows» sends them as confirmed (`addFromSlots`). Props `doctype`, `name`, `slots
 as a background task run at once, keeps it for the person and the window downloads it. Props `doctype`, `name`, `title?`,
 `columns`; `v-model:open`.
 
-### `OtherNumbersDialog`, `VersionDayDialog`
+### `OtherNumbersDialog`, `VersionDayDialog`, `RevisionValidityDialog`
 
-By path from `kit/files/` (0069 §1 and §3), on the document's page. `OtherNumbersDialog`: «Other numbers…», the numbers
-others gave the document (end user, EPC, supplier…), each with who gave it (the server's `givers`), saved together; a row
-left half empty is refused with why. Props `document`, `title`, `numbers`, `givers`; event `saved(row)`.
+By path from `kit/files/` (0069 §1, §2 and §3), on the document's page. `OtherNumbersDialog`: «Other numbers…», the
+numbers others gave the document (end user, EPC, supplier…), each with who gave it (the server's `givers`) and, optional,
+which company (a `Party`: the page, the list and the paper then say its name), saved together; a row left half empty is
+refused with why. Props `document`, `title`, `numbers`, `givers`; event `saved(row)`.
 `VersionDayDialog`: «Day it happened…» of a version brought in, offered only when the page says `may_backdate`; empty, it
 happened the day it was uploaded; the server keeps the chain of the days. Props `document`, `version`; event `saved(row)`.
-Both `v-model:open`, both `FormDialog`s through `useDraft`.
+`RevisionValidityDialog` (`kit/files/control/`): «Change the validity…» on a revision's row in `DocumentControl`, an
+older revision's too (`revision_validity`), mounted with the part's windows through the handle's `validityOf`; event
+`saved(control)`. All `v-model:open`, all `FormDialog`s through `useDraft`. How long a document is kept (`glance`'s
+`kept`) shows under its kind on the page.
 
 ### `TransmittalDialog`
 
