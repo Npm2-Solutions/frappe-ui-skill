@@ -69,7 +69,7 @@ defineForm<T>({ what: __('the work order'), door, tables: LINES_TABLE,          
 **`FormFieldDecl`** (each wins over the DocType): `label?` · `type?` (required without a DocType) · `options?` (array or
 `(values) => …`; the server's `choices` win) · `doctype?` (a Link's) · `filters?` (a Link's search narrowed: Frappe's
 filter dict or list — `{ is_active: 1 }` for «only active job types» — or `(values) => …` from what is typed so far —
-`(v) => ({ company: v.company })` for «people of this company»; sent to `search_widget`, searched again when they change;
+`(v) => ({ company: v.company })` for «people of this company»; sent to the one Link search (`columnSearch` → `search_link`), searched again when they change;
 they narrow what is offered, not the value already there) · `required?` (bool or fn; default `reqd`, else
 `mandatory_depends_on`) · `readOnly?` (why, string or fn; the server's reason first) · `show?(values)` (default
 `depends_on`) · `default?` · `validate?(value, values)` · `description?` (hidden while an error shows) · `precision?` ·
@@ -472,6 +472,24 @@ A few options that need explaining (a plan, a kind of visit), one or several. No
 | `indicator` | `'end'` | `'start' \| 'end' \| 'none'`. |
 
 Model `V | V[] | null`. A real radiogroup: one Tab stop, arrows, Space. A single choice cannot be cleared once made.
+
+### `ProposedValue`
+
+A decisive field that starts empty (who makes a document, whether it goes to the client, the day a revision is in
+force, the day a revision arrived, a transmittal was sent, the client answered: decision 0069 §6). The server proposes, the person confirms with one press or chooses another value in the field;
+nothing is written by default, and the server refuses the field empty with why. Not a placeholder (it says nothing
+chosen), not a default in `initial` (a default is a choice nobody made).
+
+```vue
+<FormControl v-model="d.draft.made_by" type="select" :options="madeBy" :label="__('Who makes it')" />
+<ProposedValue v-if="!d.draft.made_by" :proposal="label(proposed.made_by)" @use="d.draft.made_by = proposed.made_by" />
+```
+
+| Prop | Default | Effect |
+|---|---|---|
+| `proposal` | required | The value proposed, in words; nothing drawn when empty. |
+
+Emits `use` (the page writes the proposal in its field). The proposal and its words come from the server.
 
 ### `ToggleGroup`
 

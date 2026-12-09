@@ -98,7 +98,7 @@ note; they are told and reminded). Props `kind` (required), `record`, `folder`, 
 ### `DocumentGlance`
 
 By path. A document's quick look in the row window, in two parts so the window draws the file beside what is said of
-it. `part="file"` (the `side` part): a PDF's first page in the shape of a page, a picture whole, ⤢ (the caller opens the
+it. `part="file"` (the `side` part): a PDF's first page drawn by pdf.js (`PdfView`), a picture whole, ⤢ (the caller opens the
 `Lightbox`) and ↓ Download, its name, kind and size; without a file the place to drop it; a file with no preview, its
 icon. `part="about"`: with revision control the control line and the route of a revision in approval, the last version,
 the linked records. Without `part`, both. The two parts ask the server once.
@@ -188,7 +188,8 @@ older `folderNodes`/`folderPath`; import from `folderNodes.ts`.
 ## Document control
 
 Decisions [0056](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0056-i-documenti-che-un-record-chiede.md) and
-[0057](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0057-il-controllo-dei-documenti.md). All by path from `kit/files/control/` and
+[0057](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0057-il-controllo-dei-documenti.md), with the archive's additions of
+[0069](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0069-il-documentale-per-l-archivio.md). All by path from `kit/files/control/` and
 `kit/files/control.ts`. Levels (Settings › Documents): archive with versions, revision control, approval, document list
 and transmittals. A **version** is a working file; a **revision** an issued version that never changes. **Must:** the
 server gives each document's `control` and the `acts` the person may do now; the screen shows only those (in
@@ -261,11 +262,19 @@ Props `steps` (required; `name`, `signer`, `hands`, `days`; in progress `state: 
 «Issue…»: a version becomes a revision (version, the code the kind's scheme proposes, purpose, in force from, what
 changes). With approval on and a route, it is «Send for approval» with the check and the route. Opened by
 `DocumentControl`. Props `document`, `title`; `v-model:open`; event `done(control, sentence)`. A `FormDialog`.
+**Must** (0069): the day in force starts empty, with the server's `proposed_valid_from` under it as a
+[`ProposedValue`](kit-forms.md#proposedvalue); a day before today only when the form says `may_backdate` (who brings in
+the archive): the revision is recorded issued as it was, without route, checks or extra signers («Record the revision»).
+A kind with `validity` gives the revision its own valid from / until.
 
 ### `ReceiveDialog`
 
-«New revision arrived…» for a document we receive: file (or only the reference), the sender's code, date, arrival day;
-the one before is superseded. Props `document`, `title`, `inForce?`; `v-model:open`; event `done(sentence)`.
+«New revision arrived…» for a document we receive: file (or only the reference), the sender's code, date, arrival day
+and, for a kind with a validity, the revision's (0069 §2); the one before is superseded. Props `document`, `title`,
+`inForce?`, `validity?`, `proposed?`, `mayBackdate?`; `v-model:open`; event `done(sentence)`. **Must** (0069 §6): the
+arrival day starts empty and required, with the Control's `proposed_arrived_on` (today) under it as a
+[`ProposedValue`](kit-forms.md#proposedvalue); a day before today only when the Control says `may_backdate` (who brings
+in the archive), a day to come never: the window says so before the server refuses.
 
 ### `ApproveDialog`
 
@@ -293,7 +302,9 @@ pinning only where the place gives `acts: ['follow']` (`mayChangePlace`).
 A record's document list (the job's VDRL): one row per required document — maker, to the client, revision, state (the
 server's), last sending, by when, late and whose — as a table, a board by state (cards never move) or a calendar by due
 day; «Add a row…», «From the record's places», «Create…» for a row without its document, «Send to the client…» for issued
-revisions not sent. Dates are optional, written at once; «Remove from the list» goes at once with Undo.
+revisions not sent. Dates are optional, written at once; «Remove from the list» goes at once with Undo. «Export…»
+(`ExportListDialog`) and «From the record's places» (`SlotsDialog`) sit in its head; the other numbers of a row's document
+are a column (0069 §3).
 
 ```vue
 <RecordDocumentList :doctype="rec.doctype" :name="rec.name" :title="rec.title" @transmittal="tab = 'transmittals'" />
@@ -304,7 +315,36 @@ Props `doctype`, `name`, `title?`; event `transmittal()`; exposed `reload()`. Dr
 ### `AddRowDialog`
 
 «Add a row…»: the document required, kind, who makes it, to the client, who prepares it, the dates (an empty date is
-«no deadline», never late). Props `doctype`, `name`, `slots`; `v-model:open`; event `added(row)`.
+«no deadline», never late). Props `doctype`, `name`, `slots`, `proposals` (the list's, by kind); `v-model:open`; event
+`added(row)`. **Must** (0069 §6): who makes it and to the client start empty, the kind's proposal under each as a
+`ProposedValue`; the server refuses them empty.
+
+### `SlotsDialog`
+
+«From the record's places»: a row of the list for each place without one, each with what the server proposes from the
+place's kind (`slots_left`); «Use these» writes every proposal in one press, any can be chosen otherwise; «Add the
+rows» sends them as confirmed (`addFromSlots`). Props `doctype`, `name`, `slots` (`SlotLeft[]`); `v-model:open`; event
+`added(list)`.
+
+### `ExportListDialog`
+
+«Export…» of a record's document list (0069 §4): the name (the file's and the paper's title), PDF on the company's paper
+(the core's printing) or Excel, the columns (the list's `columns`, the default ones ticked). The server makes the file
+as a background task run at once, keeps it for the person and the window downloads it. Props `doctype`, `name`, `title?`,
+`columns`; `v-model:open`.
+
+### `OtherNumbersDialog`, `VersionDayDialog`, `RevisionValidityDialog`
+
+By path from `kit/files/` (0069 §1, §2 and §3), on the document's page. `OtherNumbersDialog`: «Other numbers…», the
+numbers others gave the document (end user, EPC, supplier…), each with who gave it (the server's `givers`) and, optional,
+which company (a `Party`: the page, the list and the paper then say its name), saved together; a row left half empty is
+refused with why. Props `document`, `title`, `numbers`, `givers`; event `saved(row)`.
+`VersionDayDialog`: «Day it happened…» of a version brought in, offered only when the page says `may_backdate`; empty, it
+happened the day it was uploaded; the server keeps the chain of the days. Props `document`, `version`; event `saved(row)`.
+`RevisionValidityDialog` (`kit/files/control/`): «Change the validity…» on a revision's row in `DocumentControl`, an
+older revision's too (`revision_validity`), mounted with the part's windows through the handle's `validityOf`; event
+`saved(control)`. All `v-model:open`, all `FormDialog`s through `useDraft`. How long a document is kept (`glance`'s
+`kept`) shows under its kind on the page.
 
 ### `TransmittalDialog`
 
@@ -321,13 +361,18 @@ never here. Props `doctype`, `name`; exposed `reload()`; `ErrorState` with Retry
 ### `MarkSentDialog`
 
 «Mark as sent…»: the system sends no e-mail; the day and channel are written here. A sent transmittal never changes.
-Prop `transmittal`; `v-model:open`; event `sent(t)`.
+Prop `transmittal`; `v-model:open`; event `sent(t)`. **Must** (0069 §6): the day starts empty and required, with the
+transmittal's `proposed_sent_on` (today) as a `ProposedValue`; a day before today only with its `may_backdate`, a day to
+come never.
 
 ### `AnswerDialog`
 
 «Register the answer…»: per line the client's return code and comments, two optional files (their commented copy, proof
 of the answer) uploaded at once (`answerFileUrl`), who answered, the channel (`channelOptions()`), the day; a
-`FormSkeleton` while it loads. Prop `transmittal`; `v-model:open`; event `answered(t)`.
+`FormSkeleton` while it loads. Prop `transmittal`; `v-model:open`; event `answered(t)`. **Must** (0069 §6): the day
+starts empty, required once a line has its code, with the transmittal's `proposed_answered_on` (today) as a
+`ProposedValue`; a day before today only with its `may_backdate`, a day to come never. The three windows share
+`control/factDay.ts` (`proposedDayWords`, `factDayError`).
 
 ### `DocumentTodos`
 
@@ -400,6 +445,9 @@ One picture, PDF or video large over the page, the rest of its set a key away; a
 ```vue
 <Lightbox v-model:open="open" v-model:index="index" :items="items" :return-focus="(i) => tiles[i]" />
 ```
+
+A PDF's pages are drawn by pdf.js (`PdfView`), scrolled up and down; one that cannot be read says so with «Open the
+original». Never show a PDF in an `iframe` yourself: Android's browser shows nothing there.
 
 Props `items` (required), `returnFocus`. Draws name, «3 of 12», caption, Download, «Open the original». Keys ← → (wrap),
 Home/End, Esc, `0` fit, `1` 100 %, `+` `−`; pinch and Ctrl+wheel zoom (0.1–8), swipe turns.

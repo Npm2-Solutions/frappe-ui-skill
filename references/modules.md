@@ -53,6 +53,62 @@ never switched, never listed in Settings › Modules, as the core's documents (d
 | A print or a number | an entry in `npm2_documents` for one of its DocTypes | the DocType |
 | A settings tab | `settings/registry.ts` with `module: '<key>'` | `module` |
 | A job, a handler on another DocType | a function in `<app>/<key>/…` with `@when_on`, named in `hooks.py` | its package |
+| A notice (telling a person something happened) | `Notice(…, module="<key>")` in `<app>/<key>/notices.py`, listed in `npm2_notices`; `notify()` where the thing happens | `module` |
+
+### Telling a person: a notice (decision 0067)
+
+The one way is the core's, `npm2_core.notify`: a catalogue every app declares, sent where the thing happens, each person's
+choices over the company's over the declaration, the e-mail only if still unread 10 minutes after. Never write a
+`Notification Log` by hand, never a toast or an e-mail of your own for it.
+
+```python
+# <app>/<key>/notices.py — declared where the module lives
+import frappe
+from frappe import _, _lt
+from npm2_core.notify import Notice, notify
+
+NOTICES = (
+    Notice(
+        "<key>.approved",                       # «<module>.<name>», lower case
+        _lt("Your request was approved"),       # what Settings › Notifications shows, with its Italian
+        _lt("Someone approved a request you sent."),
+        module="<key>",                          # off: not sent, not shown, not offered
+        capability="<key>.read",                 # who lacks it is not told and not offered the choice
+        channels=("app", "email"),               # what a person gets when nobody chose (default: the app only)
+        urgent=False,                            # True: it asks something of them — a toast with «Open» too
+    ),
+)
+
+
+def approved(doc):
+    # sent where the thing happens (the act's method, a doc_event, a job); the acting person is never told
+    notify(
+        "<key>.approved",
+        doc.owner,
+        subject=lambda: _("{0} approved «{1}».").format(frappe.utils.get_fullname(), doc.title),
+        text=lambda: doc.note,                   # at most one more line: a comment, a reason
+        record=(doc.doctype, doc.name),          # opens where its page is (hook `npm2_notice_links`)
+        part="history",                          # a tab of the record's page, if any
+    )
+```
+
+```python
+# <app>/hooks.py
+npm2_notices = ["<app>.<key>.notices.NOTICES"]
+```
+
+- **Words in the recipient's language**: `subject`, `text` and `many` may be callables, called once per person in theirs.
+- **The link is an app route** (founding rule 2): with `record=`, the core asks every app's `npm2_notice_links` hook where
+  that record opens in the app; a product answers from its routes (the boilerplate's `notify.record_link` and
+  `RECORD_ROUTES`: add the module's DocType there, between its markers). A record no app opens is not linked to the Desk:
+  the notice is not sent. `link="/x"` (a path of the site) when it is not about one record.
+- **Grouped**: the same notice on the same record is one row with a count, newest on top (`group=` to choose the key,
+  `many=lambda n: _("{0} comments on «{1}».").format(n, title)` to say them in one line); a reminder passes `renew=True`
+  and updates its row instead of adding one.
+- **Who it comes from**: the person acting, by default; `from_user=""` when the app itself says it (a job, a reminder).
+- In the boilerplate `boilerplate.notify.send(key, users, subject=…, message=…, link=…, document=…)` is the same call with
+  the product's paths. Frappe's own assignments, mentions and shares pass through the core's catalogue by themselves.
+- Tests: patch `npm2_core.notify.mail.can_mail` to see the e-mail; never a new notice without its Italian.
 
 ## 3. Link two modules with a soft link
 

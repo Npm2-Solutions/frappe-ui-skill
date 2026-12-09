@@ -41,7 +41,8 @@ Founding rules 1, 22, 30, 31; decisions 0020, 0027, 0029, 0030, 0047, 0048. Live
 
 Gone, never recreate (guard specs fail on them): `FeedList`, `SelectionBar`, `ListFooter`, `BulkAction`, `TableColumn`,
 `CellValue`, `DocListView`, `useDocList`, `usePagedDocList`, `EditableTable`, `RowDialog`, `ColumnSettings`, `Pagination`,
-`DataGrid` (0047), `TreeTable`, `expandable`, `FilterBar`.
+`TreeTable`, `expandable`, `FilterBar`. The Excel-like `DataGrid` is no piece of a page: it is the common list's Sheet
+mode, `{ kind: 'sheet' }` (decision 0068, [kit-collection.md](kit-collection.md#sheetmode)).
 
 ---
 
@@ -173,7 +174,7 @@ page (`CollectionPage`); never `frappe-ui/list` or `<table>` in a page (founding
 | `cellData`, `serverTotals` | the list's loader ([`useCellData`](#usecelldata)); totals over every match |
 | `look` (`table\|feed`), `density` (`comfortable\|compact`), `phone`, `fold` | looks; `phone` default below `sm` or under 560 px of own room |
 | `groups` | `{ value, label, count, rows, open?, more?, loading?, error? }[]` |
-| `totals`, `sortRows` (`true`; `false` when the server sorted), `banner` (`true`) | |
+| `sortRows` (`true`; `false` when the server sorted), `banner` (`true`) | |
 | `stickyTop`, `stickyHeader` (`true`), `maxHeight`, `rowHeight` | a box with its own scroll only when wanted |
 | `loading`, `error`, `emptyTitle`, `emptyDescription`, `emptyIcon`, `emptyNone` | states |
 | `selectable`, `bulkEdit`, `pageSize` (`25\|50\|100`) | boxes; «Edit…» fields; pages in memory |
@@ -184,6 +185,7 @@ page (`CollectionPage`); never `frappe-ui/list` or `<table>` in a page (founding
 | `filterable`, `filterInfo`, `filterValues`, `filterChips` (`true`) | funnels per header, chips above |
 | `tableKey`, `chooser` | the person's columns kept on the server; «Columns» without a key |
 | `head`, `modes`, `window`, `preview` | the list's band; other modes; the row's window; popup with «Open the page» |
+| `parts` | the pieces taken away, the common list's key ([`partsOf`](kit-collection.md#partsof)): `{ totals: false }`, `{ peek: false }`, `'bare'` |
 
 **Models** `sort`, `selection`, `selecting` (phone), `columnSizing`, `columnPinning`, `expanded`, `filters`, `page`,
 `search`, `mode`. **Events** `folded`, `toggleGroup`, `moreInGroup`, `act(act, names)`, `retry`. **Slots**
@@ -192,7 +194,7 @@ page (`CollectionPage`); never `frappe-ui/list` or `<table>` in a page (founding
 seen?)` (a page's own act, one ↶ step), `addRow(place?)` (a page's own «Add ▾»).
 
 **A click opens** one thing (`windowProblems` refuses two): `rowRoute`, `window`, `rowOpen`, else in a page (with `head`
-or `edit`) the kit's popup; `window: false` nothing.
+or `edit`) the kit's popup; `parts: { peek: false }` nothing.
 
 **How rows change** (`edit.mode`): none; `'row'` typed in the row; `'dialog'` the row's popup.
 - Row mode: a plain list at rest; the hovered or focused row shows text cells as gray boxes and other values with their
@@ -204,8 +206,8 @@ or `edit`) the kit's popup; `window: false` nothing.
   conflict («Keep theirs · Keep mine»). Without a door, into the rows (the page's draft and Save). One ↶ per change.
   Quick acts: Duplicate, «Add a sub-row», Delete with Undo, «Edit…» on a selection, «Add …» (`edit.add` + `insert`).
 
-**`head`**: `search`, `searchLabel`, `quick` (fields or `{ field, label?, options: [{ value, label, match?, count? }] }`),
-`filter`, `rows: memory|server` (server: the page reads `v-model:filters`/`search`, gives `count` and `total`), `total`,
+**`head`**: `search` (the fields it reads; the title's by default), `searchLabel`, `quick` (fields or `{ field, label?, options: [{ value, label, match?, count? }] }`),
+`rows: memory|server` (server: the page reads `v-model:filters`/`search`, gives `count` and `total`), `total`,
 `address` (prefix of `q`, `f`, `mode`; `false` in a dialog), `noun(n)`.
 **`modes`**: `{ kind: 'table' }` first, then `calendar`, `timeline` or `board` ([kit-collection.md](kit-collection.md));
 a drag writes through `edit.door`.
@@ -214,6 +216,21 @@ visible? }]` (`fields` written at once through `edit.door`; `filled`: only the v
 `side`: what the row is seen as — its file, its photo — beside the other parts from `md` up, first on the phone; one part
 at most), `related: { label, load, columns, acts, noun, empty, limit }`, `pager` (J/K), `size` (`2xl`; `4xl` with
 related; `3xl` with a `side` part).
+
+**`parts`** (decision 0071, [`partsOf`](kit-collection.md#partsof)): `false` takes a piece of the head (`search`,
+`quickFilters`, `filter`, `count`, `display` and its tools `columns`, `select`) or of the table (`headerSort`,
+`headerMenu`, `resize`, `funnels`, `pager`, `selection`, `totals`, `peek`) away, with the state it holds (the words and
+conditions in the address, the person's columns, widths, pins and page size are ignored). `'bare'`: headers and rows, no
+`head`. `true` turns nothing on: boxes still need `selectable`, pages `pageSize`, funnels `filterable`, the chooser
+`tableKey` or `chooser`, «Add a row» `edit.add`, the mode switch a second mode. A band with nothing left is not drawn.
+Never rows hidden in silence: without pages a table in memory shows every row; server rows (`head.rows: 'server'`) with no
+count in view say «50 of 220» under the table. Gone (use `parts`): `head.search: false`, `head.filter`, `window: false`,
+the `totals` prop.
+
+```ts
+defineTable({ tableKey: 'job.parts', columns, head: { noun }, parts: { quickFilters: false, filter: false, columns: false } })
+defineTable({ columns, parts: 'bare' })   // the headers and the rows
+```
 
 **Room** (0030): one scroll with the page; the header sticks; columns fold by priority (never the title, a 1, a total, or
 one the person touched), their values on the title's second line; the foot (totals, bar, pages) holds the window's bottom.
@@ -259,7 +276,15 @@ popup (with `window`, put it in a section). Row mode needs one column field that
 ### `tableProblems`
 `tableProblems(decl) → string[]`, pure: an act named «Open»/«Edit»/«View»/«Details»; two `primary`; «Edit…» on a field not
 in `edit.fields`; a row mode changing no column or typing a linked title; `add`/`subRow` without `insert`; head and mode
-problems; funnels with `head.filter: false`; [`windowProblems`](#windowproblems). Use it in a product's tests.
+problems; [`tablePartsProblems`](#tablepartsproblems); [`windowProblems`](#windowproblems). Use it in a product's tests.
+
+### `tablePartsProblems`
+`tablePartsProblems(decl) → string[]`, pure (decision 0071): a piece asked for and taken away by `parts` — `head.search`
+with `search: false`, `head.quick` with `quickFilters: false`, `filterable` with `funnels: false`, `selectable`,
+`bulkEdit` or a selection act with `selection: false`, `pageSize` with `pager: false`, `chooser` with `columns: false`,
+`pinnable` with `headerMenu: false`, `resizable` with `resize: false`, `edit.add` with `'bare'`, two modes with `'bare'`;
+funnels kept while a table with a head takes «Filter» away; a head on rows in memory whose band has no piece left.
+`defineTable` logs it in development, and `DataTable` itself when it is given `parts` (once per table and problem).
 
 ### `windowProblems`
 `windowProblems(decl) → string[]`: `window` with `rowOpen` or `rowRoute`; an empty window; a duplicated section key; a
@@ -560,37 +585,49 @@ off with the reason. On a phone they are ⋯ entries ([`writeEntries`](#writeent
 except the trailing status. The editors below are the cell registry's (0029): a page never mounts them; it declares the
 column or `edit.fields`. Only `typed` values get the gray box. Tests `cell-editors`, `cells-writes`.
 
-### `StatusPick`
+**One picker per field type, everywhere** ([decision 0070](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0070-un-tipo-un-modo-di-sceglierlo.md)):
+a Select, a status, a level, a Link, a Dynamic Link and a person are `ChoicePick`; a date is `DatePick` — in a table's cell,
+on a record's page (`EditField`, `LinkField`), in the Sheet (`PickEditor`), in a form and a row's pop-up (`GridField`),
+in «Edit…» and in a filter. Their values come from the list's declaration (`columnChoices`, `fieldChoices`), a Link's
+search is `linkSearch`/`columnSearch`. Never a `Select`, a `Combobox`, a `DatePicker` or a `Dropdown` of values of one's
+own for a field's value.
 
-A status changed where it stands: its `Badge` with a chevron; a `Dropdown` of every status as its badge (a bottom sheet
-on a phone), «—» last when it may be emptied. Read-only: the badge alone. Not a `Select` of statuses.
+### `ChoicePick`
 
-```vue
-<StatusPick :value="row.status" :choices="pickChoices(options, themeOfValue)" :name="__('Status: {0}', [title])" @pick="write" />
-```
-
-Props: `value`, `choices` (`{ value, label, theme, icon? }[]`), `name` (required); `editable` (`true`), `locked`,
-`emptyable`, `size: sm|md` (`md`), `sheet`, `tabbable` (`true`). Model `open`. Event `pick(value | null)` (only on change).
-Gotcha: a value no choice holds is drawn as its own word, gray.
-
-### `PersonPick`
-
-One person changed where they stand: avatar and name; a `Combobox` (button mode) with a search, the current one ticked,
-«Remove» last when emptyable. People from `people` or `search` (250 ms debounce).
+The one picker of a value chosen from a list: frappe-ui's `Combobox` in button mode (search on top, each value drawn as
+everywhere by `ChoiceFace`, the current one ticked, «—» last where it may be emptied); `MultiSelect` with the same rows
+for several values (`multiple`); a bottom sheet on a phone for a short list (`sheet`). Where it sits decides only its
+trigger (`ground`): `table` (a cell: the value as drawn, a light chevron; a status's badge carries it inside), a field's
+ground (`panel`, `form`, `gray`, `filter`: the gray box of 0023), `grid` (the Sheet's cell: the list open at once, Enter
+writes and goes down, Tab right, Shift+Tab left, Escape puts back).
 
 ```vue
-<PersonPick :value="row.owner" :text="row.__owner_name" :people="team" :name="__('Assigned to: {0}', [title])" emptyable @pick="(v) => write(v)" />
+<ChoicePick :value="row.status" :options="columnChoices(column, row)" look="status"
+            :name="__('Status: {0}', [title])" @pick="(v) => write(v)" />
+<ChoicePick :value="form.customer" :search="linkSearch('Customer')" ground="form" :name="__('Customer')" @pick="set" />
 ```
 
-Props: `value`, `name` (required); `text`, `image`, `people` (`{ value, label, image?, description? }[]`),
-`search(text)`, `editable`, `locked`, `emptyable`, `size: xs|sm`, `tabbable`, `seed` (typed letters start the search).
-Model `open`. Event `pick(value | null, person | null)`. States «Searching…», «Nobody found», a read error. Gotcha: the
-picture is read as `<field>.user_image as __<field>_image` ([`personImageKey`](#personimagekey)).
+Props: `name` (required); `value` / `values` + `multiple`, `text` (the value's words when the list has not them),
+`image`, `options` (`Choice[]`: `{ value, label, description?, theme?, icon?, image?, count? }`), `search(text)`
+(250 ms), `look: text|status|level|person` (`lookOf(kind, link)`), `ground` (`table`), `editable`, `locked` (reason
+in a tooltip), `emptyable`, `tabbable`, `seed`, `end`, `size: sm|md`, `fieldSize`, `sheet`, `create(text)` +
+`createLabel`, `placeholder`, `invalid`, `disabled`, `id`, `describedby`, `loading`, `notFound`, `width`/`height`
+(grid). Model `open`. Events `pick(value | null, how: click|enter|tab|back-tab, choice)`, `update:values`, `cancel`
+(closed without a pick on the `grid` ground). Default slot `{ choice, text }`: the cell's own drawing in the trigger
+(a level's bars). Gotchas: on a field's ground a value without `text` asks `search(value)` once for its title (never in
+a cell); `pick` does not fire for the same value except on the `grid` ground (Enter must still move).
+
+### `ChoiceFace`
+
+One value of a choice as every picker draws it, in its trigger and in each row: a status its `Badge`, a level its dot and
+word, a person their `Avatar` and name, else its words (and icon); empty «—» (a person's dashed face). Props `choice`
+(`Choice | null`), `look`, `size: xs|sm|md`, `chevron` (a status's, inside its badge), `badgeClass`, `mark` (the mark
+alone). Not a cell: a list draws a value with `Cell`; this is the picker's.
 
 ### `PeoplePick`
 
 Several people chosen in a field (signers, a team): pills with face, name and ×, then «Add a person» («Choose a
-person» when none) opening a `Combobox` of those not chosen. `PersonPick`'s plural, for a form or window. Never a `MultiSelect` of ids.
+person» when none) opening a `Combobox` of those not chosen. the plural of `ChoicePick`'s person, for a form or window. Never a `MultiSelect` of ids.
 
 ```vue
 <PeoplePick v-model="step.people" :people="team" :label="__('The people who sign')" :error="errors.people" />
@@ -602,34 +639,27 @@ button. An id `people` no longer holds keeps a pill named by its id ([`peoplePic
 or server search: the page reads the people first. Live: `kit/files/control/RouteDialog.vue`. Gotchas: keep `people` holding everyone the model may name; do not wrap it in a
 `FormControl` (it draws its label and error); it checks no count (the form's `validate` does).
 
-### `ChoicePick`
-
-A choice or link changed where it stands: its text, a light chevron; a `Combobox` (search for a link or more than 8
-options), «—» when emptyable. No gray box.
-
-Props: `value`, `name` (required); `text`, `options` (`{ label, value, description? }[]`), `search(text)`, `editable`,
-`emptyable`, `tabbable`, `seed`, `end`. Model `open`. Event `pick(value | null)`. Default slot `{ text }`. Gotcha: no
-`locked`; a read-only choice is `:editable="false"`, the cell says why.
-
 ### `DatePick`
 
-A date changed where it stands: its text, a small calendar on hover; opens frappe-ui's `DatePicker` (site format).
+The one picker of a date: frappe-ui's `DatePicker` in the site's format (`pickerFormat()`). On a field's ground the gray
+box («—» at rest on a panel); in a cell (`table`) its text with a small calendar on the row under the pointer, the picker
+once open; in the Sheet (`grid`) the cell's box, open at once.
 
-Props: `value` (`YYYY-MM-DD`), `name` (required); `text`, `open`, `tabbable`, `seed`, `end`. Events `pick(value | null)`,
-`update:open`. Default slot. Gotcha: no `editable`/`locked`: the table decides whether to mount it.
+Props: `value` (`YYYY-MM-DD`), `name` (required); `text`, `ground` (`table`), `open`, `tabbable`, `seed`, `end`,
+`fieldSize`, `placeholder`, `invalid`, `disabled`, `id`, `width`/`height`. Events `pick(value | null, how)` (a day
+picked, or the text the picker read), `type(text, how)` (a cell: Enter or Tab on the text typed, read by the cell in the
+site's format), `typing(text)`, `cancel` (Escape in a cell), `update:open`. Default slot: the cell's drawing at rest.
+Gotcha: no `editable`/`locked`: the place decides whether to mount it.
 
 ### `editorKind`
 `editorKind({ type, kind?, options?, doctype? })` → `status | person | choice | date | check | typed` (only `typed` is a
 gray box).
 
-### `pickChoices`
-`pickChoices(options, themeOf, icons?) → PickChoice[]`: a status's choices with colour and icon.
+### `lookOf`
+`lookOf(kind, link) → 'text' | 'status' | 'level' | 'person'`: how a choice's values are drawn (a Link to User is a person).
 
-### `choiceOf`
-`choiceOf(choices, value, fallback) → PickChoice | null`.
-
-### `peopleWithCurrent`
-`peopleWithCurrent(people, current)`: the current person first when the list lacks them.
+### `withCurrent`
+`withCurrent(choices, value, current)`: the value held now first when the list does not hold it.
 
 ### `peopleOfSearch`
 `peopleOfSearch(rows) → PersonChoice[]`: `search_link` rows for User as people.
@@ -652,6 +682,14 @@ or `{ locked: null }` (may). The person's own like ignores `canChange`.
 
 ### `writeEntries`
 `writeEntries(columns, row, rules) → WriteEntry[]`: a phone row's ⋯ entries for its writing cells.
+
+### `columnChoices`
+`columnChoices(column, row?) → Choice[]`: a column's values as every picker offers them — the list's words (the kind's
+text, in the field's context), a status's or level's colour (`themeOfValue`), its icon; a person column's `people`.
+The one derivation (0070): the table's cells, the Sheet, «Edit…», `meta.ts` and the record's page read it.
+
+### `fieldChoices`
+`fieldChoices(fieldInfo) → Choice[]`: the same for a field without a list (a record's page, a declared form).
 
 ### `choicesOf`
 `choicesOf(column) → string[]`: a Select's options, else the `themes` keys (in memory `pick` needs one of them).
@@ -933,7 +971,7 @@ Undo. A `gesture` field writes in its cell. Read-only: the reason once above. `t
 computed figures are text with their why; a column no line changes has one header lock; saved into the draft or at once
 through `useLinesAtOnce`. On a phone: cards, a tap opens the pop-up.
 
-Guard `lines-sources.spec.ts`: no `DataGrid`, no `v-for` of fields over `lines`/`items`, no `DataTable :rows` of lines, no
+Guard `lines-sources.spec.ts`: no `<DataGrid>` in a page (the list mounts it as its Sheet), no `v-for` of fields over `lines`/`items`, no `DataTable :rows` of lines, no
 `EditableTable`. Live `/kit/lines`, `pages/examples/WorkOrderForm.vue`, `pages/examples/complex/TimesheetEdit.vue`.
 
 ---

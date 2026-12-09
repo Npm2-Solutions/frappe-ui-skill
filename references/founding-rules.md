@@ -77,8 +77,10 @@ questions through `ask.confirm`/`ask.danger`/`ask.prompt`); `frontend/tests/unit
 **Must.** Members work only in the app: every link (screen, e-mail, notification, PDF) is an app route, never `/app/…` or
 `/desk/…`. App roles have `desk_access = 0`, made in code (`<app>/roles.py`), never fixtures; members are Website Users.
 **Watch:** `Role.desk_access` defaults to 1; Frappe's `get_url_to_form`/`get_link_to_form` write `/desk/…`, and a
-notification e-mail uses them unless `Notification Log.link` is set (a `before_insert` hook). Never copy frappe-ui's `/app/…`
-doc examples. **Why.** The Desk is another product, and it bypasses the app's capabilities. **Guard.**
+notification e-mail uses them unless `Notification Log.link` is set. A notification's link comes from the hook
+`npm2_notice_links` (decision 0067): each app answers where a record opens in it (`record_link(doctype, name, part)` → an app
+path, or `None`); a record no app opens is never linked to the Desk, its notice is not sent — a module with a record page adds
+its DocType to `boilerplate/notify.py` `RECORD_ROUTES`. Never copy frappe-ui's `/app/…` doc examples. **Why.** The Desk is another product, and it bypasses the app's capabilities. **Guard.**
 `<app>/tests/test_access.py`. [Decision 0001](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0001-utenti-solo-nella-spa.md).
 
 ## 3. Capabilities are checked on the server
@@ -133,7 +135,7 @@ beside it; a section edited in a dialog has one «Edit» on its title and shows 
 | `panel`, `form` (panel, pane, dialog, sheet, edit page) | gray box; 16 px on a phone |
 | `gray` (on `surface-gray-1` or darker) | outlined white box |
 | `table` (a `DataTable` cell, `edit.mode: 'row'`) | plain text at rest; on the hovered or focused row only text cells show gray boxes; a locked cell says why; a lock icon only on a column header, a locked row's title or the one locked cell |
-| other values in a cell | no box: `StatusPick` (badge + chevron), `PersonPick` (face + name), `ChoicePick`, `DatePick`, `Checkbox`/`Switch` (`kit/cells/edit/`) |
+| other values in a cell | no box: `ChoicePick` (a status's badge + chevron, a person's face + name, a choice's or link's words), `DatePick`, `Checkbox`/`Switch` (`kit/cells/edit/`) — the same pickers as on the record's page, in the Sheet and in a filter (0070) |
 | the list's band, a column's funnel | gray boxes |
 | a document's lines | text in the table, gray boxes in the row's pop-up; `mode: 'row'` = `table` |
 
@@ -254,7 +256,7 @@ default the last word of `tableKey`: `plan.q`, `plan.f`). One scroll with the pa
 `window` the kit opens its own popup. A document's lines: `DataTable :lines` (`defineLines({ mode })`, kit-collection.md);
 rows under rows: `subRows`. Every option: kit-lists.md. **Never** a filter row, search, mode switch, scroller,
 `ResizeObserver`, `max-height`, row dialog or group header by hand; `rowOpen` beside `window`; a bumped `tableKey`; a `v-for`
-of fields over `lines`; `EditableTable`, `TreeTable`, `DataGrid`. **Why.** Hand-made copies drifted. **Guard.**
+of fields over `lines`; `EditableTable`, `TreeTable`; a `<DataGrid>` in a page (it is the list's Sheet, decision 0068). **Why.** Hand-made copies drifted. **Guard.**
 `frontend/tests/unit/table-pure.spec.ts`, `frontend/tests/unit/table-head-sources.spec.ts`,
 `frontend/tests/unit/table-window.spec.ts`, `frontend/tests/unit/lines-sources.spec.ts`,
 `frontend/tests/unit/sub-rows-sources.spec.ts`, `frontend/e2e/datatable-page.spec.ts`; `tableProblems` in the console.

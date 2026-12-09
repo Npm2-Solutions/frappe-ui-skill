@@ -1,4 +1,4 @@
-# The common list, its modes and the grid's engine: `kit/collection`, `kit/modes`, `kit/grid`
+# The common list, its modes, its Sheet and the grid's engine: `kit/collection`, `kit/modes`, `kit/grid`
 
 Paths, pieces, live pages and decisions are NPM2's boilerplate's ([npm2-frappe-boilerplate](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate)).
 
@@ -64,7 +64,7 @@ export const notesCollection = (start: (defaults: Record<string, unknown>) => vo
 | `modes` | required; the first is the default; Feed follows `table` by itself (decision 0047) unless `{ kind: 'table', feed: false }` — then a list with one mode shows no mode switch |
 | `open(row)` | where a row opens (the record's route) |
 | `record` | `defineRecord`: the row's page, the cards' facts, the preview |
-| `peek` | `boolean \| ModeKind[]`: the preview beside (default board, timeline, calendar, agenda, matrix; a list **replaces** them; `table`: the List's popup) |
+| `peek` | `true \| ModeKind[]`: the preview beside (default board, timeline, calendar, agenda, matrix; a list **replaces** them; `table`: the List's popup); off with `parts: { peek: false }` |
 | `window` | the List's popup sections (with `peek: ['table']`); slot `#window-<key>` |
 | `empty` | required: `{ firstUse, firstUseText?, whoCreates?, none }` |
 | `titleField`, `titleOf`, `subtitleOf`, `leading`, `tone` | the title and the row's look |
@@ -81,10 +81,51 @@ export const notesCollection = (start: (defaults: Record<string, unknown>) => vo
 | `export`, `import` | `CapabilityCheck` (`export` may be `true`); Excel/CSV (memory: CSV); import → `/import/<DocType>` |
 | `pageSize` | 50 (the person picks 25/50/100) |
 | `source` | records not of a DocType: [`memorySource`](#memorysource) |
+| `parts` | `'bare' \| ListParts`: the pieces taken away, one by one ([`partsOf`](#partsof)); unsaid, every piece is there |
 
-Guards `one-way.spec.ts`, `kit-rules.spec.ts`, `collection-scope.spec.ts`. Live `/kit/list`, `/kit/doc/<DocType>`,
+Guards `one-way.spec.ts`, `kit-rules.spec.ts`, `collection-scope.spec.ts`; `oneWayCollection` (dev) says a piece asked
+for and taken away by `parts`. Live `/kit/list`, `/kit/doc/<DocType>`, `/kit/list-cases` («Pieces of the list»),
 `pages/notes/collection.ts`. Gotchas: it only types (a wrong `field` draws nothing); `scope` is a function, never a
 constant array nor a filter pushed into the address.
+
+### `partsOf`
+
+The pieces of a list, taken away one by one (decision 0071, «la lista nuda»): one key, `parts`, the same in
+`defineCollection`, `defineTable` and on `DataTable` (`kit/collection/parts.ts`). `partsOf(parts) → ResolvedParts` reads
+it (every key a boolean, plus `modes`, `tools`, `bare`); the kit calls it, a page only declares.
+
+```ts
+defineCollection({ ..., parts: { quickFilters: false, filter: false, columns: false } })   // no filters, no column chooser
+defineCollection({ ..., parts: 'bare' })                                                // the headers and the rows
+```
+
+| The piece | Key |
+|---|---|
+| Search, quick filters, «Filter», the count | `search`, `quickFilters`, `filter`, `count` |
+| «Display», whole (with it the groups, export and import) | `display` |
+| › Sort, the columns (a card's fields), Compact, the mode's settings | `sort`, `columns`, `compact`, `modeSettings` |
+| › «Select records», «Customise quick filters» | `select`, `customize` (also off with `quickFilters: false`) |
+| The header's order, its menu (pin, fit), the resize handles, the funnel | `headerSort`, `headerMenu`, `resize`, `funnels` |
+| The pages, the boxes and their bar, the totals row, the popup or preview | `pager`, `selection` (with it `select`), `totals`, `peek` |
+
+- `false` takes the piece away; unsaid or `true`, it is as the kit draws it. `true` never turns a piece on: groups need
+  `groupBy`, export `export`, a table's boxes `selectable`. Four pieces have no key, their own declaration is the one
+  switch: groups (`groupBy`), export/import, «Add a row» (`edit.add`), the mode switch (one mode: no switch). `'bare'`
+  turns every key off and draws none of the four (first mode only).
+- **Hiding is not losing**: a piece taken away takes its state with it — an old `?q=`, a «Filter» condition, an order, a
+  group, `?page=`, the mode in the address or the person's view; the person's columns, density, page size, widths and
+  pins are not read. The page view's own filters, order and group stay (they are the page's). Ignored, never deleted.
+- **Never rows hidden in silence**: with `pager: false` the list reads the first page and says «50 of 220 · Load more»
+  under the rows (`ListCount`), even with `count: false`; a reload keeps what was loaded.
+- **No empty band**: a band with no piece left is not drawn (`bandDraws`), on the phone too; a bare list on the phone is
+  its cards.
+- `partsProblems(parts, asked)` (dev, through `oneWayCollection` and [`tablePartsProblems`](kit-lists.md#tablepartsproblems)):
+  `searchFields` with `search: false`, `quickFilters` with `quickFilters: false`, `filterFields` with `filter: false`,
+  `groupBy` or `export` with `display: false`, `bulkEdit` or a selection act with `selection: false`, `window`/`peek` with
+  `peek: false`, several modes with `'bare'`.
+- Gone (use `parts`): `peek: false`; on a table `head.search: false`, `head.filter`, `window: false`, the `totals` prop.
+
+Live `/kit/list-cases`, row «Pieces of the list» (every piece, no filters nor chooser, bare), in both places.
 
 ### `useCollection`
 
@@ -120,7 +161,8 @@ Gotchas: `create()` calls `decl.create.start` without checking `create.can` ([go
 
 The page of a kind of records: band 1 (title, views, «View changed · Undo · Save as view…», the one «New …»), band 2
 (Search, quick filters, modes, Filter, Sort, Columns, Display), the mode, the states, the count, the floating selection,
-the preview. Every list page stands on it (0025). Not a block in a page.
+the preview. Every list page stands on it (0025). Not a block in a page. Each piece goes with `parts`
+([`partsOf`](#partsof)); band 2 with nothing left is not drawn.
 
 ```vue
 <CollectionPage :list="list" :title="pageTitle" :views="!recordTabs">
@@ -136,7 +178,7 @@ the same title: no band 2, mode, foot, views or «New …»), `#window-<key>`. N
 
 It draws (the page draws none of it): views and their menus; the states (skeletons, first use, a view empty by nature,
 no results with «Clear filters», errors with Retry, read-only once above, a stale saved view, window capped); the foot
-(`TablePager` or `ListCount`); the selection bar (other modes choose from Display › «Select records»); «Edit…»; the
+(`TablePager`, or `ListCount` with «Load more» when `parts.pager` is off); the selection bar (other modes choose from Display › «Select records»); «Edit…»; the
 preview (`?peek=`); the record's ‹ 3 of 48 ›.
 
 Phone: the shell's head; filters in a bottom sheet; modes in Display; no boxes, preview, Feed, or `phone: false` mode.
@@ -164,14 +206,15 @@ Gotcha: `write` must mutate the record `records()` returns.
 
 ## The modes
 
-Declared in `defineCollection({ modes })` (or `defineTable({ modes })`); never mounted by a product's page. Table, Feed and
-Grid come with the list; the others are registered once in `kit/modes/register.ts` (imported by `main.ts`).
+Declared in `defineCollection({ modes })` (or `defineTable({ modes })`); never mounted by a product's page. Table, Feed,
+Grid and Sheet come with the list; the others are registered once in `kit/modes/register.ts` (imported by `main.ts`).
 
 | Kind | Offered for | The gesture writes | Display | Address | Phone |
 |---|---|---|---|---|---|
 | `table` | always | cells with `edit` | Compact, Columns, Group by | — | the kit's cards |
 | `feed` | after `table`, unless `feed: false` | — | — | — | not offered |
 | `grid` | a picture or a face | — | Card data (3) | — | 1 column, 2 from 600 px |
+| `sheet` | work that changes many rows and fields at once (0068) | typed, pasted, filled cells | Columns, Sort | — | not offered |
 | `board` | a Select/Link with few values | lane, `rankField` | Columns by, empty lanes, Card fields | `lane`, `cards`, `empty` | a lane at a time |
 | `calendar` | a Date/Datetime | start, end; create in a slot | Colour by | `cal`, `date`, `colour` | Agenda first |
 | `timeline` | start and end; a resource | start, end, resource | Rows by resource | `scale`, `date`, `rows` | a list by day or resource |
@@ -200,6 +243,45 @@ Records known by their picture or face: cards of one height. Not files (`MediaGa
 columns), `initialsField?` (whose initials without a picture), `lightbox?` (`false`), `fullImageField?`. Without a picture,
 initials on a colour from the name. Live
 `/kit/list?mode=grid`. Gotcha: more than three `cardFields` are cut silently.
+
+### `SheetMode`
+
+**Declared, never imported** (`kit/collection/SheetMode.vue`, decision 0068): `CollectionPage` mounts the kit's Excel-like
+`DataGrid` over the list's rows for `{ kind: 'sheet' }`, «Sheet» beside List and Feed. For work that changes **many rows
+and fields at once**, each row with values of its own (a register to put in order, a control plan, a price list pasted
+from a file). Not for one value to many rows (the selection's «Edit…»), nor a value at a time (`edit: true` in the List),
+nor a document's lines (`DataTable :lines`). Never the first mode: the list opens on the List.
+
+```ts
+modes: [{ kind: 'table' }, { kind: 'sheet' }]
+```
+
+- **The same rows**: the page the list read, with its view, filters, search, sort and pages. The columns are the ones the
+  head shows (`sheetColumns`, `kit/collection/sheet.ts`): the type from the field (typing and paste read by it), the look
+  from the list's kind; a column read elsewhere (`remoteSourceOf`: a count) and the drag handle are left out.
+- **The head is the list's** (`DataGrid in-list`): no grid toolbar for sort, group or columns, no column drag, one count.
+  No insert, delete or move of rows; the row menu's «Open» goes to the record's page.
+- **The gestures**: arrows, ranges, type to replace, paste from Excel or Google Sheets (Italian numbers read), fill down
+  (handle, Ctrl+D), copy, find and replace, the Σ of the cells chosen, the sheet's own ↶ (a whole gesture at a time).
+- **One door**: every cell writes with `list.change(row, patch, { quiet: true, ownUndo: true })` through
+  `useListSource` (`kit/grid/sources/list.ts`), as the table's cells: `lockedReason`, refused offline, the server's
+  words on the cell. `ownUndo`: no step on the page's undo (the sheet keeps its own). Before writing it reads the rows
+  touched in one call (`readMany`): a value someone else changed is a conflict (who, when, «Keep theirs», «Keep mine»),
+  as the list's undo (`writeBack`).
+- **Read-only with why**: no `canChange` or a `readOnly` gives the list's one line above the rows and the reason in the
+  cell bar; a locked record, a computed column (`value` → «This column is computed»), a standard field, a column with
+  `writable: false` each say why on the cell.
+- **Phone**: `phone: false`; `?mode=sheet` opens the first mode with «Sheet is shown on a computer.». The grid's phone
+  cards (`kit/grid/phone`) are for the catalogue's grid only.
+- **The same pickers and drawing** (decision 0070): a choice, a link and a date open the kit's one pickers on the `grid`
+  ground (`PickEditor` → `ChoicePick` / `DatePick`), with the list's values (`columnChoices`) and the one Link search
+  (`columnSearch`); a letter starts the search, Enter writes and goes down, Tab right, Escape puts back. A cell is drawn
+  by the list's cells (a status its badge, a link its title).
+
+Off by default: a list has List and Feed; declare the Sheet only where the product asks for it (no boilerplate list
+declares it). Live `/kit/one-list?mode=sheet` (refusals with why); the grid alone on memory sources: `/kit/grid`,
+`/kit/grid-editors`. Gotchas: a page never mounts `<DataGrid>` (`lines-sources.spec.ts`); `useDocTypeSource` is gone
+(records are the list's Sheet).
 
 ### `BoardMode`
 
@@ -307,6 +389,10 @@ in a free time; only Datetime items move; a finger opens. Live `/kit/agenda`. Go
 
 A hierarchical DocType walked as a tree and moved by dragging, «Move to…» or keys. Not sub-rows, not a page's own tree
 (`TreeView`).
+
+**Declared, never on by default** (decision 0070 §8): an alternative to List and Feed for records with a parent (a Link
+to the same DocType); no boilerplate list declares it. It reads with the list, writes through its door, and a row's
+`rowFields` are the list's cells' words.
 
 `TreeModeDecl`: `parentField` (required), `isGroupField?`, `rankField?`, `rowFields?` (≤ 3), `allowRoot?` (`true`),
 `openLevels?` (1). Ancestors of matches are greyed and open; ≤ 1,000 matches. Drop onto a row puts it inside (`change(row, { [parentField]: new })`). Phone: one level at a time. Live
@@ -567,6 +653,10 @@ the reader; `f=` empty means «no filters». Other keys stay untouched. Operator
 take comma lists. The person's views live on the server (`Boilerplate User Settings`, ≤ 20 per page). A page rarely calls
 these: tests, a link to a list, a tool.
 
+A quick filter and a Filter condition's value are the fields' own pickers (decision 0070): `ChoicePick` (several values:
+`multiple`, the same rows with boxes; «All» on top with its count) and `DatePick`, with the same words and colours as the
+cells. A Link filter offers the values the records hold, with their counts (`loadValues`), not a search of the DocType.
+
 ### `readState`
 
 `readState(query) → ListState` (`{ view, mode, q, f, sort, group, page, extra }`). `LIST_KEYS`, `MODE_KEYS`.
@@ -766,8 +856,8 @@ Props `lines`. Events `keepTheirs(field)`, `keepMine(field)` (`<table>.<line id>
 
 ## The grid's engine (internal)
 
-`DataGrid` is gone (decision 0047). Its engine stays for kit pieces; a page imports only its types (`GridRow`,
-`GridColumn`, `Op`). `kit/grid/core`: cell types, `parseCell`/`formatCell`, ops, history, paste, fill. `GridField.vue`: a
+`DataGrid` is the list's Sheet (`SheetMode`, decision 0068), never mounted by a page; its engine also serves other kit
+pieces, and a page imports only its types (`GridRow`, `GridColumn`, `Op`). `kit/grid/core`: cell types, `parseCell`/`formatCell`, ops, history, paste, fill. `GridField.vue`: a
 value's field (row popup, «Edit…», `DeclaredForm`). `kit/grid/editors`, `kit/grid/sources/meta.ts`. A copied
 value's text is `cellText(column, row, { purpose: 'copy' })`.
 

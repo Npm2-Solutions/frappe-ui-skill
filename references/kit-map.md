@@ -21,10 +21,11 @@ Guard: `frontend/tests/unit/skill-kit-map.spec.ts` (a row per exported piece).
 | **Many records of one kind** | | |
 | `CollectionPage` | Every list page: views, filters, modes, selection | `list` |
 | `useCollection` | The list's state, always with `defineCollection` | `list` |
-| `defineCollection` | Declares a list page once, in a `.ts` file. Not `defineTable` | `notes/collection.ts` |
+| `defineCollection` | Declares a list page once, in a `.ts` file; `parts` takes pieces away (`'bare'`: headers and rows). Not `defineTable` | `notes/collection.ts` |
 | `ListCount` | Count under rows that append, «Load more» | `data` |
 | `TablePager` | Pages under a table, rows per page | `datatable` |
 | `GridMode` | Cards of records known by a picture. Not `MediaGallery` | `list?mode=grid` |
+| `SheetMode` (by path: `kit/collection/SheetMode.vue`) | Many rows and fields changed at once, as in Excel: declare `{ kind: 'sheet' }`, never import it. Not «Edit…» (one value to many rows), not `edit: true` (a value at a time) | `one-list?mode=sheet` |
 | **Stages** | | |
 | `BoardMode` | Records moving through stages, cards dragged between lanes | `board` |
 | **Planning records on dates** | | |
@@ -46,15 +47,14 @@ Guard: `frontend/tests/unit/skill-kit-map.spec.ts` (a row per exported piece).
 | `OrgChart` | People and their reports. Not things (`TreeView`) | `data` |
 | **Rows inside a page** | | |
 | `DataTable` | Rows in a tab, panel, dialog; a feed; lines. Not a list page | `datatable` |
-| `defineTable` | Declares a page's table once. Not `defineCollection` | `datatable?case=page` |
+| `defineTable` | Declares a page's table once; `parts`, the same key as the list's. Not `defineCollection` | `datatable?case=page` |
 | `Cell` | One value drawn by its kind. Never a formatter of one's own | `cells` |
 | `CellField` | A label and its cell. A block: `DescriptionList` | `cells` |
 | `useCellData` | Rich cells read once per column; tables own one | `kit/cells/useCellData.ts` |
-| `StatusPick` | A status changed in place, as its badge. Never a `Select` | `datatable` |
-| `PersonPick` | One person changed in place: face, name, search | `datatable` |
+| `ChoicePick` | The one picker of a choice, status, level, link or person, everywhere (0070). Never a `Select`/`Dropdown` of values | `datatable` |
+| `ChoiceFace` | A choice's value as the picker draws it (badge, dot, face). In a list: `Cell` | `datatable` |
 | `PeoplePick` | Several people in a field. Never a `MultiSelect` of ids | `kit/files/control/RouteDialog.vue` |
-| `ChoicePick` | A choice or link changed in place | `datatable` |
-| `DatePick` | A date changed in place, a small calendar | `datatable` |
+| `DatePick` | The one picker of a date, everywhere (0070) | `datatable` |
 | **A document's lines** | | |
 | `defineLines` | Declares a document's lines. Not page rows (`defineTable`) | `lines` |
 | `useLines` | The handle `DataTable :lines` binds | `lines` |
@@ -119,6 +119,7 @@ Guard: `frontend/tests/unit/skill-kit-map.spec.ts` (a row per exported piece).
 | `useFieldSize` | `lg` on phones, `sm` elsewhere | `editing` |
 | **A few options** | | |
 | `ChoiceCards` | Options that need explaining, as cards | `forms` |
+| `ProposedValue` | A decisive field left empty: «Proposed: …» and «Use it». Never a default written | index |
 | `ItemsPick` | Several things with a state, not people | `/examples/showcase/job/JOB-2026-0418` |
 | `ToggleGroup` | Pressed-or-not buttons. Never a view switch | index |
 | **Dates, times, periods** | | |
