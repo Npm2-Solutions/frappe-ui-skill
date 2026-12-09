@@ -80,6 +80,7 @@ Its modules (`new_module.py`), each with its section, pages in `frontend/src/pag
 - **Reports**: in the section, at its end, a folding group «Reports» with the module's reports and dashboards declared
   `in_section=True`; across modules, the Company block's «Reports» with all of them and the saved ones. A dashboard is never
   a section's first page. No figures added above lists.
+- **Which one, what goes in it, which figures, what it says**: [home-and-figures.md](home-and-figures.md).
 
 ## The examples
 

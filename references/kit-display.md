@@ -347,7 +347,8 @@ A declared dashboard: its figures (`KpiStrip`), charts and short lists, then the
 label, description, may_change, period, conditions, filters, tiles, parts`). Events `move(name, 'up' | 'down')` (only
 with `may_change`), `remove(name)`. A part with `error` is a `Panel` with the sentence, `chart: 'table'` a
 `ReportTable`, others a `ReportChart`; `wide` spans two columns from `lg`. **Gotcha:** the page fetches and calls the
-server; the view draws and emits. **Live:** `pages/analytics/DashboardPage.vue`.
+server; the view draws and emits. Which tiles and parts a dashboard gets:
+[home-and-figures.md](home-and-figures.md#6-a-dashboard). **Live:** `pages/analytics/DashboardPage.vue`.
 
 ### `useListTotals`
 
@@ -1132,7 +1133,8 @@ The route: `meta.module` and `meta.sectionHome: true`, no `nav`; one per section
 assigned to the reader on the module's records), `figures` (the figures the module already gives Home), `recent`
 (replaces «Opened last», the module's records opened in this browser). Order: assigned, `#work`, the module's first
 steps, `#figures`, `#recent`. A part with nothing to say says a quiet line or nothing. **Never** a `KpiStrip` of its
-own. **Live:** `pages/dispatch/DispatchHome.vue` (`/boilerplate/dispatch/home`).
+own. When a section gets one and what goes in `#work`: [home-and-figures.md](home-and-figures.md#3-a-sections-home).
+**Live:** `pages/dispatch/DispatchHome.vue` (`/boilerplate/dispatch/home`).
 
 ## Seeing the brand
 

@@ -158,4 +158,4 @@ Slots `#actions`, `#title-suffix`, `#caption="{ caption }"`, state slots.
 
 ## NPM2: the figures of records come from the server (decision 0052)
 
-**Must:** a chart, KPI or pivot **over records** reads a declared report computed on the server (`useReport`, `useReportTiles` → `ReportChart`, `ReportTable`, `KpiStrip`), never rows fetched and summed in the browser; a ratio is two server sums divided on the page. The pieces and their formats (`formatFigure`, `formatAxis`, `keyLabel`): kit-display.md. Guide: `docs/REPORT.md`; tests `frontend/tests/unit/reports-engine.spec.ts`.
+**Must:** a chart, KPI or pivot **over records** reads a declared report computed on the server (`useReport`, `useReportTiles` → `ReportChart`, `ReportTable`, `KpiStrip`), never rows fetched and summed in the browser; a ratio is two server sums divided on the page. The pieces and their formats (`formatFigure`, `formatAxis`, `keyLabel`): kit-display.md. Guide: `docs/REPORT.md`; tests `frontend/tests/unit/reports-engine.spec.ts`. Which figures, where, and what they say: [home-and-figures.md](home-and-figures.md).

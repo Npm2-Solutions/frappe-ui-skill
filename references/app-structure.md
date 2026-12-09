@@ -106,7 +106,8 @@ Every product has the same shell; a product never moves its parts:
 - **A section's home**, optional (decision 0065 §5): only when it really serves, one route of the module with
   `meta.sectionHome: true` beside `meta.module` and no `nav`. The section's name and its rail icon open it; without one they
   open the first entry. It is a home, not a dashboard: `SectionHome`, scoped to the module (overdue, expiring,
-  assigned to me; its first steps; the figures it gives Home; what I opened last). Not an entry, not one of the 7.
+  assigned to me; its first steps; the figures it gives Home; what I opened last). Not an entry, not one of the 7. When
+  one is worth it and what goes in it: [home-and-figures.md](home-and-figures.md#3-a-sections-home).
 - **Reports in a section**, optional: the module's reports and dashboards declared `in_section=True` sit at the section's
   end in a folding group «Reports»; not counted in the 7.
 - Sections in the order of use of the main role; Home is first, Company and Development last.
@@ -145,7 +146,8 @@ the product keeps out has `offered=False` in `modules.py`. A setting the code re
 Home is the person's work, by role, never a welcome page: what is **overdue, expiring or assigned to them** first, then the
 first steps while they last ([guides.md](guides.md)), then a few figures of their modules (`KpiStrip`) and what they opened
 last. A module adds its to-dos and figures to Home; it does not get a dashboard entry of its own in the menu. When a
-module's work needs a page of its own of that kind, it is the section's home (above), never a dashboard.
+module's work needs a page of its own of that kind, it is the section's home (above), never a dashboard. Which parts and
+which figures: [home-and-figures.md](home-and-figures.md#4-home).
 
 ## An object's main screen, from its shape
 

@@ -49,7 +49,7 @@ are not a dashboard beside it.
   with the same conditions.
 - **Example** `/examples/types/worklist` (service jobs); `/examples/lists/approvals` (expense reports).
 - **Open** the default view and its sort; which figure is red or amber (`tone`) and at what threshold; the row's one
-  inline act, if any.
+  inline act, if any. Which figures earn the strip: [home-and-figures.md](home-and-figures.md#2-which-figures-earn-a-place).
 
 ### Object page
 - **Use when** one record is seen, changed and moved through its states.
@@ -68,7 +68,8 @@ are not a dashboard beside it.
 - **Piece** `Panel`s laid by the page; `KpiStrip`, `DataTable look="feed"`, `AgendaList`, `ActivityTimeline`, `NewsCard`,
   `ChecklistCard`; figures from `useReportTiles`.
 - **Example** `/examples/dashboard`, `/examples/lists/today`; the product's own `Home.vue`.
-- **Open** which card leads (one finding in a sentence, then the rest); how many cards (≤ 6); the phone's order.
+- **Open** which card leads (one finding in a sentence, then the rest); how many cards (≤ 6); the phone's order. In a
+  product the overview page is Home; another one only when NPM2 asks ([home-and-figures.md](home-and-figures.md)).
 
 ### Settings page
 - **Use when** configuration or set-up data (units, reasons, price lists, numbering) is touched rarely, by few people.

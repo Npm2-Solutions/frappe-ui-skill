@@ -33,9 +33,9 @@ is built, never rebuild or restyle it.
 | moving a record through its states (an order: Accepted → In progress → Done) | [kit-record.md › Moving a record through its states](references/kit-record.md#moving-a-record-through-its-states): which of the three ways, then the recipe | 4, 13 | the module's tests of each move |
 | making a form, a quick create or a guided task | [kit-forms.md](references/kit-forms.md), [inputs.md](references/inputs.md) | 8, 9, 12 | `look-rules.spec.ts`, `edit-rules.spec.ts` |
 | adding a setting or set-up data (types, units, rates) | [settings.md](references/settings.md) (§1 says which it is), kit-forms.md (`defineSetup`) | 28, 32 | `setup-data.spec.ts`, `test_settings_declared.py` |
-| placing a menu entry, a section's home or a section's reports, or changing Home | app-structure.md (the menu, what gets an entry, Home), [level-0.md](references/level-0.md#the-menu-a-sections-home-reports) | 26, 32 | `shell-menu.spec.ts` |
+| placing a menu entry, a section's home or a section's reports, or changing Home | app-structure.md (the menu, what gets an entry, Home), [level-0.md](references/level-0.md#the-menu-a-sections-home-reports), [home-and-figures.md](references/home-and-figures.md) (when a section gets a home, what goes in it, Home's parts) | 26, 32 | `shell-menu.spec.ts` |
 | planning work in time: a planner, a board, a calendar | page-types.md (planner), [kit-domain.md](references/kit-domain.md) (scheduler), kit-collection.md (modes) | 17, 30 | `kit-rules.spec.ts` |
-| showing figures: a report, a dashboard, a chart | [kit-map.md](references/kit-map.md) (figures), [charts.md](references/charts.md) | 4, 17 | `test_analytics.py` |
+| showing figures: a report, a dashboard, a chart | [home-and-figures.md](references/home-and-figures.md) (which figures, where, what they say), [kit-map.md](references/kit-map.md) (figures), [charts.md](references/charts.md) | 4, 17 | `test_analytics.py` |
 | printing, numbering, signing, filing | [print.md](references/print.md), kit-domain.md | 23, 24 | a test of the module's print (the boilerplate's `test_printing.py` is one) |
 | lines, VAT, prices, companies | [domain.md](references/domain.md) | 4, 6 | the module's tests |
 | a check that warns or stops an act (a rule), or who may do a job that day | [kit-domain.md › The rules' blocks](references/kit-domain.md#the-rules-blocks): the rule, its check, the waiver, `readiness` | 24, 23 | the module's tests of the block and its waiver |
@@ -189,6 +189,7 @@ recipes.md. Where a reference contradicts a rule, the rule wins: follow it and f
 
 - [founding-rules.md](references/founding-rules.md): the 32 rules in full. [gotchas.md](references/gotchas.md): every silent failure, English words, tooling, changes in 1.3.0, the slot scanner.
 - [level-0.md](references/level-0.md): the four layers every product has, and per piece where it is and the one way to use it; the menu, a section's home, reports; the examples.
+- [home-and-figures.md](references/home-and-figures.md): where each figure goes and which ones earn a place; when a section gets a home and what goes in it; Home's parts; declaring a report and a dashboard; the words they say.
 - [app-structure.md](references/app-structure.md): doing what is asked, the product plan, the layers (what the core gives, the optional modules), the shell, the menu, Settings, Home, the main screen by shape. [known-parts.md](references/known-parts.md): twelve parts a product mixes (documents, planning, equipment…), each one's main screen and day one.
 - [page-types.md](references/page-types.md): the eight page types and the four places for actions. [kit-map.md](references/kit-map.md) and the six `kit-*.md` areas: the kit.
 - `evals/`: test cases for this skill (`claude plugin eval`), one folder per case; not run on every change.
