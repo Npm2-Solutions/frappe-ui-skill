@@ -1142,26 +1142,79 @@ and draws it. Engine and rules: [brand.md](brand.md). **Live:** `/boilerplate/ki
 
 ### `BrandMark`
 
-A brand's square mark where room is small (sidebar head, rail): never cropped; on dark a mark that does not read sits
-on the light plate; without a mark, initials on gray.
+A brand's square mark where room is small (sidebar head, rail): always a rounded square, never cropped; on dark a mark
+that does not read sits on the light plate, and every mark has a faint ring there; without a mark, the brand's
+initials on its colour (`color`, `on_color` from the server), on gray when it has none (decision 0072).
 
 ```vue
 <BrandMark :brand="place.value.lead" size="lg" :label="place.value.lead.name" />
 ```
 
-Props `brand` (required), `size` (`xs`…`xl`, `md`; 16–48 px), `label` (without it `aria-hidden`: write the name beside).
-The plate `--brand-plate` is a fixed light colour on purpose (an accepted exception to the tokens).
+Props `brand` (required), `size` (`2xs | xs | sm | md | lg | xl` = md: 14, 16, 20, 28, 40, 48 px; `2xs` is the second
+brand under the bar's name and the product beside its small lines, `sm` the second on the rail, `md` the bar's lead),
+`label` (without it `aria-hidden`: write the name beside). The plate `--brand-plate` is a fixed light colour on purpose
+(an accepted exception to the tokens). **Never** a brand in an `Avatar` or a circle: a circle is a person.
 
 ### `BrandLogo`
 
 A brand's full logo: the dark version in the dark theme, or the light one on the plate; no logo → the name as a wordmark.
+The image sits on the left, never cropped.
 
 ```vue
 <BrandLogo :brand="place.value.lead" height="lg" />
 ```
 
-Props `brand` (required), `height` (`sm | md | lg` = md: `h-6`, `h-8`, `h-12`). **Gotcha:** `size="lg"` is silently
-ignored; the prop is `height`.
+Props `brand` (required), `height` (`bar | sm | md | lg` = md: `h-7` at most 176 px wide — the shell's bar and the
+phone's «Works for» card —, `h-6`, `h-8`, `h-12`). **Gotcha:** `size="lg"` is silently ignored; the prop is `height`.
+
+### `BrandHead`
+
+The brand at the top of the shell's bar (decision 0072): it says where the person is, a click goes Home, it opens no
+menu. What it wears is the place's: the product leading (its 28 px mark and name; in the mode «both» under it the
+company's 14 px mark and name, in gray), or the company leading (its wide logo, else its mark and name, else its
+initials on its colour and its name). A long name is cut with «…», whole in a Tooltip.
+
+```vue
+<BrandHead :place="brandPlace('sidebar').value" :to="{ name: 'Home' }" collapsible v-model:collapsed="folded" />
+<BrandHead :place="brandPlace('rail').value" :to="{ name: 'Home' }" compact />   <!-- the rail, the folded bar -->
+```
+
+Props `place` (required), `to` (required: Home), `compact` (the lead's mark alone, its name in a Tooltip), `collapsible`
+(draws the menu's fold at the right, `lucide-panel-left-close`/`-open`, Tooltip «Collapse (⌘B)»), `v-model:collapsed`.
+**Never** a `Dropdown` around it, never `SidebarHeader` (its prefix clips a wide logo to 28 px, and with menu items it
+is a menu). **Live:** `layouts/nav/AppSidebar.vue`, `/boilerplate/kit/brand`.
+
+### `PersonMenu`
+
+The person at the foot of the bar and their menu (decision 0072): `Avatar` (photo, else initial on gray), the name and
+the e-mail cut with «…», `lucide-chevrons-up-down`; a click opens a frappe-ui `Dropdown` up and to the right. The menu
+starts with a head that is not an entry (photo 40, name, e-mail) and ends with a small line of the product (the place
+`account_menu`'s line, else «{product} · version {x}»).
+
+```vue
+<PersonMenu :name="session.full_name" :email="session.email" :image="session.user_image"
+  :options="useAppMenu()" :place="brandPlace('account_menu').value" :product="screenBrand.ours" :version="v" />
+```
+
+Props `name` (required), `email`, `image`, `options` (required: frappe-ui `Dropdown` groups; an option with `current`
+shows that value and a chevron beside its label, a `selected` one in a submenu is ticked), `place` (required),
+`product` (required, `brand.ours`), `version`, `compact` (the photo alone, 28 px: the rail, the folded bar). The shell
+wraps it once with its own entries (`layouts/nav/PersonFoot.vue`); a product never writes a second account menu.
+**Live:** `layouts/nav/PersonFoot.vue`.
+
+### `RailFoot`
+
+The foot of the rail and of the folded bar (decision 0072), from the top: the menu's fold, the second brand's 20 px mark
+with its name in a Tooltip (the mode «both»), the person (default slot).
+
+```vue
+<RailFoot :place="brandPlace('rail').value" :collapsible="sectionHasSidebar" v-model:collapsed="menuCollapsed">
+  <PersonFoot compact />
+</RailFoot>
+```
+
+Props `place` (required), `collapsible`, `v-model:collapsed`; slot `default` (the person). **Live:**
+`layouts/nav/AppRail.vue`.
 
 ### `BrandPair`
 

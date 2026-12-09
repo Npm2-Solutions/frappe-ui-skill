@@ -26,7 +26,7 @@ the linked reference only when you wire that piece.
 
 | Piece | Where | What a module adds, if anything | Read |
 |---|---|---|---|
-| Shell: brand top left (product, both, company), menu, Search ⌘K, Assistant, Help, Notifications, phone bar | `frontend/src/layouts/`, `app.config.ts` | its section in `<app>/modules.py`, its routes' `meta.module` and `meta.nav` | [app-structure.md](app-structure.md#the-shell-is-fixed), [brand.md](brand.md) |
+| Shell: brand top left (product, both, company), the person and their menu at the foot (decision 0072), menu, Search ⌘K, Assistant, Notifications, phone bar | `frontend/src/layouts/`, `app.config.ts` | its section in `<app>/modules.py`, its routes' `meta.module` and `meta.nav` | [app-structure.md](app-structure.md#the-shell-is-fixed), [brand.md](brand.md) |
 | Home, by role | `frontend/src/pages/Home.vue` | its part: `pages/<key>/door.ts` exports it, Home shows it between `module:<key>` markers | [app-structure.md](app-structure.md#home) |
 | Settings (the window: Account first, Workspace, a tab per module, System for NPM2) | `frontend/src/settings/` | a tab in `settings/registry.ts` with `module: '<key>'`; set-up lists in `settings/setup.ts` (`defineSetup`); a value the code reads is a declared `Setting` | [settings.md](settings.md) |
 | Users, roles, capabilities, companies of the group, modules on and off | npm2_core, Settings › Workspace | `@require_capability` on each method, `meta.access` on each route | [founding-rules.md](founding-rules.md) (3, 25) |

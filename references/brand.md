@@ -5,6 +5,14 @@ Paths, pieces, live pages and decisions are NPM2's boilerplate's ([npm2-frappe-b
 Read before a screen, an e-mail, a page or a paper that shows a logo, a name of the product or of the company, a favicon, or a colour
 of a brand. The engine is npm2_core's (`npm2_core.brand`): a product declares its brand, the core says who leads where.
 
+**Contents**
+- [The recipe, in ten lines](#the-recipe-in-ten-lines)
+- [The product's brand](#the-products-brand)
+- [On screen](#on-screen)
+- [The shell's bar (decision 0072)](#the-shells-bar-decision-0072)
+- [The company's brand](#the-companys-brand)
+- [The checks](#the-checks)
+
 ## The recipe, in ten lines
 
 ```text
@@ -19,7 +27,8 @@ of a brand. The engine is npm2_core's (`npm2_core.brand`): a product declares it
 6. One brand leads (first, larger); a second comes after and smaller; never two wide logos in a row.
 7. Every image goes through `npm2_core.brand.check_image` (SVG cleaned and rewritten, sizes and formats checked, PNG copies); only the
    engine writes the image fields; never a remote URL.
-8. Brand colours never enter the app's tokens: sign-in, e-mails, phone, paper and `/q` only, through `look.readable_on`.
+8. Brand colours never enter the app's tokens: sign-in, e-mails, phone, paper, `/q` and a mark's initials only, through
+   `look.readable_on` (the server's `color` and `on_color`).
 9. Customer e-mails go through `npm2_core.brand.mail.send_as_company`; e-mails to members use Frappe's frames, which the core brands.
 10. Never set `app_logo_url`, `website_context` favicons or `brand_html` in a product, never read `app_title` for a brand: ask
     `brand.product()`.
@@ -42,6 +51,52 @@ The boot carries `brand`: `mode`, `places` (the screen's places, each `{lead, se
 `BrandPair` (the lead, then the second), `BrandLogo` or `BrandMark`; the tab says `appName`. The brand changes on every open page
 through `boilerplate:brand_changed`; the person who changed it sees it at once from the answer (`screen`). `/kit/brand` shows the three
 modes side by side.
+
+## The shell's bar (decision 0072)
+
+NPM2, 9 Dec 2026: the bar's brand, photo and menu are made exactly so, all with frappe-ui. The shell already draws it
+(`layouts/nav/AppSidebar.vue`, `AppRail.vue`, `PersonFoot.vue`, `pages/You.vue`); a product never draws a bar of its own.
+
+**Two places, two jobs.** The top is the brand: it says where the person is, a click goes Home, it opens no menu
+(`BrandHead`). The foot is the person: photo, full name, e-mail and `lucide-chevrons-up-down`; a click opens their menu
+(`PersonMenu`). The menu's fold is an icon (`lucide-panel-left-close` / `-open`, Tooltip «Collapse (⌘B)») at the right of
+the brand head; on the rail and the folded bar it sits above the foot (`RailFoot`). There is no «Collapse» row.
+
+**Shapes.** A brand is always a rounded square (`BrandMark`, `BrandLogo`); a person is always a circle (frappe-ui `Avatar`).
+
+**Sizes.** The leading mark 28 px (`BrandMark size="md"`); the second brand's mark 14 px under the sidebar's name
+(`2xs`), 20 px on the rail (`sm`); a wide logo 28 px high, at most 176 px wide, `object-contain`, on the left
+(`BrandLogo height="bar"`). The photo: 28 px in the sidebar and on the rail (`Avatar size="lg"`), 24 on the phone's
+«You» tab (`md`), 40 in the menu's head (`2xl`), 56 on the «You» page (`size="3xl" class="size-14"`).
+
+**Places, per mode** (the server's table: `sidebar`, `rail`, `account_menu`, `phone`):
+
+| Place | `product` | `both` (default) | `company` |
+|---|---|---|---|
+| Bar's head | product's mark and name | product's mark and name; under it the company's 14 px mark and name, gray | the company's wide logo; else its mark and name; else its initials on its colour and its name |
+| Rail | product's mark on top; photo at the foot | product's mark on top; at the foot the company's 20 px mark (Tooltip), then the photo | the company's mark on top; photo at the foot |
+| Menu's foot (`account_menu`) | product's 14 px mark, «Boilerplate · version x» (About's version) | «Boilerplate for Officine Rossi» (`made_for`) | «Made with Boilerplate by NPM2 Solutions» (`made_by`) |
+| Phone «You» | no company card; foot: product's mark and name | «Works for» card: the company's logo, under it the product's 14 px mark «with Boilerplate» | «Works for» card with the logo; foot: the `made_by` line |
+
+On the phone, every mode: the «You» tab is the photo at 24 px with its unread dot; the «You» page starts with the photo
+at 56 px, the name and the e-mail (a tap opens the profile).
+
+**When something is missing.** No photo: `Avatar`'s initial on gray. A company with no mark: its logo when nearly
+square, else its initials on its colour. A long name: one line cut with «…», the whole name in a Tooltip (only when cut).
+
+**Dark.** The company's dark logo; without one, the light logo on the plate. Every mark has a faint ring.
+
+**The person's menu** (frappe-ui `Dropdown`, `side="right" align="end"`), from the top: the head, not an entry (photo
+40, name, e-mail); the company switch, only where offered (`offersSwitch`); «Your profile» (Settings on Profile);
+«Appearance» with its value (Light / Dark / System); «Language» with its value (the site's languages); a line;
+«Settings», only for who may change more than their own profile (the first tab that is not theirs: `firstSharedTab`);
+«Apps» (the Desk for a System Manager); «Help and what's new» (the Help panel); a line; «Log out»; a small foot line
+with the product. The entries are `layouts/useAppMenu.ts`, the theme and the language `layouts/personChoices.ts`; on the
+phone the same two choices are rows of «You».
+
+**Never**: a brand as a circle or in an `Avatar`; a person as a square; a menu on the brand (no `Dropdown` around
+`BrandHead`, no `SidebarHeader` with `menu-items`); a second theme or language control (not in Settings › Preferences,
+not in a page); Help back in the fixed block (Search, Assistant, Notifications); a brand decided in a component.
 
 ## The company's brand
 

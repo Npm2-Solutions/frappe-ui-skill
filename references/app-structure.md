@@ -76,8 +76,13 @@ it). Never rebuild what a layer already has; never put in the core what only som
 
 Every product has the same shell; a product never moves its parts:
 
-- **Top block**: brand with the account menu (Settings, apps, Desk for System Manager, Log out), Search (⌘K), Assistant
-  (side panel, its button opens and closes it), Help, Notifications. One place each.
+- **The bar** (decision 0072, [brand.md](brand.md#the-shells-bar-decision-0072)): at the top the brand (`BrandHead`, a
+  click goes Home, no menu) with the menu's fold at its right (⌘B); at the foot the person (`PersonMenu`: photo, name,
+  e-mail; a click opens their menu: Your profile, Appearance, Language, Settings for who may change more than their
+  profile, Apps with the Desk for a System Manager, Help and what's new, Log out). On the rail the brand's mark on top
+  and `RailFoot` at the foot (the fold, the second brand, the photo).
+- **Top block**, under the brand: Search (⌘K), Assistant (side panel, its button opens and closes it), Notifications.
+  One place each; Help is in the person's menu.
 - **Home** first; then **one section per module**; then the **Company** block (Registry, Documents, Reports); the
   Expiry calendar is in the Qualifications section, with that module; **Development** (kit, examples)
   only in developer mode.
@@ -85,7 +90,8 @@ Every product has the same shell; a product never moves its parts:
   `rail`; any other → `collapsible`. The fixed menu (`simple`) is never chosen by itself. Neither the company nor a person
   chooses it; NPM2 may force any of the three per site in Settings › Product (setting `boilerplate.default_layout`,
   capability `product.manage`).
-- **Phone**: Home, the first three module entries with `nav.mobile`, «You» (the assistant opens from «You»).
+- **Phone**: Home, the first three module entries with `nav.mobile`, «You» (the person's photo at 24 px; the
+  assistant, Appearance, Language and Help open from «You»).
 
 ## The menu: a section per module
 

@@ -245,6 +245,9 @@ Guard: `frontend/tests/unit/skill-kit-map.spec.ts` (a row per exported piece).
 | `BrandMark` | A brand's square mark, never cropped | `brand` |
 | `BrandLogo` | A brand's wide logo, light or dark | `brand` |
 | `BrandPair` | A place's two brands, as the server leads | `brand` |
+| `BrandHead` | The brand atop the shell's bar: a link Home, never a menu | `layouts/nav/AppSidebar.vue` |
+| `PersonMenu` | The person at the bar's foot, and their menu | `layouts/nav/PersonFoot.vue` |
+| `RailFoot` | The rail's foot: the fold, the second brand, the person | `layouts/nav/AppRail.vue` |
 | **Print and numbering** | | |
 | `PrintSheet` | The server's printed page, sandboxed | Settings › Print |
 | `SchemeBuilder` | A number's pieces, the next numbers | Settings › Numbering |
