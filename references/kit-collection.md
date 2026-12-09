@@ -116,7 +116,9 @@ defineCollection({ ..., parts: 'bare' })                                        
   group, `?page=`, the mode in the address or the person's view; the person's columns, density, page size, widths and
   pins are not read. The page view's own filters, order and group stay (they are the page's). Ignored, never deleted.
 - **Never rows hidden in silence**: with `pager: false` the list reads the first page and says «50 of 220 · Load more»
-  under the rows (`ListCount`), even with `count: false`; a reload keeps what was loaded.
+  under the rows (`ListCount`), even with `count: false`; a reload keeps what was loaded. With the pager and
+  `count: false` the footer keeps only the pages and the rows per page (never «12 rows» or «1–50 of 1,284»); one page,
+  no footer.
 - **No empty band**: a band with no piece left is not drawn (`bandDraws`), on the phone too; a bare list on the phone is
   its cards.
 - `partsProblems(parts, asked)` (dev, through `oneWayCollection` and [`tablePartsProblems`](kit-lists.md#tablepartsproblems)):
@@ -162,7 +164,11 @@ Gotchas: `create()` calls `decl.create.start` without checking `create.can` ([go
 The page of a kind of records: band 1 (title, views, «View changed · Undo · Save as view…», the one «New …»), band 2
 (Search, quick filters, modes, Filter, Sort, Columns, Display), the mode, the states, the count, the floating selection,
 the preview. Every list page stands on it (0025). Not a block in a page. Each piece goes with `parts`
-([`partsOf`](#partsof)); band 2 with nothing left is not drawn.
+([`partsOf`](#partsof)); band 2 with nothing left is not drawn. The Table's headers are a table's in a page that keeps
+its columns: a click sorts, the handle between two headers sets a width (drag, ←/→, double click fits), the ⋮ menu pins
+left or right, fits, resets the width; widths and pins are the person's, kept with their columns on the server
+(`set_list_prefs`: `widths`, `pins`), and «Reset» in Display › Columns forgets them. The menu never repeats the order or
+the columns (0025 D6). In «Display» the order is the field, then its direction (as Frappe's sort selector).
 
 ```vue
 <CollectionPage :list="list" :title="pageTitle" :views="!recordTabs">

@@ -360,7 +360,10 @@ is left out; leaves are not in the map.
 `DataTable` with `resizable`, `pinnable`, `storage-key`, `v-model:column-sizing`, `v-model:column-pinning`, a column's
 `pin`, `minWidth`, `maxWidth`, `resizable: false`, `pinnable: false`. Handle: drag, or ←/→ by 8 px (Shift 32), Home/End,
 Enter or double-click fits. Left pins first in pin order, then the rest, then right pins. Pure geometry in
-`kit/lists/columnSizing.ts` (`kit-data.spec.ts`); a page uses the props. No virtual rows.
+`kit/lists/columnSizing.ts` (`kit-data.spec.ts`); a page uses the props. No virtual rows. **On by default** wherever the
+table keeps the person's columns: a `tableKey` or `chooser` table, and the common list's Table (its widths and pins with
+the person's list preferences); elsewhere only with `resizable` / `pinnable`. `parts.resize` / `parts.headerMenu` take
+them away. The menu holds pin, fit and reset width only, in the Sheet too: order and columns live in «Display» (0025 D6).
 
 ### `fitWidth`
 `fitWidth(measured, min = 64, max = 640) → number`: the width showing the widest cell whole.
