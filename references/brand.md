@@ -58,7 +58,7 @@ NPM2, 9 Dec 2026: the bar's brand, photo and menu are made exactly so, all with 
 (`layouts/nav/AppSidebar.vue`, `AppRail.vue`, `PersonFoot.vue`, `pages/You.vue`); a product never draws a bar of its own.
 
 **Two places, two jobs.** The top is the brand: it says where the person is, a click goes Home, it opens no menu
-(`BrandHead`). The foot is the person: photo, full name, e-mail and `lucide-chevrons-up-down`; a click opens their menu
+(`BrandHead`). The foot is the person: photo, full name, e-mail and `lucide-chevron-right` (the menu opens beside the bar); a click opens their menu
 (`PersonMenu`). The menu's fold is an icon (`lucide-panel-left-close` / `-open`, Tooltip «Collapse (⌘B)») at the right of
 the brand head; on the rail and the folded bar it sits above the foot (`RailFoot`). There is no «Collapse» row.
 

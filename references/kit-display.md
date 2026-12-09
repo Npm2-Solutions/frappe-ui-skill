@@ -1187,7 +1187,7 @@ is a menu). **Live:** `layouts/nav/AppSidebar.vue`, `/boilerplate/kit/brand`.
 ### `PersonMenu`
 
 The person at the foot of the bar and their menu (decision 0072): `Avatar` (photo, else initial on gray), the name and
-the e-mail cut with «…», `lucide-chevrons-up-down`; a click opens a frappe-ui `Dropdown` up and to the right. The menu
+the e-mail cut with «…», `lucide-chevron-right`; a click opens a frappe-ui `Dropdown` up and to the right. The menu
 starts with a head that is not an entry (photo 40, name, e-mail) and ends with a small line of the product (the place
 `account_menu`'s line, else «{product} · version {x}»).
 
