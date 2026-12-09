@@ -182,6 +182,7 @@ No translation hook in 1.3.0: pass your own words.
   «Loading...» has no override → say the state in the empty text.
 - `MultiSelect` «N selected», «Clear All», «Select All» → `#summary`, `#footer` slots.
 - `FileUploader` «Upload file», «Uploading N%», «Error uploading file» → its slot; a proxy's 413 message is English.
+- `PageHeaderBackButton` is an icon button named «Back» → `:label="__('Back')"`.
 - `Breadcrumbs` «Show hidden pages»; `SidebarRailItem` folds «N unread» into its name; the editor's «Embed»; the date pickers'
   weekday header and « (Today)».
 - `@framework/ui`'s `Filter`, `SortBy`, `ColumnSettings`, `QuickFilter` («Filter», «Sort», «Columns»).
