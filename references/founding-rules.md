@@ -70,7 +70,7 @@ and theme live in Settings; no «My profile». 10 Every list page is the common 
 **Guard.** `oneWay` (`kit/record/anatomy.ts`), `oneWayCollection` (`kit/collection/declaration.ts`) in the console;
 `frontend/tests/unit/one-way.spec.ts` (calls every `*Record()`/`*Collection()`: declare a list in a `.ts` factory);
 `frontend/tests/unit/one-way-sources.spec.ts` (no «Open» in a menu, no «Cancel»/«Close»/«Done» in a dialog's buttons,
-questions through `ask.confirm`/`ask.danger`); `frontend/tests/unit/one-way-grid-dispatch.spec.ts`.
+questions through `ask.confirm`/`ask.danger`/`ask.prompt`); `frontend/tests/unit/one-way-grid-dispatch.spec.ts`.
 
 ## 2. People never see the Desk
 

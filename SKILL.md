@@ -143,7 +143,7 @@ Decisive one-liners:
 - Never by hand: `frappe-ui/list`, a `<table>`, a view switch, a breadcrumb, a record header, a state, a status colour
   (`StatusBadge`, `registerStatusThemes`).
 - Write only through the kit's doors, never `setValue.submit` from a page.
-- Questions through `ask.confirm` / `ask.danger`.
+- Questions through `ask.confirm` / `ask.danger` / `ask.prompt` (a question with fields): never `dialog.*` directly.
 - Export and import are the list's `export:` / `import:` keys, never a CSV built in a page.
 - Retired, never recreate: `DataGrid`, `EditableTable`, `RowDialog`, `TreeTable`, `DocListView`, `FeedList`, `DocForm`
   (the list in kit-lists.md). `TableMode` is internal.

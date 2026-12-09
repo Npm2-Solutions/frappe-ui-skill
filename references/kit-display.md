@@ -796,8 +796,10 @@ the first finish ends it). `progressReducer` is its pure state machine. An appro
 
 ### `ask`
 
-**By path** (`@/kit/feedback/ask`). frappe-ui's `dialog.confirm` / `dialog.danger` with buttons only for outcomes: the
-answer (solid, last) and an optional second answer; no Cancel button (×, Esc, a click outside run `onCancel`).
+**By path** (`@/kit/feedback/ask`). frappe-ui's `dialog.confirm` / `dialog.danger` / `dialog.prompt` with buttons only
+for outcomes: the answer (solid, last) and an optional second answer; no Cancel button (×, Esc, a click outside run
+`onCancel`). `ask.prompt` is the question with fields (a reason, a date): the kit's build teaches frappe-ui's prompt to
+draw no Cancel (`kit/build/frappeUiWords.ts`, which also puts frappe-ui's own words through `__()`).
 Decision [0025](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0025-un-modo-solo.md) D5.
 
 ```ts
@@ -806,8 +808,8 @@ ask.danger({ title: __('Delete the contract?'), message: __('Its 12 visits are d
 ```
 
 `confirmLabel` names the act (default «Confirm», danger «Delete»); `cancelLabel` is a second answer that runs
-`onCancel`. **Gotchas:** deleting one record is `deleteWithUndo` / `askDelete`, not a question; `dialog.prompt` keeps
-its Cancel.
+`onCancel`. **Gotchas:** deleting one record is `deleteWithUndo` / `askDelete`, not a question; `dialog.*` directly
+is refused outside the kit (`one-way-sources.spec.ts`).
 
 ## Acting: main act, menus, shortcuts, windows from code
 
