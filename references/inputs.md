@@ -23,7 +23,7 @@
 - [19. Duration](#19-duration)
 - [20. FileUploader / useFileUpload / upload / FileUploadHandler](#20-fileuploader--usefileupload--upload--fileuploadhandler)
 
-Every form control, read from `node_modules/frappe-ui/src/components/*` (paths below are relative to `src/`). All import from `frappe-ui` unless stated.
+The traps of every form control and NPM2's rules for each. The props, slots, events and examples are in the package's own docs: `node_modules/frappe-ui/src/components/<Name>/<Name>.api.md` (API) and `<Name>.md` (usage); read them there. Citations below are relative to `src/`. All import from `frappe-ui` unless stated.
 
 
 ## 0. Shared rules
@@ -56,22 +56,7 @@ No `xl`. Inputs fall back to the default size with a dev warning; **Button does 
 
 ## 1. Button
 
-| Prop | Type | Default |
-|---|---|---|
-| `theme` | `'gray'\|'blue'\|'green'\|'red'` | `'gray'` |
-| `size` | `'xs'\|'sm'\|'md'\|'lg'` | `'sm'` |
-| `variant` | `'solid'\|'subtle'\|'outline'\|'ghost'` | `'subtle'` |
-| `label` | `string` | — |
-| `icon` | `'lucide-*'` \| Component | — **makes it icon-only** |
-| `iconLeft` / `iconRight` | same | — |
-| `tooltip` | `string` | — |
-| `loading` / `loadingText` | `boolean` / `string` | |
-| `disabled` | `boolean` | `false` |
-| `route` | `string \| RouteLocation` | → `<RouterLink>` |
-| `href` | `string` | → `<a target="_blank">` |
-| `type` | `'button'\|'submit'\|'reset'` | `'button'` |
-
-Slots: `prefix`, `icon`, `default` (replaces `label`), `suffix`. `@click` is native. Pressed look: attribute `data-state="active"` (no `active` prop).
+API: `node_modules/frappe-ui/src/components/Button/Button.api.md`; usage and examples: `Button.md`.
 
 ```vue
 <Button variant="solid" icon-left="lucide-plus" label="New job" @click="create" />
@@ -84,10 +69,11 @@ Gotchas
 - `href` always opens a new tab: use `route` in-app.
 - `disabled` or `loading` render a native `<button disabled>` and ignore `route`/`href`.
 - `loading` does not dim: spinner in place of `icon-left`, `aria-busy`. Only `disabled` dims.
+- `@click` is native.
 
 ## 2. TextInput
 
-Props: `type` (`text`, `number`, `email`, `password`, `search`, `tel`, `url`, native `date`/`time`/…; `'text'`), `size`, `variant`, `placeholder`, `disabled`, `modelValue: string | number`, `debounce` (ms), labeling. Emits `update:modelValue` [string]. Slots: `prefix`, `suffix`, `label({required})`, `description`.
+API: `node_modules/frappe-ui/src/components/TextInput/TextInput.api.md`; usage and examples: `TextInput.md`.
 
 ```vue
 <TextInput v-model="search" placeholder="Search jobs" :debounce="300" aria-label="Search">
@@ -105,30 +91,31 @@ Gotchas
 
 ## 3. Textarea
 
-Props: `size`, `variant`, `placeholder`, `disabled`, `modelValue: string`, `debounce`, `rows` (`3`), labeling. Slots: `label`, `description`. Gotchas: text is 13px at every size; no `prefix`/`suffix`, no auto-grow; emits on `input` and `change` like TextInput. Rich text: `frappe-ui/editor`.
+API: `node_modules/frappe-ui/src/components/Textarea/Textarea.api.md`; usage and examples: `Textarea.md`.
+
+Gotchas: text is 13px at every size; no `prefix`/`suffix`, no auto-grow; emits on `input` and `change` like TextInput. Rich text: `frappe-ui/editor`.
 
 ## 4. Password
 
-Wraps TextInput with a show/hide eye. Props: `size`, `variant`, `placeholder`, `disabled`, labeling; `v-model: string`. Slots: `prefix`, `label`, `description`. Gotchas: the eye hides while the value is all asterisks (a Frappe masked `*****` cannot be revealed); `Mod+I` toggles; no `debounce`.
+API: `node_modules/frappe-ui/src/components/Password/Password.api.md`; usage and examples: `Password.md`.
+
+Wraps TextInput with a show/hide eye. Gotchas: the eye hides while the value is all asterisks (a Frappe masked `*****` cannot be revealed); `Mod+I` toggles; no `debounce`.
 
 ## 5. FormControl
 
-Renders a field from one `type` prop (e.g. `v-for` over field definitions). Declared props: `type`, `size`, `variant` (`'subtle'|'outline'`), `label`, `description`, `error`, `required`; everything else (`v-model`, `options`, `placeholder`…) passes through. Slots forwarded by name.
+API: `node_modules/frappe-ui/src/components/FormControl/FormControl.api.md`; usage and examples: `FormControl.md`.
 
-| `type` | Renders |
-|---|---|
-| `text` (default), `email`, `number`, `search`, `tel`, `url`, `file`, `range`, `month`, `week`, `datetime-local`, any other | `TextInput` with that HTML type |
-| `password` | `Password` |
-| `textarea` | `Textarea` |
-| `select` / `combobox` / `multiselect` | `Select` / `Combobox` / `MultiSelect` (`w-full`) |
-| `checkbox` | `Checkbox` (`size="lg"` → `md`) |
-| `date` / `daterange` / `datetime` / `time` | `DatePicker` / `DateRangePicker` / `DateTimePicker` / `TimePicker` — **not** native |
+Renders a field from one `type` prop (e.g. `v-for` over field definitions).
 
-Gotchas: `type="autocomplete"` is gone (falls to a text box + dev error; use `combobox`). The declared `#default` slot renders nothing. Nothing checks the `v-model` shape.
+Gotchas
+- `type="autocomplete"` is gone (falls to a text box + dev error; use `combobox`). The declared `#default` slot renders nothing. Nothing checks the `v-model` shape.
+- `password` renders `Password` (FormControl.vue:95-96); any other unknown `type` renders a `TextInput` with that HTML type.
 
 ## 6. FormLabel
 
-A standalone `<label>` like the input labels. Props: `label` (required), `id` (→ `for`), `required`. 13px, `text-ink-gray-6`; no `size`.
+API: `node_modules/frappe-ui/src/components/FormLabel/FormLabel.api.md`; usage and examples: `FormLabel.md`.
+
+A standalone `<label>` like the input labels. 13px, `text-ink-gray-6`; no `size`.
 
 ## 7. InputLabeling + `useInputLabeling`
 
@@ -152,10 +139,14 @@ Gotcha: pass `hasLabelSlot`/`hasDescriptionSlot` when you offer those slots, or 
 
 ## 8. ErrorMessage
 
-A form-level or server error block. Prop `message?: string | string[] | Error & { messages }`; renders nothing when empty; `role="alert"`, `text-sm text-ink-red-7`.
+API: `node_modules/frappe-ui/src/components/ErrorMessage/ErrorMessage.api.md`; usage and examples: `ErrorMessage.md`.
+
+A form-level or server error block, `text-sm text-ink-red-7`.
 Gotchas: renders **HTML** (DOMPurify); an input's `error` is plain text in another red. A `FrappeResponseError` shows `"ValidationError: …"`: pass `serverMessage(err, fallback)` (data.md §2).
 
 ## 9. Select
+
+API: `node_modules/frappe-ui/src/components/Select/Select.api.md`; usage and examples: `Select.md`.
 
 One value from a short flat list, no search (Combobox for search/groups/async).
 
@@ -164,17 +155,7 @@ the kit's `ChoicePick` (choice, status, level, Link, person) and `DatePick` (dat
 (kit-lists.md). These sections are for what is not a field's value (a period, a setting of the screen) and for reading
 how the kit's pickers work.
 
-| Prop | Default | Notes |
-|---|---|---|
-| `modelValue` | — | `string \| number \| null`; empty = `null` |
-| `options` | `[]` | `string \| { label, value, disabled?, icon?, description?, slot? }` |
-| `placeholder` / `emptyText` | `'Select option'` / `'No options'` | |
-| `size`, `variant`, `disabled` | | |
-| `open` | `false` | `v-model:open` |
-| `side`, `align`, `offset` | unset | any one switches placement (gotcha) |
-| `portalTo` | `body` | |
-
-Emits `update:modelValue` — typed `string | number | null | undefined`, so a typed handler takes the union: `(v) => save(v ?? null)`. Slots: `trigger`, `prefix`, `suffix`, `footer` (`{ open, disabled, selectedOption, clear, setOpen, close }`); `item`, `item-prefix`, `item-label`, `item-suffix`, `item-<option.slot>` (`{ item, selected }`); `empty`, `label`, `description`. `name`/`autocomplete` go to the root, other attrs to the trigger.
+Options: `string | { label, value, disabled?, icon?, description?, slot? }`. Item slots (`item`, `item-prefix`, `item-label`, `item-suffix`, `item-<option.slot>`) get `{ item, selected }`.
 
 Gotchas
 - Default menu is **item-aligned** (opens over the trigger); setting `side`, `align` or `offset` switches to a popper below it.
@@ -183,27 +164,18 @@ Gotchas
 - Options with `null`/`undefined` value are dropped; `''` is a real value. No groups.
 - `#item-prefix` and `option.icon` also render on the trigger.
 - Precedence: `#item-<slot>` fills the label region, `#item` replaces the row.
+- `update:modelValue` is typed `string | number | null | undefined`, so a typed handler takes the union: `(v) => save(v ?? null)`.
+- `name`/`autocomplete` go to the root, other attrs to the trigger.
 
 ## 10. Combobox
 
-One value with search, groups, server results or action rows.
+API: `node_modules/frappe-ui/src/components/Combobox/Combobox.api.md`; usage and examples: `Combobox.md`.
 
-| Prop | Default | Notes |
-|---|---|---|
-| `modelValue` | — | `string \| number \| null` |
-| `options` | `[]` | shapes below |
-| `trigger` | `'input'` | `'input' \| 'button'` |
-| `query` | internal | `v-model:query` |
-| `open` | `false` | `v-model:open` |
-| `openOnFocus` / `openOnClick` | `false` / `true` | |
-| `filterable` | `true` | client substring filter |
-| `loading`, `hideSearch` (button mode) | `false` | |
-| `placeholder` / `emptyText` | `'Select option'` / `'No results'` | |
-| `side`, `align`, `offset`, `portalTo` | `'bottom'`, `'start'`, `4` | |
+One value with search, groups, server results or action rows.
 
 Options: a `string`; `{ label, value, icon?, description?, disabled?, slot?, slots?: { prefix?, label?, suffix?, item? } }`; an action row `{ type: 'custom', key, label, onClick({ query }), keepOpen?, condition?({ query }), icon? }`; a group `{ group, options: [...], key?, hideLabel? }`.
 
-Emits: `update:modelValue`, `update:open`, `update:query`, `update:selectedOption`, `focus`, `blur`. Slots: `trigger` (forces button mode), `prefix`, `suffix`, `footer` (`{ open, disabled, query, selectedOption, displayValue, clear, setOpen, close }`); `search-prefix`, `search-suffix` (`{ query, setQuery, disabled, focus }`); `item…` (`{ item, query, selected }`); `group-label { group }`; `empty { query }`; `label`, `description`.
+Slot props: `trigger`, `prefix`, `suffix`, `footer` get `{ open, disabled, query, selectedOption, displayValue, clear, setOpen, close }`; `item…` `{ item, query, selected }`; `group-label { group }`; `empty { query }`.
 
 ```vue
 <Combobox v-model="customer" label="Customer" :options="customers" :filterable="false"
@@ -218,10 +190,13 @@ Gotchas
 - A custom row's `condition` runs also when `filterable` is false.
 - `#suffix` replaces the chevron; a clear button there needs `@click.stop` and `@pointerdown.stop`.
 - Appending options (next server page) keeps highlight and scroll; any other change highlights the first row.
+- A `#trigger` slot forces button mode (Combobox.vue:231-232).
 
 ## 11. MultiSelect
 
-Several values, search in the popover. Props: `modelValue: Array<string | number>` (`[]`), `options` (objects or groups as Combobox), `query`, `open`, `hideSearch`, `loading`, `filterable` (`true`), `placeholder`, `emptyText`, `size`, `variant`, `disabled`, `side`, `align`, `offset`, `portalTo`, labeling. Emits `update:modelValue`, `update:selectedOptions`, `update:open`, `update:query`, `highlight`. Slots: `trigger`, `prefix`, `suffix` (`{ open, disabled, query, selectedOptions, clear, setOpen, close }`), `summary` (+ `summary`), `footer` (+ `selectAll`), `search-prefix`, `search-suffix`, `item…`, `group-label`, `empty`, `label`, `description`.
+API: `node_modules/frappe-ui/src/components/MultiSelect/MultiSelect.api.md`; usage and examples: `MultiSelect.md`.
+
+Several values, search in the popover. Options: objects or groups as Combobox.
 
 Gotchas
 - **Plain string options are silently dropped**: objects with `value` only (MultiSelect/utils.ts:48).
@@ -231,57 +206,40 @@ Gotchas
 
 ## 12. Checkbox
 
-One boolean (Switch for a setting that applies at once). Props: `modelValue: boolean | 1 | 0`, `size`, `padded` (clickable row), `disabled`, `indeterminate`, labeling. Slots `label`, `description`.
+API: `node_modules/frappe-ui/src/components/Checkbox/Checkbox.api.md`; usage and examples: `Checkbox.md`.
+
+One boolean (Switch for a setting that applies at once).
 Gotchas: always **emits a boolean**, also when bound to `1`/`0` (a Frappe Check comes back `true`/`false`). No group model. `indeterminate` is visual only; the parent clears it.
 
 ## 13. RadioGroup + Radio
 
-`RadioGroup` props: `modelValue: string | number | boolean`, `size`, `padded`, `disabled`, `orientation` (`'vertical'`), `loop` (`true`), `name`, labeling. Slots: `default` (the Radios), `label`, `description`. `Radio`: `value` (required), `disabled`, `label`, `description`, `id`.
-```vue
-<RadioGroup v-model="priority" label="Priority" orientation="horizontal">
-  <Radio value="Low" label="Low" /><Radio value="High" label="High" />
-</RadioGroup>
-```
+API (both): `node_modules/frappe-ui/src/components/Radio/Radio.api.md`; usage and examples: `Radio.md`.
+
 Gotchas: a `<Radio>` outside a `RadioGroup` **throws**. No `options` prop. `required`/`error` go on the group. The group is named by `aria-labelledby`.
 
 ## 14. Switch
 
-Props: `modelValue: boolean`, `size`, `padded`, `controlPosition` (`'end'`), `disabled`, `icon`, labeling. Gotchas: trails its label in a full-width `justify-between` row (`control-position="start"` to lead); `icon` is used as a class without checking the `lucide-` prefix.
+API: `node_modules/frappe-ui/src/components/Switch/Switch.api.md`; usage and examples: `Switch.md`.
+
+Gotchas: trails its label in a full-width `justify-between` row (`control-position="start"` to lead); `icon` is used as a class without checking the `lucide-` prefix.
 
 ## 15. Slider
 
-Props: `modelValue: number[]`, `min` (0), `max` (100), `step` (1), `size`, `disabled`, labeling. Emits `update:modelValue` every step, `value-commit` once at drag end.
+API: `node_modules/frappe-ui/src/components/Slider/Slider.api.md`; usage and examples: `Slider.md`.
+
 Gotchas: the value is **always an array** (`[n]` for one handle; empty shows `[min]` without emitting). `aria-*` go to every thumb. Default `w-full` is dropped when you pass a `w-*`.
 
 ## 16. Rating
 
-Props: `modelValue: number` (0), `max` (5), `step` (`1 | 0.5`), `disabled`, `icon`, `size`, labeling. Slot `icon({ index, side, state, value, previewValue, max })`.
+API: `node_modules/frappe-ui/src/components/Rating/Rating.api.md`; usage and examples: `Rating.md`.
+
 Gotchas: clicking the current value or pressing `0` resets to **0**. No `readonly` (NPM2: to show a rating, use the kit's `rating` cell, founding rule 9). `step="0.5"` switches the role to `slider`.
 
 ## 17. DatePicker, DateRangePicker, DateTimePicker
 
+API (all three): `node_modules/frappe-ui/src/components/DatePicker/DatePicker.api.md`; usage and examples: `DatePicker.md`.
+
 `import { DatePicker, DateRangePicker, DateTimePicker } from 'frappe-ui'`; the bare calendars `DateCalendar`, `DateRangeCalendar` and `PickerShell` come from `frappe-ui/experimental`.
-
-| Common prop | Default | Notes |
-|---|---|---|
-| `format` | — | dayjs format for display **and** the order typed numbers are read in; the model stays ISO |
-| `size`, `variant`, `placeholder`, `disabled` | | |
-| `open`, `openOnFocus` / `openOnClick` | `false` / `true` | |
-| `typeable`, `clearable` | `true` | |
-| `keepOpen` | `false` | |
-| `min` / `max` | — | `'YYYY-MM-DD'` (DateTimePicker also with time) |
-| `isDateUnavailable` | — | `(d: Dayjs) => boolean` |
-| `naturalLanguage` | `true` | English phrases (`tomorrow`, `next friday`, `+5d`, `last 7 days`) |
-| `weekStart` | `'sunday'` | DatePicker, DateRangePicker only |
-| `side` / `align` / `offset` | `'bottom'` / `'start'` / `4` | |
-
-| Picker | `v-model` | Empty | Extra `#actions` props |
-|---|---|---|---|
-| `DatePicker` | `'YYYY-MM-DD'` | `''` | `selected`, `setDate` |
-| `DateTimePicker` | `'YYYY-MM-DD HH:mm:ss'` | `''` | `selected`, `time`, `setDate` |
-| `DateRangePicker` (+ `dualPane`) | `[from, to]` | `[]` | `fromDate`, `toDate`, `setDate`, `setRange` |
-
-Emits `update:modelValue`, `update:open`, `change`. Slots: `trigger`, `prefix`, `suffix` (`{ open, disabled, setOpen, close, displayLabel, inputValue }`), `actions` (shortcut column; also gets `open`, `disabled`, `setOpen`, `close`, `clear`).
 
 ```vue
 <DatePicker v-model="doc.delivery_date" label="Delivery" :format="pickerFormat()" :min="today" week-start="monday" />
@@ -303,40 +261,28 @@ Gotchas
 - `weekStart` does **not** follow the dayjs locale: an Italian calendar needs `week-start="monday"`. `DateTimePicker` has no `weekStart` (follows the locale's `startOf('week')`).
 - Weekday header letters and aria names are English (CalendarPanel.vue:72-78).
 - `class` lands on a wrapper `<div>`; `aria-label`/`aria-labelledby` go to the input.
+- `side` / `align` / `offset` default to `'bottom'` / `'start'` / `4` (DatePicker/composables.ts:84-87).
 
 ## 18. TimePicker
 
-A TextInput with a popover list (not a Combobox, whatever `types.ts:2` says).
+API: `node_modules/frappe-ui/src/components/TimePicker/TimePicker.api.md`; usage and examples: `TimePicker.md`.
 
-| Prop | Default | Notes |
-|---|---|---|
-| `modelValue` | `''` | `'HH:mm'`, `'HH:mm:ss'` if seconds were typed; always 24-hour |
-| `interval` | `15` | minutes |
-| `options` | `[]` | `{ value, label? }[]`, replaces the generated list |
-| `format` | `'HH:mm'` | `'h:mm A'` for 12-hour display |
-| `min` / `max`, `typeable`, `keepOpen`, `open`, `openOnFocus`/`openOnClick`, `placeholder` | | |
+A TextInput with a popover list (not a Combobox, whatever `types.ts:2` says).
 
 Gotchas: `update:modelValue` fires on every commit, even unchanged; `change` only on a real change. No `portalTo`.
 
 ## 19. Duration
 
-`import { Duration, formatDuration, parseDuration } from 'frappe-ui'`. Props: `modelValue: number | null` (seconds), `format` (`'short'` `1h 30m 45s` · `'long'` · `'colon'` · a template `"hh:mm:ss"`), `largestUnit` (`'hour'`|`'day'`), `smallestUnit` (`'second'`|`'minute'`), `placeholder`, `size`, `variant`, `disabled`, labeling. Helpers: `formatDuration(seconds, format?, units?)`, `parseDuration(text, units?)`.
+API: `node_modules/frappe-ui/src/components/Duration/Duration.api.md`; usage and examples: `Duration.md`.
+
+`import { Duration, formatDuration, parseDuration } from 'frappe-ui'`. Helpers: `formatDuration(seconds, format?, units?)`, `parseDuration(text, units?)`.
 Gotchas: commits on blur/Enter, Escape cancels, empty saves `null`. Unreadable text shows a built-in English error unless your `error` is set. `smallestUnit="minute"` rounds to whole minutes.
 
 ## 20. FileUploader / useFileUpload / upload / FileUploadHandler
 
 One file to Frappe's `upload_file`: `FileUploader` (UI via slot), `useFileUpload()` (reactive state), `upload()` (promise), `FileUploadHandler` (class, events). Also `UploadError`, types `UploadedFile`, `UploadOptions`, `UploadState`, `UploadErrorKind`.
 
-| `FileUploader` prop | Default |
-|---|---|
-| `fileTypes` (`accept`) | — |
-| `private` | **`true`** |
-| `folder` | `'Home'` |
-| `doctype`, `docname`, `fieldname` | — |
-| `uploadEndpoint` | `'/api/method/upload_file'` |
-| `optimize`, `validateFile(file)` → message \| Error \| null | — |
-
-Emits `success` [`{ file_name, file_url, file_size, name?, is_private? }`], `failure`. Default slot `{ file, uploading, progress, uploaded, total, error, success, openFileSelector }`; root `data-state="idle|uploading|success|error"`.
+`FileUploader` API: `node_modules/frappe-ui/src/components/FileUploader/FileUploader.api.md`; usage and examples: `FileUploader.md`. `useFileUpload`, `upload()` and `FileUploadHandler` have no page in the package.
 
 ```vue
 <FileUploader :file-types="['.pdf']" doctype="Job" :docname="job.name" @success="(f) => attach(f.file_url)">
@@ -350,11 +296,13 @@ Emits `success` [`{ file_name, file_url, file_size, name?, is_private? }`], `fai
 - `useFileUpload()` → `{ upload(file, options), reset, state, isUploading, progress, error, result }`.
 - `upload(file, options)` → `Promise<UploadedFile>`. `UploadOptions` are **snake_case**: `private`, `folder`, `file_url`, `doctype`, `docname`, `fieldname`, `method`, `type`, `upload_endpoint`, `optimize`, `max_width`, `max_height`, `params`, `signal`, `onProgress`, `chunkSize`.
 - `UploadError`: `kind: 'file-size' | 'network' | 'server' | 'abort'`, `status`, `messages[]`, `response`.
+- `UploadedFile` (the `success` payload): `{ file_name, file_url, file_size, name?, is_private?, … }`.
 - `new FileUploadHandler().on('start'|'progress'|'finish'|'error', fn).upload(file, options)` (no `fileUploadHandler` export).
 
 Gotchas
 - **Uploads are private by default.**
 - FileUploader takes one file; its built-in words are English («Upload file», «Uploading N%»): use the default slot to localise. The slot's `message` is always `''`.
+- FileUploader's root carries `data-state="idle|uploading|success|error"`.
 - FileUploader props are camelCase; `UploadOptions` snake_case; FileUploader has no `max_width`/`max_height`.
 - `setConfig('maxFileSize', bytes)` rejects before any request (`kind: 'file-size'`); a proxy's 413 also becomes `file-size` with an English message.
 - **Chunked upload** (`chunkSize` or `setConfig('uploadChunkSize')`) needs **Frappe v17+**: v16 saves each piece as a separate broken file. Leave both unset on v16.

@@ -18,7 +18,7 @@
 - [vOnOutsideClick](#vonoutsideclick)
 - [useAutofocusOnOpen / vFocus](#useautofocusonopen--vfocus)
 
-Everything that floats over the page. `file:line` is relative to `src/components/` unless it names another folder.
+The traps and NPM2's rules for everything that floats over the page, component by component. The API (props, slots, events, defaults) is in the package's own docs: `node_modules/frappe-ui/src/components/<Name>/<Name>.api.md`, usage and examples in `<Name>.md`. `file:line` is relative to `src/components/` unless it names another folder.
 
 
 ## Shared rules
@@ -31,21 +31,7 @@ Everything that floats over the page. `file:line` is relative to `src/components
 ## Dialog
 
 A modal window. From code: `dialog.*`; on a phone: `BottomSheet`. `import { Dialog } from 'frappe-ui'` — also `Dialog.Title`, `Dialog.Description`, `Dialog.Close`.
-
-| Prop | Default | Notes |
-|---|---|---|
-| `open` (`v-model:open`) / `modelValue` | — | `open` wins when both are bound |
-| `title` | — | renders the header |
-| `message` | — | paragraph; replaced by `#default` |
-| `icon`, `theme` | — | badge left of the title; `'amber'\|'blue'\|'red'\|'green'` |
-| `size` | `'lg'` | `'xs'…'7xl'`; unknown → `lg` |
-| `position` / `paddingTop` | `'center'` | `'top'` = `pt-[20vh]`; number = px |
-| `actions` | — | `ButtonProps & { onClick?({ close }) }[]` |
-| `dismissible` | `true` | outside click + Escape only |
-| `showCloseButton` | `true` | |
-| `bare` | `false` | no card, header, ×, actions |
-
-Emits `update:open`, `update:modelValue`, `close`, `after-leave`. Slots `#default {close}`, `#title {close}`, `#actions {close, actions}`.
+API: `node_modules/frappe-ui/src/components/Dialog/Dialog.api.md`; usage and examples: `Dialog.md`.
 
 ```vue
 <Dialog v-model:open="show" title="Rename job" size="md"
@@ -55,6 +41,10 @@ Emits `update:open`, `update:modelValue`, `close`, `after-leave`. Slots `#defaul
 ```
 
 Gotchas
+- `open` wins when both `open` and `modelValue` are bound.
+- `size`: an unknown value falls back to `lg`.
+- `position: 'top'` = `pt-[20vh]`.
+- `actions` items are `ButtonProps & { onClick?({ close }) }`.
 - An action **with** `onClick` does not close: call `close()`. One **without** `onClick` just closes. The button shows `loading` while the promise runs; a throw is not displayed.
 - Actions are keyed by `label`: duplicates collide. One action at size xs/sm/md is full width.
 - There is **no `options` prop**: old `:options="{…}"` does nothing. The v0 `icon: { name, theme }` renders an empty badge.
@@ -97,20 +87,7 @@ Gotchas
 ## Popover
 
 A click-opened panel (filters, pickers). Hover → HoverCard; hint → Tooltip; actions → Dropdown.
-
-| Prop | Default | Notes |
-|---|---|---|
-| `open` | uncontrolled | `v-model:open` |
-| `side` / `align` | `'bottom'` / **`'start'`** | |
-| `offset` / `collisionPadding` | `4` / `10` | px |
-| `dismissible` | `true` | outside click and Escape |
-| `autoFocus` | `true` | |
-| `trigger` | `'click'` | `'manual'`: no toggle, no `aria-expanded` (with `:auto-focus="false"` for a typeahead) |
-| `reference` | trigger | element to position against |
-| `matchTriggerWidth`, `bare`, `arrow` | `false` | |
-| `portalTo` | host / body | |
-
-Emits `update:open`, `open`, `close` (state actually reached). Slots `#trigger`, `#default` (`{ open, close, setOpen }`). Exposed `open()`, `close()`, `contentEl`.
+API: `node_modules/frappe-ui/src/components/Popover/Popover.api.md`; usage and examples: `Popover.md`.
 
 ```vue
 <Popover>
@@ -118,22 +95,14 @@ Emits `update:open`, `open`, `close` (state actually reached). Slots `#trigger`,
   <template #default="{ close }"><div class="w-64 p-3">…<Button label="Apply" @click="apply(); close()" /></div></template>
 </Popover>
 ```
-Gotchas: size the panel inside `#default`. v0 `#target`/`#body`/`togglePopover` are gone.
+Gotchas
+- `open` / `close` are emitted on the state actually reached.
+- Size the panel inside `#default`. v0 `#target`/`#body`/`togglePopover` are gone.
 
 ## Dropdown
 
 A menu of actions from a button. Right-click → ContextMenu; picking a value → Select/Combobox.
-
-| Prop | Default | Notes |
-|---|---|---|
-| `options` | `[]` | Menu options shape (below) |
-| `button` | — | `ButtonProps` for the default trigger (label `'Options'`) |
-| `open` | `false` | `v-model:open` |
-| `side` / `align` / `offset` | `'bottom'` / `'start'` / `4` | |
-| `matchTriggerWidth` | `false` | |
-| `portalTo` | host / body | |
-
-Slots: `#trigger` or `#default` (custom trigger, `{ open, disabled, setOpen, close, ...attrs }`); `#item {item, close, selected}`, `#item-prefix`, `#item-label`, `#item-suffix`, `#item-<slot>`, `#group-label {group}`, `#empty`.
+API: `node_modules/frappe-ui/src/components/Dropdown/Dropdown.api.md`; usage and examples: `Dropdown.md`. `options`: Menu options shape (below).
 
 ```vue
 <Dropdown :options="[
@@ -144,6 +113,7 @@ Slots: `#trigger` or `#default` (custom trigger, `{ open, disabled, setOpen, clo
 ```
 
 Gotchas
+- A dynamic slot `#item-<slot>` renders the rows whose option has `slot: '<slot>'` (not in the API table).
 - `placement` is ignored: use `align` (`right` → `end`).
 - Attrs on `<Dropdown>` go to the default Button, or arrive as slot props of a custom trigger: bind them. `disabled` disables the trigger.
 - Width: grows to the longest label; `--menu-max-width` caps it and its submenus, labels then truncate with a `title`. Set it on the trigger or an ancestor (`menu-max-w-80`, `[--menu-max-width:20rem]`); it is read from the trigger on each open. NPM2: keep labels short enough not to need it (a `title` is never read on a phone).
@@ -171,7 +141,8 @@ Gotchas
 
 ## ContextMenu
 
-Right-click (long-press) menu; same `options` and slots as Dropdown. Props `options`, `open`, `portalTo`; `#default`/`#trigger` = the area, `{ open, setOpen, close }`. NPM2: the same items as the thing's visible ⋯, never a menu of its own (founding rule 1).
+Right-click (long-press) menu; same `options` and slots as Dropdown. NPM2: the same items as the thing's visible ⋯, never a menu of its own (founding rule 1).
+API: `node_modules/frappe-ui/src/components/ContextMenu/ContextMenu.api.md`; usage and examples: `ContextMenu.md`.
 
 ```vue
 <ContextMenu :options="rowOptions">
@@ -182,28 +153,31 @@ Gotchas: one menu can wrap a whole list (`@contextmenu` runs first). Setting `op
 
 ## HoverCard
 
-A preview on hover/focus. Props `side='bottom'`, `align='start'`, `offset=4`, `collisionPadding=10`, `hoverDelay=300`, `leaveDelay=300`, `arrow`, `portalTo`, `open`. Slots `#trigger`, `#default`.
+A preview on hover/focus.
+API: `node_modules/frappe-ui/src/components/HoverCard/HoverCard.api.md`; usage and examples: `HoverCard.md`.
 Gotchas: touch and screen readers may never show it — never the only path to an action. The first hover re-creates the trigger: keep state outside `#trigger`.
 
 ## Tooltip + TooltipProvider
 
-Short text on hover/focus. `Tooltip`: `text` (`''`), `hoverDelay` (500), `side` (`'top'`), `offset` (4), `bare`, `disabled`. Slots: `#default` = **the trigger**, `#content` (wins over `text`). `TooltipProvider`: `hoverDelay=500`, `skipDelay=300`, `disableHoverableContent`.
+Short text on hover/focus.
+API (both): `node_modules/frappe-ui/src/components/Tooltip/Tooltip.api.md`; usage and examples: `Tooltip.md`.
 
 ```vue
 <Tooltip text="Delete job"><Button icon="lucide-trash" label="Delete" /></Tooltip>
 ```
-Gotchas: no `text` and no `#content` → no bubble. Inside a provider the Tooltip's own `hoverDelay` is ignored. No `align`. The trigger must be focusable. It mounts on first hover (never on touch) and re-creates the trigger: local state resets, a saved element goes stale. `Button` has its own `tooltip` prop.
+Gotchas: `#default` is **the trigger**; `#content` wins over `text`. No `text` and no `#content` → no bubble. Inside a provider the Tooltip's own `hoverDelay` is ignored. No `align`. The trigger must be focusable. It mounts on first hover (never on touch) and re-creates the trigger: local state resets, a saved element goes stale. `Button` has its own `tooltip` prop.
 
 ## BottomSheet (+ useSheetDrag)
 
-A phone modal from the bottom. Props: `open` (**`v-model:open` only**), `title?` (accessible name; else an `aria-label` attr, else English "Bottom sheet"), `dismissible=true` (outside, Escape, swipe). Emits `update:open`, `after-leave`. Slot `#default` (scrolls). No `actions`: buttons go in the slot.
-Gotchas: up to `90dvh`, then scrolls. On open the **sheet** is focused (no phone keyboard), so `[autofocus]` is ignored. Drag closes past 25% or ≥0.5 px/ms; inputs and `[data-no-sheet-drag]` never start one. `useSheetDrag` is not exported. `update:open` fires when the close starts: reset state in `@after-leave`.
+A phone modal from the bottom.
+API: `node_modules/frappe-ui/src/components/BottomSheet/BottomSheet.api.md`; usage and examples: `BottomSheet.md`.
+Gotchas: **`v-model:open` only**. Accessible name: `title`, else an `aria-label` attr, else English "Bottom sheet". Up to `90dvh`, then scrolls. On open the **sheet** is focused (no phone keyboard), so `[autofocus]` is ignored. Drag closes past 25% or ≥0.5 px/ms; inputs and `[data-no-sheet-drag]` never start one. `useSheetDrag` is not exported. `update:open` fires when the close starts: reset state in `@after-leave`.
 
 ## Toast
 
 A transient result message. Persistent → `Alert`. NPM2: never for a save (the `SaveIndicator` says it); a toast tells an act's outcome or a gesture's failure; no Undo where the surface has a ↶ bar (founding rules 1.7, 12).
 
-`import { toast, type ToastOptions } from 'frappe-ui'`; needs `<ToastProvider />` (in `FrappeUIProvider`).
+`import { toast, type ToastOptions } from 'frappe-ui'`; needs `<ToastProvider />` (in `FrappeUIProvider`). Usage: `node_modules/frappe-ui/src/components/Toast/Toast.md` (no `.api.md`; it omits `.custom` and `onDismiss`).
 
 | Call | Shows |
 |---|---|
@@ -226,26 +200,16 @@ Gotchas
 
 ## KeyboardShortcutsDialog
 
-The "?" help listing every `useKeyboardShortcut` ([navigation.md](navigation.md#usekeyboardshortcut)). Props `open`, `title='Keyboard Shortcuts'`, `paddingTop='5vh'`, `searchThreshold=20`. Slot `#default {groups}` (`{ name, shortcuts: { combo, altCombos, description, group }[] }[]`) — the only public read of the registry.
-Open it from `useKeyboardShortcut({ combo: 'Mod+Shift+Slash', allowInDialog: true, … })`.
+The "?" help listing every `useKeyboardShortcut` ([navigation.md](navigation.md#usekeyboardshortcut)).
+API: `node_modules/frappe-ui/src/components/KeyboardShortcutsDialog/KeyboardShortcutsDialog.api.md`; usage and examples: `KeyboardShortcutsDialog.md`; the key chip: `KeyboardShortcut/KeyboardShortcut.api.md`.
+Slot `#default {groups}`: `{ name, shortcuts: { combo, altCombos, description, group }[] }[]` — the only public read of the registry.
 Gotchas: disabled shortcuts are hidden; same `group` + `description` merge into one row (`altCombos`). The key chip is `KeyboardShortcut` (`combo`, `altCombos`, `bg`, `showPlus`, `useIcons`).
 
 ## SettingsDialog family
 
-An app settings modal: grouped tab sidebar, panel right. All from `frappe-ui`.
+An app settings modal: grouped tab sidebar, panel right. All from `frappe-ui`: `SettingsDialog`, `SettingsSidebar`, `SettingsNavGroup`, `SettingsNavItem`, `SettingsContent`, `SettingsPanel`, `SettingsHeader`, `SettingsBody`, `SettingsRow`.
+API (all parts): `node_modules/frappe-ui/src/components/SettingsDialog/SettingsDialog.api.md`; anatomy, nesting and usage: `SettingsDialog.md`.
 
-| Part | Props | Slots |
-|---|---|---|
-| `SettingsDialog` | `v-model:open`, `v-model:tab`, `size='4xl'`, `keyboardShortcut='Mod+Shift+,'` \| `false`, `unmountOnHide=true` | default, `#title`, `#description` (sr-only) |
-| `SettingsSidebar` | — | default |
-| `SettingsNavGroup` | `label?` | default, `#label` |
-| `SettingsNavItem` | `value` (req) | default, `#prefix`, `#suffix` |
-| `SettingsContent` / `SettingsPanel` | — / `value` (req) | default |
-| `SettingsHeader` | `title?`, `description?` | default, `#actions` |
-| `SettingsBody` | — (ScrollArea; exposes `viewportElement`) | default |
-| `SettingsRow` | `title` (req), `description?`, `labelFor?` | default = the control, `#description` |
-
-Nesting: `SettingsDialog` > `SettingsSidebar` > `SettingsNavGroup` > `SettingsNavItem value`; `SettingsContent` > `SettingsPanel value` > `SettingsHeader` + `SettingsBody` > `SettingsRow title description` > the control.
 Gotchas
 - A **bare** Dialog: no ×. NPM2: add one in the header, never a «Close» button at the foot (founding rule 1.5).
 - Every mounted instance registers a global `Mod+Shift+Comma` (fires inside inputs); pass `:keyboard-shortcut="false"` on extras.

@@ -18,9 +18,11 @@
 - [usePageMeta](#usepagemeta)
 - [useKeyboardShortcut](#usekeyboardshortcut)
 
-How a screen is framed and moved through. `file:line` is relative to `src/components/`. In NPM2 the shell below is
-already built and the same in every product (`layouts/`, [app-structure.md](app-structure.md) «The shell is fixed»): a
-page draws only its header (`AppPageHeader`, or the one `CollectionPage`, `RecordPage` and `RecordEditPage` draw) and its body.
+How a screen is framed and moved through: the traps and NPM2's rules per component. Props, slots, events and examples
+are in the package's own docs, `node_modules/frappe-ui/src/components/<Name>/<Name>.api.md` and `<Name>.md`; the
+composables at the end have none and are described in full. `file:line` is relative to `src/components/`. In NPM2 the
+shell below is already built and the same in every product (`layouts/`, [app-structure.md](app-structure.md) «The shell
+is fixed»): a page draws only its header (`AppPageHeader`, or the one `CollectionPage`, `RecordPage` and `RecordEditPage` draw) and its body.
 
 
 ## App frame at a glance
@@ -54,12 +56,13 @@ Frappe v16's `@framework/ui` (link fields, form layout, filters, timeline) sits 
 
 ## FrappeUIProvider
 
-The app root, no props, no wrapper element: mounts `<ToastProvider />` and `<Dialogs />`, and wraps them in an internal Reka `ConfigProvider` whose `dir` follows `<html dir>` (right-to-left layout of Tabs, menus, sliders).
+API: `node_modules/frappe-ui/src/components/FrappeUIProvider/FrappeUIProvider.api.md`; usage and examples: `FrappeUIProvider.md`.
+
 Gotchas: an app with its own `ConfigProvider` must pass `:dir` itself (Reka defaults to `ltr`). No `TooltipProvider` or portal target. Don't also mount `ToastProvider` (double toasts) or `Dialogs`.
 
 ## DesktopShell
 
-Rail + sidebar + header target + scrolling content. Props: `scroll` (`true`: content scrolls as one page in a ScrollArea), `navSide` (`'left'`; `'right'` mirrors rail and sidebar, DOM order unchanged). Slots `#rail`, `#sidebar`, `#default`.
+API: `node_modules/frappe-ui/src/components/DesktopShell/DesktopShell.api.md`; usage and examples: `DesktopShell.md`.
 
 Gotchas
 - Root is `flex h-full`: its parent needs a height (`h-screen`), or nothing scrolls.
@@ -68,26 +71,21 @@ Gotchas
 
 ## MobileShell
 
-`fixed inset-0` column, header target, native scroll, bottom nav. No props; slots `#default`, `#nav`. Safe-area padding in a standalone PWA. Swap shells with `v-if` on a breakpoint. Sets `--toast-offset-bottom` to the nav height.
+API: `node_modules/frappe-ui/src/components/MobileShell/MobileShell.api.md`; usage and examples: `MobileShell.md`.
+
+Swap shells with `v-if` on a breakpoint. Sets `--toast-offset-bottom` to the nav height.
 
 ## MobileNav / MobileNavItem
 
-`MobileNav`: equal-width grid. `MobileNavItem`: `label` (req), `icon`, `route`, `href`, `active` (default: current-route match); emits `click`; slot `#default {active}` replaces the icon.
+API: in `node_modules/frappe-ui/src/components/MobileShell/MobileShell.api.md` (no docs of their own); usage: `MobileShell.md`.
+
 Gotchas: tapping the current route's item scrolls to top instead of navigating. Current = same route **name** (child routes are not). `href` keeps only relative, `http(s)`, `mailto`, `tel`.
 
 ## Sidebar family
 
-Composed, not config-driven: `Sidebar` gives width and collapse; you lay out header, scroll region, footer. `import { Sidebar, SidebarHeader, SidebarItem, SidebarLabel, SidebarSection, SidebarCard, SidebarCollapseToggle } from 'frappe-ui'`.
+API: `node_modules/frappe-ui/src/components/Sidebar/Sidebar.api.md`; usage and examples: `Sidebar.md`.
 
-| Part | Props | Slots / events |
-|---|---|---|
-| `Sidebar` | `v-model:collapsed` (`null` = auto), `collapsible=true`, `width='15rem'`, `collapsedWidth='3rem'`, `ariaLabel='Main'` | default |
-| `SidebarHeader` | `title` (req), `subtitle?`, `logo?`, `showLogo=true`, `menuItems?` (Dropdown options) | `#prefix` |
-| `SidebarItem` | `label?`, `icon?` (lucide / emoji / Component), `suffix?`, `route?`, `href?`, `active?`, `accessKey?`, `onClick?` | `#prefix`, `#default`, `#suffix` (sibling of the link: safe for a Dropdown) |
-| `SidebarLabel` | `divider?` | default |
-| `SidebarSection` | `label?`, `collapsible?`, `v-model:collapsed` | default |
-| `SidebarCard` | `title?`, `description?`, `theme='gray'`, `icon?`, `action?`, `dismissible=false` | `#prefix`, `#title`, `#description`, `#actions {dismiss}`; `dismiss` |
-| `SidebarCollapseToggle` | — (inside `Sidebar`) | |
+`import { Sidebar, SidebarHeader, SidebarItem, SidebarLabel, SidebarSection, SidebarCard, SidebarCollapseToggle } from 'frappe-ui'`.
 
 ```vue
 <SidebarItem label="Inbox" icon="lucide-inbox" route="/inbox">
@@ -103,72 +101,42 @@ Gotchas
 - `href` keeps only relative, `http(s)`, `mailto`, `tel`: other schemes give a dead link — open them from `@click`.
 - `icon` strings other than `lucide-*`/emoji render nothing; initials go in `#prefix`.
 - `SidebarCard` never hides itself: handle `@dismiss`.
+- `SidebarCollapseToggle` (no props) goes inside `Sidebar`: outside one it does nothing. Its label is the English «Expand»/«Collapse» (SidebarCollapseToggle.vue:2).
 
 ## SidebarRail / SidebarRailItem
 
-The narrow 50px icon column. `SidebarRail`: no props, no scroll, wraps items in `TooltipProvider :hover-delay="0"`.
-
-| `SidebarRailItem` prop | Default | Notes |
-|---|---|---|
-| `label` (req) | — | tooltip + accessible name |
-| `description` | — | 2nd tooltip line |
-| `icon`, `route`, `href`, `active` | | |
-| `badge` / `badgeStyle` | `0` / `'count'` | `'dot'`; count caps at 99+ |
-| `variant` | **`'subtle'`** | filled tile (avatars, workspaces); `'ghost'` for icon shortcuts |
+API: `node_modules/frappe-ui/src/components/SidebarRail/SidebarRail.api.md`; usage and examples: `SidebarRail.md`.
 
 Gotchas: icon shortcuts need `variant="ghost"`. The badge pill sits 8px above the item and clips with it: leave 8px padding above the first item of a scrolling rail. aria-label folds the count in ("Inbox, 3 unread").
+- `variant` defaults to **`'subtle'`** (filled tile, for avatars and workspaces).
 
 ## PageHeader family
 
-The header strip of a page; teleports into the shell's `PageHeaderTarget`.
-
-| Part | Props | Slots |
-|---|---|---|
-| `PageHeader` | — (no `title`) | default: one row, `justify-between`, min-h 48px |
-| `PageHeaderTitle` | `title?` | default |
-| `PageHeaderMobile` | `title?` (centered h1, 52px) | `#prefix`, default, `#suffix` |
-| `PageHeaderMobileTitle` | `title?` | `#prefix`, default |
-| `PageHeaderBackButton` | `fallbackRoute?`, `label='Back'` | |
-| `PageHeaderBase` / `PageHeaderTarget` | unstyled `<header>` / rendered by the shells | |
-
-```vue
-<PageHeaderMobile>
-  <template #prefix><PageHeaderBackButton :fallback-route="{ name: 'Jobs' }" /></template>
-  <PageHeaderMobileTitle :title="job.title" />
-</PageHeaderMobile>
-```
+API: `node_modules/frappe-ui/src/components/PageHeader/PageHeader.api.md`; usage and examples: `PageHeader.md`.
 
 Gotchas
+- `PageHeader` has no `title` prop: the title is a `PageHeaderTitle` in its slot.
 - Target: nearest shell → latest mounted target → renders in place.
 - A click on empty header area scrolls the page to top; add `data-no-scroll-top` to custom clickable bits.
 - `PageHeaderBackButton` without `fallbackRoute` calls `router.back()` — on a cold deep link that leaves the app. Always give a fallback.
 
 ## Breadcrumbs
 
-Prop `items: { label (req), route?, href?, onClick?(e) }[]`; slots `#prefix`, `#suffix {item}`. `route` → router-link, `href` → `<a>`, neither → `<button>`. The last crumb gets `aria-current="page"`.
-```vue
-<Breadcrumbs :items="[{ label: 'Jobs', route: { name: 'Jobs' } }, { label: job.title }]" />
-```
+API: `node_modules/frappe-ui/src/components/Breadcrumbs/Breadcrumbs.api.md`; usage and examples: `Breadcrumbs.md`.
+
 Gotchas: on overflow with >2 items, all but the last two go into a "…" menu labelled «Show hidden pages» (English); there a `route` item navigates without its `onClick`. `href` keeps only safe schemes. No `<nav>` landmark: wrap it yourself.
+- The last crumb gets `aria-current="page"`.
 
 ## Tabs (Tabs, TabList, TabTrigger, TabPanel)
 
+API: `node_modules/frappe-ui/src/components/Tabs/Tabs.api.md`; usage and examples: `Tabs.md`.
+
 Switching panels or routed pages. A value → TabButtons. **NPM2: never to switch views of records** (list or board, table or cards): those are the kit's `CollectionPage` and `DataTable` views and modes (founding rule 30). There is no `TabContent`.
 
-| Part | Props | Slots |
-|---|---|---|
-| `Tabs` | `v-model`, `vertical`, `dir?`; shorthand only: `tabs?: TabItem[]`, `variant`, `size`, `edge` | default, or shorthand `#tab-prefix/-label/-suffix {tab, active, disabled}`, `#tab-panel {tab}` |
-| `TabList` | `variant` (`'underline'`\|`'subtle'`\|`'ghost'`\|`'browser-tab'`), `size` (`'sm'`\|`'md'`), `edge` | default |
-| `TabTrigger` | `value` (req), `label?`, `icon?` (icon-only), `iconLeft?`, `disabled?`, `route?` | `#prefix`, default, `#suffix` `{active, disabled}` |
-| `TabPanel` | `value` (req) | default |
-
+`TabsVariant` = `'underline'`\|`'subtle'`\|`'ghost'`\|`'browser-tab'`; `TabsSize` = `'sm'`\|`'md'`.
 `TabItem` = `{ value, label?, icon?, iconLeft?, disabled?, route?, condition?(), data? }`.
 
 ```vue
-<Tabs v-model="tab">
-  <TabList><TabTrigger value="details" label="Details" /><TabTrigger value="welds" label="Welds" /></TabList>
-  <TabPanel value="details">…</TabPanel><TabPanel value="welds">…</TabPanel>
-</Tabs>
 <!-- routed: no v-model, no panels -->
 <Tabs><TabList><TabTrigger value="open" label="Open" :route="{ name: 'JobsOpen' }" /></TabList></Tabs><router-view />
 ```
@@ -183,35 +151,23 @@ Gotchas
 
 ## TabButtons
 
-A segmented control (radio group) choosing **one value** from a few: period, theme, unit, density. **NPM2: never** to change how records are seen (`kit-rules.spec.ts` fails on two views offered by a page; founding rule 30), never to switch panels (Tabs).
+API: `node_modules/frappe-ui/src/components/TabButtons/TabButtons.api.md`; usage and examples: `TabButtons.md`.
 
-| Prop | Default | Notes |
-|---|---|---|
-| `options` | — | `{ value, label (req), icon?, iconLeft?, disabled?, route?, href?, onClick? }[]` |
-| `v-model` | internal | |
-| `variant` | **`'subtle'`** | as Tabs |
-| `size` | `'sm'` | |
-| `vertical`, `edge`, `fluid` (equal widths) | `false`, `'start'`, `false` | |
+A segmented control (radio group) choosing **one value** from a few: period, theme, unit, density. **NPM2: never** to change how records are seen (`kit-rules.spec.ts` fails on two views offered by a page; founding rule 30), never to switch panels (Tabs).
 
 ```vue
 <TabButtons v-model="period" :options="[{ value: 'day', label: __('Day') }, { value: 'week', label: __('Week') }]" />
 ```
 Gotchas: any `icon` hides the label; `href` opens a new tab.
+- `variant` defaults to **`'subtle'`**, not Tabs' `'underline'`.
 
 ## Tree
 
-Nested rows that open/close, optional drag-and-drop. `import { Tree, type TreeNode, type DropInfo } from 'frappe-ui'`.
+API: `node_modules/frappe-ui/src/components/Tree/Tree.api.md`; usage and examples: `Tree.md`.
 
-| Prop | Default | Notes |
-|---|---|---|
-| `nodes` (req) | — | `{ label?, children?, …any }[]` |
-| `nodeKey` | **`'key'`** | Frappe docs: `node-key="name"` |
-| `v-model:expanded` | `[]` | open keys; a node's own `expanded` is ignored |
-| `draggable` / `move(ctx)` | `false` / — | `move({ node, target, position }) → boolean` |
-| `guides` | `'connectors'` | `'lines'`, `'none'` |
-| `disabled` | `false` | blocks expand and drag |
+`import { Tree, type TreeNode, type DropInfo } from 'frappe-ui'`.
 
-Emits `update:expanded`, `drag-start(node)`, `drag-end(DropInfo | null)` — `{ node, from, to, position: 'before'|'inside'|'after', oldIndex, newIndex }` (`from`/`to` parent keys, `null` at root). Slots `#item` `{node, level, expanded, hasChildren, focused, disabled, toggle}`, `#item-prefix`, `#item-label`, `#item-suffix`, `#empty`. Exposed `expand`, `collapse`, `toggle`, `expandAll`, `collapseAll`. CSS: `--tree-row-height` (32px), `--tree-indent` (24px); `li[data-slot=item]` with `data-state`, `data-level`…, `div[data-slot=row]`, `button[data-slot=toggle]` — style from the tree's `class` (`[&_[data-slot=row]]:h-9`).
+Slot `#item` gets `{node, level, expanded, hasChildren, focused, disabled, toggle}` (the other `#item-*` slots the same minus `toggle`). CSS: `--tree-row-height` (32px), `--tree-indent` (24px); `li[data-slot=item]` with `data-state`, `data-level`…, `div[data-slot=row]`, `button[data-slot=toggle]` — style from the tree's `class` (`[&_[data-slot=row]]:h-9`).
 
 ```vue
 <Tree :nodes="assemblies" node-key="name" v-model:expanded="open" draggable
@@ -221,6 +177,8 @@ Emits `update:expanded`, `drag-start(node)`, `drag-end(DropInfo | null)` — `{ 
 ```
 
 Gotchas
+- `nodeKey` defaults to **`'key'`**: Frappe docs need `node-key="name"`.
+- A node's own `expanded` field is ignored: open keys live only in `v-model:expanded`.
 - The tree never mutates `nodes`: apply the drop to your data in `@drag-end`.
 - A click anywhere on a row toggles it; no select event or selected state. `#item` keeps the click-toggle: call `toggle` only from a `.stop` handler.
 - `children: []` is a leaf. For lazy loading give unloaded parents a placeholder child, or `expand(key)` before the children arrive.
@@ -232,7 +190,8 @@ Gotchas
 
 ## ScrollArea
 
-Overlay scrollbars. Props `orientation` (`'vertical'`\|`'horizontal'`\|`'both'`), `scrollHideDelay=600`, `viewportClass?`. Exposed `viewportElement`.
+API: `node_modules/frappe-ui/src/components/ScrollArea/ScrollArea.api.md`; usage and examples: `ScrollArea.md`.
+
 ```vue
 <ScrollArea class="h-80" viewport-class="p-4">…</ScrollArea>
 ```

@@ -20,35 +20,28 @@
 > and `DataTable` are built on it and draw every cell from one registry. Read
 > [kit-lists.md](kit-lists.md) first; this file is for the kit's own code and for apps without it.
 
-`src/molecules/list/`; `file:line` relative to it.
+This file holds only the traps of `frappe-ui/list` and NPM2's rules for it. The API (props, slots, emits) is in the package's own docs, `node_modules/frappe-ui/src/molecules/list/list.api.md`; usage, examples and behaviour in `list.md` beside it. `src/molecules/list/`; `file:line` relative to it.
 
 ## What it is
 
-A CSS-grid list: one column template for header and rows, dividers, hover surfaces, a checkbox column, sort buttons. It does **no data work** (no fetching, sorting, filtering, paging) and has **no empty or loading state**: render your own beside it (`Skeleton` rows, a message). Not the config-driven `ListView` (unstable, `frappe-ui/experimental`). Without `ListHeader` the roles are `list`/`listitem`; with it `table`/`row`/`columnheader`/`cell`.
+Official: `list.md` «Anatomy», «Accessibility».
+
+It does **no data work** (no fetching, sorting, filtering, paging) and has **no empty or loading state**: render your own beside it (`Skeleton` rows, a message).
 
 ## Import
 
 ```ts
 import { List, ListHeader, ListHeaderCell, ListHeaderCellSort, ListRows, ListRow, ListCell, ListGroup } from 'frappe-ui/list'
 ```
-The import brings its own `style.css`. Responsive `columns` and `list-gap-*`/`list-row-px-*` need the frappe-ui Tailwind preset.
+The import brings its own `style.css`.
 
 ## Parts and API
 
-| Part | Props | Models / emits | Slots |
-|---|---|---|---|
-| `List` | `columns?: string[] \| { base, sm?, md?, lg?, xl? }`; `divider?: 'inset'\|'full'\|'none'`; `selectable?`; `rowHeight?` (px) | `v-model:selection` (`string[]`), `v-model:active` (`string`) | default |
-| `ListHeader` | — | — | default |
-| `ListHeaderCell` | — | — | default, `#prefix`, `#suffix` |
-| `ListHeaderCellSort` | `direction?: 'asc'\|'desc'\|null`; `align?: 'start'\|'end'` | `click` | default, `#prefix {direction}`, `#sort-indicator {direction}` |
-| `ListRows<T>` | `items` (req); `rowKey?: string \| (item, i) => key`; `virtual?`; `overscan?` (6) | — | default `{ item, index, value, selected, active }` |
-| `ListRow` | `route?`, `href?`, `value?: string`, `onClick?` | `click` | default (cells) |
-| `ListCell` | — (`flex min-w-0 items-center`) | — | default |
-| `ListGroup` | `label?`, `sticky?` | — | default, `#label` |
-
-Defaults: `columns` = the feed template `['auto', 'minmax(0,1fr)', 'auto']` (leading avatar, content, trailing meta); `divider` = `inset` for the feed, `full` when `columns` is set.
+API: `node_modules/frappe-ui/src/molecules/list/list.api.md`; usage and examples: `list.md`.
 
 ## Table with header, sort, selection
+
+Official: `list.md` «Anatomy», «Member table».
 
 ```vue
 <List class="-mx-3 list-row-px-3" :columns="['minmax(0,1fr)', '6rem']" :selectable="selecting" v-model:selection="selection">
@@ -72,21 +65,18 @@ Inside `DesktopShell` ([navigation.md](navigation.md#app-frame-at-a-glance)): a 
 
 ## Columns and layout
 
-- Every row is **its own grid**: `auto` tracks size per row and do not line up. Tables use fixed sizes, `fr`, or `minmax(0,1fr)`.
+Official: `list.md` «Feed and column layouts», «Responsive columns», «Nested lists».
+
 - Cells per row (and header) must match the track count; extra cells wrap.
-- Breakpoint object: `base` required; each key is an app Tailwind screen and replaces the **whole** template from that width (CSS only). Unknown keys are ignored (dev warning); without the preset only `base` applies.
-- Fewer tracks never hide a cell: hide header and row cells with the same classes (`max-md:hidden`).
-- A nested `List` does not inherit the template.
 - Cells are `flex min-w-0 items-center`: right-align with `justify-end`; text in `<span class="truncate">` (truncating the cell does not ellipsize); stack lines in `<div class="flex min-w-0 flex-col">` (`items-start` on the cell loses to `items-center`).
 
 ## Rows: link, button or div
 
-| `ListRow` has | Renders |
-|---|---|
-| `route` | `<a>` via `RouterLink custom` |
-| `href` | `<a href>` same tab (relative, `http(s)`, `mailto`, `tel` only) |
-| `@click`/`onClick`, or the List binds `v-model:active` | `<button type=button>` |
-| none | `<div>` (static: no hover surface, no padding inset) |
+Official: `list.md` «What a row renders», «Clickable rows with buttons».
+
+Gotchas:
+- A List that binds `v-model:active` makes every row without `route`/`href` a `<button type=button>`, as `@click`/`onClick` does (ListRow.vue:52-54).
+- `href` keeps only relative, `http(s)`, `mailto`, `tel` URLs (`safeHref`, ListRow.vue:18); any other scheme leaves the `<a>` without `href`.
 
 Click order (ListRow.vue:56-69): selection mode with a `value` → toggle only; else set active (if tracked); then `onClick`; then navigate.
 
@@ -111,28 +101,35 @@ Drop the link while `selectable` is on, or a click both navigates and toggles. A
 
 ## Selection
 
-- `selectable` reveals a 32px checkbox column and turns row clicks into toggles. `v-model:selection` is `string[]`.
-- Only rows with `:value` take part.
-- With a `ListHeader`, a select-all checkbox appears; its universe is the `items` of `ListRows` (virtual rows included). Clearing "all" removes only the current universe.
+Official: `list.md` «Selection», «Row values».
+
+Gotchas:
+- `selectable` adds a 32px checkbox column (List.vue:71), outside the `columns` tracks (style.css:62-65).
+- Clearing "all" removes only the current universe (List.vue:174-179).
 
 ## Active row (master–detail)
+
+Official: `list.md` «Active row».
 
 `v-model:active="openName"` highlights one row (`bg-surface-gray-3`, `aria-current`) and makes rows buttons. Opt-in is the **listener** (`onUpdate:active`, List.vue:47): `:active="x"` alone shows nothing. While `selectable` is on, clicks only toggle.
 
 ## Sorting
 
-`ListHeaderCellSort` is controlled: pass `direction`, change your state in `@click`. It renders a `<button>`, `aria-sort`, an English "Order by <label>" tooltip, a glyph on hover; `align="end"` right-aligns.
+Official: `list.md` «Sorting».
+
+Gotchas:
+- It writes an English "Order by <label>" tooltip (ListHeaderCellSort.vue:105-106).
 
 ## Groups
 
-```vue
-<ListGroup v-for="g in groups" :key="g.status" :label="g.status" sticky>
-  <ListRows :items="g.rows" v-slot="{ item, value }"><ListRow :value="value" :route="routeFor(item)">…</ListRow></ListRows>
-</ListGroup>
-```
-`sticky` pins the label row (`sticky top-0 z-10 bg-surface-base`).
+Official: `list.md` «Groups»; select-all with groups: Gotcha 4.
+
+Gotchas:
+- `sticky` pins the label row with `sticky top-0 z-10 bg-surface-base` (ListGroup.vue:11).
 
 ## Virtual rows
+
+Official: `list.md` «Virtual rows», «Row height».
 
 ```vue
 <List :row-height="44" :columns="cols"><ListRows :items="thousands" virtual v-slot="{ item, value }">…</ListRows></List>
@@ -142,7 +139,7 @@ Drop the link while `selectable` is on, or a click both navigates and toggles. A
 
 ## Spacing hooks
 
-`--list-gap` (`list-gap-*`, default `0.5rem`) and `--list-row-padding-x` (`list-row-px-*`; clickable rows `0.75rem`, static rows, header and group `0`). Set on `List` or an ancestor; responsive prefixes work.
+Official: `list.md` «Row padding and gap».
 
 ## Gotchas
 
