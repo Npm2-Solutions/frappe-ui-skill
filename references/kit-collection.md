@@ -40,14 +40,17 @@ phones re-lay, they do not shrink.
 
 ### `defineCollection`
 
-Declares a list page once: what it lists, columns, views, quick filters, modes, acts, «Edit…», preview, export, import. In
-a `.ts` factory, never in a `.vue` (`one-way.spec.ts` calls every `*Collection()`). Not rows in a page (`defineTable`),
-not a document's lines (`defineLines`).
+The old name of [`defineList`](kit-lists.md#definelist) with `doctype` (decision 0073): write `defineList`; the keys below
+are the same, with `queues` for `views` and `archive` (decision 0074). Declares a list page once: what it lists, columns,
+its work queues (if any), quick filters, modes, acts, «Edit…», preview, export, import. In a `.ts` factory, never in a
+`.vue` (`one-way.spec.ts` calls every `*Collection()`). Not rows in a page (`defineList` with `rows: 'page'`), not a
+document's lines (`defineLines`).
 
 ```ts
-export const notesCollection = (start: (defaults: Record<string, unknown>) => void) => defineCollection({
+export const notesCollection = (start: (defaults: Record<string, unknown>) => void) => defineList({
   key: 'notes', doctype: 'Boilerplate Note', title: __('Notes'), columns: [{ field: 'title' }, { field: 'status' }],
-  views: [{ key: 'open', label: __('Open', null, 'Views'), filters: ['status:is:Open'] }, { key: 'all', label: __('All') }],
+  // no work queues: a note done is the archive, «Pinned» a quick filter (decision 0074)
+  archive: { filters: ['status:is:Done'], label: __('Show the done ones') }, quickFilters: ['pinned'],
   modes: [{ kind: 'table' }, { kind: 'board', laneField: 'status' }], record: notesRecord(),
   create: { label: __('New note'), can: 'notes.create', start }, canChange: 'notes.write', bulkEdit: ['status'],
   empty: { firstUse: __('No notes yet'), none: __('No notes match these filters') },
@@ -60,8 +63,9 @@ export const notesCollection = (start: (defaults: Record<string, unknown>) => vo
 | `parent` | `{ label, route }`: a trail before the title, the phone's ‹ |
 | `columns` | required: `Column[]` ([kit-lists.md](kit-lists.md)) or `'auto'` (title, up to six In List View fields, `modified`) |
 | `scope` | `() => string[] \| null`: **where the page stands** (`folder:is:<id>`); rows are read and created with it, but it is not the person's filter (not in Filter, the address, «Clear filters»); `null`: not known yet |
-| `views` | required: `{ key, label, filters?, sort?, group?, empty? }[]` (`filters` as in the address) |
-| `modes` | required; the first is the default; Feed follows `table` by itself (decision 0047) unless `{ kind: 'table', feed: false }` — then a list with one mode shows no mode switch |
+| `queues` (`views`) | the work queues, the only tabs over the list (decision 0074): `{ key, label, filters, sort?, group?, empty, tone? }[]` (`filters` as in the address). **Not required**: only where the list really has work to sort, else none and no tab row. At most 4, each with `empty`; `tone: 'red'` only for a delay. «All» is the kit's, last (a view without `filters` sets its order and group). A queue's conditions are read with the rows, never the person's filters: «Filter» does not count them. The tabs show each queue's count. A kind of record is a quick filter, the archive is `archive`, a person's filters are «Saved ▾». The console says what breaks it (`queueProblems`) |
+| `archive` | `{ filters: [one condition], label }`: the rows hidden until the person turns on its switch, first in «Display» (`label`, «Show the disabled»; every mode, the phone too — the band keeps the filters); in the address as `archive=1`. A yes/no field is turned by its value (`disabled:is:1` hides with `disabled:is:0`); `is`/`not` take comma lists |
+| `modes` | the first is the default (`defineList`: the table when unsaid); Feed follows `table` by itself (decision 0047) unless `{ kind: 'table', feed: false }` — then a list with one mode shows no mode switch |
 | `open(row)` | where a row opens (the record's route) |
 | `record` | `defineRecord`: the row's page, the cards' facts, the preview |
 | `peek` | `true \| ModeKind[]`: the preview beside (default board, timeline, calendar, agenda, matrix; a list **replaces** them; `table`: the List's popup); off with `parts: { peek: false }` |
@@ -114,7 +118,7 @@ defineCollection({ ..., parts: 'bare' })                                        
   turns every key off and draws none of the four (first mode only).
 - **Hiding is not losing**: a piece taken away takes its state with it — an old `?q=`, a «Filter» condition, an order, a
   group, `?page=`, the mode in the address or the person's view; the person's columns, density, page size, widths and
-  pins are not read. The page view's own filters, order and group stay (they are the page's). Ignored, never deleted.
+  pins are not read. A queue's own conditions, order and group stay (they are the page's). Ignored, never deleted.
 - **Never rows hidden in silence**: with `pager: false` the list reads the first page and says «50 of 220 · Load more»
   under the rows (`ListCount`), even with `count: false`; a reload keeps what was loaded. With the pager and
   `count: false` the footer keeps only the pages and the rows per page (never «12 rows» or «1–50 of 1,284»); one page,
@@ -161,8 +165,9 @@ Gotchas: `create()` calls `decl.create.start` without checking `create.can` ([go
 
 ### `CollectionPage`
 
-The page of a kind of records: band 1 (title, views, «View changed · Undo · Save as view…», the one «New …»), band 2
-(Search, quick filters, modes, Filter, Sort, Columns, Display), the mode, the states, the count, the floating selection,
+The page of a kind of records: band 1 (title, the work queues as tabs with their counts if the list has queues, «“…”
+changed · Undo · Save changes» for a saved filter the person changed, the one «New …»), band 2 (Search, quick filters,
+modes, Filter, «Saved ▾», Sort, Columns, Display), the mode, the states, the count, the floating selection,
 the preview. Every list page stands on it (0025). Not a block in a page. Each piece goes with `parts`
 ([`partsOf`](#partsof)); band 2 with nothing left is not drawn. The Table's headers are a table's in a page that keeps
 its columns: a click sorts, the handle between two headers sets a width (drag, ←/→, double click fits), the ⋮ menu pins
@@ -177,12 +182,13 @@ the columns (0025 D6). In «Display» the order is the field, then its direction
 </CollectionPage>
 ```
 
-Props: `list` (required); `title` (where the page stands, instead of the declaration's); `views` (`true`; `false`: no view
-tabs, the page has its own). Slots: `#intro` (before band 2), `#first-use` (more next steps in the first-use state),
+Props: `list` (required); `title` (where the page stands, instead of the declaration's); `views` (`true`; `false`: no
+queue tabs, where the page stands inside a record with tabs of its own). Slots: `#intro` (before band 2), `#first-use` (more next steps in the first-use state),
 `#empty` (with a `scope` and nothing narrowed: the page's own empty state), `#instead` (drawn in place of the list under
 the same title: no band 2, mode, foot, views or «New …»), `#window-<key>`. No events.
 
-It draws (the page draws none of it): views and their menus; the states (skeletons, first use, a view empty by nature,
+It draws (the page draws none of it): the queues and the one menu of the queue in force («Open with this view»); «Saved
+▾» (the person's filters: apply, open the list with these, rename, delete, «Save these filters…»); the states (skeletons, first use, a view empty by nature,
 no results with «Clear filters», errors with Retry, read-only once above, a stale saved view, window capped); the foot
 (`TablePager`, or `ListCount` with «Load more» when `parts.pager` is off); the selection bar (other modes choose from Display › «Select records»); «Edit…»; the
 preview (`?peek=`); the record's ‹ 3 of 48 ›.
@@ -190,8 +196,9 @@ preview (`?peek=`); the record's ‹ 3 of 48 ›.
 Phone: the shell's head; filters in a bottom sheet; modes in Display; no boxes, preview, Feed, or `phone: false` mode.
 
 Guards `collection.spec.ts`, `one-way.spec.ts`, `kit-rules.spec.ts`. Live `/kit/list`, `pages/notes/NotesList.vue`,
-`pages/examples/Pipeline.vue`. Gotchas: never wrap it in a page header, tabs or a second toolbar (page tabs go in `#intro`
-with `:views="false"`); never a filter row, pill tabs or radios above it; `#empty` shows only with a `scope`; its box must
+`pages/examples/Pipeline.vue`. Gotchas: never wrap it in a page header, tabs or a second toolbar; a tab never changes page (decision
+0074: another list is a menu entry of its section); never a filter row, pill tabs, radios or figures that repeat the queues
+above it; `#empty` shows only with a `scope`; its box must
 let it grow (`min-h-full`).
 
 ### `memorySource`
@@ -656,7 +663,9 @@ modes' keys (`lane`, `cards`, `empty`, `colour`, `rows`, `cal`, `date`, `scale`)
 `@person` (their person in the core, for a Link to `Party`: «My work orders» where a mechanic is a person) and `@today` mean
 the reader; `f=` empty means «no filters». Other keys stay untouched. Operators (`OPERATORS`): text `has is not set unset`
 · choice/link `is not set unset` · date `on before after set unset` · number `is lt gt set unset` · check `is`; `is`/`not`
-take comma lists. The person's views live on the server (`Boilerplate User Settings`, ≤ 20 per page). A page rarely calls
+take comma lists. `view` names the queue (or a saved filter, `mine:<id>`); a queue's conditions are never written in
+`f` (an old link that wrote them loses them). `archive=1` shows the archive. The person's saved filters live on the
+server (`Boilerplate User Settings`, ≤ 20 per page), each with the queue it was saved on. A page rarely calls
 these: tests, a link to a list, a tool.
 
 A quick filter and a Filter condition's value are the fields' own pickers (decision 0070): `ChoicePick` (several values:

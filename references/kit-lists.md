@@ -265,7 +265,7 @@ import { defineList } from '@/kit'
 const list = useCollection(defineList({
   key: 'instruments', doctype: 'Boilerplate Instrument', title: __('Instruments'),
   columns: [{ field: 'title' }, { field: 'maker' }],
-  queues: [{ key: 'in_use', label: __('In use'), filters: ['disabled:is:0'] }, { key: 'all', label: __('All') }],
+  archive: { filters: ['disabled:is:1'], label: __('Show the ones out of use') }, // no queues: no work to sort
   empty: { firstUse: __('No instruments yet'), none: __('No instruments match these filters') },
 }))
 // <CollectionPage :list="list" />
@@ -283,9 +283,18 @@ Words for both: `key`, `columns`, `open` (a route, or `{ run(row) }` for the pag
 `subtitleOf`, `leading`, `tone`, `searchFields`, `quickFilters`, `filterFields` (`true`: every field), `sort`, `acts`,
 `bulkEdit`, `empty` (`firstUse`, `firstUseText`, `whoCreates`, `none`), `subRows`, `parts`, `modes` (default the table).
 A DocType's adds the common list's keys (`doctype`, `title`, `queues`, `record`, `peek`, `create`, `readOnly`,
-`canChange`, `export`, `import`, `source`…). A page's adds `rowKey`, `doctype` (the fields' kinds), `group` (the group the
-rows start in), `edit` (as `defineTable`'s), `readOnly`, `pageSize`, `layout` (`stickyTop`, `stickyHeader`, `maxHeight`,
-`fold`, `label`).
+`canChange`, `export`, `import`, `source`…). A page's adds `rowKey`, `doctype` (the fields' kinds), `edit` (as `defineTable`'s), `readOnly`, `pageSize`, `searchLabel`
+(the search's word), `noun` (the count's: «12 work orders»), `look` (`'feed'`), `layout` (`stickyTop`, `stickyHeader`,
+`maxHeight`, `fold`, `label`), `empty.icon`. Groups of a page's own rows: `groupRows: { by(row), label(value, rows), order?, noneLast?, from? }` (the table builds,
+counts, opens and closes them), or `groupChoices: [{ key, label, grouping }]` when the person picks the grouping in
+«Display › Group by» (kept in the address; «No groups» too). Never `TableGroup`s built by hand. Rows read from the server with their band (`rows: 'server'`, `total`,
+`address`) still pass `head` as a prop.
+
+Queues (decision 0074): `queues` are the list's work queues, the only tabs over it. **Not required**: only where the list
+really has work to sort (to do, to approve, late), else none and no tab row; most lists have none. At most 4, each with
+`empty` (its words when empty), `tone: 'red'` only for a delay; «All» is the kit's, last. A kind of record is a quick
+filter, the archive is `archive: { filters, label }` (a switch, off by default), a person's filters are «Saved ▾»; a
+queue's conditions are the queue's, never counted in «Filter». A tab never changes page.
 
 What comes by itself (decision 0073 §5): the boxes to choose rows where an act is on the selection (`on: 'selection'` or
 `'both'`) or `bulkEdit` is set; «Filter» and the funnels with `filterFields`; the pages with `pageSize`; the column chooser,

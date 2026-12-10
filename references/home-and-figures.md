@@ -26,7 +26,7 @@ Start from the person's question, never from «the module needs a dashboard».
 |---|---|---|
 | «What must I do now?» (assigned to me, overdue, expiring, waiting for me) | **Home**, across modules | `AssignedToYou`, the module's part from its `door.ts` |
 | the same, inside one module | **the section's home**, `#work` | `SectionHome` + the same door part |
-| «What do I do first in this list?» | **above that list**, only on a worklist | `KpiStrip` from `useReportTiles`; each figure opens its view |
+| «What do I do first in this list?» | **the list's queue tabs**, only on a worklist | each queue's count on its tab (`queues`, decision 0074); never a strip that repeats them |
 | «How much is in this list?» | **the list's footer** | a column's `aggregate: 'sum'` (`useListTotals` under it) |
 | «How is this one record doing?» | **the record's page** | `evidence` (≤ 2), `#hero`, `Meter` |
 | «How are we doing this month, against the last?» (an owner, a manager, weekly) | **a dashboard** the module declares, in Company › Reports | `Dashboard` in `analytics.py` → `DashboardView` |
@@ -37,7 +37,8 @@ Start from the person's question, never from «the module needs a dashboard».
 **Never:**
 - A dashboard as a section's first page, or as a menu entry of its own. It lives in Reports, and in the section's
   «Reports» group with `in_section=True`.
-- Figures above a list report: only a worklist has a strip, and only of its own views (0065 §5).
+- Figures above a list report. A worklist's counts are on its queue tabs (decision 0074): a strip above it only for
+  figures that are not queues (an amount, an average time), never one that repeats the tabs.
 - A `KpiStrip` of a section's home's own.
 - A second overview page beside Home. In a product the overview page ([page-types.md](page-types.md)) is Home; another
   one only when NPM2 asks for it.
@@ -57,14 +58,14 @@ A figure is on screen only when **all four** hold:
 2. **It has a yardstick**: the period before (`compare`), a limit (`tone` red or amber), or zero as the goal (work
    waiting). A bare total with none of these says nothing.
 3. **It opens its records.** A strip's figure has its `to`, a report its `list_route`, and the figure counts exactly what
-   that view lists: the tiles and the views read the same conditions ([kit-display.md](kit-display.md#kpistrip)).
+   that queue lists: the tiles and the queues read the same conditions ([kit-display.md](kit-display.md#kpistrip)).
 4. **The server computes it** from a declared report, with the reader's row rules (decision 0052).
 
 The kinds that work:
 
 | Kind | Question | Example | Measure | Where |
 |---|---|---|---|---|
-| Work waiting: a count now, no period | how much is on my plate | Overdue 3 · To approve 5 · Without a technician 2 | `count` with the view's `conditions`; `tone` past a limit | worklist strip, Home, section's home |
+| Work waiting: a count now, no period | how much is on my plate | Overdue 3 · To approve 5 · Without a technician 2 | `count` with the queue's `conditions`; `tone` past a limit | the worklist's queue tabs, Home, section's home |
 | Flow over a period | how much came in or went out | Jobs closed this week | `count`, `compare: 'previous'` | dashboard |
 | Money over a period | how much we invoiced | Invoiced this month | `sum`, `kind: 'currency'` | dashboard, report |
 | Time over a period | how much work | Hours this month | `sum`, `kind: 'hours'` or `'minutes'` | dashboard, report |
@@ -252,13 +253,13 @@ Every word with its Italian in `locale/it.po` (`_lt()` on the server, `__()` on 
 | A dashboard's description | one sentence of what it shows: «This month against the month before, the year by service and who invoiced most.» | marketing |
 | A section's home's title | the section's label (the default) | «Dashboard», «Overview of …», «Welcome» |
 | A part's heading on Home or a section's home | what the rows are: «Expiring soon», «To approve», «Waiting for parts» | «Alerts», «Widgets», «Notifications» |
-| A worklist figure's title | the view it opens: «Overdue», «Today», «Without a technician» | a different word from the view's |
+| A figure that opens a worklist's queue (Home, a section's home) | the queue it opens: «Overdue», «Today», «Without a technician» | a different word from the queue's |
 | A quiet line | a whole sentence: «Nothing is assigned to you.» | «No data», «Empty», «N/A» |
 | A comparison's caption | nothing: the kit writes it («vs the month before») | a hand-written one |
 
 ## 9. Before you hand it over
 
-- [ ] Each figure: the role who acts on it, its yardstick, the view it opens, the declared report it reads (§2).
+- [ ] Each figure: the role who acts on it, its yardstick, the queue or list it opens, the declared report it reads (§2).
 - [ ] A section's home: a reason from §3, at least one `#work` part shared with Home, no strip of its own, no links grid,
   no `nav`.
 - [ ] A report: `description`, `list_route`, nouns for labels, `in_section` only if opened every week.

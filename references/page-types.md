@@ -37,19 +37,23 @@ are not a dashboard beside it.
 - **Don't use when** the list answers «what first?» (Worklist) or the rows belong to one record (`DataTable` in the record).
 - **Piece** `CollectionPage` + `defineCollection` in a `.ts` factory (`memorySource` without a DocType).
 - **Example** `/examples/customers`, `/examples/invoices`.
-- **Open** which views ship (3–6, by the person's words); which columns fold first on a phone (`priority`); whether a
+- **No queues by default** (decision 0074): a list report has no tabs. The person narrows it with the quick filters and
+  «Filter», keeps their own in «Saved ▾»; a kind of record is a quick filter, the disabled or archived a switch
+  (`archive`). Add a queue only when the list really has work to sort, and then it is a worklist.
+- **Open** which quick filters ship (by the person's words); which columns fold first on a phone (`priority`); whether a
   second mode (board, calendar) earns its place; which pieces of the band and the table this list does without
   (`parts`, decision 0071; `'bare'`: headers and rows).
 
 ### Worklist
 - **Use when** the person works through items that need action, most urgent first, and returns every day.
 - **Don't use when** nothing is sorted by urgency (List report) or the person only reads figures (Overview page).
-- **Piece** `CollectionPage` with views sorted by urgency, `KpiStrip` in `#intro` from `useReportTiles` (a report the
-  module declares in `<module>/analytics.py`, decision 0052); each figure's `to` opens the view that lists what it counts,
-  with the same conditions.
+- **Piece** `CollectionPage` with its work queues as tabs (`queues`, decision 0074): at most 4, each with its count and
+  the words for when it is empty, «All» added by the kit, last. The queues are said once: no `KpiStrip` that repeats
+  them; a strip stays only for figures that are not queues (an amount, an average time), from `useReportTiles` (a
+  report the module declares in `<module>/analytics.py`, decision 0052).
 - **Example** `/examples/types/worklist` (service jobs); `/examples/lists/approvals` (expense reports).
-- **Open** the default view and its sort; which figure is red or amber (`tone`) and at what threshold; the row's one
-  inline act, if any. Which figures earn the strip: [home-and-figures.md](home-and-figures.md#2-which-figures-earn-a-place).
+- **Open** which queues the work really has (fewer is better; none is a list report) and the first one; which count is
+  red (`tone: 'red'`, a delay to catch up); the row's one inline act, if any. Which figures earn the strip: [home-and-figures.md](home-and-figures.md#2-which-figures-earn-a-place).
 
 ### Object page
 - **Use when** one record is seen, changed and moved through its states.
