@@ -22,6 +22,7 @@ Guard: `frontend/tests/unit/skill-kit-map.spec.ts` (a row per exported piece).
 | `CollectionPage` | Every list page: views, filters, modes, selection | `list` |
 | `useCollection` | The list's state, always with `defineCollection` | `list` |
 | `defineCollection` | Declares a list page once, in a `.ts` file; `parts` takes pieces away (`'bare'`: headers and rows). Not `defineTable` | `notes/collection.ts` |
+| `defineList` | One list, one declaration (decision 0073): a whole page's (`doctype`, for `useCollection`) or a table's inside a page (`rows: 'page'`, for `<DataTable v-bind>`), with one vocabulary. Takes the place of `defineCollection` and `defineTable`, whose names it reads as aliases while pages move | `instruments/collection.ts`, `settings/panels/MembersFirstSteps.vue` |
 | `ListCount` | Count under rows that append, «Load more» | `data` |
 | `TablePager` | Pages under a table, rows per page | `datatable` |
 | `GridMode` | Cards of records known by a picture. Not `MediaGallery` | `list?mode=grid` |

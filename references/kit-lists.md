@@ -250,6 +250,53 @@ row ≤ 1 mark, 2 graphics, 1 control, 1 act; ≤ 7 columns beside the title at 
 rows with `sortRows` on are re-sorted. `head.rows: 'server'` never calls `match`. `edit.add` needs `edit.insert`. The
 phone switch follows the table's own width. Text, numbers and dates are typed only in row mode or a popup.
 
+### `defineList`
+
+One list, one declaration (decision 0073, founding rule 22): the same words whether the list is a whole page or a table
+inside a page; only where the rows come from changes. A DocType's list (`doctype`) returns what `useCollection` reads; a
+page's (`rows: 'page'`) returns the props `<DataTable v-bind>` reads, with the rows, `loading` and `error` passed live.
+Neighbours: `defineCollection` and `defineTable`, its old names (they still work while pages move); `defineLines` for a
+document's lines.
+
+```ts
+import { defineList } from '@/kit'
+
+// a whole page
+const list = useCollection(defineList({
+  key: 'instruments', doctype: 'Boilerplate Instrument', title: __('Instruments'),
+  columns: [{ field: 'title' }, { field: 'maker' }],
+  queues: [{ key: 'in_use', label: __('In use'), filters: ['disabled:is:0'] }, { key: 'all', label: __('All') }],
+  empty: { firstUse: __('No instruments yet'), none: __('No instruments match these filters') },
+}))
+// <CollectionPage :list="list" />
+
+// inside a page
+const steps = defineList<Row>({
+  key: 'settings.members.first-steps', rows: 'page',
+  columns, rowKey: 'id', titleOf: (r) => r.name, acts,
+  empty: { firstUse: __('No members yet.') },
+})
+// <DataTable v-bind="steps" :rows="rows" />
+```
+
+Words for both: `key`, `columns`, `open` (a route, or `{ run(row) }` for the page's own act), `window`, `titleOf`,
+`subtitleOf`, `leading`, `tone`, `searchFields`, `quickFilters`, `filterFields` (`true`: every field), `sort`, `acts`,
+`bulkEdit`, `empty` (`firstUse`, `firstUseText`, `whoCreates`, `none`), `subRows`, `parts`, `modes` (default the table).
+A DocType's adds the common list's keys (`doctype`, `title`, `queues`, `record`, `peek`, `create`, `readOnly`,
+`canChange`, `export`, `import`, `source`…). A page's adds `rowKey`, `doctype` (the fields' kinds), `group` (the group the
+rows start in), `edit` (as `defineTable`'s), `readOnly`, `pageSize`, `layout` (`stickyTop`, `stickyHeader`, `maxHeight`,
+`fold`, `label`).
+
+What comes by itself (decision 0073 §5): the boxes to choose rows where an act is on the selection (`on: 'selection'` or
+`'both'`) or `bulkEdit` is set; «Filter» and the funnels with `filterFields`; the pages with `pageSize`; the column chooser,
+with the person's columns kept under `key`, where the table has its band (search, quick filters) or columns hidden by
+default. `parts` takes any of them away.
+
+Gotchas: a page list's declaration is the table's props, so a page passes nothing else but `rows`, `loading`, `error`, its
+events and slots (`v-bind` first). The old names (`views`, `tableKey`, `rowRoute`, `rowOpen`, `filterable`, `emptyTitle`,
+`emptyNone`, `selectable`, `chooser`…) still work and the console says, once per list, the word to use instead
+(`oldNames`). Declared inside a `computed` (words that change with the page's state) it is rebuilt with it.
+
 ### `defineTable`
 
 Declares a page's table once for `<DataTable v-bind>` (0029, founding rule 22), in a `.ts` factory. Not the common list

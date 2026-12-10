@@ -95,7 +95,7 @@ In full: [founding-rules.md](references/founding-rules.md). Paths from the repos
 19. **Accessibility minimums.** *Must.* One `h1`, every control named, errors tied to fields, keyboard, contrast.
 20. **Tests and screenshots before saying done**, and a review by someone who did not write it. *Must.*
 21. **A shared dev site gets no leftovers.** *Must.* Guard: `frontend/e2e/sweep.ts`.
-22. **Rows in a page are one `DataTable`, declared once with `defineTable`.** *House style.* Head, modes, scroll and the row's window are the kit's ([decision 0029](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0029-il-datatable.md)). Guard: `frontend/tests/unit/table-head-sources.spec.ts`.
+22. **Rows in a page are one `DataTable`, declared once with `defineList`** (`rows: 'page'`; `defineTable` is its old name, decision 0073). *House style.* Head, modes, scroll and the row's window are the kit's ([decision 0029](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0029-il-datatable.md)). Guard: `frontend/tests/unit/table-head-sources.spec.ts`.
 23. **Who someone is lives in `npm2_core`** (`Party`, functions, evidence). *Must.* Guard: `<app>/tests/test_registry.py`.
 24. **Warnings and blocks go through the core's rules, passed only with a reason.** *Must.* `useBlockedAct` in the interface.
 25. **Every API method is an agent's tool, or says why not.** *Must.* Guard: `<app>/tests/test_declarations.py`.
@@ -121,9 +121,9 @@ recipe's code stands on its own; to see one whole, read it in the boilerplate at
 (`gh api repos/Npm2-Solutions/npm2-frappe-boilerplate/contents/<path>?ref=<commit>`).
 
 Ask, and take the first yes:
-- **Records on a list page of their own** (a DocType, or in memory)? `CollectionPage` + `defineCollection` (`columns: 'auto'`,
+- **Records on a list page of their own** (a DocType, or in memory)? `CollectionPage` + `defineList` with `doctype` (decision 0073; `defineCollection` is its old name) (`columns: 'auto'`,
   `memorySource`, modes table to matrix, `registerMode`), declared in a `.ts` factory.
-- **Rows inside a page** (a tab, a panel, a dialog)? `defineTable` + `DataTable` (rule 22); a short feed `look="feed"`; rows
+- **Rows inside a page** (a tab, a panel, a dialog)? `defineList` with `rows: 'page'` + `<DataTable v-bind>` (rule 22; `defineTable` is its old name); a short feed `look="feed"`; rows
   under rows `subRows`. **A document's lines?** `DataTable :lines` + `useLines({ declaration: defineLines(…), source })`: the source is
   `useLinesSource` when they are saved with the document (`useDraft`, `EditBar`), `useLinesAtOnce` when each cell saves alone
   ([domain.md](references/domain.md) §1, the whole wiring).
