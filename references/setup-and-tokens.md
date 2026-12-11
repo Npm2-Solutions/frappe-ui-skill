@@ -55,8 +55,9 @@ export default { presets: [preset], content: [...content, './index.html', './src
 ```ts
 // src/index.css:  @import 'frappe-ui/style.css';   (already holds @tailwind base/components/utilities)
 // src/main.ts
-import { FrappeUI, setConfig, frappeRequest } from 'frappe-ui'
-setConfig('resourceFetcher', frappeRequest) // only for v1 createResource & co (data.md §9)
+import { FrappeUI, setConfig } from 'frappe-ui'
+import { resourceFetcher } from './utils/api'   // NPM2's: frappeRequest with the session check; elsewhere frappeRequest
+setConfig('resourceFetcher', resourceFetcher) // only for v1 createResource & co (data.md §9)
 createApp(App).use(FrappeUI).mount('#app')   // FrappeUI options: { resources?: boolean } only
 ```
 ```vue

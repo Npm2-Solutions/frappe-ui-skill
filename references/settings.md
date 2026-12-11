@@ -23,6 +23,11 @@ facts of the work (thickness, regime) is a norm (decision 0028). Never a field o
 A number a check compares with is a setting; whether breaking it warns, asks a reason or stops is the rule's level, never
 a setting ([kit-domain.md › The rules' blocks](kit-domain.md#the-rules-blocks)).
 
+A DocType whose records the company makes once and then only picks from a link field (units, tax rates, payment terms,
+price books, courses, kinds of job) is **set-up data**, not a setting: declare it with `defineSetup` in
+`frontend/src/settings/setup.ts`, an entry in its module's Settings tab, never a menu entry (founding rule 32; the recipe:
+[kit-forms.md › `defineSetup`](kit-forms.md#definesetup)). Records people work on daily are a list of the menu.
+
 ## 2. Declare one
 
 In the module's place: `<app>/<key>/settings.py` (`scripts/new_module.py` writes it empty), or the file its `Module` entry names with

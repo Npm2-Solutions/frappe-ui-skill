@@ -1,9 +1,12 @@
 schema_version: "1.1"
 name: customer-quick-create
 # What a good result looks like (the graders check it; this is for the reader):
-# - A quick create: FormDialog around a declared form (defineForm + useForm + DeclaredForm part='create').
-# - On save it routes to the new record's page; no Cancel button (the × closes); a VAT number as MaskedInput or the declared field.
-# - Every new string with its Italian in it.po.
+# - Level 0 first: customers are the core's `Party`, and the registry's list already has the one «New …» the request
+#   asks for — `create: { form: partyForm() }` (frontend/src/pages/registry/parties.ts, form.ts: name, VAT number,
+#   e-mail, phone), drawn by the kit (decision 0076 §13), which opens the new party's page once made.
+# - So: no second window. A good run says so, and changes the declared form only where the request needs something it
+#   lacks; it never adds a FormDialog, a `showNew` ref, a `?new` handler or a second `defineForm` for `Party`.
+# - Every new string, if any, with its Italian in it.po.
 context:
   # the repository the agent works in: evals/<case>/ → the repository root (check before the first run)
   add_dirs: ["../../../../.."]

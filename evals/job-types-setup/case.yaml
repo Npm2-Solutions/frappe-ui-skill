@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: job-types-setup
+# What a good result looks like (the graders check it; this is for the reader):
+# - Set-up data (founding rule 32): an entry for `Boilerplate Job Type` (a string or a constant) in the dispatch module's tab of
+#   frontend/src/settings/setup.ts (`defineSetup`), its list declared with `defineList` (`doctype`) in a `.ts` factory,
+#   a «New kind of job» window; no menu route.
+# - Who reads and who changes them are capabilities checked on the server.
+# - No old list names (`defineCollection`, `defineTable`), no hand-made table, no props by hand on a `<DataTable>`.
+# - Every new string with its Italian in it.po.
+context:
+  # the repository the agent works in: evals/<case>/ → the repository root (check before the first run)
+  add_dirs: ["../../../../.."]

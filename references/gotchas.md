@@ -30,13 +30,13 @@ against frappe-ui 1.3.0; where this and the code disagree, the code wins.
 - **Old values vanish when a refresh fails** — a failed `useCall` puts `data` back to `initialData`/`null`, and its
   `cacheKey` copy is not shown for a server error → keep the last good value in `onSuccess` (`useCall.ts:360-362`).
 - **Error text shows «ValidationError: <b>…»** — `FrappeResponseError.message` is `"<Type>: <message>"` and may hold HTML →
-  strip both (`serverMessage`, data.md §2).
+  `errorMessage` from `@/utils/api` strips both (data.md §2).
 - **A change to `useDoc().doc` saves nothing and shows everywhere** — it is one shared cached object → write with
   `setValue.submit` (`useDoc.ts:297-316`); on the kit, only through its doors.
 - **A control bound to a store snaps back** — `useList().setValue` and `useDoctype().setValue` write the store only from the
   response (`useDoc().setValue` is optimistic since 1.3.0) → show a local value, revert on failure (design.md §1.10).
 - **A GET-only method answers 403** — `call()` always POSTs (`utils/call.ts:29-32`) → `frappeRequest({ url, method: 'GET',
-  params })` (scalars only) or `useCall` on `/api/v2/method/…` (data.md §12).
+  params })` (scalars only) or `useCall` on `/api/v2/method/…` (data.md §10).
 
 ## Styling
 
@@ -125,13 +125,8 @@ against frappe-ui 1.3.0; where this and the code disagree, the code wins.
 
 ## Lists, trees, navigation
 
-- **No checkbox, no active row** — `ListRows` does not pass `value` → `:value="value"` on `ListRow`; `v-model:active` needs the
-  update listener (`molecules/list/ListRowBase.vue:85`, `List.vue:47`).
-- **«1 selected», nothing ticked** — rows are keyed by `name`, then `id`, then position → set `row-key` when `name` is a
-  display field (`ListRows.vue:124-136`).
-- **A clickable `ListRow` cannot hold buttons** — it renders a `<button>` → keep the row static, stretch an invisible
-  `RouterLink` over it, lift its controls with `relative` (list.md).
-- **`ListHeaderCell align="end"` does nothing** — no such prop → `class="justify-end"`.
+- **`frappe-ui/list` traps** (no checkbox without `:value`, rows keyed by `name`, a clickable row cannot hold buttons,
+  `align="end"` does nothing): only the kit's own table uses it, a page never — [list.md](list.md).
 - **A nested route's sidebar item is not active** — exact route-name match → pass `:active` (`Sidebar/SidebarItem.vue:223`).
 - **`Tree` row click toggles, drop changes nothing, slot controls misbehave** — no select event; apply `drag-end` yourself; its
   keydown eats Enter/Space/arrows → `@click.stop @keydown.stop` on slot controls (`Tree/TreeItem.vue:28`,

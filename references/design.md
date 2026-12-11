@@ -11,7 +11,7 @@ How to make a frappe-ui screen well designed, not only correct: principles, the 
 
 Token tables: [setup-and-tokens.md](setup-and-tokens.md). Espresso, the design system behind the tokens: [espresso.md](espresso.md). frappe-ui's own full screens: [recipes.md](recipes.md). Which kit piece does what: [kit-map.md](kit-map.md).
 
-**Precedence.** In an NPM2 product the founding rules and `docs/decisions` win; then frappe-ui's code (for what its components and tokens do); then Espresso (the look of what frappe-ui does not ship); then this file and the guides it cites, for what those leave open.
+**Precedence** (SKILL.md's): the founding rules and `docs/decisions` win, this file comes last.
 
 
 ---
@@ -121,23 +121,14 @@ Every state is designed (founding rule 17; the kit's `EmptyState`, `ErrorState`)
 | Error | Inside the block: what happened, what to do, Retry; no blame |
 | Can't act | Say why in visible text; a disabled `Button`'s `tooltip` never shows |
 
-`List` has no loading or empty state of its own: put them beside it.
+The kit draws every state of a list and a record (founding rule 17); frappe-ui's own `List` has none of its own.
 
 ### 1.10 Feedback
 - Every act answers: `:loading` on the button while the call runs, then the change in place (`useList`/`useDoc` share one store).
 - A toast for the passing result of an act; an `Alert` for a lasting state; a dialog for a decision. House style: never a toast for a save — the `SaveIndicator` says it (founding rule 12).
 - Undo before confirm when recovery is safe; else `dialog.danger` names the object and the consequence (NPM2: `deleteWithUndo`, founding rule 13).
-- Small, likely changes show at once. On the kit, `EditField` + `useRecordEdit` do it; a page never calls `setValue.submit` (founding rule 12). Outside the kit: `useDoc().setValue` is optimistic since 1.3.0; `useList().setValue` and `useDoctype().setValue` write only from the response, so hold the shown value locally:
-  ```ts
-  const status = ref(job.doc?.status)
-  watch(() => job.doc?.status, (v) => (status.value = v))
-  async function setStatus(v: string) {
-    const before = status.value
-    status.value = v                                   // show it now
-    try { await job.setValue.submit({ status: v }) }
-    catch (e) { status.value = before; toast.error(serverMessage(e, `Couldn't change the status.`)) }
-  }
-  ```
+- Small, likely changes show at once: on the kit `EditField` + the record's door, a list's gesture through `list.change`;
+  a page never calls `setValue.submit` (founding rule 12), and a failed write puts the value back with the server's words.
 - **Must**: async results reach assistive tech — errors, red/amber `Alert`, toasts announce themselves; add `<p role="status" class="sr-only">24 jobs</p>` after a filter changes.
 
 ### 1.11 Motion
@@ -161,9 +152,9 @@ Motion is feedback only, short: press, hover, a menu opening, a row arriving. No
 ### 1.14 Wayfinding and URL state
 - Show where the person is: the active nav item (pass `:active` for child routes — `SidebarItem` matches exactly), the title, `Breadcrumbs` on nested pages, the tab title (`usePageMeta`).
 - The URL holds the view state — tab, filters, sort, page, selection — so it survives refresh and Back works.
-- Real links: `ListRow :route` renders an `<a>`, `Button :route` a RouterLink. Menu items with `route` only `router.push`. `Button href` always opens a new tab.
+- Real links: a row's title in the kit's table is an `<a>`, `Button :route` a RouterLink. Menu items with `route` only `router.push`. `Button href` always opens a new tab.
 - `PageHeaderBackButton` gets a `:fallback-route`, or a cold deep link leaves the app.
-- Search is debounced (`TextInput :debounce="300"`). Synced with the URL, the field keeps its own untrimmed ref (`TextInput` binds `:value`, so writing the trimmed value back eats the trailing space):
+- The kit's lists keep their band in the address themselves. A page's own search is debounced (`TextInput :debounce="300"`); synced with the URL, the field keeps its own untrimmed ref (`TextInput` binds `:value`, so writing the trimmed value back eats the trailing space):
   ```ts
   const text = ref(String(route.query.q ?? ''))
   const q = computed(() => text.value.trim())
@@ -179,15 +170,19 @@ The usual shape of each screen, as a starting point — then fit it to the job (
 
 ### 2.0 The shell
 `DesktopShell` + `Sidebar width="14rem" class="border-r"`; `SidebarHeader` names product and scope. Counts only on queues that need action. `PageHeader` is the only top bar. Split panes: `DesktopShell :scroll="false"`, each pane its own `ScrollArea`.
-**NPM2:** the shell is the product's, the same in every product ([app-structure.md](app-structure.md) «The shell is fixed», decision 0062): a page never mounts `DesktopShell`, a `Sidebar` or `MobileShell` and cannot set `:scroll`; a full-height or split pane takes its height from the kit's `useFillHeight`, each pane its own scroll.
+**NPM2:** the shell is the product's, the same in every product ([structure.md](structure.md#the-shell-is-fixed) «The shell is fixed», decision 0062): a page never mounts `DesktopShell`, a `Sidebar` or `MobileShell` and cannot set `:scroll`; a full-height or split pane takes its height from the kit's `useFillHeight`, each pane its own scroll.
 
 ### 2.1 List page
 Question: "which one do I open or do next?"
-- Choose the kind: a feed to scan and open; an index table (`selectable`) to act on many; a data table to compare.
-- Header: the title and the set (total in gray); views, modes, quick filters in the list's band (founding rule 30).
-- The identity column takes the room (`minmax(0,1fr)`), others fixed; a second line `mt-1.5 text-sm text-ink-gray-5`. Status one `Badge`; priority dot + word; people `Avatar size="sm"` + name; numbers right; missing «—».
-- A row click opens the record; a row with its own buttons uses a stretched `RouterLink` (list.md). Sticky header in long tables: `ListHeader class="sticky top-0 z-10 bg-surface-base"`.
-- Past ~50 rows, page, load more or virtualise, and say the range. `useList` appends pages: reset on every filter change (data.md §4).
+**NPM2:** every list is the kit's, one `defineList` ([kit-lists.md](kit-lists.md#which-one)): rows, header, band, paging,
+the click and the states are drawn for you. What is yours to choose:
+- The kind: a feed (`look: 'feed'`) to scan and open; a table whose acts work on a selection (the boxes come with them)
+  to act on many; a table with figures and totals to compare.
+- Above the rows: the title; queues only where the list has work to sort ([page-types.md › Worklist](page-types.md#worklist));
+  the quick filters that match the person's words; a second mode only where it earns its place.
+- The columns: the identity first (it takes the room), the rest by what the person decides on, each `{ field }` with its
+  kind from the field; `priority` says what folds first; ≤ 7 beside the title (founding rule 15).
+- Never frappe-ui's own `List` in a page (founding rule 30; [list.md](list.md) is for the kit's authors).
 
 ### 2.2 Record page
 Question: "what state is this one thing in, and what do I do next?"

@@ -1,50 +1,526 @@
-# Lists, cells, data, trees and moving by hand: `@/kit` in depth
+# Lists: one declaration, the page, the table, columns and cells
 
 Paths, pieces, live pages and decisions are NPM2's boilerplate's ([npm2-frappe-boilerplate](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate)).
 
 **Contents**
 - [Which one](#which-one)
-- [The column declaration (Column)](#the-column-declaration-column)
+- [The declaration: defineList](#the-declaration-definelist)
+- [Queues, the archive, saved filters](#queues-the-archive-saved-filters)
+- [The pieces: parts](#the-pieces-parts)
+- [The list page](#the-list-page)
+- [The address and the filters](#the-address-and-the-filters)
 - [The table: rows inside a page](#the-table-rows-inside-a-page)
+- [Rows: title, leading, tone, acts](#rows-title-leading-tone-acts)
+- [The column declaration (Column)](#the-column-declaration-column)
 - [Rows under rows: sub-rows](#rows-under-rows-sub-rows)
 - [Widths and pins of a table's columns](#widths-and-pins-of-a-tables-columns)
 - [One value: drawing a cell](#one-value-drawing-a-cell)
 - [The text of a value](#the-text-of-a-value)
 - [Rich cells' data: one call per column](#rich-cells-data-one-call-per-column)
 - [Changing a value where it stands](#changing-a-value-where-it-stands)
-- [Walking a hierarchy: the tree](#walking-a-hierarchy-the-tree)
-- [People and their reports: the org chart](#people-and-their-reports-the-org-chart)
-- [Choosing some of many, writing conditions](#choosing-some-of-many-writing-conditions)
-- [Moving things by hand](#moving-things-by-hand)
-- [The lines of a document: DataTable :lines](#the-lines-of-a-document-datatable-lines)
-- [Gotchas across these folders](#gotchas-across-these-folders)
+- [A document's lines](#a-documents-lines)
+- [Constants](#constants)
+- [Gotchas](#gotchas)
 
-`kit/lists` (the one table), `kit/cells` (columns, kinds, texts, editors), `kit/data`, `kit/tree`, `kit/dnd`, read from
-the code. Which piece for what: [kit-map.md](kit-map.md). The common list, its modes and lines: [kit-collection.md](kit-collection.md).
-Founding rules 1, 22, 30, 31; decisions 0020, 0027, 0029, 0030, 0047, 0048. Live: `/kit/datatable` (`?case=row|dialog|acts|page`,
-`&state=loading|empty|filtered|error|readonly|many|conflict|saving`), `/kit/cells`, `/kit/data`, `/kit/tree`, `/kit/lines`.
+A list's whole story, read from the code (`kit/lists`, the one table; `kit/collection`, the list page; `kit/cells`;
+`kit/rows`; `kit/grid/lines`): where docs/LISTA-E-MODI.md or docs/CELLE.md differ, the code is right. Which page and
+whether a list has queues: [page-types.md](page-types.md). The modes (board, calendar, Sheet…), trees and dragging:
+[kit-modes.md](kit-modes.md). `RecordPane`, `peek`: [kit-record.md](kit-record.md). Founding rules 1, 15, 22, 30.
+Live (under `/boilerplate`): `/kit/list`, `/kit/list-cases`, `/kit/one-list`, `/kit/datatable` (`?case=row|dialog|acts|page`,
+`&state=loading|empty|filtered|error|readonly|many|conflict|saving`), `/kit/cells`, `/kit/data`, `/kit/lines`.
 
 ## Which one
 
+Every list is written one way: `defineList` (decision 0073, founding rule 22). Only where the rows come from changes.
+
 | Ask | Use |
 |---|---|
-| A list page of one kind of records | `CollectionPage` + `useCollection(defineCollection(...))` ([kit-collection.md](kit-collection.md)) |
-| A document's lines (quote, invoice, timesheet) | `DataTable :lines` ([below](#the-lines-of-a-document-datatable-lines)) |
-| Rows inside a page a person changes | [`defineTable`](#definetable)`({ edit: { mode: 'row' \| 'dialog' } })` + `<DataTable v-bind>` (0029) |
-| A list inside a page (a record's tab) with search, filters, modes | `defineTable({ head, modes, window, edit, acts })` + `<DataTable v-bind :rows>` (0030) |
-| A few rows, or rows that are not records | `DataTable :columns :rows` |
-| A short list to scan, no headers | `DataTable look="feed"` |
-| A row that opens into rows under it | `subRows` ([below](#rows-under-rows-sub-rows)); a draggable hierarchy: the `tree` mode or [`TreeView`](#treeview) |
-| People and their reports | [`OrgChart`](#orgchart) |
-| Some items and their order | [`PickList`](#picklist) (no order: `MultiSelect`) |
-| Nested and/or conditions | [`FilterBuilder`](#filterbuilder) |
+| A list page of one kind of records | `useCollection(defineList({ key, doctype, … }))` + `<CollectionPage :list>`, in a `.ts` factory ([the list page](#the-list-page)) |
+| Rows inside a page (a record's tab, a panel, a dialog): read, changed in place, with a band, modes or a popup | [`defineList`](#definelist)`({ key, rows: 'page', … })` + `<DataTable v-bind="list" :rows :loading :error>` |
+| A short list to scan, no headers (a dashboard's last five) | the same, with `look: 'feed'` |
+| A document's lines (quote, invoice, timesheet) | `defineLines` + `useLines` + `DataTable :lines` ([below](#a-documents-lines)) |
+| A row that opens into rows under it | `subRows` ([below](#rows-under-rows-sub-rows)); a draggable hierarchy: the `tree` mode or [`TreeView`](kit-modes.md#treeview) |
+| People and their reports | [`OrgChart`](kit-modes.md#orgchart) |
+| Some items and their order | [`PickList`](kit-forms.md#picklist) (no order: `MultiSelect`) |
+| Nested and/or conditions | [`FilterBuilder`](kit-forms.md#filterbuilder) |
 
-Gone, never recreate (guard specs fail on them): `FeedList`, `SelectionBar`, `ListFooter`, `BulkAction`, `TableColumn`,
-`CellValue`, `DocListView`, `useDocList`, `usePagedDocList`, `EditableTable`, `RowDialog`, `ColumnSettings`, `Pagination`,
-`TreeTable`, `expandable`, `FilterBar`. The Excel-like `DataGrid` is no piece of a page: it is the common list's Sheet
-mode, `{ kind: 'sheet' }` (decision 0068, [kit-collection.md](kit-collection.md#sheetmode)).
+**Old names and retired pieces** (this is their one list). `defineCollection` and `defineTable` are `defineList`'s old
+names, and `oldNames(decl)` gives each old word of a declaration its new one (`views` → `queues`, `tableKey` → `key`,
+`rowRoute` → `open`…): `list-one-way.spec.ts` refuses them outside the kit. `ChoiceFace` is `ValueFace`'s old name (decision 0076 §8,
+[kit-display.md](kit-display.md#valueface)), the same component. Retired, never recreate (guard specs fail on them):
+`FeedList`, `SelectionBar`, `ListFooter`, `BulkAction`, `TableColumn`, `CellValue`, `DocListView`, `useDocList`,
+`usePagedDocList`, `EditableTable`, `RowDialog`, `ColumnSettings`, `Pagination`, `TreeTable`, `expandable`, `FilterBar`;
+and `DocForm`, gone from the kit (an import fails the type check; a declared form is `defineForm`). The Excel-like `DataGrid` is no piece of a page: it is the common list's
+Sheet mode, `{ kind: 'sheet' }` (decision 0068, [kit-modes.md](kit-modes.md#sheetmode)).
 
----
+## The declaration: `defineList`
+
+### `defineList`
+
+One list, one declaration (decision 0073, founding rule 22): the same words whether the list is a whole page or a table
+inside a page; only where the rows come from changes. A DocType's list (`doctype`) returns what `useCollection` reads,
+declared in a `.ts` factory, never in a `.vue` (`one-way.spec.ts` calls every `*Collection()`); a page's (`rows: 'page'`,
+or `'server'`) returns the props `<DataTable v-bind>` reads, with the rows, `loading` and `error` passed live. Neighbour:
+`defineLines` for a document's lines.
+
+```ts
+import { defineList, useCollection } from '@/kit'
+
+// a whole page, in a .ts factory
+const list = useCollection(defineList({
+  key: 'instruments', doctype: 'Boilerplate Instrument', title: __('Instruments'),
+  columns: [{ field: 'title' }, { field: 'maker' }],
+  archive: { filters: ['disabled:is:1'], label: __('Show the ones out of use') }, // no queues: no work to sort
+  empty: { firstUse: __('No instruments yet'), none: __('No instruments match these filters') },
+}))
+// <CollectionPage :list="list" />
+
+// inside a page
+const prices = defineList<Price>({
+  key: 'shop.prices', rows: 'page',
+  columns: [{ field: 'item' }, { field: 'price', kind: 'currency' }, { field: 'status' }],
+  edit: { mode: 'row', fields: ['price'], editable: (p) => (p.contract ? __('Set by the contract.') : true), door },
+  empty: { firstUse: __('No prices yet') },
+})
+// <DataTable v-bind="prices" :rows="rows" :loading="loading" :error="error" />
+```
+
+Words for both: `key` (required, stable: the address, the person's choices, the console), `columns`, `open` (a route, or
+`{ run(row) }` for the page's own act), `window`, `titleOf`, `subtitleOf`, `leading`, `tone`, `searchFields`,
+`quickFilters`, `filterFields` (`true`: every field), `sort`, `acts`, `bulkEdit`, `empty` (`firstUse`, `firstUseText`,
+`whoCreates`, `none`), `subRows`, `parts`, `modes` (default the table). A DocType's adds the keys of the
+table below. A page's adds `rowKey`,
+`doctype` (the fields' kinds), `edit`, `readOnly`, `pageSize`, `searchLabel` (the search's word) and `noun` (the count's:
+«12 work orders»; both take effect only with `searchFields` or `quickFilters`, which make the band), `address` (where the
+band lives in the address; `false`: nowhere, a dialog's), `look: 'feed'`, `layout` (`stickyTop`, `stickyHeader`,
+`maxHeight` — a box of its own only when wanted —, `fold`, `label`, `density: 'compact'` for a planner's dense rows),
+`fields` (the fields' types for rows that are no DocType's: kinds and funnels from them), `change` (the door of a
+gesture and a `patch` act), `lockedReason(row)`, `empty.icon`, and its groups: `groupRows: { by(row), label(value, rows), order?, noneLast?,
+from? }` (the table builds, counts, opens and closes them), or `groupChoices: [{ key, label, grouping }]` when the person
+picks the grouping in «Display › Group by» (kept in the address; «No groups» too). Never `TableGroup`s built by hand.
+
+**A DocType's list** (`doctype`):
+
+```ts
+export const notesCollection = () => defineList({
+  key: 'notes', doctype: 'Boilerplate Note', title: __('Notes'), columns: [{ field: 'title' }, { field: 'status' }],
+  // no work queues: a note done is the archive, «Pinned» a quick filter (decision 0074)
+  archive: { filters: ['status:is:Done'], label: __('Show the done ones') }, quickFilters: ['pinned'],
+  modes: [{ kind: 'table' }, { kind: 'board', laneField: 'status' }], record: notesRecord(),
+  create: { can: 'notes.create', form: noteForm() }, canChange: 'notes.write', bulkEdit: ['status'],
+  empty: { firstUse: __('No notes yet'), none: __('No notes match these filters') },
+})
+```
+
+| Key | What it does (default) |
+|---|---|
+| `key`, `doctype`, `title` | required; `key` keeps the person's saved filters and choices: stable |
+| `parent` | `{ label, route }`: a trail before the title, the phone's ‹ |
+| `columns` | required: `Column[]` ([below](#the-column-declaration-column)) or `'auto'` (title, up to six In List View fields, `modified`) |
+| `scope` | `() => string[] \| null`: **where the page stands** (`folder:is:<id>`); rows are read and created with it, but it is not the person's filter (not in Filter, the address, «Clear filters»); `null`: not known yet |
+| `queues` | the work queues, tabs over the list: `{ key, label, filters, sort?, group?, empty, tone? }[]` (`filters` as in the address). **Not required** (most lists have none): [below](#queues-the-archive-saved-filters) |
+| `archive` | `{ filters: [one condition], label }`: the rows hidden until the person turns on its switch ([below](#queues-the-archive-saved-filters)) |
+| `modes` | the first is the default (`defineList`: the table when unsaid); Feed follows `table` by itself (decision 0047) unless `{ kind: 'table', feed: false }` — then a list with one mode shows no mode switch |
+| `open(row)` | where a row opens (the record's route) |
+| `record` | `defineRecord`: the row's page, the cards' facts, the preview |
+| `peek` | `true \| ModeKind[]`: the preview beside (default board, timeline, calendar, agenda, matrix; a list **replaces** them; `table`: the List's popup); off with `parts: { peek: false }` |
+| `window` | the List's popup sections (with `peek: ['table']`); slot `#window-<key>` |
+| `empty` | required: `{ firstUse, firstUseText?, whoCreates?, none }` |
+| `titleField`, `titleOf`, `subtitleOf`, `leading`, `tone` | the title and the row's look |
+| `subRows` | rows that open into sub-rows in the List |
+| `searchFields` | title field and `name` |
+| `fields` | more fields to fetch; `'link.field as alias'` joins |
+| `quickFilters` | the page's quick filters (admins may change them) |
+| `filterFields` | fields «Filter» offers (every readable one); never a quick filter's |
+| `groupBy`, `sort` | «Group by» choices (Table, Grid); default order `field`/`-field` |
+| `create` | `{ form, can? }`: the one «New …», the kit's (decision 0076 §13) — the window over the declared form with its `words`, its button and ⌘K entry (named by `form.words.title`), `?new` in the address, then the record's page or the list (`form.then`); defaults from a lane, a slot or the filters. Or `{ label, can?, start(defaults) }`: a window of the page's own (a quick create with a pick list, a detour) |
+| `acts` | `Act[]` on selection and/or row ([acts](#rows-title-leading-tone-acts)) |
+| `lockedReason(row)`, `canChange`, `readOnly` | why a record does not move; who may change by gesture; the list's own reason not to change |
+| `bulkEdit` | «Edit…» fields on a selection, one undo step |
+| `export`, `import` | `CapabilityCheck` (`export` may be `true`); Excel/CSV (memory: CSV); import → `/import/<DocType>` |
+| `pageSize` | 50 (the person picks 25/50/100) |
+| `source` | records not of a DocType: [`memorySource`](#memorysource) |
+| `parts` | `'bare' \| ListParts`: the pieces taken away, one by one ([the pieces](#the-pieces-parts)); unsaid, every piece is there |
+
+Guards `one-way.spec.ts`, `kit-rules.spec.ts`, `collection-scope.spec.ts`; `oneWayCollection` (dev) says a piece asked
+for and taken away by `parts`. Live `/kit/list`, `/kit/doc/<DocType>`, `/kit/list-cases` («Pieces of the list»),
+`pages/notes/collection.ts`. Gotchas: it only types (a wrong `field` draws nothing); `scope` is a function, never a
+constant array nor a filter pushed into the address.
+
+On a page's list: `sort` (`field`, `-field`) is the order the table opens in; `readOnly` (with or without `edit`) stops
+every write, a cell's gesture included; the first use says `firstUseText` where the person may add a row (`edit.add`
+with `insert`, the tools shown), else `whoCreates`; the boxes come only for an act on the selection the person may run
+(its `can`) or `bulkEdit`.
+
+**Rows the server reads** (`rows: 'server'`: a page of a long register, a method's answer): the same words, the band
+always drawn; the table filters nothing — the page reads `v-model:filters` and `v-model:search`, brings the rows and
+passes how many there are in all as a live prop beside them (`<DataTable v-bind="docs" :rows :loading :error
+:total="count">`); a quick filter's values say their `count`.
+
+`edit`: `mode`, `fields` (column names, or `TableField`s), `editable(row, field)` (`true`, a reason, `{ blank }`),
+`locked(row)`, `door`, `errors(row, field)`, `title(row)`, `what` («the price»), `add: { label, values? }`,
+`insert(values, place) → key`, `remove(keys) → restore` (throw to refuse), `subRow: { label, values?(parent) }`,
+`duplicate: { skip? } | false`. `TableField`: `field`, `label`, `type`, `options`, `doctype`, `required`, `currency`,
+`precision`, `validate`, `wide`, `dialogOnly`, `check: { on }`, `more(row)`, `locked`. A field naming no column lives
+only in the popup (with `window`, put it in a section); row mode needs one column field that is not `dialogOnly`.
+
+**What comes by itself** (decision 0073 §5): the boxes to choose rows where an act is on the selection (`on: 'selection'`
+or `'both'`) or `bulkEdit` is set; «Filter» and the funnels with `filterFields`; the pages with `pageSize`; the column
+chooser where the table has its band (search, quick filters) or columns hidden by default; the resize handles and the
+header menu (pin, fit). The person's columns, widths, pins and rows per page are kept under `key` on the server, on every
+device, the same way for both kinds of list: their choices with the declaration they were made on (`columnState.ts` v2,
+`preferences.grids[key]`; a DocType list's under `list:<key>`, its rows per page with its list preferences), so a column
+the product adds later reaches who chose their columns too. `parts` takes any piece away.
+
+In development the console says, once per list, what breaks the one way: an old name and the word to use instead
+(`oldNames`), the queues' problems (`queueProblems`), the table's (`tableProblems`, [below](#the-table-rows-inside-a-page)); it changes nothing
+at run time. **Gotcha:** declared inside a `computed` (words that change with the page's state) it is rebuilt with it.
+**Live** `pages/notes/collection.ts`, `pages/instruments/collection.ts`, `settings/panels/MembersFirstSteps.vue`,
+`/kit/one-list`, `/kit/list-cases`.
+
+## Queues, the archive, saved filters
+
+What a queue is, when a list has queues (most have none) and what is never a queue: [page-types.md › Worklist](page-types.md#worklist)
+(decision 0074), their one statement. The mechanics, all the DocType list's:
+
+- `queues`: tabs over the list in band 1, each with its count (`queueCounts`), at most 4, each with `empty`; «All» is the
+  kit's, last; a queue without `filters` only sets its order and group. In the address as `view=<key>`; a queue's
+  conditions are never written in `f` nor counted in «Filter». The one menu of the queue in force: «Open the list here» /
+  «Stop opening the list here» (`setOpening`). `queueProblems(decl)` (dev console) says what breaks the policy.
+- `archive: { filters: [one condition], label }`: the rows hidden until the person turns on its switch, first in «Display»
+  (`label`, «Show the disabled»; every mode, the phone too; the band keeps the filters), off by default, `archive=1` in
+  the address. A yes/no field is turned by its value (`disabled:is:1` hides with `disabled:is:0`); `is`/`not` take comma
+  lists.
+- **Saved filters** («Saved ▾»): the person's own, on the server (`Boilerplate User Settings`, ≤ 20 per list), each with
+  the queue it was saved on; `view=mine:<id>`. A saved filter the person changed shows «“…” changed · Undo · Save
+  changes» in band 1.
+
+## The pieces: `parts`
+
+The pieces of a list, taken away one by one (decision 0071, «la lista nuda»): one key, `parts`, the same in every
+`defineList`, a whole page or a table in a page (`kit/collection/parts.ts`). The kit reads it (`partsOf(parts) →
+ResolvedParts`: every key a boolean, plus `modes`, `tools`, `bare`); a page only declares.
+
+```ts
+defineList({ ..., parts: { quickFilters: false, filter: false, columns: false } })   // no filters, no column chooser
+defineList({ ..., parts: 'bare' })                                                // the headers and the rows
+```
+
+| The piece | Key |
+|---|---|
+| Search, quick filters, «Filter», the count | `search`, `quickFilters`, `filter`, `count` |
+| «Display», whole (with it the groups, export and import) | `display` |
+| › Sort, the columns (a card's fields), Compact, the mode's settings | `sort`, `columns`, `compact`, `modeSettings` |
+| › «Select records», «Customise quick filters» | `select`, `customize` (also off with `quickFilters: false`) |
+| The header's order, its menu (pin, fit), the resize handles, the funnel | `headerSort`, `headerMenu`, `resize`, `funnels` |
+| The pages, the boxes and their bar, the totals row, the popup or preview | `pager`, `selection` (with it `select`), `totals`, `peek` |
+
+- `false` takes the piece away; unsaid or `true`, it is as the kit draws it. `true` never turns a piece on: groups need
+  `groupBy`, export `export`, a table's boxes an act on the selection. Four pieces have no key, their own declaration is the one
+  switch: groups (`groupBy`), export/import, «Add a row» (`edit.add`), the mode switch (one mode: no switch). `'bare'`
+  turns every key off and draws none of the four (first mode only).
+- **Hiding is not losing**: a piece taken away takes its state with it — an old `?q=`, a «Filter» condition, an order, a
+  group, `?page=`, the mode in the address or the person's view; the person's columns, density, page size, widths and
+  pins are not read. A queue's own conditions, order and group stay (they are the page's). Ignored, never deleted.
+- **Never rows hidden in silence**: with `pager: false` the list reads the first page and says «50 of 220 · Load more»
+  under the rows (`ListCount`), even with `count: false`; a reload keeps what was loaded. With the pager and
+  `count: false` the footer keeps only the pages and the rows per page (never «12 rows» or «1–50 of 1,284»); one page,
+  no footer.
+- **No empty band**: a band with no piece left is not drawn (`bandDraws`), on the phone too; a bare list on the phone is
+  its cards.
+- `partsProblems(parts, asked)` (dev, through `oneWayCollection` and `tablePartsProblems`):
+  `searchFields` with `search: false`, `quickFilters` with `quickFilters: false`, `filterFields` with `filter: false`,
+  `groupBy` or `export` with `display: false`, `bulkEdit` or a selection act with `selection: false`, `window`/`peek` with
+  `peek: false`, several modes with `'bare'`.
+- On a page's table, `tablePartsProblems(decl)` also says: a piece the declaration has and `parts` takes away — `searchFields` with `search: false`, `quickFilters` with `quickFilters: false`, `filterFields` with `funnels: false`, `bulkEdit` or a selection act with `selection: false`, `pageSize` with `pager: false`, `edit.add` with `'bare'`, two modes with `'bare'`; funnels kept while a table with a band takes «Filter» away; a band whose every piece `parts` takes away. Logged once per table and problem in development.
+- Gone (use `parts`): `peek: false`; on a table `head.search: false`, `head.filter`, `window: false`, the `totals` prop.
+
+Live `/kit/list-cases`, row «Pieces of the list» (every piece, no filters nor chooser, bare), in both places.
+
+## The list page
+
+`CollectionPage` + `useCollection(defineList({ doctype, … }))`: every list page of one kind of records (decision 0025).
+
+### `useCollection`
+
+The common list's state, from `defineList({ doctype })`, drawn by `CollectionPage`. Call once per page in `setup`.
+
+```ts
+const list = useCollection(notesCollection())   // <CollectionPage :list="list" />: «New …» is its create: { form }
+```
+
+| Group | Members |
+|---|---|
+| Declaration | `decl`, `ready`, `setupError`, `retrySetup()`, `fields`, `labelOf`, `titleOf`, `routeOf`, `columnOf`, `lockedReason`, `mayChange`, `readOnlyWhy` |
+| Address | `state`, `conditions` (the person's, never `scope`), `scoped`, `narrowed`, `summary`, `filterCount`, `sort`, `group`, `setConditions`, `setSearch`, `setSort`, `setGroup`, `clearFilters()` |
+| Queues, saved filters, archive | `tabs` (the queues, «All» last), `activeTab`, `queueCounts` (each queue's count), `activeChoice` (the queue or the saved filters in force), `choose(key)` (a queue, or saved filters `mine:<id>`), `setOpening(key \| null)`, `isOpening(key)` (which the list opens with); `savedFilters` (the person's, «Saved ▾»), `activeSaved`, `changed`, `undoChanges`, `saveFilters(label)`, `saveFilterChanges`, `renameSaved`, `moveSaved`, `deleteSaved`, `leaveSaved()`; `archive` (`{ label, shown } \| null`), `setArchive(show)` |
+| Modes | `offered`, `mode`, `modeDecl`, `reader`, `setMode`, `setModeState`, `draggingActive` |
+| Data | `rows`, `unplaced`, `groups`, `loading`, `error`, `total` (`{ n, over }`), `counting`, `range`, `loadMore(lane?)`, `refresh()`, `cellData`, `serverTotals` |
+| Columns | `shownColumns`, `setColumns`, `page`, `setPage`, `pageSize`, `density`, `quickFields`, `setQuick` |
+| Selection, writes | `selection`, `selectAll()` (≤ 500), `runAct(act, names?)`, `setOn`, `change(row, patch, opts?)`, `pageUndo`, `create(defaults?)`, `mayCreate`, `exportRows(format)` |
+
+- `change` → `{ ok } | { ok: false, error }`: on screen at once, then `frappe.client.set_value`; a refusal puts the row
+  back with the server's words; one undo step. Offline: refused at once.
+- `runAct`: the kit's one runner ([`useActs`](kit-record.md#useacts), decision 0076 §6) with the list as its place:
+  `can` first, `to` navigates, `confirm` asks (kit `ask`, the act's name on the answer), `delete` deletes with Undo
+  through the list's door, `patch` goes through `setOn` (one step of the page's undo: «Mark done: done for 12 · Undo»,
+  or «…done for 10, not for 2. Why»), `run` then the selection cleared (when it acted on it) and `refresh()`; a rule
+  that stops a `run` sent with `postAct` opens the one «Go ahead anyway», and closing it is nothing done, in silence.
+- Readers: `page` (Table, Grid, Matrix), `lanes` (Board: 20 per lane), `window` (Calendar, Timeline, Agenda: ≤ 500, plus
+  «Unscheduled» 50 at a time), `tree` (≤ 1,000 matches, then ancestors), `all` (a product mode with `reads: 'all'`, ≤ 500).
+- Realtime: `list_update`, debounced, held while a mode drags or writes.
+
+Gotchas: with `create.form`, `create()` opens the kit's window (`asked`, drawn by `CollectionPage`); without, it
+calls `decl.create.start`. A page never builds «New …» by hand (a `showNew` ref, a `FormDialog`, `useCommands`, `?new`).
+`selectAll()` does nothing past 500 or when the count is capped.
+
+### `CollectionPage`
+
+The page of a kind of records: band 1 (title, the work queues as tabs with their counts if the list has queues, «“…”
+changed · Undo · Save changes» for a saved filter the person changed, the one «New …»), band 2 (Search, quick filters,
+modes, Filter, «Saved ▾», Sort, Columns, Display), the mode, the states, the count, the floating selection,
+the preview. Every list page stands on it (0025). Not a block in a page. Each piece goes with `parts`
+([the pieces](#the-pieces-parts)); band 2 with nothing left is not drawn. The Table's headers are a table's in a page that keeps
+its columns: a click sorts, the handle between two headers sets a width (drag, ←/→, double click fits), the ⋮ menu pins
+left or right, fits, resets the width; widths and pins are the person's, kept with their columns on the server as a
+table's are (`grid.save_columns` under `list:<key>`, with the declaration they were made on: a column the product adds
+later reaches them too), and «Reset» in Display › Columns forgets them. The menu never repeats the order or
+the columns (0025 D6). In «Display» the order is the field, then its direction (as Frappe's sort selector).
+
+```vue
+<CollectionPage :list="list" :title="pageTitle" :queues="!recordTabs">
+  <template #intro><p class="text-p-base text-ink-gray-7">{{ __('€ 3,420 to collect') }}</p></template>
+  <template v-if="recordOf" #instead><RecordDocumentList v-bind="recordOf" /></template>
+</CollectionPage>
+```
+
+Props: `list` (required); `title` (where the page stands, instead of the declaration's); `queues` (`true`; `false`: no
+queue tabs, where the page stands inside a record with tabs of its own). Slots: `#intro` (before band 2), `#first-use` (more next steps in the first-use state),
+`#empty` (with a `scope` and nothing narrowed: the page's own empty state), `#instead` (drawn in place of the list under
+the same title: no band 2, mode, foot, queues or «New …»), `#window-<key>`. No events.
+
+It draws (the page draws none of it): the queues and the one menu of the queue in force («Open the list here» /
+«Stop opening the list here»); «Saved
+▾» (the person's filters: apply, open the list with these, rename, delete, «Save these filters…»); the states (skeletons, first use, a view empty by nature,
+no results with «Clear filters», errors with Retry, read-only once above, a stale saved filter, window capped); the foot
+(`TablePager`, or `ListCount` with «Load more» when `parts.pager` is off); the selection bar (other modes choose from Display › «Select records»); «Edit…»; the
+preview (`?peek=`); the record's ‹ 3 of 48 ›.
+
+Phone: the shell's head; filters in a bottom sheet; modes in Display; no boxes, preview, Feed, or `phone: false` mode.
+
+Guards `collection.spec.ts`, `one-way.spec.ts`, `kit-rules.spec.ts`. Live `/kit/list`, `pages/notes/NotesList.vue`,
+`pages/examples/Pipeline.vue`. Gotchas: never wrap it in a page header, tabs or a second toolbar; never a filter row, pill tabs, radios or figures
+that repeat the queues above it ([page-types.md › Worklist](page-types.md#worklist)); `#empty` shows only with a `scope`;
+its box must let it grow (`min-h-full`).
+
+### `memorySource`
+
+A list page whose records are in memory: everything the list does, answered from the records. Not rows in a page.
+
+```ts
+source: memorySource<Customer>({ records: () => db.customers, row: (c) => ({ ...c, name: c.id }),
+  write: (c, patch) => Object.assign(c, patch) /* throw to refuse */, remove: drop, restore: undo }),
+```
+
+Options: `records()` (required, reactive), `row?(r)` (`name` is the key), `fields?` (`{ field, type, label?, options?,
+filterable?, writable? }`), `imageField?`, `write?`, `remove?` (without it no delete), `restore?`. The person's saved filters stay in the browser;
+export CSV only, no import. Live `pages/examples/customers.ts`.
+Gotcha: `write` must mutate the record `records()` returns.
+
+## The address and the filters
+
+The list's state is in the address (`kit/collection/query.ts`):
+`?view=open&mode=board&q=boiler&f=status:is:Open&f=date:before:@today&sort=-modified&group=status&page=2`, plus the
+modes' keys (`lane`, `cards`, `empty`, `colour`, `rows`, `cal`, `date`, `scale`) and a product mode's. `@me` (the user),
+`@person` (their person in the core, for a Link to `Party`: «My work orders» where a mechanic is a person) and `@today` mean
+the reader; `f=` empty means «no filters». Other keys stay untouched. Operators (`OPERATORS`): text `has is not set unset`
+· choice/link `is not set unset` · date `on before after set unset` · number `is lt gt set unset` · check `is`; `is`/`not`
+take comma lists. `view` names the queue or a saved filter ([above](#queues-the-archive-saved-filters)); `archive=1` shows the archive. A
+table inside a page keeps its band under its `key` ([`DataTable`](#datatable), «The band»). A page rarely calls these:
+tests, a link to a list, a tool.
+
+A quick filter and a Filter condition's value are the fields' own pickers (decision 0070): `ChoicePick` (several values:
+`multiple`, the same rows with boxes; «All» on top with its count) and `DatePick`, with the same words and colours as the
+cells. A Link filter offers the values the records hold, with their counts (`loadValues`), not a search of the DocType.
+
+Helpers (`kit/collection/query.ts`, `fields.ts`, `declaration.ts`):
+
+- `readState(query, prefix?) → ListState` (`{ view, mode, q, f, sort, group, page, extra }`; `prefix`: a table's key). `LIST_KEYS`, `MODE_KEYS`.
+- `writeState(state)`: back to query keys. A link: `{ name: 'Notes', query: writeState({ ...emptyState, f: ['status:is:Open'] }) }`.
+- `modeKeys() → string[]`: kit and product mode keys.
+- `parseCondition('status:is:Open') → { field, op, value } | null`.
+- `formatCondition(c) → string`.
+- `toFrappeFilters(conditions, fields, { user, today })`: a condition on an unknown field or operator is **dropped**.
+- `conditionWords(c, fields)`: «Status is Open».
+- `filterSummary(state, fields)`: «Search “boiler” · 3 filters active: Status, Priority, Date».
+- `opWords()`: the operators in words.
+- `autoColumns(info)`: what `columns: 'auto'` becomes.
+- `stripHtml(value) → string`.
+- `oneWayCollection(decl) → string[]`: a selection act writing a `bulkEdit` field, a quick filter also in `filterFields`, two acts with one name. Asserted by `one-way.spec.ts`.
+- `oneWayListActs(decl) → Act[]`: an act writing a `bulkEdit` field becomes `on: 'row'`.
+- `writesBulkField(act, decl) → boolean`.
+
+## The table: rows inside a page
+
+### `DataTable`
+
+The kit's one flat table: rows inside a page, a feed, rows changed in place, a list inside a page with the list's band, a
+document's lines (`:lines`); the common list's Table mode is this table. Not a list page (`CollectionPage`); never
+`frappe-ui/list` or `<table>` in a page (founding rule 30). It does not fetch.
+
+```vue
+<DataTable v-bind="prices" :rows="rows" :loading="loading" :error="error" v-model:selection="chosen" @retry="reload" />
+<!-- prices = defineList<Price>({ key: 'shop.prices', rows: 'page', columns, edit, empty }) -->
+```
+
+**What a page passes** (`list-one-way.spec.ts`, read in the pages and in the kit's own pieces): the declaration with
+`v-bind` first, then only what changes while the page lives — `rows`, `loading`, `error`, and `total` for rows the server
+reads — its events, `v-model`s and slots (and `ref`, `class`, `key`). Every other option is a
+[`defineList`](#definelist) key. A document's lines take `:lines` instead, with their own words (`label`, `row-actions`,
+`group-by`). A `<CollectionPage>` takes `list`, and where the page stands (`title`, `queues`).
+
+**What the kit wires** (props `CollectionPage`, the modes and the kit's pieces pass; a page never): `runAct`,
+`cellData`, `serverTotals`, `filterInfo`, `filterValues`, `filterChips`, `sortRows`, `banner`, `preview`, `phone`,
+`groups` (the common list's own groups, read on the server), and the props `defineList` writes from its keys (`tableKey`
+from `key`, `rowRoute`/`rowOpen` from `open`, `head` from `searchFields`/`quickFilters`/`rows: 'server'`/`address`,
+`filterable` from `filterFields`, `selectable` from the acts, `change` from `change` or `edit.door`, `canChange` from
+`readOnly`, `fields`, `lockedReason`, `density` from `layout.density`, `emptyTitle`… from `empty`,
+`stickyTop`… from `layout`). Only the pieces that wire the table (`kit/collection`, `kit/lists`) pass them; the one page
+still listed in `frontend/tests/unit/list-one-way-exceptions.boilerplate.json` says why (the catalogue's demo of the
+boxes alone). It is no recipe: a new one fails, and the list only shrinks. The table takes a phone's cards by itself below `sm` or under
+560 px of its own room (`phone` only forces them; nothing turns them off).
+
+**Models** `sort`, `selection`, `selecting` (phone), `columnSizing`, `columnPinning`, `expanded`, `filters`, `page`,
+`search`, `mode`. **Events** `folded`, `toggleGroup`, `moreInGroup`, `act(act, names)` (done, after its question),
+`restored(names)` (records deleted through the table's door came back with Undo), `retry`. **Slots**
+`#cell-<field>` (escape hatch, say why), `#window-<key>` (`#window-fields`: a declared form), `#more`, `#empty`,
+`#footer`. **Exposed** `resetWidths`, `fit(column)`, `focusCell(row, field)`, `apply(ops, label)`, `writeRow(key, values,
+seen?)` (a page's own act, one ↶ step), `addRow(place?)` (a page's own «Add ▾»).
+
+**A click opens** one thing (`windowProblems` refuses two): `open` (the row's page, or `{ run }`), or `window`, else in a
+page (with a band or `edit`) the kit's popup: the columns, then the fields that change; `parts: { peek: false }` nothing.
+
+**How rows change** (`edit.mode`): none; `'row'` typed in the row; `'dialog'` the row's popup.
+- Row mode: a plain list at rest; the hovered or focused row shows text cells as gray boxes and other values with their
+  editor. Click, Enter, F2 or a key edits; Tab across rows; Enter writes and goes down; Escape puts back; arrows
+  (`role="grid"`); Mod+Z undo. A locked cell says why on hover, focus or click. Lock once per column header
+  (`TableField.locked`) or row (`edit.locked`); computed columns take `why`; `editable → { blank }` draws an empty cell;
+  `TableField.check`, `TableField.more` (Alt+Enter, `#more`). The ⤢ opens the popup only for fields no column shows.
+- Saving: `edit.door` (`LinesDoor`) writes each change at once with the value seen; marks saving/saved/refused/offline/
+  conflict («Keep theirs · Keep mine»). Without a door, into the rows (the page's draft and Save). One ↶ per change.
+  Quick acts: Duplicate, «Add a sub-row», Delete with Undo, «Edit…» on a selection, «Add …» (`edit.add` + `insert`).
+
+**The band** (the common list's, decision 0030): `searchFields` (default the title's), `searchLabel`, `quickFilters`
+(fields, or `{ field, label?, options: [{ value, label, match?, count? }] }`), `noun(n)`, «Filter» with `filterFields`.
+Kept in the address under the list's `key` (`shop.prices.q`, `shop.prices.f`, `shop.prices.mode`; a key longer than 24
+characters under its last word and a short stable mark of the whole, `customers~1k3f.q`), or under `address: 'plan'`
+(`plan.q`); `address: false` keeps it while the table lives (a table with a band inside a dialog). The codec is the
+common list's (`readState(query, prefix)`), so the same keys mean the same things; an old link under the key's last word
+still opens the table as it was. The quick filters are the common list's model too (`quickValue`, `setQuickValue`: a
+field and the one condition its kind writes).
+**`modes`**: `{ kind: 'table' }` first, then `calendar`, `timeline` or `board` ([kit-modes.md](kit-modes.md));
+a drag writes through `edit.door`.
+**`window`**: `title(row)`, `subtitle(row)`, `sections: [{ key, label?, text?, columns?, filled?, wide?, fields?, side?,
+visible? }]` (`fields` written at once through `edit.door`; `filled`: only the values the row has, no line of «—»;
+`side`: what the row is seen as — its file, its photo — beside the other parts from `md` up, first on the phone; one part
+at most), `related: { label, load, columns, acts, noun, empty, limit }`, `pager` (J/K), `size` (`2xl`; `4xl` with
+related; `3xl` with a `side` part).
+
+**`parts`** ([the pieces](#the-pieces-parts)): `false` takes a piece of the band (`search`,
+`quickFilters`, `filter`, `count`, `display` and its tools `columns`, `select`) or of the table (`headerSort`,
+`headerMenu`, `resize`, `funnels`, `pager`, `selection`, `totals`, `peek`) away, with the state it holds (the words and
+conditions in the address, the person's columns, widths, pins and page size are ignored). `'bare'`: headers and rows, no
+band. `true` turns nothing on: each piece comes from what the declaration has ([`defineList`](#definelist), «What comes
+by itself»). A band with nothing left is not drawn. Never rows hidden in silence: without pages a table in memory shows
+every row.
+
+```ts
+defineList({ key: 'job.parts', rows: 'page', columns, searchFields: ['part'], noun, empty, parts: { quickFilters: false, columns: false } })
+defineList({ key: 'job.checks', rows: 'page', columns, empty, parts: 'bare' })   // the headers and the rows
+```
+
+**Room** (0030): one scroll with the page; the header sticks; columns fold by priority (never the title, a 1, a total, or
+one the person touched), their values on the title's second line; the foot (totals, bar, pages) holds the window's bottom.
+
+**States it draws** (never the page's own): loading, error with Retry, filtered to nothing («Clear filters», «Clear the
+search»), empty (first use shows «Add …») — the empty ones with the common list's `ListEmpty`, read-only once above, locks, save marks, a group or rich cell loading or failed.
+
+**Phone**: each row a card: leading, title, second line, one trailing thing (status, level, `phone: 'trailing'`, a
+priority-1 figure), three meta texts, ⋯ into an `ActionSheet` (writing cells become entries). Never another component.
+The kit switches below `sm`, or when the table's own room is under 560 px.
+
+**Guards**: `list-one-way.spec.ts` (what a page passes; the old names), `define-list.spec.ts`, `kit-rules.spec.ts` (no
+`<table>`, table roles, `frappe-ui/list` in a page), `one-way.spec.ts`, `one-way-sources.spec.ts`, `lines-sources`,
+`sub-rows-sources`, `table-head-sources`; dev warnings `noiseProblems` (per row ≤ 1 mark, 2 graphics, 1 control, 1 act;
+≤ 7 columns beside the title at 1280 px), `toneProblems`, `tableProblems` (below). **Live** `/kit/datatable`
+(`pages/kit/datatable/`), `pages/notes/RecentNotes.vue` (a feed).
+
+**Gotchas**: a column without `field` draws nothing. `delete: true` without `doctype` needs the page's `run` (asked
+first, no Undo); with `doctype` and no `run` it goes at once with Undo. `edit.add` needs `edit.insert`. Text,
+numbers and dates are typed only in row mode or a popup.
+
+### `TablePager`
+
+The pages under rows: «1–50 of 1,284», rows per page, ‹ 1 2 … ›; «‹ 1 of 26 ›» on a phone. Drawn by `DataTable`
+(`pageSize`) and the list; a report's footer too. Not appending rows ([`ListCount`](#listcount)).
+
+```vue
+<TablePager v-model:page="page" :total="count" :size="size" :capped="over" @size="(n) => (size = n)" />
+```
+
+Props `total`, `size` (required; nothing at 0), `capped` («of 10,000+»), `phone`, `sizes` (`true`), `counting`, `count`
+(`true`; `false`: the list took its count away with `parts.count` — only the pages and the rows per page, and a footer of
+one page with no size to choose is not drawn). Model `page`. Event `size(n)`. Gotcha: sizes are 25/50/100 (`PAGE_SIZES`).
+
+### `ListCount`
+
+The count under rows that do not page: «50 of 10,000+», counting, failed with Retry, «Load more». Not pages.
+
+```vue
+<ListCount :text="__('{0} of {1}', [formatNumber(n), formatNumber(total)])" :more="hasMore" @more="loadMore" />
+```
+
+Props `text` (required, translated), `counting`, `failed`, `more`, `loadingMore`. Events `more`, `retry`. `role="status"`.
+
+Checks (pure; `defineList` logs them in development, a product's tests may call them):
+
+- `tableProblems(decl) → string[]`, pure, over a page list's props: an act named «Open»/«Edit»/«View»/«Details»; two `primary`; «Edit…» on a field not in `edit.fields`; a row mode changing no column or typing a linked title; `add`/`subRow` without `insert`; band and mode problems; `tablePartsProblems` ([the pieces](#the-pieces-parts)); `windowProblems`. `defineList` logs it in development; use it in a product's tests.
+- `windowProblems(decl) → string[]`: `window` beside `open`; an empty window; a duplicated section key; a written field not in `edit.fields`; a changing field shown as a value; a popup-only field missing; related without columns.
+
+## Rows: title, leading, tone, acts
+
+```ts
+const acts: Act[] = [
+  { key: 'dup', label: __('Duplicate'), icon: 'lucide-copy', on: 'row', primary: true, run: duplicate },
+  { key: 'done', label: __('Mark done'), patch: { status: 'Done' } },
+  { key: 'del', label: __('Delete'), theme: 'red', delete: true },   // a DocType's rows (`doctype`): at once, with Undo
+]
+const tone = (row): Tone | null => (row.late ? { tone: 'danger', label: __('Late') } : null)
+const leading: Leading = { kind: 'avatar', field: 'customer_name', image: 'logo', shape: 'square' }
+```
+
+- `titleOf(row)` (default the first column), `subtitleOf(row)`.
+- `Leading`: `kind: avatar|image|icon`, `field`, `icons`, `iconField`, `image`, `shape: circle|square` (square).
+- `Tone`: `danger|warning|success` draw a 2 px edge; `muted` grays the row; `bold` the title. `label` is said to readers.
+  Never an edge that repeats a status column (`toneProblems`). Classes `TONE_INK`, `TONE_EDGE`, `DOT`: import, never re-spell.
+- `Act`: `key`, `label`, `icon`, `theme: gray|red`, `on: row|selection|both` (both), `primary` (shown in the row; the
+  rest in ⋯), `can`, `visible(row)`, `confirm(rows)`, `patch` (through the list's `change`), `delete`, `run(names)`,
+  `to(row)`. No «Open»/«Edit»/«View» act: the title is the link. A `patch` writing a `bulkEdit` field is row-only.
+- **Every act runs the kit's one way** ([`useActs`](kit-record.md#useacts), decision 0076 §6), on a whole-page list and in
+  a table inside a page alike: `can` checked first («You are not allowed to do this.»); `confirm` asked with the kit's
+  `ask` (the question as the title, the act's name on the answer, red for a red act); `patch` through `change` as **one
+  step of the page's undo**, said «Mark done: done for 3 · Undo» (a door that answered `false` said why itself: not said
+  again); `delete` with Undo through the records' door — a table with `doctype` deletes them at once with «Deleted X ·
+  Undo» (hidden at once, back with Undo; the table emits `act`, then `restored` for the page to read again); a table of
+  the page's own rows deletes with the act's `run`, which cannot come back, so it asks first («Delete X? This cannot be
+  undone.», `confirm` as that question's title); `run(names)` then `act`. A `run` that calls a method a rule may stop
+  sends it with `postAct`: the one «Go ahead anyway» answers the block.
+- **Writes go through the list's one door.** On a whole-page (`doctype`) list the kit wires `change`: `patch` acts and
+  gesture columns (`edit: true`: toggle, star, rating, level, status, person) write through it. On a page's list they write
+  through the declaration's `change` (`(row, patch) => Promise<boolean>`, a thrown error said in a toast), or, unsaid,
+  through the table's editor with `edit.door` — refused as a typed cell is (`readOnly`, `edit.locked`, `editable`) and
+  one step of the page's undo; with neither a `patch` act does nothing and gesture columns draw read-only. `readOnly`
+  stops every write, a gesture's included; `edit.locked` turns a locked row's gesture cells off, with its reason.
 
 ## The column declaration (`Column`)
 
@@ -63,7 +539,7 @@ Write `{ field }` alone unless the type gives the wrong look. `options` is typed
 | Key | What it does (default) |
 |---|---|
 | `field` | required; also `name`, `owner`, `_assign`, `_user_tags`, `_liked_by` |
-| `kind`, `options` | the drawing (from the field: [`kindOfField`](#kindoffield)) and its options |
+| `kind`, `options` | the drawing (from the field: `kindOfField`, [below](#one-value-drawing-a-cell)) and its options |
 | `label`, `width` (rem, `'minmax(16rem, 1fr)'`), `align` | the kind's; the title always flexes |
 | `priority` | `1\|2\|3`: 1 never folds; 3s fold first, rightmost first |
 | `sortable`, `hidden` (in «Columns», off), `pin` (`left\|right`) | |
@@ -90,8 +566,8 @@ Defaults: align · width · priority (weight when it counts: per row at most 1 `
 | `longtext` | Small Text, Text, Long Text, editors | `max` (200) | 14rem · 3, one line |
 | `code` | `name`, Barcode | `copy` | 8rem · 3 |
 | `link` | Link, Dynamic Link | `to(name, row)`, `card: RecordDecl\|'auto'\|false` | 9rem · 3, the title (`<field>__title`) |
-| `person` | Link to User, `owner`, `modified_by` | `pick`, `people`, `emptyable` | 10rem · 2, name from `__<field>_name` |
-| `people` | `_assign`, Table MultiSelect of User | `max` (3) | 7rem · 2 · graphic |
+| `person` | Link to User, `owner`, `modified_by` | `pick`, `people`, `emptyable` | 10rem · 2, name from `__<field>_name`, else read by `useFace` |
+| `people` | `_assign`, Table MultiSelect of User | `max` (3) | 7rem · 2 · graphic; names and faces by `useFaces` |
 | `tags` | `_user_tags`, Table MultiSelect | `colours`, `max` (2) | 10rem · 3 |
 | `number` | Int, Long Int, Float | `precision`, `unit` | end · 6rem · 2 |
 | `currency` | Currency | `currency`, `currencyField`, `currencyOf(row)`, `precision` | end · 8rem · 2 |
@@ -124,256 +600,10 @@ Defaults: align · width · priority (weight when it counts: per row at most 1 `
 
 Never draw a value by hand in a `#cell-` slot: add a kind ([`registerCellKind`](#registercellkind)).
 
-### Rows: title, leading, tone, acts
-
-```ts
-const acts: Act[] = [
-  { key: 'dup', label: __('Duplicate'), icon: 'lucide-copy', on: 'row', primary: true, run: duplicate },
-  { key: 'done', label: __('Mark done'), patch: { status: 'Done' } },
-  { key: 'del', label: __('Delete'), theme: 'red', delete: true, run: remove },   // always confirmed
-]
-const tone = (row): Tone | null => (row.late ? { tone: 'danger', label: __('Late') } : null)
-const leading: Leading = { kind: 'avatar', field: 'customer_name', image: 'logo', shape: 'square' }
-```
-
-- `titleOf(row)` (default the first column), `subtitleOf(row)`.
-- `Leading`: `kind: avatar|image|icon`, `field`, `icons`, `iconField`, `image`, `shape: circle|square` (square).
-- `Tone`: `danger|warning|success` draw a 2 px edge; `muted` grays the row; `bold` the title. `label` is said to readers.
-  Never an edge that repeats a status column (`toneProblems`). Classes `TONE_INK`, `TONE_EDGE`, `DOT`: import, never re-spell.
-- `Act`: `key`, `label`, `icon`, `theme: gray|red`, `on: row|selection|both` (both), `primary` (shown in the row; the
-  rest in ⋯), `can`, `visible(row)`, `confirm(rows)`, `patch` (through `change`), `delete` (asks), `run(names)`, `to(row)`.
-  No «Open»/«Edit»/«View» act: the title is the link. A `patch` writing a `bulkEdit` field is row-only.
-
----
-
-## The table: rows inside a page
-
-### `DataTable`
-
-The kit's one flat table: rows inside a page, a feed (`look="feed"`), rows changed in place (`edit`), a list inside a page
-with the list's band (`head`), a document's lines (`:lines`); the common list's Table mode is this table. Not a list
-page (`CollectionPage`); never `frappe-ui/list` or `<table>` in a page (founding rule 30). It does not fetch.
-
-```vue
-<DataTable :columns="[{ field: 'subject' }, { field: 'status' }]" :rows="orders"
-           :row-route="(o) => ({ name: 'Order', params: { name: o.name } })" />
-<DataTable v-bind="table" :rows="docs" :groups="groups" v-model:selection="chosen" />  <!-- table = defineTable({...}) -->
-```
-
-**Props** (generic over `T`):
-
-| Prop | What it does (default) |
-|---|---|
-| `columns`, `rows`, `rowKey` (`name`), `fields` | the first non-`handle` column is the title; `fields` gives kinds |
-| `rowRoute(row)` | the row is a real link |
-| `titleOf`, `subtitleOf`, `leading`, `tone`, `acts` | [rows](#rows-title-leading-tone-acts) |
-| `runAct(act, names)` | who runs acts (the list passes its own) |
-| `change(row, patch, write?)` | the one door for gesture writes: at once, put back on `false`, a throw is a toast |
-| `canChange` (`true`), `lockedReason(row)` | cells off with why |
-| `doctype` | the rows' DocType (to-dos, the star) |
-| `cellData`, `serverTotals` | the list's loader ([`useCellData`](#usecelldata)); totals over every match |
-| `look` (`table\|feed`), `density` (`comfortable\|compact`), `phone`, `fold` | looks; `phone` default below `sm` or under 560 px of own room |
-| `groups` | `{ value, label, count, rows, open?, more?, loading?, error? }[]` |
-| `sortRows` (`true`; `false` when the server sorted), `banner` (`true`) | |
-| `stickyTop`, `stickyHeader` (`true`), `maxHeight`, `rowHeight` | a box with its own scroll only when wanted |
-| `loading`, `error`, `emptyTitle`, `emptyDescription`, `emptyIcon`, `emptyNone` | states |
-| `selectable`, `bulkEdit`, `pageSize` (`25\|50\|100`) | boxes; «Edit…» fields; pages in memory |
-| `resizable`, `pinnable`, `storageKey` | [widths and pins](#widths-and-pins-of-a-tables-columns) |
-| `subRows`, `rowOpen(row)` | [sub-rows](#rows-under-rows-sub-rows); the page's pop-up |
-| `lines`, `label`, `rowActions`, `groupBy` | [a document's lines](#the-lines-of-a-document-datatable-lines) |
-| `edit` | how rows change ([`defineTable`](#definetable)) |
-| `filterable`, `filterInfo`, `filterValues`, `filterChips` (`true`) | funnels per header, chips above |
-| `tableKey`, `chooser` | the person's columns kept on the server; «Columns» without a key |
-| `head`, `modes`, `window`, `preview` | the list's band; other modes; the row's window; popup with «Open the page» |
-| `parts` | the pieces taken away, the common list's key ([`partsOf`](kit-collection.md#partsof)): `{ totals: false }`, `{ peek: false }`, `'bare'` |
-
-**Models** `sort`, `selection`, `selecting` (phone), `columnSizing`, `columnPinning`, `expanded`, `filters`, `page`,
-`search`, `mode`. **Events** `folded`, `toggleGroup`, `moreInGroup`, `act(act, names)`, `retry`. **Slots**
-`#cell-<field>` (escape hatch, say why), `#window-<key>` (`#window-fields`: a declared form), `#more`, `#empty`,
-`#footer`. **Exposed** `resetWidths`, `fit(column)`, `focusCell(row, field)`, `apply(ops, label)`, `writeRow(key, values,
-seen?)` (a page's own act, one ↶ step), `addRow(place?)` (a page's own «Add ▾»).
-
-**A click opens** one thing (`windowProblems` refuses two): `rowRoute`, `window`, `rowOpen`, else in a page (with `head`
-or `edit`) the kit's popup; `parts: { peek: false }` nothing.
-
-**How rows change** (`edit.mode`): none; `'row'` typed in the row; `'dialog'` the row's popup.
-- Row mode: a plain list at rest; the hovered or focused row shows text cells as gray boxes and other values with their
-  editor. Click, Enter, F2 or a key edits; Tab across rows; Enter writes and goes down; Escape puts back; arrows
-  (`role="grid"`); Mod+Z undo. A locked cell says why on hover, focus or click. Lock once per column header
-  (`TableField.locked`) or row (`edit.locked`); computed columns take `why`; `editable → { blank }` draws an empty cell;
-  `TableField.check`, `TableField.more` (Alt+Enter, `#more`). The ⤢ opens the popup only for fields no column shows.
-- Saving: `edit.door` (`LinesDoor`) writes each change at once with the value seen; marks saving/saved/refused/offline/
-  conflict («Keep theirs · Keep mine»). Without a door, into the rows (the page's draft and Save). One ↶ per change.
-  Quick acts: Duplicate, «Add a sub-row», Delete with Undo, «Edit…» on a selection, «Add …» (`edit.add` + `insert`).
-
-**`head`**: `search` (the fields it reads; the title's by default), `searchLabel`, `quick` (fields or `{ field, label?, options: [{ value, label, match?, count? }] }`),
-`rows: memory|server` (server: the page reads `v-model:filters`/`search`, gives `count` and `total`), `total`,
-`address` (prefix of `q`, `f`, `mode`; `false` in a dialog), `noun(n)`.
-**`modes`**: `{ kind: 'table' }` first, then `calendar`, `timeline` or `board` ([kit-collection.md](kit-collection.md));
-a drag writes through `edit.door`.
-**`window`**: `title(row)`, `subtitle(row)`, `sections: [{ key, label?, text?, columns?, filled?, wide?, fields?, side?,
-visible? }]` (`fields` written at once through `edit.door`; `filled`: only the values the row has, no line of «—»;
-`side`: what the row is seen as — its file, its photo — beside the other parts from `md` up, first on the phone; one part
-at most), `related: { label, load, columns, acts, noun, empty, limit }`, `pager` (J/K), `size` (`2xl`; `4xl` with
-related; `3xl` with a `side` part).
-
-**`parts`** (decision 0071, [`partsOf`](kit-collection.md#partsof)): `false` takes a piece of the head (`search`,
-`quickFilters`, `filter`, `count`, `display` and its tools `columns`, `select`) or of the table (`headerSort`,
-`headerMenu`, `resize`, `funnels`, `pager`, `selection`, `totals`, `peek`) away, with the state it holds (the words and
-conditions in the address, the person's columns, widths, pins and page size are ignored). `'bare'`: headers and rows, no
-`head`. `true` turns nothing on: boxes still need `selectable`, pages `pageSize`, funnels `filterable`, the chooser
-`tableKey` or `chooser`, «Add a row» `edit.add`, the mode switch a second mode. A band with nothing left is not drawn.
-Never rows hidden in silence: without pages a table in memory shows every row; server rows (`head.rows: 'server'`) with no
-count in view say «50 of 220» under the table. Gone (use `parts`): `head.search: false`, `head.filter`, `window: false`,
-the `totals` prop.
-
-```ts
-defineTable({ tableKey: 'job.parts', columns, head: { noun }, parts: { quickFilters: false, filter: false, columns: false } })
-defineTable({ columns, parts: 'bare' })   // the headers and the rows
-```
-
-**Room** (0030): one scroll with the page; the header sticks; columns fold by priority (never the title, a 1, a total, or
-one the person touched), their values on the title's second line; the foot (totals, bar, pages) holds the window's bottom.
-
-**States it draws** (never the page's own): loading, error with Retry, filtered to nothing («Clear filters»), empty
-(first use shows «Add …»), read-only once above, locks, save marks, a group or rich cell loading or failed.
-
-**Phone**: each row a card: leading, title, second line, one trailing thing (status, level, `phone: 'trailing'`, a
-priority-1 figure), three meta texts, ⋯ into an `ActionSheet` (writing cells become entries). Never another component.
-
-**Guards**: `kit-rules.spec.ts` (no `<table>`, table roles, `frappe-ui/list` in a page), `one-way.spec.ts`,
-`one-way-sources.spec.ts`, `lines-sources`, `sub-rows-sources`, `table-head-sources`; dev warnings `noiseProblems` (per
-row ≤ 1 mark, 2 graphics, 1 control, 1 act; ≤ 7 columns beside the title at 1280 px), `toneProblems`,
-[`tableProblems`](#tableproblems). **Live** `/kit/datatable` (`pages/kit/datatable/`), `pages/notes/RecentNotes.vue`.
-
-**Gotchas**: a column without `field` draws nothing. `delete: true` only asks. A `patch` act needs `change`. Server-sorted
-rows with `sortRows` on are re-sorted. `head.rows: 'server'` never calls `match`. `edit.add` needs `edit.insert`. The
-phone switch follows the table's own width. Text, numbers and dates are typed only in row mode or a popup.
-
-### `defineList`
-
-One list, one declaration (decision 0073, founding rule 22): the same words whether the list is a whole page or a table
-inside a page; only where the rows come from changes. A DocType's list (`doctype`) returns what `useCollection` reads; a
-page's (`rows: 'page'`) returns the props `<DataTable v-bind>` reads, with the rows, `loading` and `error` passed live.
-Neighbours: `defineCollection` and `defineTable`, its old names (they still work while pages move); `defineLines` for a
-document's lines.
-
-```ts
-import { defineList } from '@/kit'
-
-// a whole page
-const list = useCollection(defineList({
-  key: 'instruments', doctype: 'Boilerplate Instrument', title: __('Instruments'),
-  columns: [{ field: 'title' }, { field: 'maker' }],
-  archive: { filters: ['disabled:is:1'], label: __('Show the ones out of use') }, // no queues: no work to sort
-  empty: { firstUse: __('No instruments yet'), none: __('No instruments match these filters') },
-}))
-// <CollectionPage :list="list" />
-
-// inside a page
-const steps = defineList<Row>({
-  key: 'settings.members.first-steps', rows: 'page',
-  columns, rowKey: 'id', titleOf: (r) => r.name, acts,
-  empty: { firstUse: __('No members yet.') },
-})
-// <DataTable v-bind="steps" :rows="rows" />
-```
-
-Words for both: `key`, `columns`, `open` (a route, or `{ run(row) }` for the page's own act), `window`, `titleOf`,
-`subtitleOf`, `leading`, `tone`, `searchFields`, `quickFilters`, `filterFields` (`true`: every field), `sort`, `acts`,
-`bulkEdit`, `empty` (`firstUse`, `firstUseText`, `whoCreates`, `none`), `subRows`, `parts`, `modes` (default the table).
-A DocType's adds the common list's keys (`doctype`, `title`, `queues`, `record`, `peek`, `create`, `readOnly`,
-`canChange`, `export`, `import`, `source`…). A page's adds `rowKey`, `doctype` (the fields' kinds), `edit` (as `defineTable`'s), `readOnly`, `pageSize`, `searchLabel`
-(the search's word), `noun` (the count's: «12 work orders»), `look` (`'feed'`), `layout` (`stickyTop`, `stickyHeader`,
-`maxHeight`, `fold`, `label`), `empty.icon`. Groups of a page's own rows: `groupRows: { by(row), label(value, rows), order?, noneLast?, from? }` (the table builds,
-counts, opens and closes them), or `groupChoices: [{ key, label, grouping }]` when the person picks the grouping in
-«Display › Group by» (kept in the address; «No groups» too). Never `TableGroup`s built by hand. Rows read from the server with their band (`rows: 'server'`, `total`,
-`address`) still pass `head` as a prop.
-
-Queues (decision 0074): `queues` are the list's work queues, the only tabs over it. **Not required**: only where the list
-really has work to sort (to do, to approve, late), else none and no tab row; most lists have none. At most 4, each with
-`empty` (its words when empty), `tone: 'red'` only for a delay; «All» is the kit's, last. A kind of record is a quick
-filter, the archive is `archive: { filters, label }` (a switch, off by default), a person's filters are «Saved ▾»; a
-queue's conditions are the queue's, never counted in «Filter». A tab never changes page.
-
-What comes by itself (decision 0073 §5): the boxes to choose rows where an act is on the selection (`on: 'selection'` or
-`'both'`) or `bulkEdit` is set; «Filter» and the funnels with `filterFields`; the pages with `pageSize`; the column chooser,
-with the person's columns kept under `key`, where the table has its band (search, quick filters) or columns hidden by
-default. `parts` takes any of them away.
-
-Gotchas: a page list's declaration is the table's props, so a page passes nothing else but `rows`, `loading`, `error`, its
-events and slots (`v-bind` first). The old names (`views`, `tableKey`, `rowRoute`, `rowOpen`, `filterable`, `emptyTitle`,
-`emptyNone`, `selectable`, `chooser`…) still work and the console says, once per list, the word to use instead
-(`oldNames`). Declared inside a `computed` (words that change with the page's state) it is rebuilt with it.
-
-### `defineTable`
-
-Declares a page's table once for `<DataTable v-bind>` (0029, founding rule 22), in a `.ts` factory. Not the common list
-(`defineCollection`), not lines (`defineLines`). Keys: the `DataTable` props (`columns` required). Returns the declaration;
-logs [`tableProblems`](#tableproblems) in development.
-
-```ts
-const prices = defineTable<Price>({
-  tableKey: 'shop.prices',
-  columns: [{ field: 'item' }, { field: 'price', kind: 'currency' }, { field: 'status' }],
-  edit: { mode: 'row', fields: ['price'], editable: (p) => (p.contract ? __('Set by the contract.') : true), door },
-})
-```
-
-`edit`: `mode`, `fields` (column names, or `TableField`s), `editable(row, field)` (`true`, a reason, `{ blank }`),
-`locked(row)`, `readOnly`, `door`, `errors(row, field)`, `title(row)`, `what` («the price»), `add: { label, values? }`,
-`insert(values, place) → key`, `remove(keys) → restore` (throw to refuse), `subRow: { label, values?(parent) }`,
-`duplicate: { skip? } | false`. `TableField`: `field`, `label`, `type`, `options`, `doctype`, `required`, `currency`,
-`precision`, `validate`, `wide`, `dialogOnly`, `check: { on }`, `more(row)`, `locked`.
-
-Gotchas: it changes nothing at run time (a reported problem still renders). A field naming no column lives only in the
-popup (with `window`, put it in a section). Row mode needs one column field that is not `dialogOnly`.
-
-### `tableProblems`
-`tableProblems(decl) → string[]`, pure: an act named «Open»/«Edit»/«View»/«Details»; two `primary`; «Edit…» on a field not
-in `edit.fields`; a row mode changing no column or typing a linked title; `add`/`subRow` without `insert`; head and mode
-problems; [`tablePartsProblems`](#tablepartsproblems); [`windowProblems`](#windowproblems). Use it in a product's tests.
-
-### `tablePartsProblems`
-`tablePartsProblems(decl) → string[]`, pure (decision 0071): a piece asked for and taken away by `parts` — `head.search`
-with `search: false`, `head.quick` with `quickFilters: false`, `filterable` with `funnels: false`, `selectable`,
-`bulkEdit` or a selection act with `selection: false`, `pageSize` with `pager: false`, `chooser` with `columns: false`,
-`pinnable` with `headerMenu: false`, `resizable` with `resize: false`, `edit.add` with `'bare'`, two modes with `'bare'`;
-funnels kept while a table with a head takes «Filter» away; a head on rows in memory whose band has no piece left.
-`defineTable` logs it in development, and `DataTable` itself when it is given `parts` (once per table and problem).
-
-### `windowProblems`
-`windowProblems(decl) → string[]`: `window` with `rowOpen` or `rowRoute`; an empty window; a duplicated section key; a
-written field not in `edit.fields`; a changing field shown as a value; a popup-only field missing; related without columns.
-
-### `TablePager`
-
-The pages under rows: «1–50 of 1,284», rows per page, ‹ 1 2 … ›; «‹ 1 of 26 ›» on a phone. Drawn by `DataTable`
-(`pageSize`) and the list; a report's footer too. Not appending rows ([`ListCount`](#listcount)).
-
-```vue
-<TablePager v-model:page="page" :total="count" :size="size" :capped="over" @size="(n) => (size = n)" />
-```
-
-Props `total`, `size` (required; nothing at 0), `capped` («of 10,000+»), `phone`, `sizes` (`true`), `counting`. Model
-`page`. Event `size(n)`. Gotcha: sizes are 25/50/100 (`PAGE_SIZES`).
-
-### `ListCount`
-
-The count under rows that do not page: «50 of 10,000+», counting, failed with Retry, «Load more». Not pages.
-
-```vue
-<ListCount :text="__('{0} of {1}', [formatNumber(n), formatNumber(total)])" :more="hasMore" @more="loadMore" />
-```
-
-Props `text` (required, translated), `counting`, `failed`, `more`, `loadingMore`. Events `more`, `retry`. `role="status"`.
-
----
-
 ## Rows under rows: sub-rows
 
-The one way a row opens into rows under it (0027), in every table: `<DataTable :sub-rows>`, `defineTable({ subRows })`,
-`defineCollection({ subRows })`, a document's sub-lines. `kit/lists/subRows.ts`.
+The one way a row opens into rows under it (0027), in every table: `defineList({ subRows })` (a whole page or a table in a
+page), a document's sub-lines. `kit/lists/subRows.ts`.
 
 ```ts
 const parts: SameSubRows<Part> = { kind: 'same', of: (p) => p.children, sums: { cost: 'sum', lead: 'max' } }
@@ -398,55 +628,32 @@ Guard `sub-rows-sources.spec.ts`: no `TreeTable`, `expandable`, or nested rows d
 `sub_items`…). Live `/kit/data`, `pages/examples/complex/BomTree.vue`. Gotchas: `sums` replace a parent's value only
 when it has children; a row met twice is drawn once (the second place silently dropped).
 
-### `flattenSubRows`
-`flattenSubRows(rows, { of, keyOf, open, order? }) → FlatSubRow[]` (`{ row, key, depth, parent, count, open }`): rows as
-drawn, depth first. For a kit piece; a page never walks `children` itself.
+Helpers (`kit/lists/subRows.ts`; for a kit piece, a page never walks `children` itself):
 
-### `subRowSums`
-`subRowSums(rows, of, keyOf, sums) → Map<key, Record<field, number | null>>`: each parent's summed fields; an empty child
-is left out; leaves are not in the map.
-
-### `toggleOpen`
-`toggleOpen(open, key, show?) → string[]`: the open keys after toggling one (`show` forces it).
-
----
+- `flattenSubRows(rows, { of, keyOf, open, order? }) → FlatSubRow[]` (`{ row, key, depth, parent, count, open }`): rows as drawn, depth first.
+- `subRowSums(rows, of, keyOf, sums) → Map<key, Record<field, number | null>>`: each parent's summed fields; an empty child is left out; leaves are not in the map.
+- `toggleOpen(open, key, show?) → string[]`: the open keys after toggling one (`show` forces it).
 
 ## Widths and pins of a table's columns
 
-`DataTable` with `resizable`, `pinnable`, `storage-key`, `v-model:column-sizing`, `v-model:column-pinning`, a column's
-`pin`, `minWidth`, `maxWidth`, `resizable: false`, `pinnable: false`. Handle: drag, or ←/→ by 8 px (Shift 32), Home/End,
-Enter or double-click fits. Left pins first in pin order, then the rest, then right pins. Pure geometry in
-`kit/lists/columnSizing.ts` (`kit-data.spec.ts`); a page uses the props. No virtual rows. **On by default** wherever the
-table keeps the person's columns: a `tableKey` or `chooser` table, and the common list's Table (its widths and pins with
-the person's list preferences); elsewhere only with `resizable` / `pinnable`. `parts.resize` / `parts.headerMenu` take
-them away. The menu holds pin, fit and reset width only, in the Sheet too: order and columns live in «Display» (0025 D6).
+Every table has them, from its `key` (not a document's lines, `DataTable :lines`): the resize handle between two headers (drag, or ←/→ by 8 px, Shift 32, Home/End,
+Enter or double-click fits) and the header's ⋮ menu (pin left or right, fit, reset the width; in the Sheet too — order and
+columns live in «Display», 0025 D6). The person's widths and pins are kept under the list's `key` on the server, with
+their columns, on every device; «Reset» in Display › Columns forgets them. A column's `pin`, `minWidth`, `maxWidth`,
+`resizable: false`, `pinnable: false` are the declaration's; `parts: { resize: false }` / `{ headerMenu: false }` take them
+away. Left pins first in pin order, then the rest, then right pins. No virtual rows. The pure geometry below
+(`kit/lists/columnSizing.ts`, `kit-data.spec.ts`) is the kit's; a page declares, it never calls it.
 
-### `fitWidth`
-`fitWidth(measured, min = 64, max = 640) → number`: the width showing the widest cell whole.
+The geometry:
 
-### `stepWidth`
-`stepWidth(width, key, shift, min?, max?) → number | null`: one key on a resize handle.
-
-### `setPin`
-`setPin(pinning, key, side: 'left' | 'right' | null) → TablePinning`.
-
-### `orderColumns`
-`orderColumns(keys, pinning) → string[]`: left pins, the rest, right pins.
-
-### `pinOffsets`
-`pinOffsets(tracks, { gap, insetStart, insetEnd }) → { left, right, lastLeft, firstRight }`: sticky offsets and the pins
-that draw the shadow edge.
-
-### `readSizing`
-`readSizing(storage, tableKey, known?) → Record<field, px>`: kept widths; `{}` when none or storage refused. Never throws.
-
-### `writeSizing`
-`writeSizing(storage, tableKey, sizes) → boolean`: `false` when storage refused.
-
-### `sizingStorageKey`
-`sizingStorageKey(tableKey)` → `kit-data-table:<tableKey>:widths`.
-
----
+- `fitWidth(measured, min = 64, max = 640) → number`: the width showing the widest cell whole.
+- `stepWidth(width, key, shift, min?, max?) → number | null`: one key on a resize handle.
+- `setPin(pinning, key, side: 'left' | 'right' | null) → TablePinning`.
+- `orderColumns(keys, pinning) → string[]`: left pins, the rest, right pins.
+- `pinOffsets(tracks, { gap, insetStart, insetEnd }) → { left, right, lastLeft, firstRight }`: sticky offsets and the pins that draw the shadow edge.
+- `readSizing(storage, tableKey, known?) → Record<field, px>`: widths kept in the browser, for a kit table without a `key` (the Sheet's own, `storageKey`); `{}` when none or storage refused. Never throws. A page's table keeps them on the server.
+- `writeSizing(storage, tableKey, sizes) → boolean`: `false` when storage refused.
+- `sizingStorageKey(tableKey)` → `kit-data-table:<tableKey>:widths`.
 
 ## One value: drawing a cell
 
@@ -461,7 +668,9 @@ One value drawn by its column's kind on any surface. A page writes a `Column`; i
 
 Props: `column` (resolved), `row` (required); `surface` (`table|card|phone|field|grid`), `density`, `loaded`
 (`{ state: loading|ready|failed, value?, error? }`), `write(next)`, `locked`, `rowTone`, `rowTitle`, `purpose`. Empty is
-«—» («Empty» to readers), never an invented zero; a server-read value shows a skeleton, then «—» with «Could not be read».
+`EmptyValue` («—», «Empty» to readers), never an invented zero; a server-read value shows a skeleton, then «—» with «Could
+not be read». A status, a level and a person are `ValueFace`'s drawing ([kit-display.md](kit-display.md#valueface)), as in
+a picker and on a `StatusBadge`; dates, moments, times and money read in the named styles of `kit/format.ts`.
 Gotchas: an unresolved `Column` breaks it; a rich column without `loaded` stays a skeleton.
 
 ### `CellField`
@@ -492,31 +701,14 @@ registerCellKind({ name: 'stock', component: StockCell,   // defineProps<CellPro
 `weight: text|mark|graphic|control`, `needs?`, `source?`, `write?`, `compare?`. Gotcha: an unknown `kind` draws as text,
 warned only in development.
 
-### `cellKind`
-`cellKind(name)`: the registered kind; unknown → `text` with a dev warning.
+The registry and the columns (`kit/cells`):
 
-### `isCellKind`
-`isCellKind(name) → boolean`: is it registered.
-
-### `kindOfField`
-`kindOfField(field: FieldInfo) → kind`: the one place that decides a field's look. `name` code; `owner`/`modified_by`
-person; `creation`/`modified` relative; `_assign` people; `_user_tags` tags; `_liked_by` favourite; `_comments` json; Data
-with Email/Phone/URL; Select `status` → status, other Selects text; Link to User → person, other Links link; Table
-MultiSelect of User → people, else tags; long texts longtext; numbers, Currency, Percent, dates, Duration, Check, Rating;
-Color colour; Attach Image/Signature image; Attach file; JSON/Code json; Geolocation location; Barcode code; else text.
-
-### `resolveColumns`
-`resolveColumns(columns, fields?, rows?) → ResolvedColumn[]`: declaration + DocType fields → columns ready to draw (label,
-kind, merged options, width, align, priority, sortable, phone, `fieldtype`, `choices`, `link`, `writable`). `rows` lets an
-in-memory column find out it holds numbers. `Cell`, `cellText`, `sortRows` take resolved columns.
-
-### `resolveColumn`
-`resolveColumn(column, fields?, rows?) → ResolvedColumn`: the same for one column.
-
-### `fieldsToRead`
-`fieldsToRead(columns) → string[]`: the fields a page must fetch for its columns (plus a currency field, a person's name).
-
----
+- `cellKind(name)`: the registered kind; unknown → `text` with a dev warning.
+- `isCellKind(name) → boolean`: is it registered.
+- `kindOfField(field: FieldInfo) → kind`: the one place that decides a field's look. `name` code; `owner`/`modified_by` person; `creation`/`modified` relative; `_assign` people; `_user_tags` tags; `_liked_by` favourite; `_comments` json; Data with Email/Phone/URL; Select `status` → status, other Selects text; Link to User → person, other Links link; Table MultiSelect of User → people, else tags; long texts longtext; numbers, Currency, Percent, dates, Duration, Check, Rating; Color colour; Attach Image/Signature image; Attach file; JSON/Code json; Geolocation location; Barcode code; else text.
+- `resolveColumns(columns, fields?, rows?) → ResolvedColumn[]`: declaration + DocType fields → columns ready to draw (label, kind, merged options, width, align, priority, sortable, phone, `fieldtype`, `choices`, `link`, `writable`). `rows` lets an in-memory column find out it holds numbers. `Cell`, `cellText`, `sortRows` take resolved columns.
+- `resolveColumn(column, fields?, rows?) → ResolvedColumn`: the same for one column.
+- `fieldsToRead(columns) → string[]`: the fields a page must fetch for its columns (plus a currency field, a person's name).
 
 ## The text of a value
 
@@ -524,63 +716,26 @@ One text per value for the screen, a copy, an export, a reader, the search; neve
 Purposes: `display` («—» when empty), `copy`/`export` (site's date format, nothing when empty, «1h 30m», ratings as
 numbers: texts that read back), `aria` («Empty», «4 out of 5»), `search`. Tests `cells-text`, `cells-kinds`.
 
-### `textContext`
-`textContext(ctx?) → TextContext`: `purpose` (`display`), `locale`, `timeZone`, `today`, `now`, `loaded`, `field`.
+One function per need:
 
-### `cellValue`
-`cellValue(column, row, loaded?)`: the computed value, the loader's, a `{ field }` source's, else the row's field.
-
-### `cellText`
-`cellText(column, row, ctx?) → string`: a cell's text; `Column.text` wins. `cellText(c, r, { purpose: 'export' })` →
-«24-11-2026».
-
-### `valueText`
-`valueText(column, value, row, ctx) → string`: the text of a value apart from its row (a total). `ctx` complete.
-
-### `cellDescribe`
-`cellDescribe(column, row, ctx?) → string`: a sentence for a reader («Rising from 3 to 7 over 8 weeks»).
-
-### `phoneText`
-`phoneText(column, row, ctx?) → string`: the words in a phone row's meta; a ticked check says its column's name.
-
-### `isEmptyCell`
-`isEmptyCell(column, row, loaded?) → boolean`: nothing to show; a counter with nothing is 0, not empty.
-
-### `compareRows`
-`compareRows(column, a, b) → number`: empty last, the kind's `compare`, else numeric collation.
-
-### `sortRows`
-`sortRows(rows, column, direction = 'asc')`: a new array, empties at the bottom. `DataTable` sorts by `v-model:sort`.
-
-### `personNameKey`
-`personNameKey(field)` → `__<field>_name`: a person's name beside the id; rows a page builds must carry it.
-
-### `linkTitleKey`
-`linkTitleKey(field)` → `<field>__title`: a linked record's title; without it the cell shows the name.
-
-### `themeOfValue`
-`themeOfValue(value, themes?) → Theme`: the column's map, else the app's status words. A page never computes a badge
-theme (`StatusBadge`).
-
-### `starsOf`
-`starsOf(value, stars = 5, count = false) → number | null`: stars to the half (Frappe keeps 0.6 = 3 of 5).
-
-### `ratingValue`
-`ratingValue(stars, of = 5) → number`: 3 of 5 → 0.6. Never `stars / 5` by hand.
-
-### `isFavourite`
-`isFavourite(value, row, field?) → boolean`: liked by the reader (`_liked_by`) or a shared Check.
-
-### `likedWith`
-`likedWith(value, add, user?) → string`: `_liked_by` with the person added or removed, as `toggle_like` writes it.
-
-### `counterText`
-`counterText(n, options) → string`: `zero`, else `one`/`other` with `{0}`; already translated.
-
-### `countOf`
-`countOf(value) → number | null`: a number, or a list's length (`_comments`).
-
----
+- `textContext(ctx?) → TextContext`: `purpose` (`display`), `locale`, `timeZone`, `today`, `now`, `loaded`, `field`.
+- `cellValue(column, row, loaded?)`: the computed value, the loader's, a `{ field }` source's, else the row's field.
+- `cellText(column, row, ctx?) → string`: a cell's text; `Column.text` wins. `cellText(c, r, { purpose: 'export' })` → «24-11-2026».
+- `valueText(column, value, row, ctx) → string`: the text of a value apart from its row (a total). `ctx` complete.
+- `cellDescribe(column, row, ctx?) → string`: a sentence for a reader («Rising from 3 to 7 over 8 weeks»).
+- `phoneText(column, row, ctx?) → string`: the words in a phone row's meta; a ticked check says its column's name.
+- `isEmptyCell(column, row, loaded?) → boolean`: nothing to show; a counter with nothing is 0, not empty.
+- `compareRows(column, a, b) → number`: empty last, the kind's `compare`, else numeric collation.
+- `sortRows(rows, column, direction = 'asc')`: a new array, empties at the bottom. `DataTable` sorts by `v-model:sort`.
+- `personNameKey(field)` → `__<field>_name`: a person's name beside the id; rows a page builds must carry it.
+- `linkTitleKey(field)` → `<field>__title`: a linked record's title; without it the cell shows the name.
+- `themeOfValue(value, themes?) → Theme`: the column's map, else the app's status words. A page never computes a badge theme (`StatusBadge`).
+- `starsOf(value, stars = 5, count = false) → number | null`: stars to the half (Frappe keeps 0.6 = 3 of 5).
+- `ratingValue(stars, of = 5) → number`: 3 of 5 → 0.6. Never `stars / 5` by hand.
+- `isFavourite(value, row, field?) → boolean`: liked by the reader (`_liked_by`) or a shared Check.
+- `likedWith(value, add, user?) → string`: `_liked_by` with the person added or removed, as `toggle_like` writes it.
+- `counterText(n, options) → string`: `zero`, else `one`/`other` with `{0}`; already translated.
+- `countOf(value) → number | null`: a number, or a list's length (`_comments`).
 
 ## Rich cells' data: one call per column
 
@@ -614,33 +769,22 @@ Args: `columns()`, `rows()` (each with `name`), `{ doctype?, fetch? (fetchSource
 `{ loadedOf, invalidate, store }`. Gotchas: call in setup; rows without `name` are never asked; a `todo` source without
 `doctype` answers nothing.
 
-### `createCellStore`
-`createCellStore({ fetch, doctype?, delay = 50, max = 200, describeError? })` → `{ want, get, held, put, invalidate,
-invalidateDoctype, watchedDoctypes, dispose, version }`: the pure cache and batching behind `useCellData`.
+Behind it:
 
-### `wantAll`
-`wantAll(store, columns, rows)`: asks every server-read column for these rows.
-
-### `fetchSource`
-`fetchSource(source, names, doctype?) → Promise<Record<name, value>>`: the kit's fetcher for `count`, `todo`, `method`.
-
-### `countFilters`
-`countFilters(['status:not:Done']) → [field, op, value][]`: a count's conditions as Frappe filters.
-
-### `sourceOf`
-`sourceOf(column) → CellSource | null`: the declared source, else the kind's (`activity` → `{ todo: true }`).
-
-### `remoteSourceOf`
-`remoteSourceOf(column) → RemoteSource | null`: the source to load, `null` when the value is in the row.
-
----
+- `createCellStore({ fetch, doctype?, delay = 50, max = 200, describeError? })` → `{ want, get, held, put, invalidate, invalidateDoctype, watchedDoctypes, dispose, version }`: the pure cache and batching behind `useCellData`.
+- `wantAll(store, columns, rows)`: asks every server-read column for these rows.
+- `fetchSource(source, names, doctype?) → Promise<Record<name, value>>`: the kit's fetcher for `count`, `todo`, `method`.
+- `countFilters(['status:not:Done']) → [field, op, value][]`: a count's conditions as Frappe filters.
+- `sourceOf(column) → CellSource | null`: the declared source, else the kind's (`activity` → `{ todo: true }`).
+- `remoteSourceOf(column) → RemoteSource | null`: the source to load, `null` when the value is in the row.
 
 ## Changing a value where it stands
 
 Only these cells write in a list, by one gesture, with `edit: true` (or a per-row reason): `toggle`, `favourite`
 (`toggle_like`, needs only read), `rating`, `level` with `pick` (or stars), `status` with `pick`, `person` with `pick`.
-Through the one door (`list.change`, `DataTable :change`): at once, put back on refusal; when the person may not, drawn
-off with the reason. On a phone they are ⋯ entries ([`writeEntries`](#writeentries)),
+Through the whole-page list's one door (`list.change`; on a `rows: 'page'` list these cells draw read-only and values
+change through `edit.fields` with `edit.door`, [above](#rows-title-leading-tone-acts)): at once, put back on refusal; when the person may not, drawn
+off with the reason. On a phone they are ⋯ entries (`writeEntries`, below),
 except the trailing status. The editors below are the cell registry's (0029): a page never mounts them; it declares the
 column or `edit.fields`. Only `typed` values get the gray box. Tests `cell-editors`, `cells-writes`.
 
@@ -648,13 +792,13 @@ column or `edit.fields`. Only `typed` values get the gray box. Tests `cell-edito
 a Select, a status, a level, a Link, a Dynamic Link and a person are `ChoicePick`; a date is `DatePick` — in a table's cell,
 on a record's page (`EditField`, `LinkField`), in the Sheet (`PickEditor`), in a form and a row's pop-up (`GridField`),
 in «Edit…» and in a filter. Their values come from the list's declaration (`columnChoices`, `fieldChoices`), a Link's
-search is `linkSearch`/`columnSearch`. Never a `Select`, a `Combobox`, a `DatePicker` or a `Dropdown` of values of one's
+search is `linkSearch`/`columnSearch`. A Datetime is typed by parts (`DateField` + `TimeField`, kit-forms.md). Never a `Select`, a `Combobox`, a `DatePicker` or a `Dropdown` of values of one's
 own for a field's value.
 
 ### `ChoicePick`
 
 The one picker of a value chosen from a list: frappe-ui's `Combobox` in button mode (search on top, each value drawn as
-everywhere by `ChoiceFace`, the current one ticked, «—» last where it may be emptied); `MultiSelect` with the same rows
+everywhere by `ValueFace`, the current one ticked, «—» last where it may be emptied); `MultiSelect` with the same rows
 for several values (`multiple`); a bottom sheet on a phone for a short list (`sheet`). Where it sits decides only its
 trigger (`ground`): `table` (a cell: the value as drawn, a light chevron; a status's badge carries it inside), a field's
 ground (`panel`, `form`, `gray`, `filter`: the gray box of 0023), `grid` (the Sheet's cell: the list open at once, Enter
@@ -676,17 +820,13 @@ in a tooltip), `emptyable`, `tabbable`, `seed`, `end`, `size: sm|md`, `fieldSize
 (a level's bars). Gotchas: on a field's ground a value without `text` asks `search(value)` once for its title (never in
 a cell); `pick` does not fire for the same value except on the `grid` ground (Enter must still move).
 
-### `ChoiceFace`
-
-One value of a choice as every picker draws it, in its trigger and in each row: a status its `Badge`, a level its dot and
-word, a person their `Avatar` and name, else its words (and icon); empty «—» (a person's dashed face). Props `choice`
-(`Choice | null`), `look`, `size: xs|sm|md`, `chevron` (a status's, inside its badge), `badgeClass`, `mark` (the mark
-alone). Not a cell: a list draws a value with `Cell`; this is the picker's.
+Each value, in the trigger and in each row, is drawn by `ValueFace` ([kit-display.md](kit-display.md#valueface)), as the
+cells and `StatusBadge` draw it.
 
 ### `PeoplePick`
 
 Several people chosen in a field (signers, a team): pills with face, name and ×, then «Add a person» («Choose a
-person» when none) opening a `Combobox` of those not chosen. the plural of `ChoicePick`'s person, for a form or window. Never a `MultiSelect` of ids.
+person» when none) opening a `Combobox` of those not chosen. The plural of `ChoicePick`'s person, for a form or window. Never a `MultiSelect` of ids.
 
 ```vue
 <PeoplePick v-model="step.people" :people="team" :label="__('The people who sign')" :error="errors.people" />
@@ -694,7 +834,7 @@ person» when none) opening a `Combobox` of those not chosen. the plural of `Cho
 
 Props: `people` (required, everyone who may be chosen), `label` (`''`; the group's name), `error` (`null`), `disabled`
 (`false`: pills only). Model `string[]` (ids in order; added last). No slots, no other events. Everyone chosen: no
-button. An id `people` no longer holds keeps a pill named by its id ([`peoplePicked`](#peoplepicked)). No loading state
+button. An id `people` no longer holds keeps a pill named by its id (`peoplePicked`, below). No loading state
 or server search: the page reads the people first. Live: `kit/files/control/RouteDialog.vue`. Gotchas: keep `people` holding everyone the model may name; do not wrap it in a
 `FormControl` (it draws its label and error); it checks no count (the form's `validate` does).
 
@@ -710,337 +850,175 @@ picked, or the text the picker read), `type(text, how)` (a cell: Enter or Tab on
 site's format), `typing(text)`, `cancel` (Escape in a cell), `update:open`. Default slot: the cell's drawing at rest.
 Gotcha: no `editable`/`locked`: the place decides whether to mount it.
 
-### `editorKind`
-`editorKind({ type, kind?, options?, doctype? })` → `status | person | choice | date | check | typed` (only `typed` is a
-gray box).
-
-### `lookOf`
-`lookOf(kind, link) → 'text' | 'status' | 'level' | 'person'`: how a choice's values are drawn (a Link to User is a person).
-
-### `withCurrent`
-`withCurrent(choices, value, current)`: the value held now first when the list does not hold it.
-
-### `peopleOfSearch`
-`peopleOfSearch(rows) → PersonChoice[]`: `search_link` rows for User as people.
-
-### `peoplePicked`
-`peoplePicked(all, chosen) → { chosen, left }`: behind `PeoplePick`; an unknown id is `{ value: id, label: id }`.
-
-### `personImageKey`
-`personImageKey(field)` → `__<field>_image`.
-
-### `writesByGesture`
-`writesByGesture(column) → boolean`: one of the gesture kinds above.
-
-### `writeLock`
-`writeLock(column, row, { door, canChange?, lockedReason?, selecting? })` → `null` (does not write), `{ locked: reason }`
-or `{ locked: null }` (may). The person's own like ignores `canChange`.
-
-### `writeOf`
-`writeOf(column, row, next, ctx?) → CellWrite`: the kind's patch and save, else `{ patch: { [field]: next } }`.
-
-### `writeEntries`
-`writeEntries(columns, row, rules) → WriteEntry[]`: a phone row's ⋯ entries for its writing cells.
-
-### `columnChoices`
-`columnChoices(column, row?) → Choice[]`: a column's values as every picker offers them — the list's words (the kind's
-text, in the field's context), a status's or level's colour (`themeOfValue`), its icon; a person column's `people`.
-The one derivation (0070): the table's cells, the Sheet, «Edit…», `meta.ts` and the record's page read it.
-
-### `fieldChoices`
-`fieldChoices(fieldInfo) → Choice[]`: the same for a field without a list (a record's page, a declared form).
-
-### `choicesOf`
-`choicesOf(column) → string[]`: a Select's options, else the `themes` keys (in memory `pick` needs one of them).
-
-### `isPersonal`
-`isPersonal(column) → boolean`: the `_liked_by` star, the person's own.
-
----
-
-## Walking a hierarchy: the tree
-
-### `TreeView`
-
-A tree a page holds itself (categories, folders, a BOM's assemblies): open, tick, move (drag, keys, «Move to…»), lazy
-branches. It shows; it never fetches or saves (`nodes` in, `move` out). Built on Reka UI's tree. Not a DocType's records
-(the `tree` mode draws `TreeView`), not sub-rows, not a field (`TreeSelect`), not people (`OrgChart`).
-
-```vue
-<TreeView v-model:expanded="open" v-model:selection="chosen" :nodes="nodes" :label="__('Catalogue')"
-          :load-children="(n) => readChildren(n.key)" selectable movable reorder :root-label="__('Catalogue')"
-          @move="(node, to) => save(node, to.parent, to.index)" />  <!-- nodes = buildTree(rows, {...}).roots -->
-```
-
-Props: `nodes`, `label` (required); `routeOf(node)` (a real link), `loadChildren(node)`, `loading`, `error`, `retry`,
-`emptyText`, `selectable`, `checks: cascade|own` (cascade: tri-state parents), `movable`, `reorder`, `rootLabel`
-(`false`: no new roots), `actions(node)` (`{ key, label, icon?, theme?, disabled?, run }`), `current`, `pick` (a picker,
-`v-model:picked`), `phone` (drill-down), `dropTarget` (`{ key, refused? }`, files dragged over).
-`TreeViewNode`: `key`, `label`, `group`, `children` (`undefined` = lazy), `icon`, `meta`, `muted`, `locked` (why it cannot
-move), `lockQuiet` (no lock drawn when that is the node's nature), `dropLocked`, `disabled`, `checkable`, `data`.
-Models `expanded`, `selection`, `picked`. Events `open(node)`, `move(node, { parent, index })`. Exposed `expand`,
-`collapse`, `reload`, `focusRow`, `reveal`, `moving()`. States: loading, error, empty, lazy group loading or failed,
-refused move. Keys: one Tab stop, arrows, typeahead, Enter opens, Space ticks, Shift+Space lifts, Enter drops, Escape
-cancels; «Move to…» (Shift+F10) opens [`TreeMoveDialog`](#treemovedialog). Live `/kit/tree`.
-Gotchas: `move` changes nothing until applied (`moveNode`, or save and re-read); lazy needs `children: undefined`, not
-`[]`; `lockQuiet` needs `locked`; cascade ticks only loaded nodes.
-
-### `TreeMoveDialog`
-
-«Move to…»: a new parent picked among the groups (never the moved items or their insides; «Here now» where they are).
-`TreeView` opens its own. It also picks any place in a tree (`title`, `hint`, `confirmLabel`, `moving: []`). A Documents folder: [`FolderPickDialog`](kit-domain.md#folderpickdialog).
-
-```vue
-<TreeMoveDialog v-model:open="moveOpen" :nodes="nodes" :moving="[node]" :current-parent="parentKey"
-                :root-label="bom.title ?? false" :refusal="refusalFor" @pick="(parent) => move(node, { parent })" />
-```
-
-Props: `nodes`, `moving`, `currentParent`, `rootLabel` (required); `loadChildren`, `phone`, `reveal`, `refusal(parent)`,
-`title` («Move “{0}” to…»), `hint` («Choose where it goes.»), `confirmLabel` («Move here»), `loading` (opens on the
-skeleton). Model `open`. Event `pick(parent | null)`. A place is off, with why, when moved,
-`dropLocked` or refused. Live `pages/examples/complex/BomTree.vue`.
-
-### `buildTree`
-`buildTree(rows, { keyOf, parentOf, toNode, isGroup?, compare? }) → { roots, orphans }`: an adjacency list as a tree;
-cycles broken.
-
-### `missingParents`
-`missingParents(rows, parentField, known, asked?) → string[]`: parents a filtered list must still read.
-
-### `indexTree`
-`indexTree(roots, extra?) → { byKey, parentOf, childrenOf }`.
-
-### `ancestorsOf`
-`ancestorsOf(parentOf, key) → string[]`: top down to the parent.
-
-### `descendantsOf`
-`descendantsOf(index, key) → TreeViewNode[]`: loaded nodes under `key`.
-
-### `isGroupNode`
-`isGroupNode(node) → boolean`: `group`, else has `children`.
-
-### `isInside`
-`isInside(parentOf, key, ancestor) → boolean`: strictly under.
-
-### `wouldNestInItself`
-`wouldNestInItself(parentOf, moving, parent) → boolean`.
-
-### `checkStates`
-`checkStates(index, selected) → Map<key, 'checked' | 'mixed' | 'unchecked'>`: cascade boxes.
-
-### `toggleChecked`
-`toggleChecked(index, selected, key) → string[]`: a cascade click.
-
-### `ownCheckStates`
-`ownCheckStates(index, selected) → Map`: `checks: 'own'`, never mixed.
-
-### `toggleOwn`
-`toggleOwn(index, selected, key) → string[]`.
-
-### `moveNode`
-`moveNode(roots, key, { parent, index }) → TreeViewNode[]`: a moved copy; apply a `move` in memory.
-
-### `stepInOutline`
-`stepInOutline(children, parentOf, isGroup, from, direction) → { parent, index } | null`: a keyboard step when order
-counts.
-
-### `stepAmong`
-`stepAmong(places, from, direction) → string | null | undefined`: a keyboard step when only the parent counts.
-
-### `dropZone`
-`dropZone(top, height, y, { before, inside, after })` → `before | inside | after | null`.
-
----
-
-## People and their reports: the org chart
-
-### `OrgChart`
-
-People and their reports as cards, top down; a pill under a manager opens and closes the team; fitted to the width,
-pans, zooms (− % + Fit, Ctrl/⌘ + wheel). Not a tree of things (`TreeView`); not a list of people (`DataTable`).
-
-Props: `nodes` (`{ key, name, role?, image?, meta?, children?, data? }[]`), `label` (required); `routeOf`, `current`,
-`loading`, `emptyText` («Nobody here yet»), `phone` (an indented list), `height` (`32rem`), `fit` (`true`). Models
-`collapsed`, `zoom` (0.25–2). Event `open(node)`. Exposed `expandAll`, `collapseAll`, `fitWidth`, `zoomIn`, `zoomOut`,
-`focusCard`. Keys: ↓ first report, ↑ manager, ←/→ same level, Space toggles the team. Live `/kit/data`. Gotchas: no virtual rows; a key met twice is drawn once.
-
-### `layoutOrgChart`
-`layoutOrgChart(roots, { nodeWidth, nodeHeight, gapX, gapY, collapsed? })` → nodes, segments, size, levels.
-
-### `orgStep`
-`orgStep(layout, from, direction) → key | null`: the card an arrow goes to.
-
-### `orgRows`
-`orgRows(roots, collapsed)`: the phone's list.
-
-### `managersOf`
-`managersOf(roots, fromDepth = 0) → string[]`: keys with reports.
-
-### `clampChartZoom`
-`clampChartZoom(zoom, min = 0.25, max = 2) → number`.
-
-### `stepChartZoom`
-`stepChartZoom(zoom, 1 | -1, min?, max?) → number`: ×1.25.
-
-### `fitChartZoom`
-`fitChartZoom(contentWidth, boxWidth, min?, max?) → number`: never above 1.
-
-### `zoomAround`
-`zoomAround(scroll, point, from, to) → { left, top }`: keeps the pointer's point still.
-
----
-
-## Choosing some of many, writing conditions
-
-### `PickList`
-
-Available and Selected lists, to choose some items **and order them** (a report's columns, a team). Not choosing
-without order (`MultiSelect`); not a table's columns («Columns»).
-
-```vue
-<PickList v-model="chosen" :options="fields" :available-label="__('Fields')" :selected-label="__('Exported, in order')" />
-```
-
-Props: `options` (required: `{ value, label, description?, icon?, locked? }[]`), `availableLabel`, `selectedLabel`,
-`searchable` (`true`), `reorder` (`true`), `listHeight` (`18rem`), `phone`, `disabled`. Model: chosen values in order. No
-events or slots. Keys: Space marks, Shift ranges, Ctrl/⌘+A, Enter sends
-across, Alt+↑/↓ reorders; drag too; each move announced. Live `/kit/data`. Gotcha: a model
-value with no option is dropped silently.
-
-### `availableItems`
-`availableItems(options, selected)`: not chosen, in options' order.
-
-### `selectedItems`
-`selectedItems(options, selected)`: chosen, in chosen order.
-
-### `filterPickItems`
-`filterPickItems(items, query)`: every word, accents and case folded.
-
-### `addValues`
-`addValues(selected, values, at = null) → string[]`.
-
-### `removeValues`
-`removeValues(selected, values) → string[]`.
-
-### `moveValuesTo`
-`moveValuesTo(selected, values, index) → string[]`.
-
-### `reorderValues`
-`reorderValues(selected, marked, 'up' | 'down' | 'top' | 'bottom') → string[]`.
-
-### `canReorder`
-`canReorder(selected, marked, direction) → boolean`.
-
-### `markRange`
-`markRange(order, anchor, target) → string[]`.
-
-### `toggleMark`
-`toggleMark(marked, value) → string[]`.
-
-### `FilterBuilder`
-
-A rule of nested and/or conditions (a saved filter, a rule's scope): Frappe's `ConditionBuilder` (`@framework/ui`) with
-the kit's words, loaded lazily. Not a list's filters.
-
-```vue
-<FilterBuilder v-model="rule" doctype="ToDo" reorderable />  <!-- or :fields; toConditionExpression(rule, { fields }) -->
-```
-
-Props: `labels`; passed through `doctype`, `fields`, `operatorsForField`, `columns`, `maxDepth` (4), `newCondition`,
-`readonly`, `bordered`, `reorderable`, `expression`, `fieldPrefix`, `label`, `description`, `error`, `required`. Model
-`ConditionGroup | null`. Event `update:expression`. Slots `#condition`, `#condition-value`, `#group`, `#empty`,
-`#condition-where`, `#condition-conjunction`, `#condition-actions`, `#add-condition`. Gotcha: it is controlled.
-
-## Moving things by hand
-
-`kit/dnd`: the kit's shared dragging (pointer, touch, keyboard, spoken steps), used by the board, tree, pick list,
-gallery, resource timeline, folders and `handle`. A product uses it only in a piece of its own; every drag has a keyboard
-way and says each step. Live `pages/examples/complex/ProjectTasks.vue`. From `@/kit` or `@/kit/dnd`.
-
-### `usePointerDrag`
-
-Dragging with Pointer Events: a mouse lifts after 4 px, a touch after a 250 ms hold; buttons and fields never drag; edges
-auto-scroll; Escape cancels. The data does not move until drop: the consumer draws the ghost and the slot from `state`.
-
-```ts
-const drag = usePointerDrag<string, string, Spot>({
-  source: (el) => (el.closest('[data-task]') as HTMLElement)?.dataset.task ?? null,
-  targets: () => rowEls().map((el) => ({ key: el.dataset.row!, el })),
-  onMove: ({ y, target }) => (target ? spotOver(target, y) : null),
-  onDrop: ({ item }, at) => moveTo(item, at),
-})   // <div @pointerdown="drag.onPointerDown">
-```
-
-Options: `source`, `targets`, `onDrop` (required); `lockedReason`, `hitTest` ([`hitTestRects`](#hittestrects)), `onMove`,
-`samePreview`, `onLift`, `onCancel`, `onRefuse`, `onEnd`, `scrollers`, `settleTo`, `ignore`, `disabled`,
-`mouseThreshold` (4), `touchHoldMs` (250), `driftTolerance` (8), `edge` (48), `maxSpeed`, `settleMs`. Returns `{ state,
-onPointerDown, cancel }`. Pair it with [`useKeyboardMove`](#usekeyboardmove) and [`useAnnouncer`](#useannouncer).
-
-### `hitTestRects`
-`hitTestRects(targets, x, y) → DropTarget | null`: the default hit test.
-
-### `useKeyboardMove`
-
-The same move by keyboard: Space (or Enter) lifts, arrows move (Home/End), Enter or Space drops, Escape or Tab cancels.
-The mode decides positions (`positionOf`, `step`) and what each step says.
-
-```ts
-const keys = useKeyboardMove<Task, Spot>({ positionOf: place, step: nextSpot, onDrop: (t, at) => moveTo(t.id, at),
-  onLift: (t, at) => announce(moveMessages.lifted(t.title, { where: phaseTitle(at.phase) })) })
-// @keydown="keys.onKeydown($event, task)"
-```
-
-Options: `positionOf`, `step`, `onDrop` (required); `lockedReason`, `refuseAt`, `same`, `onLift`, `onMove`, `onEdge`,
-`onCancel`, `onRefuse`, `onNavigate` (arrows while nothing is lifted), `liftKeys` (Space, Enter; a link item lifts with
-Space only), `dropKeys`. Returns `{ moving, lift, step, drop, cancel, onKeydown }`. Gotchas: modifier keys are never
-ours; re-focus a re-created item in `onMove`.
-
-### `keyCommand`
-`keyCommand(event, lifted, liftKeys?, dropKeys?)` → `{ type: lift|step|navigate|drop|cancel, direction? } | null`.
-
-### `useAnnouncer`
-
-The app's one polite live region for moving gestures («Moved to Done, position 2 of 5»). Call it in setup so the region
-exists before the first message. Returns `{ announce }`. Not for toasts or errors.
-
-### `announce`
-`announce(message)`: a translated message; said again even when repeated.
-
-### `announcerRegion`
-`announcerRegion() → HTMLElement | null`: `[data-announcer]`, `aria-live="polite"`.
-
-### `moveMessages`
-
-The shared sentences of a move (`Place = { where, position?, total? }`): `lifted`, `grabbed`, `moved`, `dropped`,
-`unchanged`, `cancelled`, `locked`, `cannotMove`. Use them; never write new ones.
-
----
-
-## The lines of a document: `DataTable :lines`
-
-The table side of a document's lines (0027, founding rule 22); the declaration and sources are in
-[kit-collection.md](kit-collection.md). `<DataTable ref="table" :lines="lines" :label="__('Lines')" />` (no `columns`/`rows`; optional `row-actions`,
-`group-by`). It draws the cells, sections with subtotals, notes, sub-lines, groups
-(«3 of 4 done»), a totals row unless the page has `LinesTotals`. **A click or Enter opens the line's pop-up**
-(`LineDialog.vue`: every field, locked ones with why; Save writes into the draft or the door; a sheet on a phone). The row's ⋯: Duplicate, Move up/down, Add a sub-line, `rowActions`, Delete with
+Behind the pickers and the gestures:
+
+- `editorKind({ type, kind?, options?, doctype? })` → `status | person | choice | date | check | typed` (only `typed` is a gray box).
+- `lookOf(kind, link) → 'text' | 'status' | 'level' | 'person'`: how a choice's values are drawn (a Link to User is a person).
+- `withCurrent(choices, value, current)`: the value held now first when the list does not hold it.
+- `peopleOfSearch(rows) → PersonChoice[]`: `search_link` rows for User as people.
+- `peoplePicked(all, chosen) → { chosen, left }`: behind `PeoplePick`; an unknown id is `{ value: id, label: id }`.
+- `personImageKey(field)` → `__<field>_image`.
+- `writesByGesture(column) → boolean`: one of the gesture kinds above.
+- `writeLock(column, row, { door, canChange?, lockedReason?, selecting? })` → `null` (does not write), `{ locked: reason }` or `{ locked: null }` (may). The person's own like ignores `canChange`.
+- `writeOf(column, row, next, ctx?) → CellWrite`: the kind's patch and save, else `{ patch: { [field]: next } }`.
+- `writeEntries(columns, row, rules) → WriteEntry[]`: a phone row's ⋯ entries for its writing cells.
+- `columnChoices(column, row?) → Choice[]`: a column's values as every picker offers them — the list's words (the kind's text, in the field's context), a status's or level's colour (`themeOfValue`), its icon; a person column's `people`. The one derivation (0070): the table's cells, the Sheet, «Edit…», `meta.ts` and the record's page read it.
+- `fieldChoices(fieldInfo) → Choice[]`: the same for a field without a list (a record's page, a declared form).
+- `choicesOf(column) → string[]`: a Select's options, else the `themes` keys (in memory `pick` needs one of them).
+- `isPersonal(column) → boolean`: the `_liked_by` star, the person's own.
+
+## A document's lines
+
+`kit/grid/lines`, the engine behind `DataTable :lines` (decisions 0024, 0027, 0029; one declaration and one entry,
+decision 0076 phase 2 item 9; founding rule 22). A page writes the
+declaration, one `useLines` and one `<DataTable :lines>`: the table draws the conflicts above the lines, «Add line» and
+the totals under them, from the declaration. Never fields in a `v-for` over `lines`/`items`, `DataTable :rows` of lines,
+`EditableTable`, `DataGrid`, `LinePanel`, nor a source, an add band, totals or conflicts of the page's own
+(`lines-sources.spec.ts`): each lost the phone's pop-up, the keyboard, the conflicts or the errors on the cell. **The
+whole wiring on a real document** (the catalogue, `useDraft` `tables`, `useLines`, `EditBar`, the server's
+`TotalsSummary` with `totals: false`, lines read-only by state): [domain.md](domain.md) §1, «The lines' wiring, whole». Live `/kit/lines`
+(`?mode=row`), `pages/examples/WorkOrderForm.vue`, `complex/TimesheetEdit.vue` (row mode), `complex/InspectionReport.vue`
+(at once).
+
+**How `<DataTable :lines>` draws them** (no `columns`/`rows`; optional `label`, `row-actions`, `group-by`), everything from
+the declaration:
+**the conflicts above** the lines (what someone else saved while the person wrote, «Keep theirs · Keep mine» back to the
+draft), **the cells**, sections with subtotals, notes, sub-lines, groups («3 of 4 done»), the table's totals row
+(`totals: 'grid'`, the default), **the add band under them** («Add line» or the declaration's `add.label`, a section, a
+note, the price list, a code; never while read-only, never for lines at once) and **the totals under them**
+(`totals: 'vat'` or the document's own rows). `parts: { totals: false }` takes the totals away, `parts: 'bare'` the band,
+the conflicts and the totals. A page never draws an «Add» or a total beside the table (`lines-sources.spec.ts`).
+
+**A click or Enter opens the line's pop-up** (`LineDialog.vue`: every field, locked ones with why; Save writes into the
+draft or the door; a sheet on a phone). The row's ⋯: Duplicate, Move up/down, Add a sub-line, `rowActions`, Delete with
 Undo. A `gesture` field writes in its cell. Read-only: the reason once above. `table.focusCell(row, field)`,
 `table.apply(ops, label)`.
 
 **Typed in the row** (`defineLines({ mode: 'row' })`: a timesheet, a budget): the row mode above on the lines; sums and
-computed figures are text with their why; a column no line changes has one header lock; saved into the draft or at once
-through `useLinesAtOnce`. On a phone: cards, a tap opens the pop-up.
+computed figures are text with their why; a column no line changes has one header lock. On a phone: cards, a tap opens
+the pop-up.
 
-Guard `lines-sources.spec.ts`: no `<DataGrid>` in a page (the list mounts it as its Sheet), no `v-for` of fields over `lines`/`items`, no `DataTable :rows` of lines, no
-`EditableTable`. Live `/kit/lines`, `pages/examples/WorkOrderForm.vue`, `pages/examples/complex/TimesheetEdit.vue`.
+**Saved at once** (`useLines(decl, { rows, door })`): each cell and its line carry a mark (`LineMark`: a spinner past
+300 ms, «Saved» for `SAVED_MS`, a red Retry, the cloud while it waits for the network, amber in a conflict) and the
+table says «Saving…», «1 change not saved», «Saved at 10:42» above the lines; the engine is [`useLines`](#uselines)'s.
 
----
+### `defineLines`
 
-## Gotchas across these folders
+Declares a document's lines once (quote, invoice, expense report; `mode: 'row'` a timesheet): what they are, how a line
+comes in, what they add up to. Not page rows (`defineList` with `rows: 'page'`). In development the console says what does
+not hold together (`linesProblems(decl)`, as `defineList` does): a field named twice, a `main`, role, sub-line field, sum
+or `afterSubmit` field that is no field, `totals: 'vat'` without the roles it reads, a `currency` without totals
+under the lines, an old name (`totalsRow`, `kindField`, `parentField`).
+
+```ts
+// in memory, as the showcase: the page adds up. A real document's lines declare `totals: false`, an amount the server
+// computes and shows its figures (domain.md §1: the server sums, never the page)
+export const quoteLines = defineLines({
+  key: 'quote.lines', table: 'items', label: __('Lines'), main: 'description', sections: true, notes: true,
+  fields: [
+    { key: 'description', label: __('Description'), type: 'text', priority: 1, required: true },
+    { key: 'qty', label: __('Qty'), type: 'float', priority: 1 }, { key: 'price', label: __('Price'), type: 'currency', priority: 1 },
+    { key: 'amount', label: __('Amount'), type: 'currency', priority: 1, sum: true,
+      compute: (r) => roundMoney(r.qty * r.price), why: __('Calculated: quantity × price.') },
+  ],
+  roles: { amount: 'amount', qty: 'qty', price: 'price', vat: 'vat', code: 'code' },
+  sublines: { table: 'sub_items', fields: ['description', 'qty', 'price', 'amount'], sums: { price: 'amount' } },
+  totals: 'vat', currency: 'EUR',                       // under the lines: subtotal, VAT by rate, total
+  add: { label: __('Add line') },                       // false: the page brings lines its own way
+  locked: (row) => (row.invoice ? { word: __('Invoiced'), reason: __('Invoiced: it no longer changes.') } : null),
+})
+```
+
+`LinesDeclaration`: `key`, `label`, `main`, `fields` (required); `table?` (the document's field, `items`; for lines at
+once the name their errors carry), `idField?` (`line_id`: sub-lines name it, doors find a line by it), `mode?`
+(`dialog|row`), `sections?`, `notes?`, `sublines?` (`{ table = 'sub_items', fields, sums? }`; **none unless declared**),
+`totals?` (`'grid'` the table's totals row, the default; `'vat'` under the lines with VAT by rate, the table's row off —
+only for lines in memory: a real document's figures are the server's, `false` [domain.md §1](domain.md);
+`{ rows(lines) → TotalsRow[], note? }` a document's own, such as an expense report's «To reimburse»; `false`),
+`currency?` (the totals under the lines), `add?` (`{ label? }` or `false`), `lineName?(row, index)`, `newLine?(kind)`,
+`locked?(row)` (`{ word, reason }`), `roles?` (`amount`, `qty`, `unit`, `price`, `discount`, `vat`, `code`),
+`afterSubmit?` (`{ kinds?, fields? }`), `noCopy?`, `emptyText?`, `meta?(row, text)`. A row's kind is always `kind`, a
+sub-line's line `parent_line`.
+
+`LineField`: `key`, `label`, `type` (`CellType`: `data int float currency percent check select link dynamic-link date
+datetime time duration rating color text html attach readonly`), `priority` (1 column, 2 folds first, 3 pop-up only)
+required; `width?`, `pin?`, `align?`, `required?`, `options?`, `doctype?`, `currency?`, `precision?`, `compute?(row)`
+(stored; recompute on the server), `why?`, `sum?`, `format?`, `parse?`, `validate?` (blocks Save), `warn?` (amber),
+`readonly?(row)`, `aggregate?`, `kind?`, `kindOptions?`, `tags?(row)`, `open?`, `gesture?` (written at once in its cell).
+
+Server: the lines' DocType has `line_id` and `kind`; sub-lines `line_id` and `parent_line`; `validate` calls
+`boilerplate.lines.check_sublines(doc, lines, sublines)`. Gotcha: it only types: a key the rows lack draws empty cells.
+
+### `useLines`
+
+The lines' handle `DataTable :lines` binds: one call, three ways.
+
+```ts
+// saved with the document: the draft's table (`table`, and `sublines.table`), its errors on the cells, its conflicts
+// above the lines with «Keep theirs · Keep mine» back to the draft, counted by `EditBar`
+const d = useDraft({ doctype: 'Quote', initial: () => quote, tables: { items: {}, sub_items: {} }, validate })
+const lines = useLines(quoteLines, { draft: d, readOnly: () => reason, catalog: () => priceList })
+// each cell at once, through a door (`memoryLinesDoor`, or a whitelisted method that checks the capability)
+const checks = useLines(checkLines, { rows: () => report.value.checks, door, readOnly: () => reason })
+// only read (a review page)
+const stored = useLines(expenseLines, { rows: () => report.value.lines, readOnly: reason })
+// <DataTable ref="table" :lines="lines" :label="__('Lines')" />
+```
+
+**Read-only by state.** `readOnly` takes a reason, not a boolean: return a sentence while the lines may not change (the
+document was sent, approved, invoiced) and `null` while they may. The table turns to text, the add band goes, the
+sentence is shown above the lines:
+
+```ts
+readOnly: () => (doc.value?.status === 'Draft' ? null
+  : __('Sent on {0}: the customer has these lines. Put it back to draft to change them.', [formatDate(doc.value.sent_on)])),
+```
+
+With a `draft`, `rows` are the stored lines shown while nothing changes (read-only, nothing after submit), when the draft
+may be behind them. One line locked while the rest may change is the declaration's `locked(row)` instead.
+
+Options `draft?` (a `useDraft`), `rows?`, `door?` (`LinesDoor`), `readOnly?` (a reason or `null`), `errors?` (the page's
+own, beside the draft's: `<table>.<line id>.<field>`), `catalog?` (`{ code, label, hint?, values }[]`), `can?`. Returns
+`rows`, `rowOf`, `rowName`, `columns`, `fieldOf`, `readonlyOf`, `problemOf`, `lockedOf`, `subRows`, `open`, `toggle`,
+`openRow(key, field?)`, `add(kind?)` (opens a new line's pop-up), `addSubline`, `addFromCatalog`, `addByCode(text)`,
+`totals` (`{ subtotal, discount, vatGroups, total }`), `totalRows`, `subtotals`, `lineCount`, `conflicts`,
+`keepTheirs`, `keepMine`, `adds`, `atOnce`, `markOf`, `retry(key)`, `flush()` (the writes on their way land and what
+waits for the network goes: a sign-off waits for it). Gotcha: it does nothing until a `DataTable :lines` binds it.
+
+**At once, one engine.** Lines that save at once write through the table's one engine (`useTableEdit`, the same as a
+list's `edit.door`): one change after the other, the cell's and the line's mark, «Saved» for `SAVED_MS`, Retry, the
+change kept on its cell while the network is away (one step of the ↶ when the person acted, none when it goes; an undo
+without the network is refused; a discarded change's step does nothing) and sent when it is back. A write with no answer
+in `NO_ANSWER_MS` is «not saved: the server does not answer» with Retry, and the next writes go on; a late answer still
+counts. Never «Saved at» while a write is on its way. Values compare as the server's `same_value` does (`sameValue`: 5 and "5" are one, 0 is never empty).
+They add and remove no lines (cells only).
+
+### `LineMark`
+
+**Internal**: a line's save mark for lines saved at once, drawn by `DataTable :lines` and the phone cards (the guard's
+`INTERNAL`). Spinner past 300 ms, a check for 3 s, a red Retry, offline, conflict. Props `mark`, `rowKey`, `name`,
+`inGrid?`; emits `retry`.
+
+Also:
+
+- `memoryLinesDoor({ rows, lines?, key?, me?, why?, fieldWhy?, validate?, written? })`: the kit's one door in memory (`memoryDoor`) over a page's lines, a line found by `lines.idField` (or `key`, for rows that are no document's lines: `name`). It answers as the server does (refusals; a conflict when the stored value moved since the person saw it); `behind(line, field, value, by)` simulates a colleague. For examples and tests.
+- `lineMarkOf(cells, state?) → { status, text }`: conflict, error, offline, saving, saved, idle (the worst first).
+
+## Constants
+
+`BULK_LIMIT` 500 (a selection) · `WINDOW_CAP` 500 · `TREE_CAP` 1000 · `MAX_NAMES` 200 (a rich cell's call) · `PAGE_SIZES`
+25/50/100 · `STICKY_TOP_VAR` · `LIST_KEYS`, `MODE_KEYS`, `OPERATORS` · `TONE_INK`, `TONE_EDGE`, `DOT` (import, never
+re-spell). The modes' own: [kit-modes.md](kit-modes.md#constants).
+
+## Gotchas
 
 - An unknown `kind` draws as text and warns only in development.
 - Icons written out in full (`'lucide-truck'`), never built from a variable. Badge themes: `gray blue green amber red violet`.
 - `#cell-<field>` only for what no kind draws, with a comment; never a writing control.
 - `Cell`, `CellField`, `cellText`, `sortRows` take resolved columns.
 - A `person` or `link` cell shows the raw id unless the row carries `__<field>_name` / `<field>__title`.
-- `TreeView`, `PickList`, `OrgChart`, `DataTable` are controlled: an event the page does not apply changes nothing.
-- The common list shares `Column`, `Act`, `Tone`, `Leading`; its Table mode is `DataTable`.
+- `DataTable` is controlled: an event the page does not apply changes nothing.
+- The list page and a table in a page share `Column`, `Act`, `Tone`, `Leading`; the page's Table mode is `DataTable`.
+- **Every write goes through `list.change` / `list.runAct`** (a table in a page: its `change` or `edit.door`), or the undo
+  step is lost and a refusal may put values back.
+- **Filters on unknown fields are dropped**, not errors.

@@ -29,10 +29,33 @@ One record's page and how its values change (decisions 0021–0023; rules in [SK
 
 ## Declaring a kind of record
 
+**A new kind of record, the whole recipe** (decisions 0073, 0076 §12–13): three declarations and two thin pages, no
+wiring by hand.
+
+```ts
+// pages/<resource>/record.ts — what it is; its fields are written at once on its page (edit: 'now', the default)
+export const customerRecord = () => defineRecord({ source: { doctype: 'Acme Customer' }, route, list, panel, body })
+// pages/<resource>/form.ts — its «New …» window: the fields asked, the words, what follows
+export const customerForm = () => defineForm({ doctype: 'Acme Customer', what: __('the new customer'),
+  words: { title: __('New customer'), submit: __('Create customer') }, create: ['customer_name', 'email'] })
+// pages/<resource>/collection.ts — its list; «New …», its ⌘K entry, ?new and the page after are the kit's
+export const customersCollection = () => defineList({ key: 'customers', doctype: 'Acme Customer', title: __('Customers'),
+  columns: [{ field: 'customer_name' }], record: customerRecord(), create: { can: 'customers.create', form: customerForm() },
+  empty: { firstUse: __('No customers yet'), none: __('No customers match these filters') } })
+```
+
+```ts
+// CustomersList.vue:  const list = useCollection(customersCollection())   →  <CollectionPage :list="list" />
+// CustomerRecord.vue: const record = customerRecord()                     →  <RecordPage :record="record" :name="name" />
+```
+
+Then `registerRecord('Acme Customer', customerRecord)` in `src/records.ts` (links and hover cards), the routes. A part of
+the page's own goes in `#part-<key>`; a field its own code writes takes the door with `useRecordDoor(view)`.
+
 ### `defineRecord`
 
 What a kind of record is, said once, so page, pane, hover card and board card draw it alike. Not a list
-(`defineCollection`), a form (`defineForm`), a table (`defineTable`). `defineRecord<R>(decl)` only checks types; write it
+or a table (`defineList`), a form (`defineForm`). `defineRecord<R>(decl)` only checks types; write it
 in a function (strings translate when asked), in `pages/<resource>/record.ts`.
 
 ```ts
@@ -60,7 +83,7 @@ export const customersRecord = () => defineRecord<CustomerRow>({
 | `status` | `workflow_state`, `status`, docstatus | `Column \| false`: the one coloured badge (colours from `registerStatusThemes`). |
 | `facts` | In Preview (≤ 4) | `Column[]`, 2–4 pairs; not the status. |
 | `evidence` | `'auto'` when `facts` is left out | `EvidenceDecl \| 'auto' \| false` → [`RecordEvidence`](#recordevidence). Writing `facts` means none unless `'auto'`. |
-| `path` | — | `{ field, steps, off?, pick?, needs?(step, doc) }` → [`RecordPath`](#recordpath). |
+| `path` | — | `{ field, steps, off?, pick?, needs?(step, doc) }` → `RecordPath` ([the page's parts](#the-pages-parts)). |
 | `counters` | — | `{ key, one, other, none, source: { count }, to(doc), icon?, can? }[]`. |
 | `panel` | `'auto'` | `{ label?, fields: (Column & { pinned?, above? })[] }[]`; `[]`: full-width column. |
 | `body` | `'auto'` | `BodyPart[]` (below). |
@@ -68,18 +91,20 @@ export const customersRecord = () => defineRecord<CustomerRow>({
 | `activity` | on (DocType) | `boolean \| { comments?, changes? }`, last. |
 | `acts` | `[]` | `RecordAct`: `key`, `label`, `icon`, `theme`, `on: 'row' \| 'selection' \| 'both' \| 'record'`, `primary: boolean \| 'record'`, `can`, `visible`, `confirm`, `patch`, `delete`, `run`, `to`. |
 | `standard` | | `duplicate` (only a function shows it) · `print` (`true` NPM2's PDF; a string a print format; in memory only a function) · `check` (decision 0036) · `copyLink` (`true`) · `archive: { field, archived? = 1 }` · `delete` (a function: in memory, own Undo). |
-| `lockedReason` | — | `(doc) → string \| null`: banner says why, writing acts go, fields are text. |
+| `edit` | `'now'` for a DocType | `'now'`: `RecordPage` builds the record's door at once from `source.doctype` (`useRecordDoor`): panel fields, a `fields` part, the title and texts are controls. `false`: the page reads. In memory: the page's `:edit`. |
+| `readOnly` | — | `(doc) → string \| null`: banner says why, writing acts go, fields are text. Old name `lockedReason` (an alias). |
 | `notice` | — | `(doc) → { tone: 'gray' \| 'amber' \| 'red', title, description?, icon?, act? }`: the one banner. |
 | `submitWords` | «Submit» | `{ label, icon?, question?, consequence? }`. |
 | `canChange`, `canDelete` | Frappe | Capability name or check. |
 | `submittable` | `is_submittable` | Draft / Submitted / Cancelled from docstatus. |
+| `find` | found by ⌘K | How ⌘K finds it once registered ([`registerRecord`](#registerrecord)): `{ label?, icon?, fields?, title?(row), meta?(row), showName?, limit?, to?(row) }`, only what differs (`showName` by default: an id people say, never a random one); `false`: never found. |
 
 **`BodyPart`** `{ key, label, can?, count?(doc), guide? }` + one `show`:
 
 | `show` | Keys | Drawn as |
 |---|---|---|
 | `text` | `field` | sanitised HTML, «Nothing written yet.» |
-| `fields` | `fields`, `columns?: 1 \| 2` | `DescriptionList` |
+| `fields` | `fields`, `columns?: 1 \| 2` | for who may change it now, its rows written at once (`RecordPanel :edit`, bare; the `SaveIndicator` on the part's title when the page has no panel); for a reader `DescriptionList` (`columns: 2` wide) |
 | `lines` | `field`, `columns`, `fields?` (the child DocType's) | read-only `DataTable` |
 | `related` | `doctype`, `link`, `columns`, `filters?`, `limit?` | **nothing**: write it in `#part-<key>` |
 | `files` | `view?`, `accept?`, `door?`, `doctype?`, `quiet?` | `RecordFiles` ([kit-domain.md](kit-domain.md)); `quiet`: «none yet» on one line |
@@ -106,49 +131,69 @@ is the one place they change.
 DEV on excess, > 1 primary, status as a fact. `tabsAllowed`: `tabs` and ≥ 2 tabs. In tabs the activity has no composer.
 `oneWay` drops an act whose `patch` only writes the pickable path's field or panel fields (`run`/`to` stay) and flags
 duplicate labels and a counter to the page itself.
-**Gotchas:** `related` draws nothing; `duplicate: true` shows nothing; unknown keys are ignored. Guards `record-decl`,
-`record-anatomy`, `one-way`.
+**Gotchas:** `related` draws nothing; `standard.duplicate` takes the page's function that opens the new record's form
+(`copyValues`, `copyNote`): `true` is refused by the type and `recordNoise` says so; unknown keys are ignored. Guards
+`record-decl`, `record-anatomy`, `one-way`.
 
-### `skeletonOf`
+Also, in short:
 
-`skeletonOf(decl) → SkeletonShape`: the loading shape from the declaration, for `RecordStates` drawn by hand.
-
-### `wordsOf`
-
-`wordsOf(decl)`: `words` with defaults («This record does not exist», «Back to {list}»…), for `RecordStates` by hand.
-
-### `autoDecl`
-
-`autoDecl(doctype)` (`@/kit/record`): every key `'auto'` (hover cards, `/kit/doc`). A product declares its record.
-
-### `loadMeta`
-
-`loadMeta(doctype)` (`@/kit/record`): the meta (child tables' in `children`), read once and cached.
-
-### `registerWorkflowThemes`
-
-`registerWorkflowThemes(states)`: workflow colours from styles (`WORKFLOW_STYLE_THEME`); `useRecord` calls it.
+- `skeletonOf(decl) → SkeletonShape`: the loading shape from the declaration, for `RecordStates` drawn by hand.
+- `wordsOf(decl)`: `words` with defaults («This record does not exist», «Back to {list}»…), for `RecordStates` by hand.
+- `autoDecl(doctype)` (`@/kit/record`): every key `'auto'` (hover cards, `/kit/doc`). A product declares its record.
+- `loadMeta(doctype)` (`@/kit/record`): the meta (child tables' in `children`), read once and cached.
+- `registerWorkflowThemes(states)`: workflow colours from styles (`WORKFLOW_STYLE_THEME`); `useRecord` calls it.
 
 ### `registerRecord`
 
-At start (`src/records.ts`): `registerRecord('Boilerplate Note', notesRecord)` — every `link` cell to that DocType
-becomes a link to its page with a hover card. A link in memory passes `options.card` on the cell instead.
+**The one step for a new kind of record** (decision 0076 §15). At start (`src/records.ts`):
+`registerRecord('Boilerplate Note', notesRecord)`, and from that line alone:
 
-### `recordFor`
+- every `link` cell to that DocType becomes a link to its page with a hover card (a link in memory passes
+  `options.card` on the cell instead);
+- **⌘K finds it** (`declaredRecordSources`, `kit/navigation/recordSearch.ts`): the group is `list.label`, the icon the
+  menu entry of its page (its own `nav.icon`, else the one its `activeNav` lights; else `lucide-file-text`), the row's name
+  the `titleField` (else Frappe's title, then the name), a row opens `route(name)`, and only for who may open that route
+  (`meta.access`, the module on): never a DocType the person cannot read. What differs goes in the declaration's `find`;
+  `find: false` keeps it out. A record in memory (`source.local`) or a page given as a path is not searched;
+- **its pages come back among the recents**: `useRecord` writes it to the one store (`kit/navigation/recents.ts`) that ⌘K's
+  «Recent» and a section's «Opened last» read.
 
-`recordFor(doctype)`: the registered declaration, or null.
+```ts
+// pages/registry/parties.ts (partyRecord): found by name, VAT number and tax code; the row says person or organization
+find: {
+  fields: ['party_name', 'kind', 'vat_number', 'tax_code'],
+  title: (row) => String(row.party_name || '') || row.name,
+  meta: (row) =>
+    [
+      row.kind === 'Person' ? __('Person') : row.kind === 'Organization' ? __('Organization') : '',
+      String(row.vat_number || row.tax_code || ''),
+    ]
+      .filter(Boolean)
+      .join(' · '),
+},
+```
 
-### `unregisterRecord`
+The row's id shows after the meta only when people say it (`JOB-00012`, `Q-2026-0001`): a name Frappe drew at random
+(autoname `hash`, naming rule «Random», Frappe's default when a DocType names nothing; or `UUID`) never shows
+(`randomName`), so a hash-named kind needs no `showName`. `showName: false` hides any id, `true` shows even a hash.
+Only the DocType's search fields, its title field and its name are searched: a number to be found by (a report's
+number) goes in the DocType's `search_fields`, not in `find.fields` (which are only read). The group's label is the
+kind's one name everywhere (`kindOf(decl)`: `find.label`, else `list.label`): ⌘K's group, the second text of its
+«Recent», a section's «Opened last». A file found on a record opens the record's `files` part (`filesPartOf`) with the
+file in its viewer, or the record itself when its page shows no files. A declaration that throws is left out of ⌘K
+(said in development), never the others.
 
-`unregisterRecord(doctype)` (`@/kit/record/registry`): for tests and demos.
+**Never** a line in `components/paletteSources.ts` for a kind of record that has a declaration: that file keeps only
+the exceptions with no registered declaration (`exceptionSources`: files, their own search; the example's jobs, the
+board's declaration lives in memory), each saying why, and the «Create…» entries. Should one name a registered kind, it
+replaces the declared one (one group per DocType, `oneSourceEach`); move it into the declaration's `find`.
 
-### `registeredDoctypes`
+Also, in short:
 
-`registeredDoctypes()` (`@/kit/record/registry`): DocTypes with a declaration.
-
-### `cardFieldsOf`
-
-`cardFieldsOf(given, decl)`: the mode's `cardFields`, else the first three facts (cards with `defineCollection({ record })`).
+- `recordFor(doctype)`: the registered declaration, or null.
+- `unregisterRecord(doctype)` (`@/kit/record/registry`): for tests and demos.
+- `registeredDoctypes()` (`@/kit/record/registry`): DocTypes with a declaration.
+- `cardFieldsOf(given, decl)`: the mode's `cardFields`, else the first three facts (cards with `defineList({ record })`).
 
 ## Opening one record
 
@@ -159,18 +204,24 @@ rule 16). Not a look beside a list (`RecordPane`), a record on Save (`RecordEdit
 page assembled from `RecordLayout` + `RecordPanel`; never a record in a dialog.
 
 ```vue
-<RecordPage :record :name :view :edit>     <!-- view = useRecord(…), edit = useRecordEdit({ …, view }); both optional -->
+<RecordPage :record :name>                 <!-- the door at once is the page's own, from the declaration -->
   <template #hero="{ doc }">…</template>
   <template #part-visits="{ doc }"><DataTable … /></template>
 </RecordPage>
+<RecordPage :record :name :view>           <!-- view = useRecord(…), when the page's code reads the record -->
 ```
+
+The record's fields change at once by default (decision 0076 §12): for a DocType `RecordPage` builds the door itself
+(`useRecordDoor`, `edit: 'now'`); the page never restates the DocType in a `useRecordEdit`. A page whose own code writes
+a field (a part with an `EditField`, an act on one field) takes the same door from the view: `const edit =
+useRecordDoor(view)` — null where the person has no door: the page draws the value as text then, never `!`. `edit: false` in the declaration reads; a record in memory passes its door (`:edit`).
 
 | Prop | Default | Effect |
 |---|---|---|
 | `record`, `name` | required | |
 | `view` | made inside | A shared `useRecord`. |
 | `editable` | — | `(column) → boolean`: panel fields drawn by `#control`. |
-| `edit` | — | The "at once" door: `EditField`s, title in place, body texts, `SaveIndicator`, `FieldHistory`, conflicts, Ctrl/⌘+S. |
+| `edit` | built from the declaration | A door of the page's own (a record in memory, `memoryDoor`): `EditField`s, title in place, body texts, `SaveIndicator`, `FieldHistory`, conflicts, Ctrl/⌘+S. A DocType's record needs none. |
 | `live` | `true` | Realtime (`useRecordLive`). |
 | `asideOnPhone` | `'after'` | `#aside` on a phone: after the body, or `'before'` (after the header, ahead of `#hero`). |
 | `panelOnPhone` | `'before'` | Declared panel on a phone: after the header, or `'after'` the body when the body is the main work (`pages/quotes/QuoteRecord.vue`). No field dropped. |
@@ -179,7 +230,7 @@ page assembled from `RecordLayout` + `RecordPanel`; never a record in a dialog.
 | Slot | Use |
 |---|---|
 | `title { doc, title }` | The `h1`'s content. |
-| `control { column, row, id }` | A panel control with `editable` (ignored with `edit`). |
+| `control { column, row, id }` | A panel control of the page's own, instead of the door's `EditField`. |
 | `panel-status` | Beside the panel title. |
 | `panel-top` | Above the panel's fields (an approval timeline); drawn on the phone panel too. |
 | `hero { doc }` | The page's own part in evidence, between header and body; replaces `RecordEvidence`. |
@@ -192,9 +243,11 @@ page assembled from `RecordLayout` + `RecordPanel`; never a record in a dialog.
 Copy link, Archive/Restore, Delete last, red), one solid act; `RecordStates`; one banner (`bannerOf`); leading, `h1`,
 status, subtitle, «Updated by …», «Corrects X», facts, «Waiting for …», `RecordPath`, `RecordCounters`; `#hero` or
 `RecordEvidence`; body as sections or tabs (`?tab=`); activity («Show earlier» past 20, composer); `RecordPanel` with
-`panelFor`'s groups. Delete is at once with Undo (`deleteWithUndo`); archive, path picks and `patch` acts go through
-`changeWithUndo` (or `edit.field().choose` when the door has the fields). Locked, read-only, archived, cancelled and gone
-records lose the writing acts.
+`panelFor`'s groups. The acts are `useRecordActs`' (the kit's one runner): Delete is at once with Undo
+(`deleteWithUndo`, back to the list, and back to the page from there with Undo); archive, path picks and `patch` acts go
+through the `edit` door when it has the fields (`chooseAll`: one undo step, its indicator, the values seen, conflicts),
+else `changeWithUndo` over the view (a rule's block there is a refusal in its words). Submit, Cancel, Correct and a
+workflow's step go through `postAct`: a rule that stops them closes their question and opens the one «Go ahead anyway». Locked, read-only, archived, cancelled and gone records lose the writing acts.
 **Phone:** facts in two columns, panel per `panelOnPhone` with «Field history» at its foot, solid act pinned at the
 bottom (the route sets `meta.hideMobileNav`), no pager. **Keys:** J/K from a list; with `edit` Ctrl/⌘+S, Ctrl/⌘+Z. **Gotcha:** two `RecordPage`s on one route
 share one undo stack. Guards `record-*`, `one-way`, `look-rules`; examples `pages/examples/*Record.vue`.
@@ -214,11 +267,35 @@ One record and its states, when a page must share it (an edit door, its own cont
 record in passing (`readCard`). `const view = useRecord(decl, () => props.name)`.
 **Returns:** `decl` (auto filled), `state` (`loading | ready | notFound | noPermission | error`), `doc`, `docinfo`, `fields`,
 `changing`, `life`, `counts`, `act(DocAct)`, `acting`, `changedBy`, `viewers`, `updatedBy`, `gone`, `copyAt` (offline
-copy), `workflow`, `title`, `status`, `statusContext`, `docState`, `frozen`, `archived`, `locked`, `mayChange`, `mayDelete`, `reload(quiet?)`, `change(patch)` (a
-gesture, put back on failure), `setDoc`.
+copy), `workflow`, `title`, `status`, `statusContext`, `docState`, `frozen`, `archived`, `locked` (the declaration's
+`readOnly` reason), `mayChange`, `mayDelete`, `reload(quiet?)`, `change(patch)` (a gesture, put back on failure),
+`setDoc`, `name()`, `declared` (the declaration as written), `door` (the door `useRecordDoor` built, or null).
 A quiet re-read that says the same keeps the same `doc` object (`sameRow`): a watcher on `doc.modified` fires once
-(`record-reread.spec.ts`). **Gotchas:** a quiet reload that finds nothing sets `gone`; fields go through `useRecordEdit`,
+(`record-reread.spec.ts`). The DocType's meta comes once per DocType: with the record's door (`useRecordDoor`) in the
+same answer as the door's form (`api.edit.form` with `meta`, decision 0076 §12; the door takes that form, `takeForm`),
+else Frappe's `getdoctype` (`loadMeta`). **Gotchas:** a quiet reload that finds nothing sets `gone`; fields go through `useRecordEdit`,
 not `change`.
+
+### `useRecordDoor`
+
+`useRecordDoor(view) → RecordEdit | null` (`@/kit/record`): the record's door at once from its declaration (decision
+0076 §12) — `useRecordEdit` over `source.doctype`, built once per view and kept on it, so the page's code and
+`RecordPage` share one door (one indicator, one undo, one leave question). Null for a record in memory or one declared
+`edit: false`, and for a DocType the person has no door for: the boot's `record_doors` (`session.record_doors`, from
+`api.edit.record_doors`: an app resource, its read capability held, its module on), so a page never makes a refused
+first call (`/kit/doc/Role/…` reads). `RecordPage` calls it itself; a page calls it only when its own code writes a field
+(a part of its own with `EditField`, an act that changes one field), in its setup. Its first form is the one the view read
+right after the record (getdoc first: a missing or forbidden record is refused once), handed only in that load and while
+it says the record as shown; later reads are the door's own.
+
+```ts
+const view = useRecord(noteRecord(), () => props.name)
+const edit = useRecordDoor(view)                   // never useRecordEdit({ doctype: 'Boilerplate Note', … })
+const content = edit.field<string | null>('content')
+// <RecordPage :record :name :view>…<EditField :field="content" …/></RecordPage>
+```
+
+**Gotchas:** without `record_doors` in the boot (a test, a session not read yet) there is no door: set it. Live: `/kit/doc/<DocType>/<name>`, `pages/notes/NoteDetail.vue`.
 
 ### `RecordStates`
 
@@ -231,52 +308,30 @@ found: gray with the way back; no permission: who can, no Retry; error: Retry; l
 Internal: the loading page shaped like the record (`shape`, `phone?`; `aria-busy`). `RecordStates` draws it from
 `skeletonOf(decl)`.
 
-### `RecordPaneSkeleton`
+Also, in short:
 
-Internal: the pane's loading shape (`shape`), drawn by `RecordStates :pane` beside a list from `skeletonOf(decl)`.
+- `RecordPaneSkeleton`: Internal: the pane's loading shape (`shape`), drawn by `RecordStates :pane` beside a list from `skeletonOf(decl)`.
 
 ## The page's parts
 
 ### `RecordPanel`
 
 The side panel of label/value pairs, drawn by `RecordPage`. Props `groups`, `row`, `fields`, `title` («Details»),
-`editable`, `phone`, `bare` (no frame), `more` (`true`: empty unpinned fields fold under «More fields (n)»), `flash`
-(fields washed amber 5 s). Slots `top`, `status`, `control`, `history`. Pinned first, then filled; empty at rest «—».
+`edit` (the record's door: an editable field is its `EditField`, `lg` on a phone), `editable`, `visible`, `phone`,
+`bare` (no frame), `more` (`true`: empty unpinned fields fold under «More fields (n)»), `flash` (fields washed amber
+5 s). Slots `top`, `status`, `control` (a control of the page's own instead of the door's), `history`. Pinned first,
+then filled; empty at rest «—». A panel of a page's own part (a party's identity) is `<RecordPanel :groups :row
+:fields :edit :editable bare />`, never `EditField`s in `#control` by hand.
 
-### `RecordPart`
+Also, in short:
 
-One body part the kit's way (the `show` table above). Props `part`, `doc`, `fields`, `docinfo`, `doctype?`, `name?`,
-`title?`; emits `count(n)`. Used alone in `pages/notes/NoteDetail.vue`.
-
-### `bannerOf`
-
-`bannerOf(facts)`: the first of `BANNER_ORDER` that holds (deleted, changed, locked, readOnly, cancelled, notice,
-submitted, workflow, archived), with its acts. Only for a `RecordBanner` of your own.
-
-### `RecordBanner`
-
-The chosen banner as an `Alert` with its acts; props `banner`, `routeOf`, `back?`; emits `act(kind)`. House style: one
-banner per page.
-
-### `RecordPath`
-
-Where the record is in its process (done, now, to do) and, when pickable, the one way to change that field (decision
-0025). Props `path`, `compact?`, `busy?`; emits `pick`. Steps are buttons «Change to X», `needs` under them, off-road
-states as a badge; compact: «Step 2 of 4» with a bar. A workflow's path is read-only.
-
-### `pathOf`
-
-`pathOf(decl.path, doc, { workflow?, mayChange })`: steps `done | current | upcoming | off`; pickable with `pick`,
-`mayChange`, no workflow.
-
-### `RecordCounters`
-
-Related things as real links («12 work orders»). Props `counters`, `phone?`. Zero is gray text; `null` drops it. Not a
-link to the page's own tab (`oneWay`), not a count of files.
-
-### `countersOf`
-
-`countersOf(decl.counters, counts, doc)`: `CounterView[]`; with `visibleCounters`, `counterQueries`, `counterLabel`.
+- `RecordPart`: One body part the kit's way (the `show` table above). Props `part`, `doc`, `fields`, `docinfo`, `doctype?`, `name?`, `title?`; emits `count(n)`. Used alone in `pages/notes/NoteDetail.vue`.
+- `bannerOf(facts)`: the first of `BANNER_ORDER` that holds (deleted, changed, locked, readOnly, cancelled, notice, submitted, workflow, archived), with its acts. Only for a `RecordBanner` of your own.
+- `RecordBanner`: The chosen banner as an `Alert` with its acts; props `banner`, `routeOf`, `back?`; emits `act(kind)`. House style: one banner per page.
+- `RecordPath`: Where the record is in its process (done, now, to do) and, when pickable, the one way to change that field (decision 0025). Props `path`, `compact?`, `busy?`; emits `pick`. Steps are buttons «Change to X», `needs` under them, off-road states as a badge; compact: «Step 2 of 4» with a bar. A workflow's path is read-only.
+- `pathOf(decl.path, doc, { workflow?, mayChange })`: steps `done | current | upcoming | off`; pickable with `pick`, `mayChange`, no workflow.
+- `RecordCounters`: Related things as real links («12 work orders»). Props `counters`, `phone?`. Zero is gray text; `null` drops it. Not a link to the page's own tab (`oneWay`), not a count of files.
+- `countersOf(decl.counters, counts, doc)`: `CounterView[]`; with `visibleCounters`, `counterQueries`, `counterLabel`.
 
 ### `RecordLayout`
 
@@ -290,32 +345,69 @@ or a page that is not a record.
 
 ## Acting on the record
 
+### `useActs`
+
+The one way an act runs, wherever it is (decision 0076 §6): a whole-page list (`list.runAct`), a table inside a page
+(`DataTable`), a record (`useRecordActs`), a set-up section. A page rarely calls it: the kit's pieces do.
+
+```ts
+import { useActs, postAct } from '@/kit'
+const acts = useActs({
+  rowOf, titleOf,                        // the rows, for the question, the patch, `to`, «Deleted Rossi Srl»
+  write: (name, patch) => save(name, patch),   // one record's write: the runner makes the undo step (or `patch` for a door of your own)
+  deleteDoor: () => recordDeleteDoor('Note'), gone, back,   // delete with Undo
+  ran: () => reload(),                   // after an act's own `run`
+})
+await acts.run(act, names)               // → 'done' | 'none' | 'declined' | 'refused' | 'failed' | 'stopped'
+// in an act's run: a method a rule may stop
+run: async ([name]) => postAct('api.jobs.close', { name }, { what: __('Closing the job') })
+```
+
+In order: `can` (refused at once: «You are not allowed to do this.»); `delete` through `deleteWithUndo` with the
+place's door (none, and the act has `run`: the page's own delete, which asks first — «This cannot be undone.» — and has
+no Undo; neither: the same question, then `'none'` and the page deletes on its event; `confirm` is the question's
+title); `confirm` with the kit's `ask` (title the question — a question, «Cancel the job? It stays…» —, answer the
+act's name, `ask.danger` for a red act); `to`; `patch` through the place's `patch`, or record by record through `write` as one step of the
+page's undo with «Mark done: done for 3 · Undo» (`writeUndoes`: the write makes its own steps, the runner only groups
+them; a write answering `false` said why itself); `run(names)`, then `ran`. Errors are the server's words in a toast.
+Options: `undo` (the page's, default `usePageUndo()`). Also `patch(names, patchOf, words, quietWhenNone?)` («Edit…» on a
+selection) and the pure `runAct(act, names, place, page)`, `askAct`, `patchEach`, `ownDeleteDoor`, `attemptAct`.
+
+**The rules' blocks.** `postAct(method, args, { what, onBlocked })` is `post` for a write that may go on past a block:
+npm2_core's 417 with `npm2_blocked` first calls `onBlocked` (what asked for it steps aside: never a dialog over a
+dialog), then opens the app's one «Go ahead anyway» (`WaiverDialog`, mounted once in the shell, `WaiverHost`); the call
+goes again with `reasons`, the promise settles once it passed. Closed, it throws `ActStopped`: the runner, the drafts
+(`serverDoor`) and `deleteWithUndo` take it as nothing done, without a toast (`isActStopped`). The kit sends through it
+a record's life (Submit, Cancel, Correct, a step: the question closes first) and a draft's `api.edit.save` (a
+`FormDialog` steps aside while it asks, `draft.asking`, and comes back with what was typed if it is closed). **Not**
+through it: a field at once (`edit.set`), a delete, Frappe's `set_value` (the view's `change`) and `insert` — a block is
+their refusal in words; a field a rule may stop is changed by an act. The server keeps the reasons for the request
+(`set_act_reasons`, out of the agent's schema) and the document's hook passes them (`raise_unless_waived`):
+[kit-domain.md › The rules' blocks](kit-domain.md#the-rules-blocks). Tests `tests/unit/act-runner.spec.ts`, server
+`test_record_documents.py`, `test_editing.py` (`TestSaveBlocked`).
+
 ### `useRecordActs`
 
-`useRecordActs(view, name, afterDelete?) → { primary, menu, dropdown, run, copyLink, archive, remove }`: the ⋯ and solid
-act outside `RecordPage` (`RecordPane`). No document acts.
+`useRecordActs(view, name, afterDelete?, { write?, back?, page? }) → { primary, still, menu, dropdown, run, change,
+copyLink, archive, remove }`: a record's acts, the same on `RecordPage`, `RecordPane` and `RecordEditPage`, run by
+[`useActs`](#useacts)' runner. `write(patch, label)`: the page's door at once (`edit.chooseAll`) when it takes the fields,
+else null and the view writes; `change(patch, words)` is that choice for the page's own gestures (a path step);
+`back()` after Undo of a delete; `page()` adds the document's acts (`document`, `documentSolid`), `bannerRestores` and
+`gone` (someone else deleted it). `still`: locked, frozen (submitted, cancelled, a workflow state not the person's) or
+gone — the writing acts go.
 
-### `documentActs`
+Also, in short:
 
-`documentActs(life, blocked, words) → { primary, menu }`: workflow — the first non-Danger transition without a reason is solid; else Submit
-on a draft, «Cancel the document…» (reason), «Correct» on a cancelled one.
-
-### `useDocumentActs`
-
-`useDocumentActs(view, title).run(entry)`: runs a document act with its question (confirm with `submitWords`; a reason;
-Correct opens the copy). `RecordPage` uses it; a page does not draw these buttons.
-
-### `changeWithUndo`
-
-`changeWithUndo(view, undo, patch, { label, said })` (`@/kit/record/changeStep`): a gesture with one Undo step and a
-toast. **Must:** a page writes through a door, never `set_value`.
+- `documentActs(life, blocked, words) → { primary, menu }`: workflow — the first non-Danger transition without a reason is solid; else Submit on a draft, «Cancel the document…» (reason), «Correct» on a cancelled one.
+- `useDocumentActs(view, title).run(entry)`: runs a document act with its question (confirm with `submitWords`; a reason; Correct opens the copy). `RecordPage` uses it; a page does not draw these buttons.
+- `changeWithUndo(view, undo, patch, { label, said })` (`@/kit/record/changeStep`): a gesture with one Undo step and a toast. **Must:** a page writes through a door, never `set_value`.
 
 ## Moving a record through its states
 
 **Which of three ways** (founding rule 4: the server moves a state, never a field written from the page):
 - **Submittable** (`is_submittable`, the resource `submittable=True`, decision 0049): a document that once issued is
   fixed and only corrected by a revision — an invoice, a delivery note, a signed report, a certificate. `RecordPage`
-  draws Submit, Cancel and Correct from `DocLife` ([`documentActs`](#documentacts)); nothing below.
+  draws Submit, Cancel and Correct from `DocLife` (`documentActs`, below); nothing below.
 - **Approval steps a company sets per document type** (who reviews, who approves): the core's document control
   (decision 0057, module `document_control`). Never a Frappe Workflow: a product creates none (decisions 0037, 0057);
   the kit only shows one a company made.
@@ -388,36 +480,18 @@ Live, in memory: `/examples/types/object-page` (in the boilerplate: `pages/examp
    the move with the reason (`defineForm({ door, create: ['reason'], fields: { reason: { type: 'text', required: true } } })`);
    on `@saved` reload and toast with the same Undo.
 5. **What the state locks says so.** Fields and lines that no longer change get a reason: `lockedReason(doc)` for the
-   whole record, `useLines({ readOnly })` for the lines ([kit-collection.md](kit-collection.md#uselines)).
+   whole record, `useLines(decl, { readOnly })` for the lines ([kit-lists.md](kit-lists.md#uselines)).
 6. **Test each move** on the server: allowed, refused with its sentence, its side facts, its way back.
 
 ## The others, previous and next
 
-### `useRecordLive`
+Also, in short:
 
-`useRecordLive(view, name, { edit?, enabled? })`: realtime — others' saves (`edit.follow()` or a quiet reload),
-`updatedBy`, deletes (`gone`), viewers, reconnects. `RecordPage` runs it; `RecordPane` does not. A page never listens to
-`doc_update` itself.
-
-### `RecordViewers`
-
-Who else is viewing: props `viewers`, `max?` (3; 2 on a phone), «+N» beyond. Faces with tooltip, focusable, «X is also
-viewing this»; never the person themself.
-
-### `useListContext`
-
-`useListContext({ root, rows, routeOf, titleOf?, total?, query?, enabled?, offset? }) → { onClick, contextOf }`: writes the list's order (≤ 1000)
-into `history.state` on a plain click. `CollectionPage` does it; only a list of your own calls it.
-
-### `useRecordPager`
-
-`useRecordPager({ name, routeOf, enabled?, before? }) → { position, previousTitle, nextTitle, loadingMore, step, from }`: reads that order, J/K, loads 50 more past the end, flushes
-`before` (the edit door) first. Nothing for a pasted link or a phone. `RecordPage` runs it.
-
-### `RecordPager`
-
-‹ 3 of 48 ›: props `position`, `previousTitle`, `nextTitle`, `loading?`; emits `step(±1)`; buttons «Previous: X» / «Next:
-X». Drawn by `RecordPage`.
+- `useRecordLive(view, name, { edit?, enabled? })`: realtime — others' saves (`edit.follow()` or a quiet reload), `updatedBy`, deletes (`gone`), viewers, reconnects. `RecordPage` runs it; `RecordPane` does not. A page never listens to `doc_update` itself.
+- `RecordViewers`: Who else is viewing: props `viewers`, `max?` (3; 2 on a phone), «+N» beyond. Faces with tooltip, focusable, «X is also viewing this»; never the person themself.
+- `useListContext({ root, rows, routeOf, titleOf?, total?, query?, enabled?, offset? }) → { onClick, contextOf }`: writes the list's order (≤ 1000) into `history.state` on a plain click. `CollectionPage` does it; only a list of your own calls it.
+- `useRecordPager({ name, routeOf, enabled?, before? }) → { position, previousTitle, nextTitle, loadingMore, step, from }`: reads that order, J/K, loads 50 more past the end, flushes `before` (the edit door) first. Nothing for a pasted link or a phone. `RecordPage` runs it.
+- `RecordPager`: ‹ 3 of 48 ›: props `position`, `previousTitle`, `nextTitle`, `loading?`; emits `step(±1)`; buttons «Previous: X» / «Next: X». Drawn by `RecordPage`.
 
 ## Beside a list, or in passing
 
@@ -448,7 +522,7 @@ document acts, only `#banner` (or an `Alert` when locked).
 
 ### `usePeek`
 
-`?peek=<name>` over a mode of your own. `defineCollection({ record })` already does it for board, timeline, calendar,
+`?peek=<name>` over a mode of your own. `defineList({ doctype, record })` already does it for board, timeline, calendar,
 agenda and matrix (`PEEK_MODES`; `parts: { peek: false }` turns it off, `peek` a list of modes).
 
 ```ts
@@ -458,22 +532,19 @@ const peek = usePeek({ enabled, root: modeBox, rows: () => rows, routeOf })   //
 Returns `{ name, position, nextName, previousName, open, close, step, onClick, readOrder, mark }`. A plain click on an item's link previews; modifier clicks keep
 the browser's meaning; J/K/Esc; the order is the links' in the DOM. Table, phone and selection open the page.
 
-### `injectPeek`
+Also, in short:
 
-`injectPeek()?.take(name)`: a mode whose items are buttons (the agenda's blocks) asks the list to preview one.
+- `injectPeek()?.take(name)`: a mode whose items are buttons (the agenda's blocks) asks the list to preview one.
 
 ### `RecordHoverCard`
 
 A record named in passing: title, status, two facts, after 450 ms or on focus; no acts. Props `name`, `record?: decl |
 'auto'`, `doctype?`, `to?`; slot = the trigger. A `link` cell does it by itself for a registered DocType.
 
-### `readCard`
+Also, in short:
 
-`readCard(decl, name)`: the hover card's data, cached per `doctype::name` (errors not cached).
-
-### `forgetCards`
-
-`forgetCards()`: drops that cache.
+- `readCard(decl, name)`: the hover card's data, cached per `doctype::name` (errors not cached).
+- `forgetCards()`: drops that cache.
 
 ## Changing a field at once (decision 0022)
 
@@ -481,10 +552,10 @@ A record named in passing: title, status, two facts, after 450 ms or on focus; n
 
 One field of an existing record that stands alone (panel field, title, body text, setting), written on commit, with one
 indicator, Undo, conflicts, others' saves and the network handled. Not fields valid only together or a new record
-(`useDraft`), a list gesture, table rows (`defineTable` `edit`).
+(`useDraft`), a list gesture, table rows (`defineList` `edit`).
 
 ```ts
-const edit = useRecordEdit({ doctype: 'Boilerplate Note', name: () => props.name, view })
+const edit = useRecordDoor(view)                                                             // a DocType: from its declaration
 const edit = useRecordEdit({ name: () => id, door: memoryDoor({ row, fields }), view })   // memory
 ```
 
@@ -499,15 +570,10 @@ Offline values wait; past 10 s «This takes a moment…»; past 30 s «Not saved
 (`edit-rules.spec.ts`). **House style:** one `SaveIndicator` per surface, no «Saved» toast. **Gotcha:** a control of your
 own calls `hold(true)` on focus and `hold(false)` after commit.
 
-### `recordDoor`
+Also, in short:
 
-`recordDoor(doctype)`: `boilerplate.api.edit.form` (fields with permissions and read-only reasons), `.set` (per-field
-answers), `.history`. Every door sends the value the person saw (`seen`).
-
-### `memoryDoor`
-
-`memoryDoor({ row, fields, me?, why?, fieldWhy?, validate?, written?, history? })`: a door in memory; `door.behind(…)`
-simulates someone else's save.
+- `recordDoor(doctype)`: `boilerplate.api.edit.form` (fields with permissions and read-only reasons; with `meta: 1` also the DocType's meta as a record page reads it, its child tables after), `.set` (per-field answers), `.history`. Every door sends the value the person saw (`seen`).
+- `memoryDoor({ row, fields, me?, why?, fieldWhy?, validate?, written?, history? })`: a door in memory; `door.behind(…)` simulates someone else's save.
 
 ### `useEditKeys`
 
@@ -534,16 +600,10 @@ saved together (`DeclaredForm`), a table cell.
 Commits a choice at once, text on Enter or blur (long text also after 1 s); Escape restores; a non-value stays marked and
 unsent. Read-only: text with its reason. Shows the error or `FieldConflict` under it. Phone: a select opens `ChoiceSheet`.
 
-### `EditFieldText`
+Also, in short:
 
-Internal: the Text Editor `EditField` draws (async; `modelValue`, `label`, `invalid?`, `placeholder?`, `ground?`). Use
-`EditField kind="texteditor"`. Empty, it reads «—» at rest on a record's panel (founding rule 10), nothing (or the
-page's hint) in a form; the hint («Write something…» or `placeholder`) shows only while it has the focus.
-
-### `ChoiceSheet`
-
-Internal: a phone's choice as a bottom sheet with «History of …» at its foot, drawn by `EditField`. Props `label`,
-`options`, `value`, `history?`; `v-model:open`; emits `choose`, `history`.
+- `EditFieldText`: Internal: the Text Editor `EditField` draws (async; `modelValue`, `label`, `invalid?`, `placeholder?`, `ground?`). Use `EditField kind="texteditor"`. Empty, it reads «—» at rest on a record's panel (founding rule 10), nothing (or the page's hint) in a form; the hint («Write something…» or `placeholder`) shows only while it has the focus.
+- `ChoiceSheet`: Internal: a phone's choice as a bottom sheet with «History of …» at its foot, drawn by `EditField`. Props `label`, `options`, `value`, `history?`; `v-model:open`; emits `choose`, `history`.
 
 ### `SaveIndicator`
 
@@ -551,10 +611,9 @@ The one place a surface says if its changes are saved: «Saving…», «Saved ·
 saved», conflict, offline, read-only reason. Props `state`, `compact?` (a row's mark); emits `undo`, `retry`.
 `role="status"`. `<SaveIndicator :state="edit.state.value" @undo="edit.undo()" @retry="edit.flush()" />`
 
-### `FieldConflict`
+Also, in short:
 
-The one conflict box: who, when, theirs/yours, «Keep theirs · Keep mine». Props `conflict { mine, theirs, by, at }`,
-`show?`, `label?`, `title?`, `variant: 'inline' | 'popover'`, `id?`, `busy?`; emits `keepTheirs`, `keepMine`.
+- `FieldConflict`: The one conflict box: who, when, theirs/yours, «Keep theirs · Keep mine». Props `conflict { mine, theirs, by, at }`, `show?`, `label?`, `title?`, `variant: 'inline' | 'popover'`, `id?`, `busy?`; emits `keepTheirs`, `keepMine`.
 
 ### `LinkField`
 
@@ -572,84 +631,52 @@ form's Link takes `FormFieldDecl.filters` (kit-forms.md).
 <LinkField v-model="job.type" doctype="Job Type" :filters="{ is_active: 1 }" :label="__('Type')" />
 ```
 
-### `linkSearch`
+Also, in short:
 
-`linkSearch(doctype, filters?) → (text) → Promise<LinkOption[]>`; `filters` are sent only when they narrow something.
-
-### `linkOptions`
-
-`linkOptions(rows)`: `search_link` rows as options.
+- `linkSearch(doctype, filters?) → (text) → Promise<LinkOption[]>`; `filters` are sent only when they narrow something.
+- `linkOptions(rows)`: `search_link` rows as options.
 
 ### `SoftLinkField`
 
 A soft link (decision 0037): a link while its module is on, the same facts by hand while off. Props `edit`, `field`,
 `label`, `size?`; renders nothing without `info.soft`. Modes `off | linked | typed | empty`.
 
-### `softMode`
+Also, in short:
 
-`softMode(info, link, twin)`: the mode.
-
-### `softParts`
-
-`softParts(mode, writing?)`: which parts it shows.
-
-### `factsLine`
-
-`factsLine(values, facts)`: filled facts on one line.
+- `softMode(info, link, twin)`: the mode.
+- `softParts(mode, writing?)`: which parts it shows.
+- `factsLine(values, facts)`: filled facts on one line.
 
 ### `FieldHistory`
 
 «What was this before, and who changed it», beside a panel label, with «Put back». Props `label`, `load()`, `show`,
 `now?`, `writable?`, `required?`; emits `put-back(value)`. `RecordPage` puts one per label when the door has `history`.
 
-### `FieldHistoryList`
+Also, in short:
 
-Internal: the list inside `FieldHistory` and the phone sheet (same props, `heading?`, `phone?`; emits `put-back`).
-
-### `FieldHistorySheet`
-
-The phone's «Field history» sheet: props `fields`; `v-model:open`, `v-model:field`; emits `put-back(field, value)`. Drawn by
-`RecordPage`.
-
-### `fieldHistory`
-
-`fieldHistory(versions, field, names)`: a field's past values.
-
-### `historySentence`
-
-`historySentence(entry, show)`: one entry in words.
-
-### `canPutBack`
-
-`canPutBack(entry, now, same, required?)`: old differs from now and is not empty on a required field.
+- `FieldHistoryList`: Internal: the list inside `FieldHistory` and the phone sheet (same props, `heading?`, `phone?`; emits `put-back`).
+- `FieldHistorySheet`: The phone's «Field history» sheet: props `fields`; `v-model:open`, `v-model:field`; emits `put-back(field, value)`. Drawn by `RecordPage`.
+- `fieldHistory(versions, field, names)`: a field's past values.
+- `historySentence(entry, show)`: one entry in words.
+- `canPutBack(entry, now, same, required?)`: old differs from now and is not empty on a required field.
 
 ## Rows inside a record, each at once
 
-### `rowsDoor`
+Also, in short:
 
-Rows of a record (a BOM's items, a checklist), each written at once: `rowsDoor({ record, rows, key?, fields, … })` → a
-door whose field names are `rowKey(row, field)`. Not a document's lines (`DataTable :lines`).
-
-### `rowKey`
-
-`rowKey(row, field) → 'row:field'`.
-
-### `splitRowKey`
-
-`splitRowKey(key) → { row, field }`.
+- `rowsDoor`: Rows of a record (a BOM's items, a checklist), each written at once: `rowsDoor({ record, rows, key?, fields, … })` → a door whose field names are `rowKey(row, field)`. Not a document's lines (`DataTable :lines`).
+- `rowKey(row, field) → 'row:field'`.
+- `splitRowKey(key) → { row, field }`.
 
 ### `useRowMarks`
 
 `useRowMarks(edit, rows, fields) → { mark(row), retry(row) }`: a mark per row (saving, saved, failed with Retry) instead of
 one indicator; drawn by `LineMark` or `SaveIndicator compact`.
 
-### `rowMarkOf`
+Also, in short:
 
-`rowMarkOf(fields, { slow?, fresh? })`: the rule behind it.
-
-### `ROW_SAVED_MS`
-
-3000 ms of «Saved» on a row.
+- `rowMarkOf(fields, { slow?, fresh? })`: the rule behind it.
+- `SAVED_MS`: 3000 ms of «Saved»: the kit's one time, for a row, a line saved at once and a table's cell.
 
 ## Writing on Save (a draft)
 
@@ -678,23 +705,12 @@ Returns `draft`, `name`, `what`, `dirty`, `unsaved`, `unsavedWords`, `valueAt`, 
 Errors show after submit, then live; past `LONG_SAVE_MS` «This takes a moment…»; offline keeps what was written.
 **House style:** Save is never disabled (`edit-rules`). **Gotcha:** `save` throws without `doctype` and `door`.
 
-### `serverDoor`
+Also, in short:
 
-`serverDoor(doctype)`: `boilerplate.api.edit.save` (create or write, per-field refusals, conflicts). The default.
-
-### `frappeDoor`
-
-`frappeDoor(doctype)`: creates only, via `frappe.client.insert`, for Frappe DocTypes that are no app resource.
-
-### `refusalOf`
-
-`refusalOf(error, fields)`: a server error as per-field refusals, for a `DraftDoor` of your own.
-
-### `LONG_SAVE_MS`
-
-3000 ms before «This takes a moment…».
-
-`FormDialog`: [kit-forms.md](kit-forms.md#formdialog).
+- `serverDoor(doctype)`: `boilerplate.api.edit.save` (create or write, per-field refusals, conflicts). The default.
+- `frappeDoor(doctype)`: creates only, via `frappe.client.insert`, for Frappe DocTypes that are no app resource.
+- `refusalOf(error, fields)`: a server error as per-field refusals, for a `DraftDoor` of your own.
+- `LONG_SAVE_MS`: 3000 ms before «This takes a moment…». `FormDialog`: [kit-forms.md](kit-forms.md#formdialog).
 
 ### `RecordEditPage`
 
@@ -721,33 +737,19 @@ A field's error sentence for your own control in a draft. Props `draft?`, `field
 Prop `draft`: when the tab kept a copy, a blue `Alert` «You have a draft not saved…» with Resume / Discard. At the top of
 an edit page.
 
-### `DraftConflicts`
+Also, in short:
 
-Props `draft`, `label?`, `show?`: the draft's conflicts as `FieldConflict`s, focused when they appear. `FormDialog` draws
-it; an edit page places it.
-
-### `BulkEditDialog`
-
-Internal: «Edit…» on a selection, drawn by the collection's and `DataTable`'s `bulkEdit`. Declare `bulkEdit: [fields]` in
-`defineCollection` rather than a dialog that loops writes.
+- `DraftConflicts`: Props `draft`, `label?`, `show?`: the draft's conflicts as `FieldConflict`s, focused when they appear. `FormDialog` draws it; an edit page places it.
+- `BulkEditDialog`: Internal: «Edit…» on a selection, drawn by the collection's and `DataTable`'s `bulkEdit`. Declare `bulkEdit: [fields]` in `defineList` rather than a dialog that loops writes.
 
 ## Duplicating
 
-### `copyValues`
+Also, in short:
 
-`copyValues(values, skip)`: a duplicate's start — never `NEVER_COPIED` nor `skip`; lines as new. Nothing exists until Save.
-
-### `copyNote`
-
-`copyNote(title, notCopied)`: «Copy of Q-0142. Not copied: number, status.»
-
-### `noCopyFields`
-
-`noCopyFields(fields)`: fields marked No Copy.
-
-### `NEVER_COPIED`
-
-`name`, docstatus, `amended_from`.
+- `copyValues(values, skip)`: a duplicate's start — never `NEVER_COPIED` nor `skip`; lines as new. Nothing exists until Save.
+- `copyNote(title, notCopied)`: «Copy of Q-0142. Not copied: number, status.»
+- `noCopyFields(fields)`: fields marked No Copy.
+- `NEVER_COPIED`: `name`, docstatus, `amended_from`.
 
 ## Undo and delete
 
@@ -758,74 +760,30 @@ The page's one undo stack every door records into. `push(label, { undo, redo })`
 `action(step)` (a toast's Undo); `push(…, { quiet })` adds no toast. One stack
 per route, depth 20; Ctrl/⌘+Z, Ctrl/⌘+Shift+Z (not in fields, grids, dialogs); refused offline.
 
-### `deleteWithUndo`
+Also, in short:
 
-`deleteWithUndo({ door, names, title?, ask?, undo, gone?, back? }) → { deleted, refused } | null`: deletes at once with «Deleted X · Undo» (10 s). Asks
-first only when something would not come back, or past `CONFIRM_OVER` (then typed when big); refused offline. **Must:** no `frappe.client.delete` from a page.
-
-### `recordDeleteDoor`
-
-`recordDeleteDoor(doctype)`: `plan`/`delete`/`restore` via `boilerplate.api.edit`; `deleteForGood`.
-
-### `askDelete`
-
-`askDelete(question)`: asks a `DeleteQuestion` (confirm or typed).
-
-### `deleteQuestion`
-
-`deleteQuestion(plan, count, title?, ask?)`: null, confirm or typed.
-
-### `CONFIRM_OVER`
-
-100 records.
+- `deleteWithUndo({ door, names, title?, ask?, undo, gone?, back? }) → { deleted, refused } | null`: deletes at once with «Deleted X · Undo» (10 s). Asks first only when something would not come back, or past `CONFIRM_OVER` (then typed when big); refused offline. **Must:** no `frappe.client.delete` from a page.
+- `recordDeleteDoor(doctype)`: `plan`/`delete`/`restore` via `boilerplate.api.edit`; `deleteForGood`.
+- `askDelete(question)`: asks a `DeleteQuestion` (confirm or typed).
+- `deleteQuestion(plan, count, title?, ask?)`: null, confirm or typed.
+- `CONFIRM_OVER`: 100 records.
 
 ## Drawing a control of your own: the pure core
 
 From `@/kit/edit/<module>`, for a control the kit lacks.
 
-### `pickerFormat`
+Also, in short:
 
-`pickerFormat()`: the site's date format for every `DatePicker` (`:format="pickerFormat()"`, required by `edit-rules`).
-
-### `formatValue`
-
-`formatValue(kind, value, options?)`: number, money, percent, date(-time), time, duration as the site writes it
-(`precision`, `currency`, `min`, `max`, `formats`, `today`, `userZone`, `siteZone`). **Must:** no `toLocaleString` / `Intl.NumberFormat`
-in a page.
-
-### `parseValue`
-
-`parseValue(kind, text, options?)`: `{ ok, value }` or `{ ok: false, error }`; empty is `null`, never 0.
-
-### `showValue`
-
-`showValue(kind, value)`: `formatValue` with «—» for empty.
-
-### `readOnlyText`
-
-`readOnlyText(reason, now?)`: a reason (permission, cancelled, workflow, submitted, locked, archived, level, once, rule,
-computed, fetched) in words; with `readOnlyFrom(raw)`.
-
-### `sameValue`
-
-`sameValue(a, b)`: equal as a field sees it (null, undefined, '' alike).
-
-### `saveLabel`
-
-`saveLabel(state) → { text, action: 'undo' | 'retry' | null, actionLabel, tone }`: the indicator's words.
-
-### `initialSave`
-
-`initialSave(mode?, readOnly?)` + `saveReducer(state, event)`: the save state machine (idle, dirty, pending, saving,
-saved, error, conflict, offline, readonly) for your own door.
-
-### `refuseOffline`
-
-`refuseOffline(words?)`: says the sentence and returns true when offline.
-
-### `zoneHint`
-
-`zoneHint(value, zones?)`: «11:30 Rome time» when zones differ.
+- `pickerFormat()`: the site's date format for every `DatePicker` (`:format="pickerFormat()"`, required by `edit-rules`).
+- `formatValue(kind, value, options?)`: number, money, percent, date(-time), time, duration as the site writes it (`precision`, `currency`, `min`, `max`, `formats`, `today`, `userZone`, `siteZone`). **Must:** no `toLocaleString` / `Intl.NumberFormat` in a page.
+- `parseValue(kind, text, options?)`: `{ ok, value }` or `{ ok: false, error }`; empty is `null`, never 0.
+- `showValue(kind, value)`: `formatValue` with «—» for empty.
+- `readOnlyText(reason, now?)`: a reason (permission, cancelled, workflow, submitted, locked, archived, level, once, rule, computed, fetched) in words; with `readOnlyFrom(raw)`.
+- `sameValue(a, b)`: equal as a field sees it (null, undefined, '' alike).
+- `saveLabel(state) → { text, action: 'undo' | 'retry' | null, actionLabel, tone }`: the indicator's words.
+- `initialSave(mode?, readOnly?)` + `saveReducer(state, event)`: the save state machine (idle, dirty, pending, saving, saved, error, conflict, offline, readonly) for your own door.
+- `refuseOffline(words?)`: says the sentence and returns true when offline.
+- `zoneHint(value, zones?)`: «11:30 Rome time» when zones differ.
 
 ### The rest of the pure core
 

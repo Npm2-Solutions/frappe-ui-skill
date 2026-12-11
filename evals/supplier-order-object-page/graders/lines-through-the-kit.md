@@ -4,4 +4,4 @@ target: files
 match: contains
 ---
 
-useLinesSource
+useLines\([A-Za-z_.]+, \{

@@ -9,16 +9,21 @@
 - [6. useDoctype](#6-usedoctype)
 - [7. useNewDoc](#7-usenewdoc)
 - [8. Internals (not exported)](#8-internals-not-exported)
-- [9. v1: createResource](#9-v1-createresource)
-- [10. v1: createListResource](#10-v1-createlistresource)
-- [11. v1: createDocumentResource](#11-v1-createdocumentresource)
-- [12. Transports and config](#12-transports-and-config)
-- [13. Gotchas (ranked)](#13-gotchas-ranked)
+- [9. v1 resources (frozen)](#9-v1-resources-frozen)
+- [10. Transports and config](#10-transports-and-config)
+- [11. Gotchas (ranked)](#11-gotchas-ranked)
 
-> **In an NPM2 product on the kit** pages read through the kit (`useCollection`, `useRecord`) and write only
-> through its doors (`useRecordEdit`, `useDraft`, `list.change`, the grid's `write`): a page that calls
-> `setValue.submit`, `useDoctype(…).setValue` or `frappe.client.set_value`/`save`/`insert` fails
-> `edit-rules.spec.ts` (founding rule 12). This file is the library under the kit, and for apps without it.
+> **In an NPM2 product** (AGENTS.md rule 6):
+> - pages read records through the kit (`useCollection`, `useRecord`) and write only through its doors
+>   (`useRecordEdit`, `useDraft`, `list.change`, the grid's `write`): a page that calls `setValue.submit`,
+>   `useDoctype(…).setValue` or `frappe.client.set_value`/`save`/`insert` fails `edit-rules.spec.ts` (founding rule 12);
+> - the app's own methods: in a component `useCall({ url: callUrl('api.jobs.board') })` (`callUrl` from `@/utils/api`
+>   gives the v2 URL with the app's name: `/api/v2/method/<app>.api.jobs.board`); in a handler `get` / `post` from
+>   `@/utils/api`, wrapped in `attempt()`, which toasts the server's words and never throws:
+>   `const { ok, data } = await attempt(() => post('api.jobs.assign', { job, tech }), __('Assigned'))`.
+>   Never a URL written by hand nor frappe-ui's `call()`: `get`/`post` also send an ended session to the login.
+>
+> The rest of this file is the library under the kit, and for apps without it.
 
 Every way frappe-ui talks to a Frappe server. Source: `src/data-fetching/`, `src/resources/`, `src/utils/{call,frappeRequest,request,config,plugin}.ts`.
 
@@ -32,9 +37,9 @@ Every way frappe-ui talks to a Frappe server. Source: `src/data-fetching/`, `src
 | One record, shared, edit fields, call its methods | `useDoc` | `GET/PUT/DELETE /api/v2/document/<dt>/<name>`, `POST …/method/<m>` |
 | A "new record" form | `useNewDoc` | `POST /api/v2/document/<dt>` |
 | Writes on many rows without loading them | `useDoctype` | as above; `POST /api/v2/method/<dt>/<method>` |
-| Any whitelisted method, read (auto) or action (`submit`) | `useCall` on `/api/v2/method/<dotted.path>` | `url` + `method` |
-| One-off call in a handler | `call('app.module.fn', args)` | `POST /api/method/<path>` → `message` |
-| Old code / Options API | `createResource` & co. (frozen through 1.x) | via `resourceFetcher` |
+| Any whitelisted method, read (auto) or action (`submit`) | `useCall` on `/api/v2/method/<dotted.path>` (NPM2: `callUrl('api.x.y')`) | `url` + `method` |
+| One-off call in a handler | NPM2: `get`/`post('api.x.y', args)` in `attempt()` (`@/utils/api`); elsewhere `call('app.module.fn', args)` | `/api/method/<path>` → `message` |
+| Old code / Options API | `createResource` & co. (frozen through 1.x, §9) | via `resourceFetcher` |
 
 Exported: `useCall`, `useList`, `useDoc`, `useDoctype`, `useNewDoc`, `FrappeResponseError`, types (`UseListOptions`, `Filters`, `UseCallOptions`, `CacheKey`…), the v1 `create*`/`getCached*` resources, `getLocal`/`saveLocal`/`deleteLocal`, `resourcesPlugin`, `onDocUpdate`, `call`, `frappeRequest`, `FrappeResourceError` (type). **Not exported**: `useAction`, `useIsolatedCall`, `useFrappeFetch`, `request`, `docStore`, `listStore`, `idbStore`, `writeGate`.
 
@@ -51,19 +56,12 @@ Exported: `useCall`, `useList`, `useDoc`, `useDoctype`, `useNewDoc`, `FrappeResp
 | `docs` side channel | any response with `docs: [...]` updates `docStore` + every `useList` of the doctype | updates v1 resources |
 | IndexedDB cache | opt-in `cacheKey`, namespaced per signed-in user; another user's keys are purged on first access (`utils.ts:100-173`); docs always cached | opt-in `cache`, **not** per user |
 | Realtime | none | `realtime: true` + a `$socket` |
-| Dates | naive strings in the site's zone: show through `dayjsLocal` ([setup-and-tokens.md «Dates»](setup-and-tokens.md#dates-dayjs-dayjslocal-dayjssystem-srcutilsdayjsts)) | same |
+| Dates | naive strings in the site's zone; NPM2 shows them through `kit/format.ts` (founding rule 6; the library's `dayjsLocal`: [setup-and-tokens.md «Dates»](setup-and-tokens.md#dates-dayjs-dayjslocal-dayjssystem-srcutilsdayjsts)) | same |
 
-**Showing a server error.** `errors[0].message` is what `frappe.throw` got and may hold HTML. `ErrorMessage` (also used by `dialog.*` for a rejected `onConfirm`) shows the whole `"ValidationError: …"`. For words a person reads, strip type and tags:
-```ts
-import { FrappeResponseError } from 'frappe-ui'
-export function serverMessage(e: unknown, fallback: string): string {
-  if (!(e instanceof FrappeResponseError)) return fallback     // network, abort, your own throw
-  const head = `${e.type}: `
-  if (!e.message.startsWith(head)) return fallback             // the server sent no message
-  const text = new DOMParser().parseFromString(e.message.slice(head.length), 'text/html').body.textContent
-  return text?.trim() || fallback
-}
-```
+**Showing a server error.** `errors[0].message` is what `frappe.throw` got, as `"<Type>: <message>"`, and may hold HTML;
+`ErrorMessage` (also used by `dialog.*` for a rejected `onConfirm`) shows it whole. In NPM2 the words a person reads are
+`errorMessage(e, fallback?)` from `@/utils/api` (what `attempt()` toasts): the server's words without the type and the
+tags, a lost connection or a server not answering said in words, translated. Never a helper of one's own.
 
 ## 3. useCall
 
@@ -86,9 +84,10 @@ A call to any URL (usually `/api/v2/method/<dotted.path>`), as an auto read or a
 Returned: `data` (`T \| null`), `error`, `loading`, `isFetching`, `isFinished`, `canAbort`, `aborted`, `url`, `params`, `promise`, `abort()`, `execute()`/`fetch()`/`reload()` (resolve), `submit(params?)` (rejects on failure), `reset()`.
 
 ```ts
-const stats = useCall<Stats>({ url: '/api/v2/method/myapp.api.project_stats',
+import { callUrl } from '@/utils/api'   // NPM2; elsewhere write '/api/v2/method/<app>.api.project_stats'
+const stats = useCall<Stats>({ url: callUrl('api.projects.stats'),
   params: () => ({ project: project.value }), refetch: true })
-const close = useCall<void, { name: string }>({ url: '/api/v2/method/myapp.api.close_project',
+const close = useCall<void, { name: string }>({ url: callUrl('api.projects.close'),
   method: 'POST', immediate: false })
 async function onClose() {
   try { await close.submit({ name: project.value }); stats.reload() } catch (e) { /* FrappeResponseError */ }
@@ -96,7 +95,7 @@ async function onClose() {
 ```
 
 Gotchas
-- A v1 URL (`/api/method/x`) answers `{message}` → `data` is `null`, no error. Use `/api/v2/method/x` or `call()`.
+- A v1 URL (`/api/method/x`) answers `{message}` → `data` is `null`, no error. Use `callUrl('api.x')` (NPM2) or `/api/v2/method/x`.
 - `submit(params)` stores them: they **override `params` for every later request** until `reset()` (`useCall.ts:248`).
 - **A failed refresh blanks `data`** (VueUse resets it to `initialData || null`; `staleOnError` skips server errors). Keep the last good value yourself: `onSuccess: (d) => (last.value = d)`; skeleton `loading && !last`, error inline beside `last`. `useList` and `useDoc` keep theirs.
 - One `useCall` = one request at a time: a second `execute`/`submit` aborts the first, whose `submit()` rejects. For concurrent writes use `useDoctype`/`useDoc` members.
@@ -213,45 +212,14 @@ Gotchas: the draft is not cleared after `submit`; no list refreshes; `name` is a
 - `useIsolatedCall` — the full `useCall` surface behind `useDoc` writes and `useNewDoc`; `immediate: false`.
 - `docStore` (one ref per `doctype/name`, IndexedDB then server, deletes seal), `listStore`, `idbStore` (in-memory fallback), `writeGate` (an earlier response cannot overwrite a later write).
 
-## 9. v1: createResource
+## 9. v1 resources (frozen)
 
-Legacy and Options-API code; frozen through 1.x. `createResource(options | url, vm?)`.
+`createResource`, `createListResource`, `createDocumentResource` (and `getCached*`): Options-API code, frozen through 1.x,
+never in new code (the kit and §1 cover every case); their options are in the package (`src/resources/`). Met in old
+code: they need `setConfig('resourceFetcher', …)` (NPM2's `main.ts` sets it), their `fetch()`/`submit()` reject, and
+`createListResource` filters are not reactive (`update()` then `reload()`).
 
-**Required setup**: the default fetcher is the bare `request` (GET, no `/api/method/`, no CSRF) — call `setConfig('resourceFetcher', frappeRequest)` once (`resources.js:57-58`).
-
-| Option | Notes |
-|---|---|
-| `url` | dotted method or path |
-| `method` | `frappeRequest` defaults to `POST` |
-| `params` / `makeParams(params)` | static (not reactive) / per fetch, `this = vm` |
-| `auto` | fetch on creation; a string `options` = `{ url, auto: true }` |
-| `cache` | string \| array: global instance + IndexedDB copy |
-| `debounce` | ms |
-| `initialData`, `transform` | `transform` returning `null`/`undefined` keeps data |
-| `validate(params)` | return a string (or throw) to fail before sending |
-| `beforeSubmit`, `onFetch`, `onSuccess`, `onData`, `onError` | `this = vm` |
-| other keys | forwarded to the fetcher (`headers`…) |
-
-Returned: `data`, `previousData`, `loading`, `fetched`, `error`, `params`, `fetch(params?, tempOptions?)` = `reload` = `submit`, `abort()`, `reset()`, `update({...})`, `setData(data | fn)`. A DOM `Event` as params is ignored, so `@click="r.submit"` works.
-
-Gotchas
-- With `cache`, a second `createResource` with the same key returns the **first** instance (and its callbacks).
-- `fetch()` rejects: a failing `auto` resource leaves an unhandled rejection. On error `data` falls back to `previousData`. No `onError` → `setConfig('fallbackErrorHandler')`.
-- `request` GET params use `String(value)`: objects become `"[object Object]"`; JSON-encode filters.
-
-## 10. v1: createListResource
-
-Options: `doctype` (required), `fields`, `filters`, `orFilters`, `orderBy`, `start`, `pageLength` (20), `groupBy`, `parent`, `url` (default `frappe.client.get_list`), `cache`, `auto`, `transform`, `realtime`, `onSuccess`, `onError`, `onData`, and `{ onSuccess, onError }` per action: `fetchOne`, `insert`, `setValue`, `delete`, `runDocMethod`.
-Returned: `data`, `originalData`, `dataMap`, `getRow(name)`, `hasNextPage`, `next()`, `previous()`, `reload()` (refetches all loaded pages), `update(partial)` (does **not** refetch), `setData`, and `fetchOne`, `insert`, `setValue`, `delete`, `runDocMethod` (each `.submit`).
-Gotchas: filters are not reactive — `update()` then `reload()`; `insert`/`delete` refetch the current `start`, which appends when paged.
-
-## 11. v1: createDocumentResource
-
-Options: `doctype`, `name` (both required, else `undefined`), `auto` (**`true`**), `whitelistedMethods`, `transform`, `realtime`, `debounce` (500, for `setValueDebounced`), `onSuccess`, `onError`, `setValue: {…}`, `delete: {…}`.
-Returned: `doc`, `originalDoc`, `isDirty`, `setValue.submit(fields)` (optimistic, reverted on error), `setValueDebounced`, `save.submit()` (changed fields only), `delete.submit()`, `reload()`, `setDoc()`, one resource per whitelisted method.
-Gotcha: cached globally by `[doctype, name]`: a second call returns the first instance with the first caller's options.
-
-## 12. Transports and config
+## 10. Transports and config
 
 - `call(method, args = {}, { headers?, onError? })` — POST through `frappeRequest`, resolves `message`. **POST only** (`call.ts:29-32`): a method whitelisted with `methods=["GET"]` answers 403. Use `frappeRequest({ url, method: 'GET', params })` (params through `String()`) or `useCall` on `/api/v2/method/…`.
 - `frappeRequest(options)` — `url`, `method` (**`POST`**), `params`, `headers`, `responseType`, `signal`, `credentials`, `onError`, `onServerMessages`. Non-2xx → `FrappeResourceError` with `messages` from `_server_messages` + `message`.
@@ -259,16 +227,15 @@ Gotcha: cached globally by `[doctype, name]`: a second call returns the first in
 - `app.use(FrappeUI, { resources?: boolean })` — Options API `resources:` + `this.$resources`; off by default (a component with `resources:` then throws). `config`, `call`, `socketio` are gone; reading `this.$socket`/`this.$call` throws.
 - `onDocUpdate(socket, doctype, cb(name))` — subscribes and calls `cb` on `list_update`. Bring your own socket.io client.
 
-## 13. Gotchas (ranked)
+## 11. Gotchas (ranked)
 
 1. `useCall` needs `/api/v2/...`: a v1 URL gives `data: null`, no error (`useCall.ts:207`).
 2. `useCall` fires on creation, POST included: `immediate: false` for actions (`useCall.ts:44`).
 3. `useList` paging appends and `start` never resets (§4 pattern).
-4. `createResource` & co. need `setConfig('resourceFetcher', frappeRequest)`.
-5. `submit()` rejects, `reload()` resolves: `try/catch` actions, read `error` after reads.
-6. `useDoc().doc` is shared and cached: never mutate it as form state.
-7. Inserts do not reach existing lists: reload them.
-8. `like` with an empty value drops the filter.
-9. v2 error = `FrappeResponseError` (`instanceof`, `"<type>: <message>"`, may hold HTML — `serverMessage()` §2); v1 = `FrappeResourceError` (`.messages[]`).
-10. A failed `useCall` reload blanks `data`; keep the last good value in `onSuccess`.
-11. `call()` is POST only (§12).
+4. `submit()` rejects, `reload()` resolves: `try/catch` actions, read `error` after reads.
+5. `useDoc().doc` is shared and cached: never mutate it as form state.
+6. Inserts do not reach existing lists: reload them.
+7. `like` with an empty value drops the filter.
+8. v2 error = `FrappeResponseError` (`instanceof`, `"<type>: <message>"`, may hold HTML — NPM2: `errorMessage()` §2); v1 = `FrappeResourceError` (`.messages[]`).
+9. A failed `useCall` reload blanks `data`; keep the last good value in `onSuccess`.
+10. `call()` is POST only (§10); in NPM2 use `get`/`post` from `@/utils/api`.

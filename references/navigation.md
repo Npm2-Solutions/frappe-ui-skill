@@ -21,38 +21,18 @@
 How a screen is framed and moved through: the traps and NPM2's rules per component. Props, slots, events and examples
 are in the package's own docs, `node_modules/frappe-ui/src/components/<Name>/<Name>.api.md` and `<Name>.md`; the
 composables at the end have none and are described in full. `file:line` is relative to `src/components/`. In NPM2 the
-shell below is already built and the same in every product (`layouts/`, [app-structure.md](app-structure.md) «The shell
+shell below is already built and the same in every product (`layouts/`, [structure.md](structure.md#the-shell-is-fixed) «The shell
 is fixed»): a page draws only its header (`AppPageHeader`, or the one `CollectionPage`, `RecordPage` and `RecordEditPage` draw) and its body.
 
 
 ## App frame at a glance
 
-```vue
-<!-- App.vue -->
-<FrappeUIProvider>
-  <div class="h-screen">
-    <DesktopShell>
-      <template #rail>
-        <SidebarRail><SidebarRailItem label="Jobs" icon="lucide-briefcase" :route="{ name: 'Jobs' }" /></SidebarRail>
-      </template>
-      <template #sidebar>
-        <Sidebar>
-          <SidebarHeader title="Acme" />
-          <div class="flex-1 overflow-y-auto px-2"><SidebarItem label="Open jobs" icon="lucide-inbox" :route="{ name: 'Jobs' }" /></div>
-          <SidebarCollapseToggle />
-        </Sidebar>
-      </template>
-      <router-view />
-    </DesktopShell>
-  </div>
-</FrappeUIProvider>
-
-<!-- a routed page: PageHeader teleports into the shell's header; the body scrolls in the shell -->
-<PageHeader><PageHeaderTitle title="Jobs" /><Button variant="solid" label="New job" /></PageHeader>
-<div class="p-5">…</div>
-```
-
-Frappe v16's `@framework/ui` (link fields, form layout, filters, timeline) sits on frappe-ui: setup-and-tokens.md §16.
+**A page never mounts the shell.** `FrappeUIProvider`, `DesktopShell`, `MobileShell`, `MobileNav`, the `Sidebar` family
+and `SidebarRail` are NPM2's boilerplate's shell (`frontend/src/layouts/`, `App.vue`), the same in every product; their
+traps below are for the shell's authors. A page draws its header — `AppPageHeader` (it teleports `PageHeader` into the
+shell's header), or the one `CollectionPage`, `RecordPage`, `RecordEditPage` draw — and its body; a full-height pane takes
+its height from the kit's `useFillHeight`. Frappe v16's `@framework/ui` (link fields, form layout, filters, timeline)
+sits on frappe-ui: setup-and-tokens.md §16.
 
 ## FrappeUIProvider
 
@@ -131,7 +111,7 @@ Gotchas: on overflow with >2 items, all but the last two go into a "…" menu la
 
 API: `node_modules/frappe-ui/src/components/Tabs/Tabs.api.md`; usage and examples: `Tabs.md`.
 
-Switching panels or routed pages. A value → TabButtons. **NPM2: never to switch views of records** (list or board, table or cards): those are the kit's `CollectionPage` and `DataTable` views and modes (founding rule 30). There is no `TabContent`.
+Switching panels or routed pages. A value → TabButtons. **NPM2: never to switch views of records** (list or board, table or cards): those are the kit's `CollectionPage` and `DataTable` modes; the tabs over a list are its queues, drawn by the kit, and never change page; a record's tabs are `RecordPage`'s (founding rule 30). Tabs of a page's own switch its panels. There is no `TabContent`.
 
 `TabsVariant` = `'underline'`\|`'subtle'`\|`'ghost'`\|`'browser-tab'`; `TabsSize` = `'sm'`\|`'md'`.
 `TabItem` = `{ value, label?, icon?, iconLeft?, disabled?, route?, condition?(), data? }`.

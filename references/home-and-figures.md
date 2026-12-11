@@ -1,5 +1,7 @@
 # Entry pages and figures: Home, a section's home, reports, dashboards
 
+Paths, pieces, live pages and decisions are NPM2's boilerplate's ([npm2-frappe-boilerplate](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate)).
+
 Decisions [0052](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0052-report-e-cruscotti.md)
 (reports and dashboards), [0062](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0062-il-guscio-del-prodotto.md)
 (Home) and [0065](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0065-il-livello-0.md)
@@ -26,8 +28,8 @@ Start from the person's question, never from «the module needs a dashboard».
 |---|---|---|
 | «What must I do now?» (assigned to me, overdue, expiring, waiting for me) | **Home**, across modules | `AssignedToYou`, the module's part from its `door.ts` |
 | the same, inside one module | **the section's home**, `#work` | `SectionHome` + the same door part |
-| «What do I do first in this list?» | **the list's queue tabs**, only on a worklist | each queue's count on its tab (`queues`, decision 0074); never a strip that repeats them |
-| «How much is in this list?» | **the list's footer** | a column's `aggregate: 'sum'` (`useListTotals` under it) |
+| «What do I do first in this list?» | **the list's queue tabs**, only on a worklist | each queue's count on its tab ([page-types.md › Worklist](page-types.md#worklist)) |
+| «How much is in this list?» | **the list's footer** | a column's `aggregate: 'sum'` (the list asks the server for the whole filtered set) |
 | «How is this one record doing?» | **the record's page** | `evidence` (≤ 2), `#hero`, `Meter` |
 | «How are we doing this month, against the last?» (an owner, a manager, weekly) | **a dashboard** the module declares, in Company › Reports | `Dashboard` in `analytics.py` → `DashboardView` |
 | «By what? Which customer, which month, which technician?» | **a report** the module declares, in Company › Reports | `Report` in `analytics.py` → `/analytics/<key>` |
@@ -37,8 +39,7 @@ Start from the person's question, never from «the module needs a dashboard».
 **Never:**
 - A dashboard as a section's first page, or as a menu entry of its own. It lives in Reports, and in the section's
   «Reports» group with `in_section=True`.
-- Figures above a list report. A worklist's counts are on its queue tabs (decision 0074): a strip above it only for
-  figures that are not queues (an amount, an average time), never one that repeats the tabs.
+- Figures above a list report, or figures that repeat a worklist's queues ([page-types.md › Worklist](page-types.md#worklist)).
 - A `KpiStrip` of a section's home's own.
 - A second overview page beside Home. In a product the overview page ([page-types.md](page-types.md)) is Home; another
   one only when NPM2 asks for it.
@@ -46,7 +47,7 @@ Start from the person's question, never from «the module needs a dashboard».
 - A figure that opens nothing.
 
 **Unasked is out.** A product gets no dashboard, report or section home that the request or the agreed plan does not
-name ([app-structure.md](app-structure.md#do-what-is-asked)). Propose them in the plan's closing list, with the question
+name ([structure.md](structure.md#do-what-is-asked)). Propose them in the plan's closing list, with the question
 each one answers.
 
 ## 2. Which figures earn a place
@@ -57,8 +58,9 @@ A figure is on screen only when **all four** hold:
    technician»). A number nobody acts on is noise, however true.
 2. **It has a yardstick**: the period before (`compare`), a limit (`tone` red or amber), or zero as the goal (work
    waiting). A bare total with none of these says nothing.
-3. **It opens its records.** A strip's figure has its `to`, a report its `list_route`, and the figure counts exactly what
-   that queue lists: the tiles and the queues read the same conditions ([kit-display.md](kit-display.md#kpistrip)).
+3. **It opens its records.** A figure has its `to` (on Home or a section's home, often a list's queue: `query: { view }`),
+   a report its `list_route`, and it counts exactly what it opens: the tile and the queue read the same conditions
+   ([kit-display.md](kit-display.md#kpistrip)).
 4. **The server computes it** from a declared report, with the reader's row rules (decision 0052).
 
 The kinds that work:
@@ -119,8 +121,9 @@ Leave the section without one when:
    `pages/<key>/door.ts`, so Home and the section never disagree.
 3. **The module's first steps**, while they last (`<app>/<key>/guides.py`). The kit draws them.
 4. **`#figures`**, only when the module gives Home a figures part: the same part (§4), never new figures.
-5. **`#recent`**: «Opened last», the module's records opened in this browser. Replace it only with a better «where I
-   was» (the drafts the person is writing).
+5. **`#recent`**: «Opened last», the module's records opened in this browser (the one store of recents, which ⌘K's
+   «Recent» reads too: `kit/navigation/recents.ts`). Replace it only with a better «where I was» (the drafts the person
+   is writing).
 
 ### What never goes in
 
@@ -147,7 +150,7 @@ Leave the section without one when:
 </SectionHome>
 ```
 
-`WaitingForParts` is exported by `pages/<key>/door.ts` and reads the module's API: a short `DataTable` (`defineTable`),
+`WaitingForParts` is exported by `pages/<key>/door.ts` and reads the module's API: a short `DataTable` (`defineList` with `rows: 'page'`),
 the way `pages/qualifications/ExpiringSoon.vue` does it. Guard: `frontend/tests/unit/shell-menu.spec.ts`. On the phone a section's
 home has no entry yet: the parts must be on Home too, or the phone never sees them.
 

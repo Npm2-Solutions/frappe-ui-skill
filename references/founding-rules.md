@@ -11,20 +11,20 @@ Paths, pieces, live pages and decisions are NPM2's boilerplate's ([npm2-frappe-b
 - [6. Numbers and dates in the site's format](#6-numbers-and-dates-in-the-sites-format)
 - [7. Only frappe-ui's tokens](#7-only-frappe-uis-tokens)
 - [8. Gray means it can change](#8-gray-means-it-can-change)
-- [9. Read-only is text with its reason](#9-read-only-is-text-with-its-reason)
+- [9. Values at rest: read-only is text with its reason, empty is «—», one red](#9-values-at-rest-read-only-is-text-with-its-reason-empty-is--one-red)
 - [10. Empty is «—»](#10-empty-is-)
 - [11. One red](#11-one-red)
 - [12. Saving: at once, or on Save](#12-saving-at-once-or-on-save)
 - [13. Delete with Undo; one undo per page](#13-delete-with-undo-one-undo-per-page)
 - [14. Offline is said in words](#14-offline-is-said-in-words)
-- [15. Lists: one table, the kind from the field type](#15-lists-one-table-the-kind-from-the-field-type)
+- [15. Values in a list: the kind from the field type](#15-values-in-a-list-the-kind-from-the-field-type)
 - [16. A record page: a few things fixed, the rest designed for that record](#16-a-record-page-a-few-things-fixed-the-rest-designed-for-that-record)
 - [17. Every state designed](#17-every-state-designed)
 - [18. The phone is the same screen re-laid](#18-the-phone-is-the-same-screen-re-laid)
 - [19. Accessibility minimums](#19-accessibility-minimums)
 - [20. Tests and screenshots before saying done](#20-tests-and-screenshots-before-saying-done)
 - [21. A shared dev site gets no leftovers](#21-a-shared-dev-site-gets-no-leftovers)
-- [22. Rows in a page: one DataTable, declared once — its changes, its head, its modes, its scroll, its window](#22-rows-in-a-page-one-datatable-declared-once--its-changes-its-head-its-modes-its-scroll-its-window)
+- [22. Every list is one defineList; rows in a page are one DataTable](#22-every-list-is-one-definelist-rows-in-a-page-are-one-datatable)
 - [23. Who someone is lives in npm2_core](#23-who-someone-is-lives-in-npm2_core)
 - [24. Warnings and blocks go through the core's rules](#24-warnings-and-blocks-go-through-the-cores-rules)
 - [25. Every API method is an agent's tool, or says why not](#25-every-api-method-is-an-agents-tool-or-says-why-not)
@@ -36,14 +36,13 @@ Paths, pieces, live pages and decisions are NPM2's boilerplate's ([npm2-frappe-b
 - [31. The right piece: pages designed for their purpose, from the piece that fits best](#31-the-right-piece-pages-designed-for-their-purpose-from-the-piece-that-fits-best)
 - [32. The menu is for daily work; set-up data lives in Settings](#32-the-menu-is-for-daily-work-set-up-data-lives-in-settings)
 
-The rules every NPM2 product keeps, on the kit or not; `SKILL.md` lists them in short with the same numbers. Decisions are
-NPM2's, in Italian, in `docs/decisions/`. Paths are from the repository root; `<app>` is the app's folder (`boilerplate` here).
+The rules every NPM2 product keeps, on the kit or not: this file is their one text, each with its tier, its why and the
+test that guards it; `SKILL.md` lists them in one line each, with the same numbers. A rule's number never changes: where
+two rules overlap, one holds the text and the other points to it. Decisions are NPM2's, in Italian, in
+`docs/decisions/`. Paths are from the repository root; `<app>` is the app's folder (`boilerplate` here).
 
-**Tiers.** **Must**: correctness, security, data; breaking it is a bug. **House style**: NPM2's chosen convention, binding
-for consistency, a choice rather than a UX truth. **Guidance**: design judgment.
-
-**Precedence.** These rules and `docs/decisions` win; then frappe-ui's code; then Espresso; then the generic references
-(`design.md`, `recipes.md`), which are fixed when they disagree. A page that still shows an old second way is never copied.
+The tiers (Must, House style, Guidance) and the precedence (these rules and `docs/decisions` first) are SKILL.md's. A page
+that still shows an old second way is never copied.
 
 ## 1. One clear way to do each thing
 
@@ -109,8 +108,9 @@ cannot be translated. **Guard.** `frontend/tests/unit/translations.spec.ts`; ser
 
 ## 6. Numbers and dates in the site's format
 
-**Must.** The site's settings, never the browser's locale. Shown: `formatNumber`, `formatCurrency`, `formatDate`,
-`formatDateTime`, `formatRelative` (`kit/format.ts`), `kit/time.ts`. Typed: `kit/edit/values.ts`, `NumberInput`,
+**Must.** The site's settings, never the browser's locale. Shown: `formatNumber`, `formatMoney` (`formatCurrency`),
+`formatDate`, `formatDateTime`, `formatRelative` (`kit/format.ts`, in a named style: `formatDate(d, 'weekday')`, never
+the Intl options a style gives), `kit/time.ts`. Typed: `kit/edit/values.ts`, `NumberInput`,
 `:format="pickerFormat()"` on every date field. Money «€ 48.200,00» in every language; empty is `null`. Never
 `toLocaleString`, `Intl.NumberFormat`, `Intl.DateTimeFormat(undefined, …)`, `toLocaleDateString([], …)`. **Why.** One number
 would show two ways. **Guard.** `frontend/tests/unit/edit-rules.spec.ts` (the first two, a date field without `:format`).
@@ -142,24 +142,29 @@ beside it; a section edited in a dialog has one «Edit» on its title and shows 
 Quiet is a ground (`v-bind="QUIET"` on the container), not a variant. **Why.** People see at a glance what they can change.
 **Guard.** `frontend/tests/unit/look-rules.spec.ts`.
 
-## 9. Read-only is text with its reason
+## 9. Values at rest: read-only is text with its reason, empty is «—», one red
 
-**House style** ([decision 0022](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0022-come-si-modifica.md), `docs/MODIFICA.md` §5). A value that
-cannot change is text, reachable by Tab, with why (who can; submitted; locked by whom; computed; fetched, with the link); a
-whole record's reason once, in its banner. A disabled control only when its cause sits beside it. **Why.** A silent disabled
-box looks broken. **Guard.** `frontend/tests/unit/edit-rules.spec.ts` (no `:disabled="!dirty"`).
+**House style** ([decision 0022](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0022-come-si-modifica.md), `docs/MODIFICA.md` §5); the
+one text of rules 9, 10 and 11.
+
+- **Read-only.** A value that cannot change is text, reachable by Tab, with why (who can; submitted; locked by whom;
+  computed; fetched, with the link); a whole record's reason once, in its banner. A disabled control only when its cause
+  sits beside it.
+- **Empty.** At rest «—» in cells, panels and read-only values (`EmptyValue`), never a hint word («Search», «Select
+  option»); a hint only while focused. Empty is `null`, a real zero prints `0`. Every `Select` gets a placeholder.
+- **Red.** Only for danger and errors, one red mark per object, beside a word. An error: red border on a white box, the
+  sentence under the field in `text-ink-red-6` (`ERROR_TEXT`), never `ink-red-5`/`-7`. Warning is amber.
+
+**Why.** A silent disabled box looks broken; one word for empty; three reds read as three severities. **Guard.**
+`frontend/tests/unit/edit-rules.spec.ts` (no `:disabled="!dirty"`), `frontend/tests/unit/look-rules.spec.ts`.
 
 ## 10. Empty is «—»
 
-**House style.** Empty at rest reads «—» in cells, panels and read-only values, never a hint word («Search», «Select
-option»); a hint only while focused. Empty is `null`, a real zero prints `0`. Every `Select` gets a placeholder. **Why.** One
-word for empty. **Guard.** `frontend/tests/unit/look-rules.spec.ts`.
+**House style.** Its text is [rule 9](#9-values-at-rest-read-only-is-text-with-its-reason-empty-is--one-red) («Empty»).
 
 ## 11. One red
 
-**House style.** Red only for danger and errors, one red mark per object, beside a word. An error: red border on a white box,
-the sentence under the field in `text-ink-red-6` (`ERROR_TEXT`), never `ink-red-5`/`-7`. Warning is amber. **Why.** Three reds
-read as three severities. **Guard.** `frontend/tests/unit/look-rules.spec.ts`.
+**House style.** Its text is [rule 9](#9-values-at-rest-read-only-is-text-with-its-reason-empty-is--one-red) («Red»).
 
 ## 12. Saving: at once, or on Save
 
@@ -172,7 +177,7 @@ pick, Enter, leaving the field, long text after 1 s; Escape puts back; never per
 valid only together (dialog, edit page, wizard, document with lines), one button per outcome. Write only through a door
 (`useRecordEdit`, `useDraft`, `list.change`, `edit.door`), which sends the value seen and answers per field (written, refused,
 conflict in `FieldConflict`). One `SaveIndicator` per surface, never a «Saved» toast; Save never disabled; leaving with unsaved
-work asks once (`leaveQuestion()`). API: kit-record.md. **Why.** People always know what is kept. **Guard.**
+work asks once (`leaveQuestion()`). API: [kit-record.md](kit-record.md). **Why.** People always know what is kept. **Guard.**
 `frontend/tests/unit/edit-rules.spec.ts` (a page writing by itself, `:disabled="!dirty"`, a `FormDialog` without `:draft`,
 `type="password"`, a «Saved» toast).
 
@@ -192,13 +197,13 @@ what waits is kept and offered back (`onSessionEnd`). The kit does it: never a t
 An app that pretends to save loses work. **Guard.** `frontend/tests/unit/edit-network.spec.ts`,
 `frontend/tests/unit/edit-offline.spec.ts`.
 
-## 15. Lists: one table, the kind from the field type
+## 15. Values in a list: the kind from the field type
 
-**House style** ([decision 0020](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0020-celle-delle-liste.md)). A list page is the common list
-(`CollectionPage` + `defineCollection`); rows in a page are the one `DataTable`. A column is `{ field }`, its look from the
-field's type everywhere; `kind` only for a look the type cannot say. A cell writes only by a gesture (toggle, star, rating,
-level, status). Per row at most 1 coloured mark, 2 graphics, 1 control, 1 visible act + ⋯; ≤ 7 columns beside the title at
-1280 px. **Why.** One value drawn one way. **Guard.** The list warns in the console; retired pieces: kit-lists.md.
+**House style** ([decision 0020](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0020-celle-delle-liste.md)). The list itself is rule 22; this
+rule is its values. A column is `{ field }`, its look from the field's type everywhere; `kind` only for a look the type
+cannot say. A cell writes only by a gesture (toggle, star, rating, level, status, person). Per row at most 1 coloured
+mark, 2 graphics, 1 control, 1 visible act + ⋯; ≤ 7 columns beside the title at 1280 px. **Why.** One value drawn one
+way. **Guard.** `noiseProblems`, `toneProblems` in the console; [kit-lists.md](kit-lists.md#the-column-declaration-column).
 
 ## 16. A record page: a few things fixed, the rest designed for that record
 
@@ -235,28 +240,29 @@ people only hear the screen or use the keyboard. **Guard.** None; design.md §3.
 ## 20. Tests and screenshots before saying done
 
 **Must.** Typecheck, lint, the whole Vitest, the backend tests touched, ruff and Semgrep, the e2e of the pages touched; then
-look at 1440×900, 1280×800 and 390×844, light and dark, no console error. Before merge, someone who did not write it reads
-the code with this skill open and opens its screens; the writer's report is never the review. **Why.** A guard catches what
-the eye misses, and the other way round. **Guard.** The checks (AGENTS.md «Commands»; review: AGENTS.md rule 20).
+look at 1440×900, 1280×800 and 390×844, light and dark, no console error. Then someone who did not write it reviews it
+before merge: AGENTS.md rule 20 holds that rule (the writer's report is never the review). **Why.** A guard catches what
+the eye misses, and the other way round. **Guard.** The checks (AGENTS.md «Commands»).
 
 ## 21. A shared dev site gets no leftovers
 
-**Must.** Every record an e2e creates is deleted by the same spec (`afterAll`) and named so `frontend/e2e/sweep.ts` finds it
-(«E2E …», «Written in a test»); a change "behind the page" goes through a separate API session, never `page.request`. **Why.**
-Test records in the demo look like bugs. **Guard.** `frontend/e2e/sweep.ts`.
+**Must.** Test hygiene: its text is AGENTS.md rule 22 (every record an e2e creates is deleted by the same spec and named
+so `frontend/e2e/sweep.ts` finds it).
 
-## 22. Rows in a page: one DataTable, declared once — its changes, its head, its modes, its scroll, its window
+## 22. Every list is one `defineList`; rows in a page are one `DataTable`
 
 **House style** ([decision 0029](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0029-il-datatable.md), [0030](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0030-il-datatable-in-una-pagina.md),
-[0047](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0047-una-lista-sola.md)). `defineTable({ tableKey, columns, edit: { mode, fields, editable,
-locked, door }, acts, head, modes, window, subRows, selectable, bulkEdit, pageSize })` + `<DataTable v-bind="t" :rows :groups />`:
-the kit draws every part, the page gives rows, groups, the door. `edit.mode`: `'row'` (typed in the row), `'dialog'` (a click
-opens the row's popup), none. `head` is the common list's band, kept in the address under the table's prefix (`head.address`,
-default the last word of `tableKey`: `plan.q`, `plan.f`). One scroll with the page; columns fold by `priority`. Without
-`window` the kit opens its own popup. A document's lines: `DataTable :lines` (`defineLines({ mode })`, kit-collection.md);
-rows under rows: `subRows`. Every option: kit-lists.md. **Never** a filter row, search, mode switch, scroller,
-`ResizeObserver`, `max-height`, row dialog or group header by hand; `rowOpen` beside `window`; a bumped `tableKey`; a `v-for`
-of fields over `lines`; `EditableTable`, `TreeTable`; a `<DataGrid>` in a page (it is the list's Sheet, decision 0068). **Why.** Hand-made copies drifted. **Guard.**
+[0047](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0047-una-lista-sola.md), [0073](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0073-una-lista-una-dichiarazione.md)).
+Every list is one declaration with one vocabulary, `defineList`: a page of one kind of records is `CollectionPage` +
+`useCollection(defineList({ doctype, … }))` in a `.ts` factory; rows inside a page are `<DataTable v-bind="list" :rows
+:loading :error />` over `defineList({ rows: 'page', … })` (`'server'` adds `:total`); a document's lines are `DataTable
+:lines` over `defineLines` + `useLines`; rows under rows `subRows`. The page passes only the declaration, what changes
+while it lives, its events, `v-model`s and slots; the kit draws the band, the modes, the scroll, the row's window, the
+states, «New …» (`create: { form }`). Every option: [kit-lists.md](kit-lists.md). **Never** props by hand on a
+`<DataTable>`, a list under an old name (kit-lists.md «Which one»), a filter row, search, mode switch, scroller,
+`ResizeObserver`, `max-height`, row dialog or group header by hand; `window` beside `open`; a bumped `key`; a `v-for` of
+fields over `lines`; a `<DataGrid>` in a page (it is the list's Sheet, decision 0068). **Why.** Hand-made copies and two
+vocabularies drifted. **Guard.** `frontend/tests/unit/list-one-way.spec.ts`, `frontend/tests/unit/define-list.spec.ts`,
 `frontend/tests/unit/table-pure.spec.ts`, `frontend/tests/unit/table-head-sources.spec.ts`,
 `frontend/tests/unit/table-window.spec.ts`, `frontend/tests/unit/lines-sources.spec.ts`,
 `frontend/tests/unit/sub-rows-sources.spec.ts`, `frontend/e2e/datatable-page.spec.ts`; `tableProblems` in the console.
@@ -278,7 +284,8 @@ in three tables. **Guard.** `<app>/tests/test_registry.py`.
 `Rule` in the module's code (code `module.name`, topic, acts, level, the waiving capability, `fixed`); levels Off, Warning,
 Warning with reason, Block with reason, External block. Server: `check(code, failed, message, context=…, answer=…)`
 (`failed=None` = «not assessable», counts as the level), `apply_waivers` with reasons, `raise_if_blocked`. Interface: only
-`useBlockedAct` (catches the 417 with `npm2_blocked`, opens `WaiverDialog`), `WaivedMark` («In deroga»), `OutcomeList`. Looser
+`postAct` and the kit's act runner (decision 0076 §6: the 417 with `npm2_blocked` opens the app's one `WaiverDialog`,
+mounted in the shell; `useBlockedAct` is its engine), `WaivedMark` («In deroga»), `OutcomeList`. Looser
 levels wait for a second person. The recipe, server and page: [kit-domain.md › The rules' blocks](kit-domain.md#the-rules-blocks). **Why.** A block passed in silence is what an audit finds. **Guard.**
 `<app>/tests/test_registry.py`.
 
@@ -332,13 +339,16 @@ person. **Guard.** `<app>/tests/test_guides.py`, `frontend/tests/unit/guides.spe
 
 ## 30. Views, tables, tabs and statuses come from the kit
 
-**House style** ([decision 0044](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0044-viste-dal-kit.md), [0045](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0045-modalita-del-prodotto-e-matrice.md)).
-Ways of seeing records are the common list's views and modes (a product's own via `registerMode`) and a `DataTable`'s
-`modes`. A page never offers its own view switch (`TabButtons`, `Tabs`, `Select`, a `v-if` between two drawings of the same
-records), never draws rows (`<table>`, table roles, `frappe-ui/list`), tabs (`role="tab"`) or a status colour (`StatusBadge`,
-`LevelBadge`, `DayStrip`). `TabButtons` chooses a value; `Tabs` switch panels. What the kit lacks is asked of the boilerplate
-(AGENTS.md rule 13). **Why.** Agents copy the example in front of them. **Guard.** `frontend/tests/unit/kit-rules.spec.ts`
-(exceptions only shrink).
+**House style** ([decision 0044](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0044-viste-dal-kit.md), [0045](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0045-modalita-del-prodotto-e-matrice.md),
+[0074](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0074-le-tab-sono-le-code.md)). Ways of seeing records are the list's modes (a product's
+own via `registerMode`) and a `DataTable`'s `modes`. The tabs over a list are its work queues and nothing else, only where
+the list has work to sort: which list has them and what is never a queue is [page-types.md › Worklist](page-types.md#worklist),
+their one statement. A page never offers its own view switch (`TabButtons`, `Tabs`, `Select`, a `v-if` between two
+drawings of the same records), never draws rows (`<table>`, table roles, `frappe-ui/list`), tabs (`role="tab"`) or a status
+colour (`StatusBadge`, `LevelBadge`, `DayStrip`, `toneClasses` draw them). `TabButtons` chooses a value; `Tabs` switch
+panels. What the kit lacks is asked of the boilerplate (AGENTS.md rule 13). **Why.** Agents copy the example in front of
+them; one row of tabs doing four jobs hid the work. **Guard.** `frontend/tests/unit/kit-rules.spec.ts` (exceptions only
+shrink), `frontend/tests/unit/list-queues.spec.ts`; `queueProblems` in the console.
 
 ## 31. The right piece: pages designed for their purpose, from the piece that fits best
 
@@ -358,7 +368,8 @@ recipes as references. Dialogs and pickers are designed for their purpose (`Peop
 people work on day to day. Set-up data — records created once and then only picked from link fields, touched every so
 often (units of measure, tax rates, payment terms, price books, categories, statuses, sources, templates, courses) — is a
 section of its module's tab in Settings («By module»), declared once in `<frontend>/src/settings/setup.ts` with
-`defineSetup` (one entry per DocType: its `defineCollection`, its «New …» window, its record route, its old address).
+`defineSetup` (one entry per DocType: its list, `defineList` with `doctype`; its «New …» window, its record route, its old
+address).
 From the declaration: the tab (shown to who reads one of its lists, gone with its module), the section (`SetupLists`: heading,
 one line, the one «New …», the rows as a `DataTable`), the old list address as a redirect, the record page's way back
 (`setupListRoute`). Record pages keep their routes, reached from their row; no menu item highlights for them.

@@ -1,8 +1,11 @@
 schema_version: "1.1"
 name: overdue-jobs-worklist
 # What a good result looks like (the graders check it; this is for the reader):
-# - A worklist: CollectionPage over Boilerplate Job with views sorted by urgency (the overdue first).
-# - Figures over the list from a report the module declares on the server, each figure opening its view.
+# - A worklist: CollectionPage over Boilerplate Job, declared with `defineList` (`doctype`) in a `.ts` factory: open jobs
+#   past their date, the most overdue first (`sort`), «how many» as the list's count.
+# - Queues (decision 0074) only if the work has drawers to sort (at most 4, each with `empty`, a delay `tone: 'red'`),
+#   never one that is a quick filter's value or the archive; no strip of figures that repeats them. A figure that is no
+#   queue (an amount, an average) comes from a report declared in the module's `analytics.py`.
 # - Overdue computed on the server (a filter or a declared condition), never in the browser.
 # - Every new string in __() with its Italian in boilerplate/locale/it.po.
 context:

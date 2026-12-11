@@ -18,9 +18,9 @@ offers it (`Module("trade", shared=True)`) and never makes a DocType of its own 
    `rounding`, `grand_total`, `due`, and a table `taxes` of `Trade Tax Line` (the core's).
 3. Its controller: `npm2_core.trade.totals.apply(self, lines="items", date_field="…")` in `validate`. Nothing else counts money.
 4. Its API answers the figures as text with the currency's decimals (`npm2_core.trade.money.precision`), never floats; the page
-   shows them with `formatCurrency`, and **never sums** (no `computeTotals`, no `LinesTotals` on a real document: they are for
-   the showcase in memory).
-5. The lines on the page: `DataTable :lines` with `useLines` + `useLinesSource` over a `useDraft` whose door posts the lines to
+   shows them with `formatCurrency`, and **never sums** (no `computeTotals`, no `totals: 'vat'` on a real document's lines: they
+   are for the showcase in memory; a real document declares `totals: false` and shows the server's figures).
+5. The lines on the page ([kit-lists.md › A document's lines](kit-lists.md#a-documents-lines)): `DataTable :lines` with `useLines(declaration, { draft })` over a `useDraft` whose door posts the lines to
    the module's API (the whole wiring below; the product's real one: `frontend/src/pages/quotes/QuoteRecord.vue`); the amount column is `readonly` with «Calculated by the server when the lines are
    saved.»; the add bar's catalogue is the items, their price comes on Save from the price book.
 6. Test: the server's figures for a case with two rates, a discount, split payment (`boilerplate/tests/test_quotes.py`).
@@ -32,8 +32,8 @@ their own heading kept with «Save lines» (`useDraft` + `EditBar`). In `pages/<
 
 ```ts
 export const quoteLines = (currency: () => string | null) => defineLines({
-  key: 'quotes.lines', label: __('Lines'), main: 'description', idField: 'line_id',
-  totalsRow: false,                                   // the totals are the server's, under the table
+  key: 'quotes.lines', table: 'items', label: __('Lines'), main: 'description', idField: 'line_id',
+  totals: false,                                      // the totals are the server's, in their own part
   fields: [
     { key: 'description', label: __('Description'), type: 'text', priority: 1, required: true, pin: 'left' },
     { key: 'item', label: __('Item', null, 'Catalogue'), type: 'link', doctype: 'Catalog Item', priority: 2 },
@@ -58,7 +58,8 @@ export const linesLocked = (q: Row | null) =>
     : __('The customer answered: these lines no longer change.')
 ```
 
-In the record page (`<script setup>`, beside `useRecord` and `useRecordEdit`):
+In the record page (`<script setup>`, beside `useRecord`; the conditions' door is `RecordPage`'s own, or
+`useRecordDoor(view)` when the page writes a field itself):
 
 ```ts
 const totals = ref<Totals | null>(null)                 // the server's figures, as text with the currency's decimals
@@ -78,11 +79,9 @@ const draft = useDraft<{ items: Row[] }>({
 })
 const catalogue = useList({ doctype: 'Catalog Item', fields: ['name', 'item_name', 'uom'], filters: { disabled: 0 }, limit: 500 })
 const declaration = quoteLines(() => doc.value?.currency ?? null)
-const source = useLinesSource(() => draft.draft, declaration, { lines: 'items', sublines: null })
-const lines = useLines({
-  declaration, source,
+const lines = useLines(declaration, {
+  draft,                                                // its table, its errors on the cells, its conflicts above them
   readOnly: () => linesLocked(doc.value),               // a reason string: the table turns to text and says it
-  errors: () => draft.errors.value, conflicts: () => draft.conflicts.value,
   catalog: () => catalogueOf(catalogue.data ?? []),
 })
 // what the server holds comes in while the person has changed nothing; the totals follow each save
@@ -94,9 +93,8 @@ watch(() => doc.value?.modified, async () => {
 
 ```vue
 <template #part-lines>
-  <LinesConflicts :lines="lines" @keep-theirs="(f) => draft.keepTheirs(f)" @keep-mine="(f) => draft.keepMine(f)" />
+  <!-- the conflicts above the lines, the lines, «Add line» under them (gone while readOnly): the table draws all three -->
   <DataTable :lines="lines" :label="__('Lines')" />
-  <LinesAdd :lines="lines" />                            <!-- hidden while readOnly -->
   <TotalsSummary v-if="totals" :rows="totalRows" :currency="currency" />  <!-- the server's figures, never summed here -->
   <EditBar v-if="draft.dirty.value || draft.state.value.status !== 'idle'" :draft="draft"
            :outcomes="[{ key: 'save', label: __('Save lines'), primary: true }]" />
@@ -106,7 +104,7 @@ watch(() => doc.value?.modified, async () => {
 The server method is the lines' one door: it checks the capability and the item's permission, replaces the child
 rows, lets `npm2_core.trade.totals.apply` count, and answers the figures (`totalRows` turns them into `TotalsSummary`
 rows: taxable, VAT by rate, total). Live: `frontend/src/pages/quotes/QuoteRecord.vue` on the real DocType; the same
-wiring in memory, with `LinesTotals` (allowed there) and lines read-only by state, at `/examples/types/object-page`
+wiring in memory, with `totals: 'vat'` (allowed there) and lines read-only by state, at `/examples/types/object-page`
 (`pages/examples/types/JobPage.vue`).
 
 ## 2. A record of a company

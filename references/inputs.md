@@ -142,7 +142,7 @@ Gotcha: pass `hasLabelSlot`/`hasDescriptionSlot` when you offer those slots, or 
 API: `node_modules/frappe-ui/src/components/ErrorMessage/ErrorMessage.api.md`; usage and examples: `ErrorMessage.md`.
 
 A form-level or server error block, `text-sm text-ink-red-7`.
-Gotchas: renders **HTML** (DOMPurify); an input's `error` is plain text in another red. A `FrappeResponseError` shows `"ValidationError: …"`: pass `serverMessage(err, fallback)` (data.md §2).
+Gotchas: renders **HTML** (DOMPurify); an input's `error` is plain text in another red. A `FrappeResponseError` shows `"ValidationError: …"`: NPM2 shows `errorMessage(err, fallback)` from `@/utils/api` (data.md §2).
 
 ## 9. Select
 
@@ -279,6 +279,10 @@ API: `node_modules/frappe-ui/src/components/Duration/Duration.api.md`; usage and
 Gotchas: commits on blur/Enter, Escape cancels, empty saves `null`. Unreadable text shows a built-in English error unless your `error` is set. `smallestUnit="minute"` rounds to whole minutes.
 
 ## 20. FileUploader / useFileUpload / upload / FileUploadHandler
+
+**In an NPM2 screen, never these:** a file goes the kit's one way (kit-forms.md › Adding files: `UploadField`,
+`UploadButton`, `useUploads`, `sendFile`), checked first with its refusal in the app's language. What follows is what the
+kit wraps.
 
 One file to Frappe's `upload_file`: `FileUploader` (UI via slot), `useFileUpload()` (reactive state), `upload()` (promise), `FileUploadHandler` (class, events). Also `UploadError`, types `UploadedFile`, `UploadOptions`, `UploadState`, `UploadErrorKind`.
 

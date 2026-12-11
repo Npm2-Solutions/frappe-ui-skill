@@ -12,6 +12,7 @@ Paths, pieces, live pages and decisions are NPM2's boilerplate's ([npm2-frappe-b
 - [A date, a time, a period](#a-date-a-time-a-period)
 - [A number, a code, free words, a colour](#a-number-a-code-free-words-a-colour)
 - [A node of a hierarchy](#a-node-of-a-hierarchy)
+- [Choosing some of many, writing conditions](#choosing-some-of-many-writing-conditions)
 - [A title changed in place](#a-title-changed-in-place)
 - [A row of tools](#a-row-of-tools)
 - [The look of a field (by path)](#the-look-of-a-field-by-path)
@@ -43,7 +44,9 @@ section `lines: true` hands them to `DataTable :lines`). Returns `decl` (typing 
 
 ```ts
 export const instrumentForm = () => defineForm({ doctype: 'Boilerplate Instrument', what: __('the new instrument'),
-                                                 create: ['title', 'maker', 'model', 'serial_no'] })
+  words: { title: __('New instrument'), submit: __('Create instrument') }, another: true,
+  create: ['title', 'maker', 'model', 'serial_no'] })
+// the list's «New …», the kit's: defineList({ …, create: { can: 'instruments.create', form: instrumentForm() } })
 defineForm<T>({ what: __('the work order'), door, tables: LINES_TABLE,          // in memory: pages/examples/workOrders.ts
   sections: [{ key: 'job', label: __('The job'), columns: 4, fields: ['subject', 'day', 'hours'] },
              { key: 'lines', label: __('Lines'), lines: true }],
@@ -62,6 +65,10 @@ defineForm<T>({ what: __('the work order'), door, tables: LINES_TABLE,          
 | `validate?(values, outcome)` | — | Errors by field; `outcome` is `'save'`, `'draft'`, `'confirm'`… |
 | `door?` | — | Where Save goes without a DocType. |
 | `tables?` | — | Child tables: each changed row is one change. |
+| `words?` | «New record», «Create» | The new record's window: `{ title, submit, created?(title) }` — «New course», «Create course», the toast after «… and add another» (default «“{0}” created»). A list's `create: { form }` names its button and ⌘K entry by `title`. |
+| `another?` | `false` | «Create and add another»; `{ keep: [...] }`: the values the next one keeps. |
+| `then?` | `'open'` | After Create: the record's page (where the list opens its rows), or `'stay'` on the list, which shows it (a record with no page). |
+| `defaults?(given)` | the asked fields' values | What a new record starts from out of what the list gives (a lane, a group, the filters): by default only the values of the fields the window asks. |
 
 **`FormSectionDecl`:** `key` (also the `:lines` key), `label?`, `description?`, `fields?` (names or inline
 `{ field, …FormFieldDecl }`), `lines?`, `columns?: 1 | 2 | 3 | 4` (default 2; one on a phone).
@@ -73,16 +80,19 @@ filter dict or list — `{ is_active: 1 }` for «only active job types» — or 
 they narrow what is offered, not the value already there) · `required?` (bool or fn; default `reqd`, else
 `mandatory_depends_on`) · `readOnly?` (why, string or fn; the server's reason first) · `show?(values)` (default
 `depends_on`) · `default?` · `validate?(value, values)` · `description?` (hidden while an error shows) · `precision?` ·
-`span?: 1–4` (2 for long text, HTML, links, e-mail; the dialog caps at 2) · `own?` (drawn by the page in `#field-<name>`).
+`span?: 1–4` (2 for long text, HTML, links, e-mail; the dialog caps at 2) · `own?` (drawn by the page in `#field-<name>`) ·
+`autocomplete?` (a text field's: `off` for a title or a code). No placeholder: a hint at rest is founding rule 10's
+«never»; what would be one is the `description`.
 
 | `type` | Fieldtypes | Control |
 |---|---|---|
 | `data` | Data, Phone, Barcode, Email | `TextInput` (email/tel/url) |
 | `int`, `float`, `currency`, `percent` | numbers | `NumberInput` |
 | `check` | Check | `Checkbox` (1/0) |
-| `select` | Select, Autocomplete | `Select` ≤ 12 options, else `Combobox` |
-| `link`, `dynamic-link` | Link, Dynamic Link | server-searching `Combobox`, or `options` |
-| `date` / `datetime` / `time` | Date / Datetime / Time | `DateField` / `DateField` + `TimeField` / `TimeField` |
+| `select` | Select, Autocomplete | `ChoicePick` (the one picker of a choice, decision 0070) |
+| `link`, `dynamic-link` | Link, Dynamic Link | `ChoicePick` over the one Link search (`linkSearch`), or `options` |
+| `date` | Date | `DatePick` (the one picker of a date) |
+| `datetime` / `time` | Datetime / Time | `DateField` + `TimeField` / `TimeField` (typed by parts) |
 | `duration`, `rating`, `color` | same | frappe-ui `Duration`, `Rating`; `ColorPicker` |
 | `text` | Small Text, Text, Long Text, Code | `Textarea` |
 | `html` | Text Editor, HTML/Markdown Editor, JSON | **plain `TextInput`**: declare it `own` |
@@ -104,11 +114,12 @@ const form = useForm(instrumentForm())                         // new: form.star
 const wo = useForm(workOrderForm(door), { part: 'edit', name: () => id, draft: { initial, keepCopy: true, outcome: 'confirm' } })
 ```
 
-Options: `name?` (watched; empty: new), `part?` (`'edit'` with a name, else `'create'`), `draft?` (`useDraft` options
+Options: `name?` (watched; empty: new), `part?` (`'edit'` with a name, else `'create'`), `lazy?` (read the fields at the
+first `start()`, not at mount: a window most visits never open — `NewRecordDialog`, a part's «Add price»), `draft?` (`useDraft` options
 except `doctype`/`what`/`door`/`tables`; `initial` **replaces** the server's values, `validate` **adds**; plus `label?(key)`
 for keys the declaration does not know). Returns `{ decl, part, sections, fieldOf(key), draft, loading, error, reload,
-start(values?) }`. A reload while dirty keeps the person's values.
-**Gotchas:** with a `doctype` it calls the server at once, dialog open or not. Call `start()` before opening a new
+start(values?, only?) }` (`only`: of `values`, only the fields the part asks). A reload while dirty keeps the person's values.
+**Gotchas:** with a `doctype` it calls the server at once, dialog open or not, unless `lazy`. Call `start()` before opening a new
 record's dialog. Pass `draft.focus` → `DeclaredForm`'s `focusField` so errors on a line's cell can be focused.
 
 ### `DeclaredForm`
@@ -117,7 +128,7 @@ Draws a declared form's part: `part="create"` in `FormDialog`, `part="edit"` in 
 table row's popup, not settings (`SettingsSections`).
 
 ```vue
-<DeclaredForm ref="formRef" :form="wo" part="edit" :lines="{ lines }" currency="EUR">
+<DeclaredForm ref="formRef" :form="wo" part="edit" :lines="{ lines }">
   <template #field-customer="{ id, error, size }"><LinkField :id :size :error … /></template>
 </DeclaredForm>
 ```
@@ -126,15 +137,27 @@ table row's popup, not settings (`SettingsSections`).
 |---|---|---|
 | `form` | required | From `useForm`. |
 | `part` | the form's | `'create' \| 'edit'`. |
-| `lines` | `{}` | A document's lines by section key (`useLines(useLinesSource(…))`). |
-| `currency` | — | Draws `LinesTotals` under the lines. |
-| `readonly` | `false` | Every field text, no «Add line». |
+| `lines` | `{}` | A document's lines by section key (`useLines(decl, { draft })`); the table draws «Add line» and the totals the declaration asks for. |
+| `readOnly` | `false` | Every field text, no «Add line». The old `readonly` is an alias. |
 
 Slots `#field-<name>` (`own`): `{ field, id, error, value, set(v), readonly, size }` — give the control `id`;
 `#after-<name>` `{ field, value }`. Exposes `focusField(key)` (a field, a line's cell `<section>.<row>.<field>`, or a
 section's «Add»). Create: one column on a phone, two on a computer. Edit: section title in a 14rem column beside its
 fields. Draws `ErrorState` with Retry, `FormSkeleton`, required/shown/read-only live, a non-value kept and marked.
-**Gotchas:** a `lines: true` section without its `:lines` entry draws only its heading; no `currency`, no totals.
+**Gotchas:** a `lines: true` section without its `:lines` entry draws only its heading; its totals are the declaration's (`totals`, `currency`).
+
+### `NewRecordDialog`
+
+Internal (`kit/forms/NewRecordDialog.vue`): a list's «New …», the kit's own (decision 0076 §13). `CollectionPage` and
+`SetupSection` draw it from the list's `create: { form }`; **a page never does**, nor builds «New …» by hand (a
+`showNew` ref, a `FormDialog`, `useCommands`, `?new`, a push to the record on save). It draws `FormDialog` +
+`DeclaredForm` with the form's `words`, `another` and `keep`; starts each new one from what the list gives (only the
+fields it asks, or the form's `defaults`); adds the ⌘K entry «New …» under «Create…» (id `new-<list key>`; a global
+entry in `createActions` with the same id is one row) and opens on `?new` in the address (⌘K from another page lands
+with it); after Create opens the record's page (`then: 'open'`) or reads the list again (`'stay'`), and after «… and
+add another» says what was made with «Open». Props `form`, `v-model:given` (null: closed), `openOf(name)`, `entry {
+id, label, can, ask }`; emits `created`. Live: `/notes` (New note), Settings › Sales (New unit). A form that needs a
+slot of its own (an `own` field, a detour, a pick list under it) keeps a window of the page's (`create: { start }`).
 
 ### `FormDialog`
 
@@ -157,15 +180,14 @@ and prices are set on the record's page, where the lines editor is. A pick list 
 | Prop | Default | Effect |
 |---|---|---|
 | `title`, `submitLabel` | required | The outcome named («Create note»). |
-| `draft` | — | Required in practice (guard). |
+| `draft` | required | The form's draft (`useDraft`, or `useForm(…).draft`). |
 | `another` | `false` | «Create and add another»: keeps `keep`, empties the rest. |
 | `keep` | `[]` | Draft keys kept. |
 | `size` | `'md'` | `'sm' \| 'md' \| 'lg' \| 'xl' \| '2xl' \| '4xl'`. |
 | `danger` | `false` | Red submit. |
 | `error` | — | A refusal of the page's, above the buttons. |
 | `detour` | — | `{ draft, title, submitLabel } \| null`: the same window becomes the new linked record's form, with «Back». |
-| `frozen` | — | `boolean \| 'dialog' \| 'sheet'`: drawn in place (`/kit/states` only). |
-| `what`, `dirty`, `loading` | — | Deprecated (no draft), with the `submit` event. |
+| `frozen` | — | Catalogue only (`/kit/states`): `boolean \| 'dialog' \| 'sheet'`, drawn in place. A page never passes it. |
 
 `v-model:open`. Events `saved({ name, title?, another, unchanged? })`, `detour-saved({ name, title? })`, `back()`. Slots
 default, `#detour`. Draws `DraftConflicts`, `ErrorSummary` (from two errors), the refusal, «N changes not saved», «This
@@ -176,11 +198,9 @@ Ctrl/⌘+Enter, Ctrl/⌘+S submit; ×, Escape, outside ask «Save · Discard · 
 `:draft` on every `FormDialog` (`edit-rules.spec.ts`); a dialog over a dialog is a `detour`. **Gotcha:** after `saved`
 without `another` it closes itself.
 
-### `DialogFrame`
+Also, in short:
 
-By path `@/kit/forms/DialogFrame.vue`: a dialog's or sheet's chrome drawn still, without overlay or focus trap, so states
-stand side by side — only `/kit/states`. Props `title`, `message?`, `sheet?`, `size?` (`'md'`), `closable?` (true),
-`danger?`; event `close`; slots default, `#actions`.
+- `DialogFrame`: Catalogue only, by path `@/kit/forms/DialogFrame.vue` (not in `@/kit`): a dialog's or sheet's chrome drawn still, without overlay or focus trap, so states stand side by side — only `/kit/states` and `FormDialog`'s `frozen`. Props `title`, `message?`, `sheet?`, `size?` (`'md'`), `closable?` (true), `danger?`; event `close`; slots default, `#actions`.
 
 ### `ErrorSummary`
 
@@ -204,24 +224,12 @@ Options `what?`, `count?`, `save?` (adds «Save»; true lets the move go on), `t
 same page, `beforeunload`; under `provideUnsavedSurface()` it registers there. House style: «Save · Discard · Stay», focus
 on Stay. **Gotcha:** after a save that navigates, call `leave()` first.
 
-### `askToLeave`
+Also, in short:
 
-`askToLeave(options?) → Promise<'save' | 'discard' | 'stay'>`: the one question, asked now (a window closing). Save only
-with `options.save`; Escape/×/outside answer `'stay'`. It only asks.
-
-### `leaveQuestion`
-
-By path (`kit/forms/useUnsavedChanges`): `leaveQuestion(options)` — the question's title, message and buttons, not asked
-(for drawing it frozen).
-
-### `provideUnsavedSurface`
-
-By path: for a surface over the page that is no route (the Settings dialog, a row's window): every `useUnsavedChanges` /
-`useDraft` under it registers here. Returns `{ confirm() }` — asks once for all dirty work, true when it may close.
-
-### `unsavedSomewhere`
-
-By path: `unsavedSomewhere()` — some page or window has unsaved work now (a guide waits).
+- `askToLeave(options?) → Promise<'save' | 'discard' | 'stay'>`: the one question, asked now (a window closing). Save only with `options.save`; Escape/×/outside answer `'stay'`. It only asks.
+- `leaveQuestion`: By path (`kit/forms/useUnsavedChanges`): `leaveQuestion(options)` — the question's title, message and buttons, not asked (for drawing it frozen).
+- `provideUnsavedSurface`: By path: for a surface over the page that is no route (the Settings dialog, a row's window): every `useUnsavedChanges` / `useDraft` under it registers here. Returns `{ confirm() }` — asks once for all dirty work, true when it may close.
+- `unsavedSomewhere`: By path: `unsavedSomewhere()` — some page or window has unsaved work now (a guide waits).
 
 ### `useFieldSize`
 
@@ -265,65 +273,33 @@ focused; an error with `key: ''` always shows the summary.
 
 The pure parts (`kit/forms/wizard.ts`), for a wizard of your own; `WizardTrack` = `{ done, skipped, failed }`:
 
-### `emptyTrack`
+Also, in short:
 
-`emptyTrack()`: nothing done.
-
-### `markChecked`
-
-`markChecked(track, key, passed)`: done or failed.
-
-### `markSkipped`
-
-`markSkipped(track, key)`: passed without answers.
-
-### `stepStates`
-
-`stepStates(keys, current, track, busy?)`: each step's state, for `Stepper`.
-
-### `isPassed`
-
-`isPassed(track, key)`: done or skipped.
-
-### `canVisit`
-
-`canVisit(keys, index, from, track, linear)`: back always; ahead when free, or when all before passed.
-
-### `firstUnfinished`
-
-`firstUnfinished(keys, track)`: the first not passed, or −1.
-
-### `toErrors`
-
-`toErrors(result)`: a check's result as `FieldError[]`.
-
-### `errorsByField`
-
-`errorsByField(errors)`: the first message per field.
+- `emptyTrack()`: nothing done.
+- `markChecked(track, key, passed)`: done or failed.
+- `markSkipped(track, key)`: passed without answers.
+- `stepStates(keys, current, track, busy?)`: each step's state, for `Stepper`.
+- `isPassed(track, key)`: done or skipped.
+- `canVisit(keys, index, from, track, linear)`: back always; ahead when free, or when all before passed.
+- `firstUnfinished(keys, track)`: the first not passed, or −1.
+- `toErrors(result)`: a check's result as `FieldError[]`.
+- `errorsByField(errors)`: the first message per field.
 
 ## Money under figures in memory
 
 **Must:** a real document's money is the server's (decision 0053, [domain.md](domain.md)); the page shows it and never
-sums. These are for showcases and figures in memory (a document's lines have `LinesTotals`).
+sums. These are for showcases and figures in memory (a document's lines have their `totals` declared).
 
-### `computeTotals`
+Also, in short:
 
-`computeTotals(lines: { qty, price, discount?, vat? }[])` → `{ lines, subtotal, discount, taxable, vatGroups: { rate, base,
-tax }[], vat, total }`: line = qty × price less discount (0–100, clamped), to the cent; VAT per rate on that rate's sum, rounded once (highest
-rate first, zero bases dropped). **Live:** `/kit/lines`.
-
-### `lineAmount`
-
-`lineAmount(line)` → `{ gross, discount, amount }`, to the cent.
-
-### `roundMoney`
-
-`roundMoney(value, decimals = 2)`: half away from zero, no binary drift (1.005 → 1.01).
+- `computeTotals(lines: { qty, price, discount?, vat? }[])` → `{ lines, subtotal, discount, taxable, vatGroups: { rate, base, tax }[], vat, total }`: line = qty × price less discount (0–100, clamped), to the cent; VAT per rate on that rate's sum, rounded once (highest rate first, zero bases dropped). **Live:** `/kit/lines`.
+- `lineAmount(line)` → `{ gross, discount, amount }`, to the cent.
+- `roundMoney(value, decimals = 2)`: half away from zero, no binary drift (1.005 → 1.01).
 
 ### `TotalsSummary`
 
 Money lines under figures that are no lines kit's: subtotal, discount, VAT per rate, total on its own rule. Not a
-document's lines (`LinesTotals`). Props `rows: { label, value, hint?, strong?, negative? }[]`, `currency?` (the site's).
+document's lines (`defineLines({ totals })`, drawn by `DataTable :lines`). Props `rows: { label, value, hint?, strong?, negative? }[]`, `currency?` (the site's).
 A right-aligned `<dl>`. **Gotchas:** `negative` adds «−» only when non-zero; rows are keyed by `label`.
 
 ## Adding files in a form
@@ -360,37 +336,89 @@ Where files are dropped or chosen, inside a piece of your own (the import's file
 `accept?`, `multiple?`, `disabled?`, `title?` («Drop files here, or choose them»), `description?`, `compact?`, `invalid?`,
 `labelledby?`, `describedby?`. Event `files(File[])`; exposes `open()`. `role="button"`.
 
-### `UploadRow`
+### `UploadButton`
 
-By path `@/kit/forms/UploadRow.vue`: one file on its way (thumbnail, name, progress, Retry / Stop / Remove). Props `item`,
-`disabled?`, `status?` (other words); events `retry`, `stop`, `remove`. An `<li>`: put it in a `<ul>`.
+One file sent from a button: a person's photo (Settings › Profile, the welcome). It opens the picker, checks the file
+(`accept`, `maxSize`, the site's size), sends it with `useSendFile` (the button reads «Uploading · 40%»), says a refusal or
+a failure in a toast, and emits where the file is. Not a form's value of files (`UploadField`), nor files dropped on a
+page (`useFileDrop`); never frappe-ui's `FileUploader`.
 
-### `checkFiles`
+```vue
+<UploadButton accept="image/*" :private="false" :label="__('Change photo')" @uploaded="(f) => photo.choose(f.url)" />
+```
 
-`checkFiles(files, { accept?, maxSize?, maxFiles? }, holding = 0) → { accepted, rejected }` with reasons in words.
+Props `label`, `accept?`, `maxSize?`, `private?` (`true`), `doctype?`, `docname?`, `folder?`, `endpoint?`, `transport?`,
+`size?` (`sm`), `variant?` (`subtle`), `iconLeft?`, `disabled?`; other attributes go on the button. Event
+`uploaded(file)` (`{ url, name, size?, type?, fileDoc? }`). Leaving the page stops the upload, silently.
 
-### `describeRules`
+### `UploadRows`
 
-`describeRules(rules)`: «PDF or images · up to 10 MB · at most 5 files».
+Files on their way, the same list wherever files are sent (a record's files and places, the Documents page, the folder
+browser's panel, `UploadField`, one file of `useSendFile`): an `UploadRow` each — thumbnail or glyph, name, progress, why
+it failed — with Retry, Stop, Remove. Drawn only while there is a row; the page's `data-…` go on the `<ul>`.
+
+```vue
+<UploadRows :items="uploads.coming.value" data-documents-coming @retry="(i) => uploads.retry(i.id)"
+            @stop="(i) => uploads.cancel(i.id)" @remove="(i) => uploads.remove(i.id)" />
+```
+
+Props `items`, `words?` (`(item) => string | undefined`: other words for where a row is, «Waiting for the connection»),
+`label?` («Files on their way»), `disabled?` (no Retry nor Remove), `bare?` (no border, inside a panel). Events
+`retry(item)`, `stop(item)`, `remove(item)`. One row alone is `UploadRow` (by path `@/kit/forms/UploadRow.vue`, an `<li>`):
+only inside a list of your own drawing.
+
+### `useUploads`
+
+The kit's one way to send files from a page (decision 0076 §7): checked first, then the queue. Not a form's field
+(`UploadField` holds one inside).
+
+```ts
+const uploads = useUploads({
+  transport: () => frappeTransport({ endpoint: DOCUMENT_UPLOAD, folder: folder.value }),  // asked when files enter
+  rules: { place: 'folder' },          // + accept, maxSize, maxFiles; the site's size always
+  holding: () => files.length,         // for maxFiles
+  changed: () => list.refresh(),       // a row done or taken away
+})
+uploads.add(chosen)                     // checked, queued; uploads.refused says why the others did not go
+sayRefused(uploads.refused.value)       // where there is no list to show them in: one toast
+await uploads.send(file, transport)     // one file as a row, awaited until it is there (after a Retry too)
+```
+
+Returns `items`, `coming` (not done), `busy`, `refused`, `check(files)` (the same check, nothing queued), `add(files, to?)`,
+`send(file, to?, { failFast? })` (rejects with `FileRefused`, or with `UploadStopped` when the row is taken away),
+`whenDone(item, { failFast? })`, `retry(id)`, `cancel(id)`,
+`remove(id)`, `sync(values)`, `clear()` (the rows that ended), `dispose()` (called when the page's scope ends). **Must:**
+where a file goes is fixed when it is added (`createUploadQueue`). **Gotcha:** a failed row keeps `send`'s promise
+waiting until Retry or Remove; whoever must not wait on a Retry (an Undo's Redo, a file the server refuses for good)
+passes `failFast: true`: the first failure rejects with its words and the row goes. **Must:** files on their way stop
+when the page goes, so a page that sends them calls `useUploadsLeave(() => goingCount)` (by path
+`@/kit/forms/useUnsavedChanges`): leaving asks «Leave and stop the uploads?», «3 files are still uploading.».
+
+### `useSendFile`
+
+One file sent from a page as a row: a version, a revision received, the file of an import.
+`const one = useSendFile(); await one.send(to, file, rules?)` (`to`: a transport or `frappeTransport`'s options; a second
+`send` stops the first); `one.rows` for `<UploadRows :items="one.rows.value" @stop="one.stop()" />`, `one.item`,
+`one.sending`, `one.stop()`. The page's end stops it. Errors and refusals reject: say them with `errorMessage(e)`.
+
+Also, in short:
+
+- `sendFile(to, file, { onProgress?, signal?, rules? })`: one file without a row (a chat's attachment; a signature's PNG: `sendFile({ doctype, docname }, new File([await pad.toBlob()], 'signature.png', { type: 'image/png' }))`). Checked first (the site's size always): a refusal rejects with `FileRefused`, its words its message. Never frappe-ui's `upload` nor a transport called by hand.
+- `checkFiles(files, { accept?, maxSize?, maxFiles?, place? }, holding = 0) → { accepted, rejected }`, each refusal `{ file, reason: 'type' | 'size' | 'count', message }`. The site's size (`siteMaxFileSize`) holds always, whichever is less. `place` picks the words: `field` (default, «this field takes…»), `record` («this system does not take…», «this record holds at most…»), `folder`, `message` (a chat's: «not a file you can send here», «At most 5 files per message»). `sayRefused(rejected)` toasts them in one message.
+- `describeRules(rules)`: «PDF or images · up to 10 MB · at most 5 files».
 
 ### `createUploadQueue`
 
 `createUploadQueue(transport, { concurrency? = 2, changed? })` → `{ items, add, retry, cancel, remove, sync, dispose }`.
-`cancel` leaves the row failed with Retry; `remove` aborts and drops it; `sync(values)` keeps rows for the values held plus
-those uploading or failed. Call `dispose()` on unmount.
+`add(files, to?)` returns the new rows; **where they go is fixed at `add`**: `to`, else `transport()` called then, kept
+through the wait and every Retry, so a page that opens another record or folder never sends waiting files there (keep
+`transport` a function of the page's current place, not a constant read later). `cancel` leaves the row failed with
+Retry; `remove` aborts and drops it; `sync(values)` keeps rows for the values held plus those uploading or failed. Call
+`dispose()` on unmount.
 
-### `frappeTransport`
+Also, in short:
 
-`frappeTransport({ private? = true, doctype?, docname?, fieldname?, folder?, optimize?, endpoint? })`: uploads via
-`/api/method/upload_file`; resolves `{ url, name, size, type, fileDoc }`.
-
-### `isImage`
-
-`isImage(nameOrType)`: a picture the browser shows.
-
-### `nameFromUrl`
-
-`nameFromUrl(url)`: «/private/files/Fattura%202026.pdf» → «Fattura 2026.pdf».
+- `frappeTransport({ private? = true, doctype?, docname?, fieldname?, folder?, optimize?, endpoint? })`: uploads via `/api/method/upload_file`; resolves `{ url, name, size, type, fileDoc }`. A transport is handed to the queue or to `sendFile`, never called by hand. What a file is (`isImage`, `nameFromUrl`, `fileKind`…): kit-domain.md › File helpers.
 
 ## A signature in a form
 
@@ -401,7 +429,7 @@ signing a document with who and when (`RecordSignatures`, decision 0035), nor ad
 
 ```vue
 <SignaturePad ref="pad" v-model="signature" :label="__('Customer signature')" signer="Giulia Rossi" required />
-<!-- await pad.value.upload({ doctype: 'Maintenance Visit', docname }) -->
+<!-- kept as a File: sendFile({ doctype, docname }, new File([await pad.value.toBlob()], 'signature.png', { type: 'image/png' })) -->
 ```
 
 | Prop | Default | Effect |
@@ -413,18 +441,13 @@ signing a document with who and when (`RecordSignatures`, decision 0035), nor ad
 | `typed` | `true` | «Type your name instead». |
 | `scale` | 2 | PNG pixels per CSS px. |
 
-Model: a PNG `data:` URL, null while empty. Exposes `clear`, `undo`, `toDataURL`, `toBlob`, `upload(options?)` (a
-private File), `isEmpty`. Three pen widths, Undo, Clear. **Gotchas:** the model updates after each stroke (300 ms after
+Model: a PNG `data:` URL, null while empty. Exposes `clear`, `undo`, `toDataURL`, `toBlob`, `isEmpty`; a File is the
+page's, with `sendFile`. Three pen widths, Undo, Clear. **Gotchas:** the model updates after each stroke (300 ms after
 typing); the PNG is dark ink on transparent.
 
-### `uploadSignature`
+Also, in short:
 
-`uploadSignature(image, { fileName? = 'signature.png', doctype?, docname?, fieldname?, folder? })`: a PNG as a private
-File; returns `{ url, fileDoc }`.
-
-### `SCRIPT_FONT`
-
-The handwriting faces most systems have, then `cursive`: for a typed signature in the same face.
+- `SCRIPT_FONT`: The handwriting faces most systems have, then `cursive`: for a typed signature in the same face.
 
 ## Choosing among a few options
 
@@ -504,8 +527,11 @@ no label or error of its own.
 
 ### `DateField`
 
-A form's date (or two with `range`), typed by parts in the site's order (`fieldParts()`), with a calendar button. Not a
-date always on screen (`DateCalendar`), a report's period (`PeriodPicker`).
+A date typed by parts in the site's order (`fieldParts()`), with a calendar button (or two with `range`): the date half of
+a declared `datetime` field, and a page's own date that is no DocType field (a dialog's «Valid until» in
+`pages/instruments/InstrumentDetail.vue`). A declared form's or a record's `date` field is `DatePick`
+([kit-lists.md](kit-lists.md#datepick)), drawn by the kit. Not a date always on screen (`DateCalendar`), a report's
+period (`PeriodPicker`).
 `<DateField v-model="visit.date" :label="__('Visit date')" :min="today" required :size="fieldSize" />`
 Props `range?`, `label?`, `description?`, `error?`, `required?`, `disabled?`, `readonly?` (no button), `min?`, `max?`,
 `isUnavailable?(date)`, `calendar?` (`true`), `size?` (`'sm'`), `id?`, `ariaLabel?`. Model `YYYY-MM-DD` (range `[from,
@@ -520,9 +546,9 @@ Props `label?`, `description?`, `error?`, `required?`, `disabled?`, `readonly?`,
 
 ### `DateCalendar`
 
-A month grid always on screen (a side panel, a scheduling page); a form uses `DateField`. Props `min?`, `max?`,
+A month grid always on screen (a side panel, a scheduling page); a form's date field is `DatePick`, a page's own `DateField`. Props `min?`, `max?`,
 `months?` (1), `isUnavailable?` (struck through). Model `YYYY-MM-DD | null`. Week start from System Settings; arrows,
-PageUp/PageDown, Home/End. (Its header comment says «DatePicker» for a form: the kit's form field is `DateField`.)
+PageUp/PageDown, Home/End.
 
 ### `DateRangeCalendar`
 
@@ -553,95 +579,30 @@ keeps its kind.
 The period maths (`kit/inputs/period.ts`; every date a `YYYY-MM-DD` day; `PeriodOptions` = `{ today, weekStart?,
 fiscalStart? }`):
 
-### `PERIOD_PRESETS`
+Also, in short:
 
-`today`, `yesterday`, `this_week`, `last_week`, `last_7_days`, `last_30_days`, `this_month`, `last_month`,
-`this_quarter`, `last_quarter`, `this_year`, `last_year`.
-
-### `presetRange`
-
-`presetRange(preset, o)`: `{ from, to }` or null (`month`, `quarter`, `year`, `custom`).
-
-### `presetPeriod`
-
-`presetPeriod(preset, o)`: `presetRange` with its name.
-
-### `presetLabel`
-
-`presetLabel(preset)`: «This month».
-
-### `periodFromRange`
-
-`periodFromRange(from, to, o)`: the simplest name for two days (a preset, a month, quarter, year, else custom); for a period
-read back from the URL.
-
-### `stepPeriod`
-
-`stepPeriod(period, step, o)`: the period before/after of the same kind.
-
-### `rangeText`
-
-`rangeText(from, to)`: «3–24 Nov 2026».
-
-### `monthRange`
-
-`monthRange(year, month)`.
-
-### `quarterRange`
-
-`quarterRange(year, quarter, fiscalStart?)`.
-
-### `yearRange`
-
-`yearRange(year, fiscalStart?)`.
-
-### `quarterOf`
-
-`quarterOf(day, fiscalStart?) → { year, quarter }`.
-
-### `fiscalYearOf`
-
-`fiscalYearOf(day, fiscalStart?)`: named by its starting calendar year.
-
-### `endOfMonth`
-
-`endOfMonth(day)`.
-
-### `monthPeriod`
-
-`monthPeriod(year, month)`: «November 2026».
-
-### `quarterPeriod`
-
-`quarterPeriod(year, quarter, fiscalStart?)`: «Q2 2026».
-
-### `yearPeriod`
-
-`yearPeriod(year, fiscalStart?)`: «2026» or «Fiscal year 2026/27».
-
-### `customPeriod`
-
-`customPeriod(a, b)`: two days in order, preset `custom`.
-
-### `yearName`
-
-`yearName(year, fiscalStart?)`: «2026» or «2026/27».
-
-### `monthName`
-
-`monthName(year, month)`: «November 2026».
-
-### `monthShortNames`
-
-`monthShortNames()`: short month names, January first.
-
-### `gridStep`
-
-`gridStep(index, key, columns, count)`: where a key moves on a grid of cells (arrows, Home/End, PageUp/PageDown).
-
-### `yearPage`
-
-`yearPage(year, size = 12)`: the years on the grid page holding `year`.
+- `PERIOD_PRESETS`: `today`, `yesterday`, `this_week`, `last_week`, `last_7_days`, `last_30_days`, `this_month`, `last_month`, `this_quarter`, `last_quarter`, `this_year`, `last_year`.
+- `presetRange(preset, o)`: `{ from, to }` or null (`month`, `quarter`, `year`, `custom`).
+- `presetPeriod(preset, o)`: `presetRange` with its name.
+- `presetLabel(preset)`: «This month».
+- `periodFromRange(from, to, o)`: the simplest name for two days (a preset, a month, quarter, year, else custom); for a period read back from the URL.
+- `stepPeriod(period, step, o)`: the period before/after of the same kind.
+- `rangeText(from, to)`: «3–24 Nov 2026».
+- `monthRange(year, month)`.
+- `quarterRange(year, quarter, fiscalStart?)`.
+- `yearRange(year, fiscalStart?)`.
+- `quarterOf(day, fiscalStart?) → { year, quarter }`.
+- `fiscalYearOf(day, fiscalStart?)`: named by its starting calendar year.
+- `endOfMonth(day)`.
+- `monthPeriod(year, month)`: «November 2026».
+- `quarterPeriod(year, quarter, fiscalStart?)`: «Q2 2026».
+- `yearPeriod(year, fiscalStart?)`: «2026» or «Fiscal year 2026/27».
+- `customPeriod(a, b)`: two days in order, preset `custom`.
+- `yearName(year, fiscalStart?)`: «2026» or «2026/27».
+- `monthName(year, month)`: «November 2026».
+- `monthShortNames()`: short month names, January first.
+- `gridStep(index, key, columns, count)`: where a key moves on a grid of cells (arrows, Home/End, PageUp/PageDown).
+- `yearPage(year, size = 12)`: the years on the grid page holding `year`.
 
 ## A number, a code, free words, a colour
 
@@ -686,7 +647,8 @@ boxes; no `error` prop (use `FieldErrorText`).
 
 Free values as chips (tags, e-mails); known values are `MultiSelect`. Props `label?`, `description?`, `error?`,
 `placeholder?`, `max?`, `disabled?`, `validate?(value)`. Model `string[]`. Enter, comma, paste or blur adds; duplicates
-skipped. **Gotchas:** a refused value is dropped silently (set `error` yourself); no `required` or `size`.
+skipped. `validate` returns the reason: said under the field, the text kept to correct. **Gotcha:** no `required` or
+`size`.
 
 ### `ColorPicker`
 
@@ -694,69 +656,23 @@ A colour for a calendar, a label: presets, then any. Not a status theme (`regist
 `<ColorPicker v-model="calendar.color" :label="__('Calendar colour')" />`. Props `label?`, `presets?` (eight). Model
 `#rrggbb` (default `#1F7AE0`; never null). Opens `ColorPanel`. No `error`, `required` or `size`.
 
-### `ColorPanel`
+Also, in short:
 
-By path `@/kit/inputs/ColorPanel.vue`: the inside of `ColorPicker`'s popover (swatches, area, hue, hex), alone for a cell's
-colour editor. Props `presets?`, `hexField?` (`true`); model `#rrggbb`.
-
-The masks (`kit/inputs/masks.ts`). `MaskError` = `{ code: 'incomplete' | 'length' | 'country' | 'format' | 'checksum' |
-'month' | 'day', … }`:
-
-### `MASK_PRESETS`
-
-The four presets `{ pattern, upper?, inputmode, placeholder, validate }`.
-
-### `maskErrorText`
-
-`maskErrorText(kind, error)`: «An IBAN from IT has 27 characters; this one has 25.»
-
-### `validateIban`
-
-`validateIban(text)`: country length, then mod 97; empty is null.
-
-### `validatePartitaIva`
-
-`validatePartitaIva(text)`: 11 digits and check digit; a leading «IT» ignored.
-
-### `validateCodiceFiscale`
-
-`validateCodiceFiscale(text)`: 16 characters (month, day, omocodia, check) or 11 digits.
-
-### `validateCap`
-
-`validateCap(text)`: five digits.
-
-### `applyMask`
-
-`applyMask(input, pattern, { upper? }) → { value, raw, complete }`.
-
-### `maskEdit`
-
-`maskEdit(before, after, caret, pattern, o?)`: one edit in a masked field, with the caret.
-
-### `caretAfterRaw`
-
-`caretAfterRaw(value, count, pattern)`: the caret after `count` typed characters.
-
-### `compactIban`
-
-`compactIban(text)`: no spaces or dashes, capitals.
-
-### `ibanMod97`
-
-`ibanMod97(iban)`: 1 when right.
-
-### `vatCheckDigit`
-
-`vatCheckDigit(first10)`: a Partita IVA's 11th digit.
-
-### `cfCheckChar`
-
-`cfCheckChar(first15)`: a Codice Fiscale's 16th letter.
-
-### `IBAN_LENGTHS`
-
-Lengths by country; unlisted: 15–34.
+- `ColorPanel`: By path `@/kit/inputs/ColorPanel.vue`: the inside of `ColorPicker`'s popover (swatches, area, hue, hex), alone for a cell's colour editor. Props `presets?`, `hexField?` (`true`); model `#rrggbb`. The masks (`kit/inputs/masks.ts`). `MaskError` = `{ code: 'incomplete' | 'length' | 'country' | 'format' | 'checksum' | 'month' | 'day', … }`:
+- `MASK_PRESETS`: The four presets `{ pattern, upper?, inputmode, placeholder, validate }`.
+- `maskErrorText(kind, error)`: «An IBAN from IT has 27 characters; this one has 25.»
+- `validateIban(text)`: country length, then mod 97; empty is null.
+- `validatePartitaIva(text)`: 11 digits and check digit; a leading «IT» ignored.
+- `validateCodiceFiscale(text)`: 16 characters (month, day, omocodia, check) or 11 digits.
+- `validateCap(text)`: five digits.
+- `applyMask(input, pattern, { upper? }) → { value, raw, complete }`.
+- `maskEdit(before, after, caret, pattern, o?)`: one edit in a masked field, with the caret.
+- `caretAfterRaw(value, count, pattern)`: the caret after `count` typed characters.
+- `compactIban(text)`: no spaces or dashes, capitals.
+- `ibanMod97(iban)`: 1 when right.
+- `vatCheckDigit(first10)`: a Partita IVA's 11th digit.
+- `cfCheckChar(first15)`: a Codice Fiscale's 16th letter.
+- `IBAN_LENGTHS`: Lengths by country; unlisted: 15–34.
 
 ## A node of a hierarchy
 
@@ -780,21 +696,56 @@ a flat choice (`Combobox`).
 Model `string | string[] | null`. Keys: arrows, → in, ← out, Enter picks, type-ahead. **Gotchas:** search finds only loaded
 levels; ticking a group ticks only its loaded leaves.
 
-### `filterTree`
+Also, in short:
 
-`filterTree(nodes, query, extra?) → { nodes, open, matches }`: matches with their ancestors.
+- `filterTree(nodes, query, extra?) → { nodes, open, matches }`: matches with their ancestors.
+- `visibleRows(nodes, open, extra?, loading?)`: the rows shown with these groups open.
+- `toggleInTree(index, selected, key, selectable)`: keys after a click in a multiple picker.
+- `treePath(index, key, separator = ' › ')`: «Assets › Current assets › Bank» (`index` from `indexTree`).
 
-### `visibleRows`
+## Choosing some of many, writing conditions
 
-`visibleRows(nodes, open, extra?, loading?)`: the rows shown with these groups open.
+### `PickList`
 
-### `toggleInTree`
+Available and Selected lists, to choose some items **and order them** (a report's columns, a team). Not choosing
+without order (`MultiSelect`); not a table's columns («Columns»).
 
-`toggleInTree(index, selected, key, selectable)`: keys after a click in a multiple picker.
+```vue
+<PickList v-model="chosen" :options="fields" :available-label="__('Fields')" :selected-label="__('Exported, in order')" />
+```
 
-### `pathOf`
+Props: `options` (required: `{ value, label, description?, icon?, locked? }[]`), `availableLabel`, `selectedLabel`,
+`searchable` (`true`), `reorder` (`true`), `listHeight` (`18rem`), `phone`, `disabled`. Model: chosen values in order. No
+events or slots. Keys: Space marks, Shift ranges, Ctrl/⌘+A, Enter sends
+across, Alt+↑/↓ reorders; drag too; each move announced. Live `/kit/data`. Gotcha: a model
+value with no option is dropped silently.
 
-`pathOf(index, key, separator = ' › ')`: «Assets › Current assets › Bank» (`index` from `indexTree`).
+Its pure parts (`kit/inputs/pickList.ts`):
+
+- `availableItems(options, selected)`: not chosen, in options' order.
+- `selectedItems(options, selected)`: chosen, in chosen order.
+- `filterPickItems(items, query)`: every word, accents and case folded.
+- `addValues(selected, values, at = null) → string[]`.
+- `removeValues(selected, values) → string[]`.
+- `moveValuesTo(selected, values, index) → string[]`.
+- `reorderValues(selected, marked, 'up' | 'down' | 'top' | 'bottom') → string[]`.
+- `canReorder(selected, marked, direction) → boolean`.
+- `markRange(order, anchor, target) → string[]`.
+- `toggleMark(marked, value) → string[]`.
+
+### `FilterBuilder`
+
+A rule of nested and/or conditions (a saved filter, a rule's scope): Frappe's `ConditionBuilder` (`@framework/ui`) with
+the kit's words, loaded lazily. Not a list's filters.
+
+```vue
+<FilterBuilder v-model="rule" doctype="ToDo" reorderable />  <!-- or :fields; toConditionExpression(rule, { fields }) -->
+```
+
+Props: `labels`; passed through `doctype`, `fields`, `operatorsForField`, `columns`, `maxDepth` (4), `newCondition`,
+`readonly`, `bordered`, `reorderable`, `expression`, `fieldPrefix`, `label`, `description`, `error`, `required`. Model
+`ConditionGroup | null`. Event `update:expression`. Slots `#condition`, `#condition-value`, `#group`, `#empty`,
+`#condition-where`, `#condition-conjunction`, `#condition-actions`, `#add-condition`. Gotcha: it is controlled.
 
 ## A title changed in place
 
@@ -864,11 +815,9 @@ By path `@/kit/inputs/fieldStyles`:
 | `FIELD_BOX`, `FIELD_PAD` | heights, radius, padding per size |
 | `fieldSurface(state, look?)` | a kit control's box classes (rest, hover, focus, error, disabled; `data-field-box`) |
 
-### `FieldFrame`
+Also, in short:
 
-By path `@/kit/inputs/FieldFrame.vue`: label, help and error around a kit control, as `FormControl` draws them. Props
-`label?`, `description?`, `error?`, `required?`, `disabled?`, `id?`, `group?` (no `for`). Slot `{ ids: { control,
-labelledby, message, describedby }, invalid }`; an error marks `data-field-invalid`.
+- `FieldFrame`: By path `@/kit/inputs/FieldFrame.vue`: label, help and error around a kit control, as `FormControl` draws them. Props `label?`, `description?`, `error?`, `required?`, `disabled?`, `id?`, `group?` (no `for`). Slot `{ ids: { control, labelledby, message, describedby }, invalid }`; an error marks `data-field-invalid`.
 
 ## Settings of a level
 
@@ -921,18 +870,11 @@ characters or a missing source is refused. One button, «Change»; ×/Escape cha
 Who does otherwise than the company for a setting. Props `row`, `customerRoute?(name)`; `v-model:open`. Loads
 `api.customer_settings.overrides` on open: loading, `ErrorState`, a `DataTable`.
 
-### `declaredSettingsDoor`
+Also, in short:
 
-`declaredSettingsDoor({ level, party?, profile?, rows, written?, ask? })` (`settingsDoor` in the code): the door
-`useSettings` builds (`api.settings.set_value` / `clear_value`). Only with `useRecordEdit` where `useSettings` does not fit.
-
-### `parseRange`
-
-`parseRange(text)`: «8-12», «08:00 - 12:30» → `{ from, to }` or null.
-
-### `hoursRangeText`
-
-`hoursRangeText(value)`: «08:00–12:00».
+- `declaredSettingsDoor({ level, party?, profile?, rows, written?, ask? })` (`settingsDoor` in the code): the door `useSettings` builds (`api.settings.set_value` / `clear_value`). Only with `useRecordEdit` where `useSettings` does not fit.
+- `parseRange(text)`: «8-12», «08:00 - 12:30» → `{ from, to }` or null.
+- `hoursRangeText(value)`: «08:00–12:00».
 
 ## Set-up data in Settings
 
@@ -944,7 +886,7 @@ per list, in its section.
 ### `defineSetup`
 
 Declares a module's tab of set-up data once, a line per DocType, in the app's `settings/setup.ts` (`SETUP`). Not a list
-page of the menu (`defineCollection` + `CollectionPage`): the section reuses that very `defineCollection`.
+page of the menu (`CollectionPage`): the section reuses the list's own declaration (`defineList` with `doctype`).
 
 ```ts
 import { defineSetup } from '@/kit'
@@ -955,7 +897,7 @@ export const SETUP = [
       { doctype: 'Tax Rate', label: 'Tax rates', description: 'The VAT rates a document’s lines pick.',
         access: 'tax_rates.read',
         collection: () => import('@/pages/trade/rates').then((m) => m.taxRatesCollection),
-        create: () => import('@/pages/trade/NewTaxRate.vue'), record: 'TaxRate', formerly: '/tax-rates' },
+        record: 'TaxRate', formerly: '/tax-rates' },
     ],
   }),
 ]
@@ -964,8 +906,8 @@ export const SETUP = [
 Tab: `value` (the slug, `?settings=<value>`; the module's key when there is one), `label`, `icon`, `module?` (off: the tab
 and the redirects are gone), `lists`. A list: `doctype`, `label` and `description` (English, translated where drawn; the
 translations guard reads them), `access` (who reads them: the section shows to them, the tab to who reads one of its lists),
-`collection` (the lazy `defineCollection` factory, called with the `start` that opens `create`), `create?` (a window with
-`v-model:open`, a `given` prop — the defaults the list gave — and `saved` as `FormDialog` emits it), `record?` (the record
+`collection` (the lazy factory of the list's `defineList`; its `create: { form, can }` is the section's «New …», the kit's
+`NewRecordDialog` with its ⌘K entry), `record?` (the record
 page's route name), `formerly?` (the old list path). Helpers from the same module: `setupRedirects(SETUP)` (spread into
 `routes.ts`: each old address leads to its tab through `beforeEnter`, after the guards read its capability and module;
 a plain `redirect` would skip them), `setupListRoute(SETUP, doctype)` (a record's
@@ -979,13 +921,14 @@ settings gets one tab, its settings on top (`DeclaredPanel`'s slot) and its list
 ### `SetupLists`
 
 The panel of a `defineSetup` tab; `settings/registry.ts` mounts it, a page never does. Not `CollectionPage` (a list page
-of the menu with views and filters). Props `tab` (a `SetupTab`), `bare?` (inside `DeclaredPanel`: the sections alone,
+of the menu with queues and filters). Props `tab` (a `SetupTab`), `bare?` (inside `DeclaredPanel`: the sections alone,
 no header). For each list the person may read, a section (`kit/settings/SetupSection.vue`): an `h2` with the label, the
 one-line description, the one «New …» (the collection's `create`, with its capability; also in ⌘K while the tab is
 open), then a `DataTable` from the collection's columns (hidden ones left out), leading, title, acts, `lockedReason` and
 `canChange`. Rows are read at once (up to 500, set-up lists are short) and paged by 25 in memory; kinds come from the
-DocType (`api.listing.get_list_page`). A row opens `open(row)` — the record page — or nothing (units). Acts run as on the
-common list: `to`, `confirm`, `patch` (Frappe's `set_value`), `delete` with Undo (`deleteWithUndo`), `run`. After
+DocType (`api.listing.get_list_page`). A row opens `open(row)` — the record page — or nothing (units). Acts run as in
+every table (its `DataTable`, the kit's runner `useActs`): `to`, `confirm`, `patch` (Frappe's `set_value`, one step of
+the page's undo with «Undo»), `delete` with Undo (`recordDeleteDoor`), `run`; the section reads its rows again after. After
 «Create» it opens the new record's page; «Create and add another» reloads and toasts «“…” created · Open». **States:**
 the table's loading, error with Retry, empty with the collection's first-use words (`whoCreates` for who cannot create);
 no list readable: «Nothing here for you». **Phone:** `/settings/<value>` as a page, each table in cards. Live: Settings ›
@@ -993,30 +936,19 @@ Sales, Settings › Training.
 
 ## Export and import
 
-Decision 0051: a list declares `export` and `import` in `defineCollection` and the common list adds the menu entries.
-These are for other surfaces. **Must:** no CSV built in a page, no page reading a file into records.
+Decision 0051: a list declares `export` and `import` in its `defineList` and the common list adds the menu entries; the
+functions below are what those entries call, so a page declares the keys and never calls them for a list. **Must:** no
+CSV built in a page, no page reading a file into records.
 
-### `exportList`
+Also, in short:
 
-`exportList({ doctype, title, fields, filters, orFilters, orderBy, names?, format: 'xlsx' | 'csv' }) → Promise<boolean>`:
-the server checks `<resource>.export`, reads with the person's permissions; the ID column comes first; up to 2,000 rows
-downloads at once, more in the background (decision 0049). Excel keeps real numbers and dates, CSV the site's formats.
-False when refused (said in a toast).
-
-### `importRoute`
-
-`importRoute(doctype, { back? })`: the `/import/<DocType>` route. Guard `transfer-route.spec.ts`.
-
-### `ImportWizard`
-
-By path `@/kit/transfer/ImportWizard.vue`, mounted only by `pages/transfer/ImportPage.vue`: a CSV or Excel file into one
-kind of record, in a `FormWizard` — the file, the columns (create / update by a key / both, matched by their words), the
-check (first 20 rows tried and taken back) — then a background task and its report. «Only try» keeps nothing. Prop
-`doctype`; events `ready(title)`, `done()`.
+- `exportList({ doctype, title, fields, filters, orFilters, orderBy, names?, format: 'xlsx' | 'csv' }) → Promise<boolean>`: the server checks `<resource>.export`, reads with the person's permissions; the ID column comes first; up to 2,000 rows downloads at once, more in the background (decision 0049). Excel keeps real numbers and dates, CSV the site's formats. False when refused (said in a toast).
+- `importRoute(doctype, { back? })`: the `/import/<DocType>` route. Guard `transfer-route.spec.ts`.
+- `ImportWizard`: By path `@/kit/transfer/ImportWizard.vue`, mounted only by `pages/transfer/ImportPage.vue`: a CSV or Excel file into one kind of record, in a `FormWizard` — the file, the columns (create / update by a key / both, matched by their words), the check (first 20 rows tried and taken back) — then a background task and its report. «Only try» keeps nothing. Prop `doctype`; events `ready(title)`, `done()`.
 
 ## Internal parts (not for pages)
 
 Exported for the kit and tests only: `declaredForm.ts` (`resolveField`, `resolveSections`, `checkValues`, `startValues`…),
-`uploads.ts`, `signature.ts`, `PeriodGrid.vue`, `calendarDates.ts`, `pickerWords.ts` (frappe-ui's date
-pickers in the app's language), `treeSelect.ts`, `fields.css`, `settings/door.ts`, `settings/words.ts`,
-`transfer/transfer.ts`.
+the rest of `uploads.ts`, `signature.ts` and `transfer/transfer.ts` (only their pieces with a section above are for use, as those sections say),
+`PeriodGrid.vue`, `calendarDates.ts`, `pickerWords.ts` (frappe-ui's date pickers in the app's language), `treeSelect.ts`,
+`fields.css`, `settings/door.ts`, `settings/words.ts`.

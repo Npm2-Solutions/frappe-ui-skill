@@ -47,6 +47,7 @@ never switched, never listed in Settings › Modules, as the core's documents (d
 | What | Where | How it finds its module |
 |---|---|---|
 | A page | `frontend/src/pages/<key>/` | `meta.module: '<key>'` on its route (the guard checks it) |
+| A kind of record (its page, its hover card, ⌘K, the recents) | `defineRecord` in `frontend/src/pages/<key>/record.ts`, then **one line** `registerRecord('<DocType>', …)` in `frontend/src/records.ts`: the one step ([kit-record.md › `registerRecord`](kit-record.md#registerrecord)) | its record route's `meta.module` |
 | A method | `<app>/api/<key>.py`, under `@require_capability` | its file |
 | An agent's tool | `@tool(…)` on that method | its method |
 | A rule | `Rule(code="<key>.<name>", module="<key>")` in `<app>/<key>/rules.py`, listed in `npm2_rules` | `module` |
@@ -198,7 +199,8 @@ own that the work is matched against (process and position, method and level, a 
    lapses, and the Expiry calendar shows the confirmation due.
 3. **Its readiness check** (`npm2_registry["readiness"]`): the world's own rules (a method and level the work asks, a
    prerequisite such as the yearly vision test, itself an evidence of its own), with a rule code of the module.
-4. **Its page**, registered by DocType (`defineRecord` in `records.ts`): the Expiry calendar and the person's tab open it.
+4. **Its page**, registered by DocType (`defineRecord` in `records.ts`): the Expiry calendar and the person's tab open it,
+   and ⌘K finds it from that registration alone ([kit-record.md › `registerRecord`](kit-record.md#registerrecord)).
    Those two are the qualifications module's pages (`frontend/src/pages/qualifications/`): a product with worlds of its
    own offers `qualifications` (`new_product.py --with qualifications`, §7); without it a world has its page and its
    readiness check, and nothing lists what expires.

@@ -132,7 +132,7 @@ The internal `Menu` (not exported) renders both; its types are re-exported as `D
 Loose items between groups form unlabeled groups; dividers separate them.
 
 Gotchas
-- **`route` wins over `onClick`** (never called), and the item is no `<a>`: Ctrl/Cmd-click and "Open in new tab" do nothing. «Open» belongs on a real link (the row's `:route`, list.md «Rows: link, button or div», or `Button :route`).
+- **`route` wins over `onClick`** (never called), and the item is no `<a>`: Ctrl/Cmd-click and "Open in new tab" do nothing. «Open» belongs on a real link (a row's title in the kit's table, or `Button :route`).
 - Group key is `options`: `{ group, items }` does not render (dev warning only).
 - Group `theme` is never applied: set `theme: 'red'` on each item.
 - `component:` rows render as plain actions: use `slots.item` or `#item` (whole row, `as-child`).

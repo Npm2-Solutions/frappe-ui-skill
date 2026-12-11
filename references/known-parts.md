@@ -32,7 +32,7 @@ Read the request as the things people do, and for each one ask, in this order:
 2. **Is it one of the parts below?** Then its **main screen** is the starting point, and its **day one** says what that
    part needs to be usable — take only the items the request needs, the others go in the closing list. Its **settings**
    go in Settings › its module. Its **not v1** stays out.
-3. **Neither?** Design it from [app-structure.md](app-structure.md): the main screen from the object's shape, a list
+3. **Neither?** Design it from [structure.md](structure.md#an-objects-main-screen-from-its-shape): the main screen from the object's shape, a list
    otherwise.
 
 A part below is a ceiling, not a checklist: nothing is added because the part «usually has it». The menu line says the
@@ -61,8 +61,9 @@ what to build, not how it looks: the look is the kit's and the founding rules'.
 
 ## Requests and tickets
 
-- **Main screen**: an inbox with a reading pane (`SplitView`): queues on the left (mine, unassigned, all open), the request's
-  conversation and its facts on the right (`ActivityTimeline`, `CommentComposer`).
+- **Main screen**: an inbox with a reading pane (`SplitView`): the list on the left (`CollectionPage`; its work queues —
+  mine, unassigned — only if the work asks for them, [page-types.md › Worklist](page-types.md#worklist); the resolved ones
+  in the archive), the request's conversation and its facts on the right (`ActivityTimeline`, `CommentComposer`).
 - **Day one**: a request by e-mail or by hand, status and priority, assign to a person or team, reply vs internal note,
   canned replies, «mine» and «unassigned».
 - **Menu**: Requests.
@@ -111,7 +112,7 @@ what to build, not how it looks: the look is the kit's and the founding rules'.
 ## Quotes, orders, invoices
 
 - **Main screen**: a list of documents with their status; the document's page with its lines and totals
-  (`DataTable :lines`, `LinesTotals`), the act that moves it on in the header, its PDF (print, decision 0032).
+  (`DataTable :lines`, its totals declared in `defineLines`), the act that moves it on in the header, its PDF (print, decision 0032).
 - **Day one**: from a customer, lines with tax and totals, the paper with the company's letterhead, send by e-mail (status
   Sent), accept and turn into the next document, duplicate.
 - **Menu**: Quotes (or Orders, Invoices), Catalogue.

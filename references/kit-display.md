@@ -10,6 +10,8 @@ Paths, pieces, live pages and decisions are NPM2's boilerplate's ([npm2-frappe-b
 - [Reading figures the server computed](#reading-figures-the-server-computed)
 - [Adding up rows already in memory](#adding-up-rows-already-in-memory)
 - [Seeing the next days](#seeing-the-next-days)
+- [Values: dates, numbers, money](#values-dates-numbers-money)
+- [One colour per theme](#one-colour-per-theme)
 - [Seeing who someone is](#seeing-who-someone-is)
 - [Reading a status or a level](#reading-a-status-or-a-level)
 - [Reading what happened and what changed](#reading-what-happened-and-what-changed)
@@ -26,7 +28,7 @@ Paths, pieces, live pages and decisions are NPM2's boilerplate's ([npm2-frappe-b
 - [Seeing the brand](#seeing-the-brand)
 - [Internal files](#internal-files)
 
-The pieces of `@/kit` that **show** something (`kit/display`, `kit/dashboard`, `kit/reports`, `kit/activity`,
+The pieces of `@/kit` that **show** something (`kit/display`, `kit/reports`, `kit/activity`,
 `kit/brand`), that **answer** the person (`kit/feedback`) or that **hold the page together** (`kit/layout`,
 `kit/navigation`, `kit/mobile`, `kit/guides`); also `DayStrip` and `LevelBadge`. Pick the piece in
 [kit-map.md](kit-map.md) first; this file says how to use it. Where it and `frontend/src/kit/` differ, the code wins.
@@ -40,7 +42,10 @@ brand engine in [brand.md](brand.md); a record page's body parts in [kit-record.
 
 - Import from `@/kit`. `CodeBlock`, `QrCode` and `CommentComposer` are async in the barrel; import the file
   (`@/kit/display/CodeBlock.vue`) to have one at once. Pieces «by path» say so.
-- Words you pass are already translated (`__('…')`). Numbers and dates go through `kit/format.ts` / `kit/time.ts`.
+- Words you pass are already translated (`__('…')`). Numbers and dates go through `kit/format.ts` / `kit/time.ts`, in a
+  named style ([Values: dates, numbers, money](#values-dates-numbers-money)).
+- A status, a level, a person and an empty value are drawn by `ValueFace` and `EmptyValue`, whoever shows them; their
+  colours, wherever they are not a `Badge`, are `toneClasses(theme, variant)` ([one colour per theme](#one-colour-per-theme)).
 - **Must:** a `lucide-*` class you pass is written literally in your source; one built at run time gets no CSS (blank icon).
 - «Phone» is `useIsMobile()` (under 640 px). `ConditionGrid` and `ValidityBars` lay out by their own width.
 - Colour never stands alone: each status, level and tone also has its word or icon, for screen readers too.
@@ -140,11 +145,9 @@ Props: `spans` (required; `{ key, label, start, end, tone?, words?, extend? }`, 
 **Under 560 px of room:** words under the name. **Gotchas:** give `amber`/`red` yourself (not computed from dates); an
 unreadable date draws nothing for that bar. Helper `validityAxis(spans, today?, dense?)`.
 
-### `placeSpan`
+Also, in short:
 
-`placeSpan(span: ValiditySpan, axis)` → `{ left, width, extendLeft, extendWidth, end, before, after }` (0–100) — where a
-span sits on `validityAxis`'s axis. **Gotcha:** `@/kit` exports **this** `placeSpan`; the timeline mode's one of the
-same name (kit-collection.md) is imported from `@/kit/modes/timeline`.
+- `placeSpan(span: ValiditySpan, axis)` → `{ left, width, extendLeft, extendWidth, end, before, after }` (0–100) — where a span sits on `validityAxis`'s axis.
 
 ## Reading one figure
 
@@ -232,8 +235,8 @@ green say nothing alone: put the meaning in words.
 
 Decision [0052](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0052-report-e-cruscotti.md), `docs/REPORT.md`. **Must:** a module declares
 its reports on the server, which groups and adds up with the person's row rules; the browser never sums records.
-Methods: `api.analytics.run_report` (`useReport`), `.tiles` (`useReportTiles`), `.get_dashboard_data` (`DashboardView`),
-`.list_totals` (`useListTotals`). A date key is a bucket (`2026-03`, a week's Monday, `2026-Q1`); `''` is «Not set»;
+Methods: `api.analytics.run_report` (`useReport`), `.tiles` (`useReportTiles`), `.get_dashboard_data` (`DashboardView`);
+a list's footer totals are its columns' `aggregate` (the list asks the server itself). A date key is a bucket (`2026-03`, a week's Monday, `2026-Q1`); `''` is «Not set»;
 `OTHERS` (`'__others__'`) is the rest summed (no drill-down).
 
 ### `useReport`
@@ -298,6 +301,7 @@ see comes back with `error`. **Gotcha:** `loading` starts `true`.
 against the period before.
 
 ```vue
+<!-- on Home or a section's home, each figure opening the list or queue it counts -->
 <KpiStrip :items="[{ title: __('Open jobs'), value: 42, to: { name: 'Jobs' } },
                    { title: __('Late'), value: 3, tone: 'red', to: { name: 'Jobs', query: { view: 'late' } } }]" />
 ```
@@ -313,27 +317,29 @@ Props `items: Kpi[]`, `loading`. `Kpi`:
 | `sparkline` | `{ data, type?: 'area' \| 'line' \| 'bar' }` |
 | `error` | why it cannot be shown, said in its place |
 | `tone` | `'red' \| 'amber'`: a figure that asks for attention (red to act on, amber soon) tints its cell and puts a dot in its corner; leave it out at rest |
-| `to` | a route: the cell links to the records it counts (a view, a filter) |
+| `to` | a route: the cell links to the records it counts (a list, a queue `query: { view }`, a filter) |
 
-**Figures over a list are a report declared on the server.** The module declares it in `<module>/analytics.py`
+**Figures are a report declared on the server.** The module declares it in `<module>/analytics.py`
 (`Report(…, measures=(Measure("quotes", …, "count"), Measure("value", …, "sum", "grand_total")), filters=(…))`, decision
-0052); the page asks it with `useReportTiles` and gives each tile the **same conditions as the view** its `to` opens, so
-a figure and its view count the same rows. Never a count or a sum of the rows the list loaded: they are one page of the
-set, and the person's row rules apply only on the server. Keep each view's conditions in one function the views and
-the tiles both read, so they cannot drift:
+0052); the page asks it with `useReportTiles`. Never a count or a sum of the rows a list loaded: they are one page of the
+set, and the person's row rules apply only on the server. **Never above the list it repeats** (decision 0074): a
+worklist's counts are on its queue tabs; a strip there only for figures that are no queue (an amount, an average time:
+[page-types.md › Worklist](page-types.md#worklist)). A figure elsewhere (Home, a section's home) that counts a queue gives
+its tile the queue's conditions, so both count the same rows: keep them in one function the list and the tiles read.
 
 ```ts
-export const jobViews = () => ({ overdue: ['status:is:Planned,In Progress', 'due:before:@today'], today: [...] })
-// the list:  views: [{ key: 'overdue', filters: jobViews().overdue, sort: 'due' }, …]
-// the tiles: useReportTiles(() => [{ report: 'jobs.board', measure: 'jobs', label: __('Overdue'), conditions: jobViews().overdue }])
-// the strip: kpis.map((k, i) => ({ ...k, to: { name: 'Jobs', query: { view: KEYS[i] } } }))
+// one function for each queue's conditions (as `jobViews()` in pages/examples/types/jobs.ts, which also gives a `test`
+// for its rows in memory)
+export const jobQueues = () => ({ overdue: { filters: ['status:is:Planned,In progress', 'due:before:@today'] }, … })
+// the list (defineList):  queues: [{ key: 'overdue', label: __('Overdue'), filters: jobQueues().overdue.filters, sort: 'due', empty }, …]
+// on Home:  useReportTiles(() => [{ report: 'jobs.board', measure: 'jobs', label: __('Overdue'), conditions: jobQueues().overdue.filters }])
+//           kpis.map((k) => ({ ...k, to: { name: 'Jobs', query: { view: 'overdue' } } }))
 ```
 
-The analytics engine's example report: `boilerplate/sales/analytics.py`. In memory (no server), the same shape:
-`/examples/types/worklist` (`pages/examples/types/jobs.ts`, `jobViews()` and `jobFigures()`).
+The analytics engine's example report: `boilerplate/sales/analytics.py`.
 
 **Phone:** cells stack. **Gotcha:** tint and dot are `aria-hidden`: the title says what the figure means. **Live:**
-`pages/examples/Dashboard.vue`, `pages/examples/types/JobsWorklist.vue`.
+`pages/examples/Dashboard.vue`, `pages/examples/lists/Today.vue`.
 
 ### `DashboardView`
 
@@ -349,16 +355,6 @@ with `may_change`), `remove(name)`. A part with `error` is a `Panel` with the se
 `ReportTable`, others a `ReportChart`; `wide` spans two columns from `lg`. **Gotcha:** the page fetches and calls the
 server; the view draws and emits. Which tiles and parts a dashboard gets:
 [home-and-figures.md](home-and-figures.md#6-a-dashboard). **Live:** `pages/analytics/DashboardPage.vue`.
-
-### `useListTotals`
-
-A list's totals over the **whole filtered set**, from the server. `DataTable` and `useCollection` call it for their
-footer; a page does not. It sums one field over the list's filters; anything grouped, compared or shown as a figure
-above the list is a declared report (`useReportTiles`, above).
-
-`useListTotals(doctype, filters, fields: TotalAsk[], orFilters = null)` → `{ value, error, loading, refresh }`;
-`TotalAsk = { field, aggregate: 'sum' | 'avg' | 'min' | 'max' }`; `value.value` is `{ count, totals: { [field]: { sum?,
-… } } }`. **Gotchas:** the ref is named `value` (`totals.value.value?.totals.x.sum`); no `fields`, no call.
 
 ### `ChartPanel`
 
@@ -425,8 +421,9 @@ calendar (Calendar mode), not people over hours (`ResourceTimeline`).
 <AgendaList :days="days" :phone="isMobile" :empty-text="__('No visits planned this week.')" />
 ```
 
-Props: `days` (`{ day, items }[]`, required), `emptyText`, `phone` (bigger time text). Item: `{ id, time? ('HH:mm' in the
-person's zone; none: «All day»), title, meta?, status? (a `StatusBadge`), route? }`. Empty days are left out.
+Props: `days` (`AgendaListDay[]`: `{ day, items }`, required), `emptyText`, `phone` (bigger time text). Item: `{ id, time? ('HH:mm' in the
+person's zone; none: «All day»), title, meta?, status? (a `StatusBadge`), route? }` (`AgendaListItem`; the agenda's
+own blocks are `AgendaItem`, `@/kit/agenda`). Empty days are left out.
 **Gotcha:** the server sorts the items. **Live:** `pages/examples/Dashboard.vue`.
 
 ### `DayStrip`
@@ -441,30 +438,116 @@ brings back today. House style: a day planner's head is this, never tabs for day
 Props: `v-model` (`'YYYY-MM-DD'`, required), `today` (required: `today()` of `kit/time.ts`), `busy` (`Set<Day>`). A
 `radiogroup` «Day»; each day is its own Tab stop. **Live:** `pages/dispatch/MyDay.vue`.
 
+## Values: dates, numbers, money
+
+One reading of each value, the same in a cell, a sentence, a card and a calendar (decision 0076 §8). In `kit/format.ts`:
+
+- `formatDate(value, style = 'day', place?)` with a named `DateStyle`: `day` «24 Nov», `dayLong` «24 November», `weekday`
+  «Tue 24 Nov», `weekdayLong` «Tuesday 24 November», `month` «Nov», `monthLong` «November», `moment` «24 Nov, 10:42»,
+  `time` «10:42». **One rule for the year** on screen: every style that names a day or a month adds it only when it is
+  not the current one («24 Nov 2025»); `showsYear(value)` says whether it would. **For what is read away from today —
+  an export, a printed paper, a dated or legal sentence (a validity, a certificate, a controlled document), a header
+  that groups by month — the styles that always write the year**: `dayFull` «24 Nov 2026», `dayLongFull` «24 November
+  2026», `monthFull` «November 2026» (a report's CSV: `keyLabel(dim, key, false, true)`). `place` is `{ locale?, timeZone?, now?, today? }`
+  (a test, a cell's context). A calendar day is never shifted by a zone; a moment reads on the person's clock and the
+  site's 12/24-hour convention. Intl options are still taken for a reading no style gives (a weekday alone, a day number,
+  a full date for a screen reader) — never for one a style gives.
+- `formatDateTime(value)` is `moment`; `formatRelative(value)` «3 hours ago», `day` past a month.
+- `formatNumber(value, style)` with a named `NumberStyle`: `number` (up to 3 decimals), `whole`, `decimal` (up to 2),
+  `percent` (a ratio as a whole percent), `compact` («48.2K»), `hours` («3 h»); the site's separators in every language
+  (`siteFormats()`: without a boot, Frappe's `#,###.##`, as money).
+- `formatMoney(value, { currency?, precision?, numberFormat? })`, the one money path: the symbol, a space, the figure in
+  the site's format and money decimals («€ 1.234,50»; a code Intl does not know after the figure). The site's
+  `currency_precision` applies to every currency, as in the Desk, unless `precision` says otherwise. `formatCurrency(value,
+  currency?)`, `formatNumber` with `style: 'currency'`, the cells' money and the fields' `formatValue('currency')` all
+  write through it. `formatBytes`, `currencySymbol`, `siteCurrency`, `siteFormats`, `formatSiteNumber`, `EMPTY` («—» as a
+  text, for a copy or an attribute; on screen `EmptyValue`).
+
+In `kit/time.ts`: the zones (`userZone()`, `siteZone()`; `userTimeZone`/`systemTimeZone` are their old names),
+`parseFrappeDate` (a Datetime in the site's zone, a Date as a calendar day), `zoneOffset`, `uses24Hour()`,
+`formatTime(instantOrTime)` (the `time` style), and the site's own texts for a copy, an export and a field
+(`formatSiteDate` «24-11-2026», `formatTimeOfDay` «9:30 pm», `formatSiteDatetime`).
+
+```ts
+formatDate(doc.valid_until)                       // «24 Nov» this year, «24 Nov 2027» next
+__('Due {0}', [formatDate(task.due, 'weekday')])  // «Due Tue 24 Nov»
+formatMoney(total, { currency: doc.currency })    // «€ 1.234,50»
+```
+
+**Gotcha:** a page never writes `{ day: 'numeric', month: 'short' }`: that is `'day'`, and the style adds the year when it
+should.
+
+## One colour per theme
+
+`Theme` (`gray blue green amber red violet`, frappe-ui Badge's six) is the one type of a value's colour: a status's
+(`statusTheme`), a level's, a tone's (`ValidityTone`, `ConditionTone` are four of them). Wherever a theme is drawn without a
+`Badge`, its classes come from `toneClasses(theme, variant)` (`kit/display/tones.ts`; `toneMap(themes, variant)` for a map):
+`dot` (a level's, a lane's), `fill` (a bar, a meter), `stroke` (a ring), `tint` (a ground that needs a look), `tile` (a
+square behind an icon, the icon in its ink), `ink` (a word in its colour, the measured steps), `solid` (a count on a chip),
+`line`, `mark`, `area`, `bar` (an SVG chart's: a sparkline), `edge` (the border of what is drawn on its `tile`: a
+calendar's entry, a timeline's bar), `wash` (the done part on its `tile`: a bar's progress). `toneColour(theme)` is the
+`fill` as a CSS colour (by path, `@/kit/display/tones`), for what is drawn with `color-mix` (an agenda's block).
+
+```vue
+<span class="grid size-10 place-items-center rounded-5" :class="toneClasses(statusTheme(state), 'tile')">…</span>
+```
+
+**Gotcha:** never a `Record<Theme, string>` of classes of one's own (`tones.spec.ts` fails on one).
+
 ## Seeing who someone is
 
 ### `UserChip`
 
-One person inline: avatar and name, optionally a line, presence and a link.
+One person inline: avatar and name, optionally a line, presence and a link. Drawn by `ValueFace`, as a person is in a
+cell and in a picker.
 
 ```vue
+<UserChip :user="doc.owner" size="sm" />
 <UserChip :name="u.full_name" :image="u.user_image" size="md" :description="u.role" presence="online" :route="toPerson(u)" />
 ```
 
-Props: `name` (null: «—»), `image` (else initials), `size` (`xs`…`lg`, `sm`), `hideName` (kept for screen readers),
-`description` (not at `xs`), `presence` (`online` · `away` · `busy` · `offline`), `route` / `href`.
+Props: `user` (an id: the name and picture are read for you through `facesOf`, one call for every face of the page; a
+user with no face keeps the id), `name` (default the user's full name; neither: `EmptyValue`), `image` (else initials),
+`size` (`xs`…`lg`, `sm`: avatar xs · sm · md · xl; below `lg` the name takes the size of the text around it, so a byline
+stays a byline), `hideName` (kept for screen readers), `description` (not at `xs`), `presence` (`online` · `away` ·
+`busy` · `offline`), `route` / `href` (the name is the link). Use it wherever a page would put an `Avatar` beside a name;
+a message's author with more around it (a time, a role badge) keeps its own layout around a `UserChip`.
+
+### `useFace`
+
+A person's name and picture from their user id, for a piece of one's own that draws a person (a feed's sender, a
+byline): `useFace(() => id)` gives `{ name, full_name, image } | null` as it arrives (null while it reads and for a user
+with no face: the id stands in, the initial for the picture). Neighbour: a plain avatar and name is `UserChip :user`.
+
+```ts
+const sender = useFace(() => row.from_user)   // sender.value?.full_name ?? row.from_user
+```
+
+### `useFaces`
+
+The same for several: `useFaces(() => ids)` gives a `Map<id, Face>` that fills as the faces arrive. Both read through
+`facesOf(ids)` (`kit/cells/faces.ts`, a plain `async` for code outside a component): `api.members.faces`, once per person
+for the page's life, every face asked in the same moment in one call (200 at most per call). Never `get_list` on User (a
+member may not read it). The person and people cells use them: `_assign`'s ids show names and faces, not e-mails.
+
+```ts
+const faces = useFaces(() => peopleOf(row._assign))
+const people = computed(() => peopleOf(row._assign).map((id) => ({ name: faces.value.get(id)?.full_name ?? id })))
+```
 
 ### `UserCard`
 
-A person's card: face, name, a line, e-mail and phone as links, details, actions.
+A person's card: face, name, a line, e-mail and phone as links, details, actions. The face and the name are
+`ValueFace`'s (`stacked` when vertical).
 
 ```vue
 <UserCard :name="t.full_name" :image="t.image" :email="t.email" :phone="t.mobile_no" :details="[{ icon: 'lucide-map-pin', text: t.city }]" />
+<UserCard :user="assignee" bordered />
 ```
 
-Props: `name` (required), `image`, `description`, `presence`, `email` (`mailto:`), `phone` (`tel:`), `details` (`{ icon,
-text, href?, label? }[]`), `route`, `orientation` (`horizontal` · `vertical`), `bordered` (true). **Slots** default,
-`actions`.
+Props: `user` (an id, read as `UserChip`'s), `name` (default the user's full name), `image`, `description`, `presence`,
+`email` (`mailto:`), `phone` (`tel:`), `details` (`{ icon, text, href?, label? }[]`), `route`, `orientation`
+(`horizontal` · `vertical`), `bordered` (true). **Slots** default, `actions`.
 
 ### `AvatarGroup`
 
@@ -486,12 +569,44 @@ A small mark on the corner of its default slot: a count, a short word, or a pres
 <Chip presence="online"><Avatar :label="name" /></Chip>
 ```
 
-Props: `count` (past `max` «99+»), `text`, `max` (99), `presence`, `theme` (`red` · `blue` · `green` · `amber` ·
-`gray`), `position` (bottom-right with presence, else top-right), `inset` (true with presence), `size` (`md`), `show`
+Props: `count` (past `max` «99+»), `text`, `max` (99), `presence`, `theme` (a `Theme`, `red`; drawn
+`toneClasses(theme, 'solid')`), `position` (bottom-right with presence, else top-right), `inset` (true with presence), `size` (`md`), `show`
 (true), `showZero` (false), `label` (said to screen readers; `''` when the thing says it). House style (one red): a red
 count is something to act on, never a status.
 
 ## Reading a status or a level
+
+### `ValueFace`
+
+One value as the whole app draws it (decision 0070; decision 0076 §8): a status its `Badge` in its colour, a level its
+dot (`toneClasses(theme, 'dot')`) and word, a person their `Avatar` and name, any other choice its words (and icon).
+`StatusBadge`, `LevelBadge`, `UserChip`, `UserCard`, the status, level and person cells, the record's header and hover
+card and every picker (`ChoicePick`, its trigger and each row) draw through it, so a value looks the same everywhere.
+Not a list's cell (`Cell` picks the kind and its look); not a free tag (`Badge`).
+
+```vue
+<ValueFace :choice="{ value: 'Open', label: __('Open', null, 'Status'), theme: 'blue' }" look="status" />
+<ValueFace :choice="{ value: id, label: name, image, description: role }" look="person" detail :to="route" />
+```
+
+Props: `choice` (`Choice | null`: `{ value, label, description?, theme?, icon?, image? }`; null is `EmptyValue`, a
+person's dashed face before it), `look` (`text` · `status` · `level` · `person`), `size` (`xs` · `sm` · `md` · `lg`,
+`md`: a badge's size, and a face's: `md` a small avatar, `lg` a large one, else the smallest), `chevron` (a status's,
+inside its badge, where it may change), `badgeClass`, `mark` (the mark alone: a list's row writes the words), `textClass`
+(the words' size and ink: a cell passes its surface's), `face` (an avatar size of its own), `presence`, `detail` (the
+choice's description under the words), `to` / `href` (the words are a link), `emptyLabel`, `stacked` (face above,
+centred), `wordsHidden` (the words, and the line under them, only for screen readers: the face alone is seen). **Slot** default: under the words (a card's contacts and buttons). A choice whose value is `''` (a filter's
+«All») is its words in every look.
+
+### `EmptyValue`
+
+The one empty (founding rule 10): «—» in `ink-gray-4`, heard «Empty» (or `label`: «Could not be read»). Its size is the
+text around it; a class adds one. Every empty cell, status, level, person and fact of the kit is this; a page that shows
+a missing value writes `<EmptyValue />`, never a dash of its own. Live: any list's empty cell.
+
+```vue
+<dd><template v-if="size">{{ formatBytes(size) }}</template><EmptyValue v-else /></dd>
+```
 
 ### `StatusBadge`
 
@@ -502,7 +617,8 @@ kit). Not a rule's level (`LevelBadge`), not a free tag (`Badge`).
 <StatusBadge :status="row.workflow_state" size="md" context="Workflow state" />
 ```
 
-Props: `status` (null: «—»), `size` (`sm`), `context` (gettext, `'Status'`). Map (`statusThemes.ts`): **blue**
+Props: `status` (null: `EmptyValue`), `size` (`sm` · `md` · `lg`, `md`), `context` (gettext, `'Status'`). Drawn by
+`ValueFace`. Map (`statusThemes.ts`): **blue**
 Open, New, Active, Submitted, Sent; **amber** In Progress, Pending, Hold, On Hold; **gray** Draft, Cancelled, Inactive,
 Off, Disabled; **green** Done, Completed, Closed, Paid, Approved, Resolved, On; **red** Overdue, Failed, Rejected,
 Expired; else gray. `statusTheme(status)` gives the colour; `registerStatusThemes(map)` adds words to the **global**
@@ -517,8 +633,8 @@ How hard a rule bites: Off gray, Warning and Warning with reason amber, Block wi
 <LevelBadge :level="rule.level" size="md" />
 ```
 
-Props: `level` (`string | null`), `size` (`sm | md | lg`). Words in context «Rule level». **Gotcha:** null draws
-nothing (not «—»). **Live:** `settings/panels/RulePanel.vue`.
+Props: `level` (`string | null`; null: `EmptyValue`), `size` (`sm | md | lg`). Words in context «Rule level». Drawn by
+`ValueFace`. **Live:** `settings/panels/RulePanel.vue`.
 
 ### `SimulatedTag`
 
@@ -743,8 +859,8 @@ Nothing to show: what is missing in words, and at most one next step.
 </EmptyState>
 ```
 
-Props: `title` (required), `icon` (`'lucide-inbox'`), `description`, `compact` (title line only). **Slot** default:
-the next step. **Gotcha:** a common list draws its own empty states.
+Props: `title` (required), `icon` (`'lucide-inbox'`), `description`, `compact` (the same parts smaller, the icon only
+when given). **Slot** default: the next step. **Gotcha:** a common list draws its own empty states.
 
 ### `ErrorState`
 
@@ -788,12 +904,9 @@ Props: `title`, `done`, `total` (0: no bar), `status` (`queued` · `running` · 
 `startedAt` (gives the time left), `failures` (`string[]`), `unit` («items»), `message`, `error`. **Events** `stop`
 (while queued or running), `retry` (rows failed, or failed without `error`), `dismiss` (once ended).
 
-### `RouteProgress`
+Also, in short:
 
-**By path, mounted once in `App.vue`.** The thin bar while the router navigates: shows after 150 ms, creeps to 90 %,
-fills and fades; still with reduced motion. `startProgress()` / `finishProgress()` show it for other work (no counting:
-the first finish ends it). `progressReducer` is its pure state machine. An approval route as it goes is `ApprovalRoute`
-(kit-domain.md).
+- `RouteProgress`: **By path, mounted once in `App.vue`.** The thin bar while the router navigates: shows after 150 ms, creeps to 90 %, fills and fades; still with reduced motion. `startProgress()` / `finishProgress()` show it for other work (no counting: the first finish ends it). `progressReducer` is its pure state machine. An approval route as it goes is `ApprovalRoute` (kit-domain.md).
 
 ### `ask`
 
@@ -846,10 +959,9 @@ On a phone, the acts on one thing as big rows from the bottom (a desktop uses a 
 Props: `title`, `actions` (`{ label, icon?, danger?, run }[]`, keyed by `label`), `v-model:open`. Closes, then runs.
 **Gotcha:** it does not reorder; put the red act last.
 
-### `SheetClose`
+Also, in short:
 
-**By path** (`@/kit/mobile/SheetClose.vue`). The named close button of a `BottomSheet`, placed **first** in its default
-slot (the drag guard leaves it alone). Emits `close`.
+- `SheetClose`: **By path** (`@/kit/mobile/SheetClose.vue`). The named close button of a `BottomSheet`, placed **first** in its default slot (the drag guard leaves it alone). Emits `close`.
 
 ### `AppMenubar`
 
@@ -890,9 +1002,9 @@ const who = await overlay.open<string>(AssignTechnician, { as: 'dialog', props: 
 `SideSheet`); a component that never emits `close` leaves the promise hanging. `createOverlayStore` is the store
 underneath (tests). **Live:** `/boilerplate/kit/navigation` («Dialogs from code»).
 
-### `OverlayHost`
+Also, in short:
 
-**By path, mounted once in `App.vue`.** Draws the windows `useOverlay` opens; never mount it again.
+- `OverlayHost`: **By path, mounted once in `App.vue`.** Draws the windows `useOverlay` opens; never mount it again.
 
 ## Arranging the page
 
@@ -929,7 +1041,7 @@ fields to edit (`EditField` with `useRecordEdit`, or the record's `RecordPanel`)
 <DescriptionList :fields="fields" :row="doc" wide :columns="[{ field: 'customer' }, { field: 'status' }]" />
 ```
 
-Props: `items` (`{ label, value? }[]`, keyed by label; slot `value-<index>`), `fields` (the DocType's `FieldInfo` map),
+Props: `items` (`{ label, value? }[]`, keyed by label; slot `value-<index>`), `fields` (the DocType's `FieldInfo` map: the cells' field, `@/kit/cells`),
 `columns` (`1` · `2` · a `Column[]`), `row`, `wide` (two columns from `sm` with a `Column[]`). **Gotcha:** a `Column[]`
 without `row` draws `items`.
 
@@ -1004,18 +1116,6 @@ Props: `sections` (required), `title` («On this page»), `compact` (on phones),
 `#billing` in the address), `v-model:active`. **Gotcha:** each section needs its `id` and `scroll-mt-*`.
 `pickActiveSection` is the pure choice.
 
-### `MegaMenu`
-
-A horizontal bar whose items open panels of links with descriptions: a portal, a header-led layout. Not inside the
-app shell (the sidebar navigates there).
-
-```vue
-<MegaMenu :items="[{ label: __('Services'), links: [{ label: __('Maintenance'), description: __('Planned visits'), route: '/m' }] }]" />
-```
-
-`MegaMenuItem`: `{ label, route? | links? }`; `MegaMenuLink`: `{ label, description?, icon?, route }`. Reka
-`NavigationMenu`. **Gotcha:** no phone layout of its own.
-
 ### `useKeepInView`
 
 `useKeepInView(enabled)` — on a phone, the focused field stays clear of the keyboard and of a bar pinned at the bottom
@@ -1029,16 +1129,30 @@ The shell draws the palette once (`components/CommandPalette.vue`). House style:
 commands while mounted:
 
 ```ts
-import { useCommands } from '@/components/commandPalette'
+import { useCommands } from '@/kit/navigation/commands'
 useCommands(computed(() => can('notes.create')
   ? [{ id: 'new-note', label: __('New note'), icon: 'lucide-file-plus', run: newNote, create: true }] : []))
 ```
 
 `PaletteEntry`: `{ id, label, icon?, description?, keywords?, shortcut?, route? (wins over run), run?, children?
 (a sub-page), placeholder?, disabled? }`; `create` also lists it under «Create…». The pure model: `matchesEntry`, `filterGroups(groups, query, { deep? })`, the sub-page stack (`pushPage`, `popPage`, `popTo`,
-`currentPage`), recents (`pushRecent`, `resolveRecent`, `readRecent`, `writeRecent`, `recentKey(user)`: per person,
-never throws), `searchRecords(sources, query, fetch)` (a failing source is left out; under 2 characters nothing is
+`currentPage`), `searchRecords(sources, query, fetch)` (a failing source is left out; under 2 characters nothing is
 sent), `groupRecordResults`, `createSearchRunner` (debounced, only the latest answer lands).
+
+**The records ⌘K finds come from their declarations** (decision 0076 §15): `declaredRecordSources()` makes a source of
+every registered record ([kit-record.md › `registerRecord`](kit-record.md#registerrecord), its `find`); a product never
+writes a source for a kind of record. `components/paletteSources.ts` keeps only the exceptions with no registered
+declaration (`exceptionSources`), each with its reason; one group per DocType (`oneSourceEach`: a line by hand for a
+registered kind replaces the declared one).
+
+**One store of recents** (`kit/navigation/recents.ts`, per person, in this browser, never throws): the records opened
+anywhere (`rememberOpened`: `useRecord` calls it; a page drawn from memory calls it itself) and the commands used in ⌘K
+(`rememberCommand`). A record keeps its kind's one name (`kindOf(decl)`; opened again without one, the kind kept stays).
+⌘K's «Recent» is `paletteRecents(recents(), today's entries, { opens, iconOf, labelOf })` (five; a command only while
+it is among today's, a record only while `opensNow(router, route)`, its second text ⌘K's group label); a section's
+«Opened last» is `openedRecords(doctypes)`. The two stores it replaced (`palette-recent:<user>`,
+`opened-records:<user>`) are carried over once (`migrateRecents`) and removed only once the new one is written (a
+quota error leaves them for next time). **Never** a second store of what was opened.
 
 ## Learning the product
 
@@ -1082,15 +1196,10 @@ walkthrough leaves it working; a missing part is awaited 3 s, then skipped (tour
 counts only steps that can show; navigating stops a tour without remembering it. Helpers: `createTourController`,
 `nextShownStep`, `stepPosition`, `findAnchor`.
 
-### `TourHost`
+Also, in short:
 
-**By path, mounted once in `App.vue`** (`kit/navigation/TourHost.vue`). Draws what `useTour()` runs.
-
-### `GuidesHost`
-
-**By path, mounted once in `App.vue`** (`kit/guides/GuidesHost.vue`). Reads the person's guides, starts the one asked,
-offers a page's tour once on a first visit, marks new things «New», draws Help (side sheet; bottom sheet on a phone).
-Quiet on routes with `meta.guides === false`, the blank layout, and for guests.
+- `TourHost`: **By path, mounted once in `App.vue`** (`kit/guides/TourHost.vue`). Draws what `useTour()` runs.
+- `GuidesHost`: **By path, mounted once in `App.vue`** (`kit/guides/GuidesHost.vue`). Reads the person's guides, starts the one asked, offers a page's tour once on a first visit, marks new things «New», draws Help (side sheet; bottom sheet on a phone). Quiet on routes with `meta.guides === false`, the blank layout, and for guests.
 
 ### `HelpPanel`
 
@@ -1126,14 +1235,14 @@ not a dashboard: Home narrowed to the module. Optional: declare it only when it 
 
 ```vue
 <SectionHome module="qualifications">
-  <template #work="{ phone }"><ExpiringSoon :phone="phone" /></template>
+  <template #work><ExpiringSoon /></template>
 </SectionHome>
 ```
 
 The route: `meta.module` and `meta.sectionHome: true`, no `nav`; one per section. Props `module` (required), `title`
 (default the section's label), `badge`. Slots, each given `{ phone }`: `work` (overdue, expiring, waiting, after what is
 assigned to the reader on the module's records), `figures` (the figures the module already gives Home), `recent`
-(replaces «Opened last», the module's records opened in this browser). Order: assigned, `#work`, the module's first
+(replaces «Opened last», the module's records opened in this browser, from the one store of recents ⌘K reads too). Order: assigned, `#work`, the module's first
 steps, `#figures`, `#recent`. A part with nothing to say says a quiet line or nothing. **Never** a `KpiStrip` of its
 own. When a section gets one and what goes in `#work`: [home-and-figures.md](home-and-figures.md#3-a-sections-home).
 **Live:** `pages/dispatch/DispatchHome.vue` (`/boilerplate/dispatch/home`).
