@@ -21,11 +21,11 @@ Live: every example route is under `/boilerplate`; the index of all of them is `
 | «Where is that record? Which ones match?» | List report | `CollectionPage` |
 | «What do I do first today?» | Worklist | `CollectionPage` with its work queues (`queues`) |
 | «What is this one, and what comes next for it?» | Object page | `RecordPage` |
-| «How is my area doing, across modules?» | Overview page | `Panel`, `KpiStrip`, a feed (`look: 'feed'`), `AgendaList`, `DashboardView` |
+| «How is my area doing, across modules?» | Overview page | `Panel`, `KpiStrip`, a feed (`modes: [{ kind: 'feed' }]`), `AgendaList`, `DashboardView` |
 | «How does the product behave? Which codes, units, reasons exist?» | Settings page | the Settings panels, `defineSetup` |
 | «Walk me through this, once» | Guided task | `FormWizard` |
 | «Start one now, I will finish it on its page» | Quick create | `FormDialog` + `defineForm` |
-| «Who works on what, and when?» | Planner | `ResourceTimeline`, `CalendarMode`, `TimelineMode` |
+| «Who works on what, and when?» | Planner | a list's `planner`, `CalendarMode`, `TimelineMode` |
 
 Two questions on one screen usually mean two pages, or one page and a window: a worklist's counts are on its queue tabs,
 not a dashboard beside it.
@@ -61,7 +61,8 @@ not a dashboard beside it.
   - said once: no `KpiStrip` that repeats the queues; a strip only for figures that are not queues (an amount, an
     average time), from `useReportTiles` (a report declared in `<module>/analytics.py`, decision 0052).
 - **Example** `/examples/types/worklist` (service jobs); `/examples/lists/approvals` (expense reports).
-- **Open** which queues the work really has (fewer is better; none is a list report) and the first one; which count is
+- **Open** which queues the work really has (fewer is better; none is a list report) and the first one (the list opens
+  there; `opensQueue: 'all'` where the main view needs every row, as a planner's week); which count is
   red (`tone: 'red'`, a delay to catch up); the row's one inline act, if any. Which figures earn the strip: [home-and-figures.md](home-and-figures.md#2-which-figures-earn-a-place).
 
 ### Object page
@@ -79,7 +80,7 @@ not a dashboard beside it.
 - **Use when** one role needs cards across modules: a few figures, short lists, the next days, what changed.
 - **Don't use when** the cards are one list cut in pieces (Worklist with queues) or a module's figures alone
   (`DashboardView` from its declaration).
-- **Piece** `Panel`s laid by the page; `KpiStrip`, a `DataTable` feed (`look: 'feed'`), `AgendaList`, `ActivityTimeline`, `NewsCard`,
+- **Piece** `Panel`s laid by the page; `KpiStrip`, a `DataTable` feed (`modes: [{ kind: 'feed' }]`), `AgendaList`, `ActivityTimeline`, `NewsCard`,
   `ChecklistCard`; figures from `useReportTiles`.
 - **Example** `/examples/dashboard`, `/examples/lists/today`; the product's own `Home.vue`.
 - **Open** which card leads (one finding in a sentence, then the rest); how many cards (≤ 6); the phone's order. In a
@@ -116,9 +117,9 @@ not a dashboard beside it.
 ### Planner
 - **Use when** work is placed in time over people or resources: who is free, what overlaps, what moves.
 - **Don't use when** dates are only a column (List report with a `due` cell) or the next days on a home (`AgendaList`).
-- **Piece** `ResourceTimeline` (dispatch: hours, capacity, a queue); a list's `CalendarMode` / `TimelineMode`
-  (records on dates); `AgendaMode` (a column per resource).
-- **Example** `/examples/bookings`; `/kit/scheduler`, `/kit/calendar`, `/kit/timeline`.
+- **Piece** a list's `planner` (people over hours, a queue, the product's rules: [kit-planner.md](kit-planner.md));
+  `CalendarMode` / `TimelineMode` (records on dates); `AgendaMode` (a column per resource).
+- **Example** `/kit/planner` (the reference declaration); `/kit/calendar`, `/kit/timeline`, `/examples/bookings`.
 - **Open** the zoom that opens first; what a drag refuses and how it says so; the phone's list instead of the grid.
 
 ## The four places for actions

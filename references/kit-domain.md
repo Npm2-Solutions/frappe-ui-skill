@@ -497,7 +497,8 @@ Not a drawn-signature field in a form (`SignaturePad`).
 Props `doctype`, `name` (required), `title`. **Event** `changed(state)` (`boxes`, `locked`, `signed`, `total`…). Per
 box a badge (signed green, stale amber), «Sign…» / «Sign again…», ⋯ «Withdraw…» (a reason of 5+ characters); a rules
 block opens `WaiverDialog`. **Gotchas:** `RecordPart` does not wire `@changed` (mount it yourself to reload after a
-signature); the signature is the image set in Settings, never a pen on the spot. **Live:** `pages/dispatch/JobPane.vue`.
+signature); the signature is the image set in Settings, never a pen on the spot. **Live:** the job's `{ show:
+'signatures' }` part, `pages/dispatch/record.ts`.
 
 ### `useRecordSignatures`
 
@@ -934,12 +935,17 @@ midnight moves its «today». One clock for every time piece; never a `setInterv
 ## The scheduler
 
 Decision [0019](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0019-dispatcher-v3.md): resources in rows under group headings, time across,
-items placed by dragging or keys; the page judges every place.
+items placed by dragging or keys; the page judges every place. Records of a list placed this way are the list's
+`planner` view ([kit-modes.md › PlannerMode](kit-modes.md#plannermode), designed with [kit-planner.md](kit-planner.md),
+decision 0077 §5), which draws this piece: a page mounts it by hand only for resources over time that are no list.
 
 ### `ResourceTimeline`
 
-Work for people or machines over days: a dispatch board. Day and 3 days are hours (nights folded); week and 2 weeks are
-capacity cells (booked of open). Rows are virtual. Not one person's calendar, not a Gantt. From `@/kit` (async).
+Work for people or machines over days, generic: it knows resources, items and stretches, never jobs or technicians
+— bands say the page's words, travel is drawn only when the page gives it, «first free» only with `first-free`, the
+screen reader says the true step. Day and 3 days are hours (nights folded); week and 2 weeks are capacity cells
+(booked of open). Rows are virtual. Not one person's calendar, not a Gantt, not a list's records (`planner`). From
+`@/kit` (async).
 
 ```vue
 <ResourceTimeline :resources="technicians" :items="jobs" :days="days" :judge="judge" :handle="timeline"

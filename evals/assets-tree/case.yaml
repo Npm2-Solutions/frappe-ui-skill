@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: assets-tree
+# What a good result looks like (the graders check it; this is for the reader):
+# - The way «design a tree» (references/kit-modes.md › How to design a tree): what holds what, the depth, the locks.
+# - A list of assets (`defineList`, a `.ts` factory) opening on its tree (`kind: 'tree'`, `parentField`, `isGroupField`)
+#   with `holds` (sites hold areas, areas machines, machines components), `moves` (a decommissioned area takes nothing
+#   new), `maxDepth: 4`, `locked` (a machine under maintenance), `ask` (why a machine moves), `lazy` for a big plant.
+# - The tree declared on the DocType's resource (`tree_parent=`, `tree_group=`; or an `is_tree` DocType, still with its
+#   `resource(...)`) so `boilerplate/api/tree.py` writes and reads it; the same rules in the DocType's `validate`, in the
+#   same words, tried on the same cases by a Python test and a Vitest (`judgeTreeMove`).
+# - Every new string with its Italian in it.po.
+context:
+  add_dirs: ["../../../../.."]

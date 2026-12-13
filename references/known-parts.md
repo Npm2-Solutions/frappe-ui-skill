@@ -81,11 +81,11 @@ what to build, not how it looks: the look is the kit's and the founding rules'.
 
 ## Field work and dispatch
 
-- **Main screen**: a planner of people over hours with the unplanned jobs beside (`ResourceTimeline`); on the phone, today's
-  jobs and the job's page.
+- **Main screen**: the jobs list opening on its Planner (`planner`: people over hours, the unplanned jobs in its queue,
+  the rules on the server; [kit-planner.md](kit-planner.md)); on the phone, the technician's own day and the job's page.
 - **Day one**: a job for a customer's site, plan and assign by dragging, the phone's job page with notes, photos and the
   customer's signature, done.
-- **Menu**: Dispatch (the planner), Jobs, Resources.
+- **Menu**: the jobs (one entry: the list that opens on its Planner), Resources.
 - **Settings**: job types, skills, working hours.
 - **Not v1**: route optimisation, customer self-booking, invoicing from the field.
 

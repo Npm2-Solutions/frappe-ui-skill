@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: jobs-planner-and-calendar
+# What a good result looks like (the graders check it; this is for the reader):
+# - The way «a change» (only what is asked) and «choosing a page's views» (references/kit-modes.md): the jobs list's
+#   `modes` become exactly the Planner and the Calendar, in that order; the List and the Feed are not named, so they
+#   are not offered; `opens` is the Planner (or left out: the first).
+# - Nothing else changes: not the planner's rules, not the routes, not the menu; no view switch by hand.
+context:
+  add_dirs: ["../../../../.."]

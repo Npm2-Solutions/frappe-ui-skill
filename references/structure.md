@@ -102,7 +102,7 @@ Never rebuild what a layer already has; never put in the core what only some pro
 | A rule that warns or stops, with its waiver | `Rule(...)` in `<app>/<key>/rules.py`, listed in `npm2_rules`; `check`, `apply_waivers`, `raise_if_blocked`; on the page `postAct` | [kit-domain.md](kit-domain.md#the-rules-blocks) |
 | A record's states | `MOVES` and `BACK` in the controller's `validate`, one method `move` | [kit-record.md](kit-record.md#moving-a-record-through-its-states) |
 | Reports and dashboards | `REPORTS`, `DASHBOARDS` in `<app>/<key>/analytics.py`; `in_section=True` to list one in the section | [home-and-figures.md](home-and-figures.md) |
-| Planning: calendar, timeline, agenda, dispatch | a list's modes `calendar`, `timeline`, `agenda`; `ResourceTimeline` | [kit-modes.md](kit-modes.md), [kit-domain.md](kit-domain.md#the-scheduler) |
+| Planning: calendar, timeline, agenda, a planner (a dispatch) | a list's views `calendar`, `timeline`, `agenda`, `planner` — a view that moves things with its rules | [kit-modes.md](kit-modes.md), [kit-planner.md](kit-planner.md) |
 | Comments and activity of a record | `ActivityTimeline` on the record's page | [kit-display.md](kit-display.md#activitytimeline) |
 | A document's lines | `defineLines` + `useLines` + `DataTable :lines` | [domain.md](domain.md) §1 |
 | A tree | the `tree` mode (a DocType), `TreeView` (the page's own) | [kit-modes.md](kit-modes.md#walking-a-hierarchy-the-tree) |
@@ -206,14 +206,15 @@ which figures: [home-and-figures.md](home-and-figures.md#4-home).
 
 ## An object's main screen, from its shape
 
-The main screen follows the shape of the object, not habit. Every object keeps its table (`CollectionPage`, mode `table`)
-for searching and export; the shape decides which view opens first.
+The main screen follows the shape of the object, not habit: the shape decides which view opens first (`opens`), among
+the views the page declares ([kit-modes.md › Choosing a page's views](kit-modes.md#choosing-a-pages-views)). An object
+usually keeps its List beside it for searching; export and «Filter» work in every view, from the list's columns.
 
 | The object… | Opens on | Piece |
 |---|---|---|
 | moves through stages people drag it along | a board | `BoardMode` |
 | is a day or a period | a calendar | `CalendarMode` |
-| is people or machines given work over hours | a planner | `ResourceTimeline` |
+| is people or machines given work over hours | a planner | `planner` mode ([kit-planner.md](kit-planner.md)) |
 | is a plan over weeks with dependencies | a timeline | `TimelineMode` |
 | is filled in as rows × days or × other records | a matrix | `matrix` mode |
 | is files in folders | a file browser | `FolderBrowser` with `FolderTree` |

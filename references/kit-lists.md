@@ -37,7 +37,7 @@ Every list is written one way: `defineList` (decision 0073, founding rule 22). O
 |---|---|
 | A list page of one kind of records | `useCollection(defineList({ key, doctype, … }))` + `<CollectionPage :list>`, in a `.ts` factory ([the list page](#the-list-page)) |
 | Rows inside a page (a record's tab, a panel, a dialog): read, changed in place, with a band, modes or a popup | [`defineList`](#definelist)`({ key, rows: 'page', … })` + `<DataTable v-bind="list" :rows :loading :error>` |
-| A short list to scan, no headers (a dashboard's last five) | the same, with `look: 'feed'` |
+| A short list to scan, no headers (a dashboard's last five) | the same, with `modes: [{ kind: 'feed' }]` |
 | A document's lines (quote, invoice, timesheet) | `defineLines` + `useLines` + `DataTable :lines` ([below](#a-documents-lines)) |
 | A row that opens into rows under it | `subRows` ([below](#rows-under-rows-sub-rows)); a draggable hierarchy: the `tree` mode or [`TreeView`](kit-modes.md#treeview) |
 | People and their reports | [`OrgChart`](kit-modes.md#orgchart) |
@@ -88,11 +88,13 @@ const prices = defineList<Price>({
 Words for both: `key` (required, stable: the address, the person's choices, the console), `columns`, `open` (a route, or
 `{ run(row) }` for the page's own act), `window`, `titleOf`, `subtitleOf`, `leading`, `tone`, `searchFields`,
 `quickFilters`, `filterFields` (`true`: every field), `sort`, `acts`, `bulkEdit`, `empty` (`firstUse`, `firstUseText`,
-`whoCreates`, `none`), `subRows`, `parts`, `modes` (default the table). A DocType's adds the keys of the
+`whoCreates`, `none`), `subRows`, `parts`, `modes` and `opens` (the views:
+[kit-modes.md › Choosing a page's views](kit-modes.md#choosing-a-pages-views)). A DocType's adds the keys of the
 table below. A page's adds `rowKey`,
 `doctype` (the fields' kinds), `edit`, `readOnly`, `pageSize`, `searchLabel` (the search's word) and `noun` (the count's:
 «12 work orders»; both take effect only with `searchFields` or `quickFilters`, which make the band), `address` (where the
-band lives in the address; `false`: nowhere, a dialog's), `look: 'feed'`, `layout` (`stickyTop`, `stickyHeader`,
+band lives in the address; `false`: nowhere, a dialog's), `modes`/`opens` (unsaid, the List alone; the views a table
+cannot draw are said there), `layout` (`stickyTop`, `stickyHeader`,
 `maxHeight` — a box of its own only when wanted —, `fold`, `label`, `density: 'compact'` for a planner's dense rows),
 `fields` (the fields' types for rows that are no DocType's: kinds and funnels from them), `change` (the door of a
 gesture and a `patch` act), `lockedReason(row)`, `empty.icon`, and its groups: `groupRows: { by(row), label(value, rows), order?, noneLast?,
@@ -106,7 +108,7 @@ export const notesCollection = () => defineList({
   key: 'notes', doctype: 'Boilerplate Note', title: __('Notes'), columns: [{ field: 'title' }, { field: 'status' }],
   // no work queues: a note done is the archive, «Pinned» a quick filter (decision 0074)
   archive: { filters: ['status:is:Done'], label: __('Show the done ones') }, quickFilters: ['pinned'],
-  modes: [{ kind: 'table' }, { kind: 'board', laneField: 'status' }], record: notesRecord(),
+  modes: [{ kind: 'table' }, { kind: 'board', laneField: 'status', moves: 'free' }], record: notesRecord(),
   create: { can: 'notes.create', form: noteForm() }, canChange: 'notes.write', bulkEdit: ['status'],
   empty: { firstUse: __('No notes yet'), none: __('No notes match these filters') },
 })
@@ -120,7 +122,7 @@ export const notesCollection = () => defineList({
 | `scope` | `() => string[] \| null`: **where the page stands** (`folder:is:<id>`); rows are read and created with it, but it is not the person's filter (not in Filter, the address, «Clear filters»); `null`: not known yet |
 | `queues` | the work queues, tabs over the list: `{ key, label, filters, sort?, group?, empty, tone? }[]` (`filters` as in the address). **Not required** (most lists have none): [below](#queues-the-archive-saved-filters) |
 | `archive` | `{ filters: [one condition], label }`: the rows hidden until the person turns on its switch ([below](#queues-the-archive-saved-filters)) |
-| `modes` | the first is the default (`defineList`: the table when unsaid); Feed follows `table` by itself (decision 0047) unless `{ kind: 'table', feed: false }` — then a list with one mode shows no mode switch |
+| `modes`, `opens` | exactly the views offered, in this order, and the one that opens first (decision 0077 §1; unsaid: List and Feed): [kit-modes.md › Choosing a page's views](kit-modes.md#choosing-a-pages-views) |
 | `open(row)` | where a row opens (the record's route) |
 | `record` | `defineRecord`: the row's page, the cards' facts, the preview |
 | `peek` | `true \| ModeKind[]`: the preview beside (default board, timeline, calendar, agenda, matrix; a list **replaces** them; `table`: the List's popup); off with `parts: { peek: false }` |
@@ -306,7 +308,7 @@ no results with «Clear filters», errors with Retry, read-only once above, a st
 (`TablePager`, or `ListCount` with «Load more» when `parts.pager` is off); the selection bar (other modes choose from Display › «Select records»); «Edit…»; the
 preview (`?peek=`); the record's ‹ 3 of 48 ›.
 
-Phone: the shell's head; filters in a bottom sheet; modes in Display; no boxes, preview, Feed, or `phone: false` mode.
+Phone: the shell's head; filters in a bottom sheet; modes in Display (List and Feed one entry, «List»); no boxes, preview, or `phone: false` mode.
 
 Guards `collection.spec.ts`, `one-way.spec.ts`, `kit-rules.spec.ts`. Live `/kit/list`, `pages/notes/NotesList.vue`,
 `pages/examples/Pipeline.vue`. Gotchas: never wrap it in a page header, tabs or a second toolbar; never a filter row, pill tabs, radios or figures
@@ -332,8 +334,8 @@ Gotcha: `write` must mutate the record `records()` returns.
 The list's state is in the address (`kit/collection/query.ts`):
 `?view=open&mode=board&q=boiler&f=status:is:Open&f=date:before:@today&sort=-modified&group=status&page=2`, plus the
 modes' keys (`lane`, `cards`, `empty`, `colour`, `rows`, `cal`, `date`, `scale`) and a product mode's. `@me` (the user),
-`@person` (their person in the core, for a Link to `Party`: «My work orders» where a mechanic is a person) and `@today` mean
-the reader; `f=` empty means «no filters». Other keys stay untouched. Operators (`OPERATORS`): text `has is not set unset`
+`@person` (their person in the core, for a Link to `Party`: «My work orders» where a mechanic is a person), `@today` and
+`@now` (the instant, in the site's zone: `due_by:before:@now`) mean the reader; `f=` empty means «no filters». Other keys stay untouched. Operators (`OPERATORS`): text `has is not set unset`
 · choice/link `is not set unset` · date `on before after set unset` · number `is lt gt set unset` · check `is`; `is`/`not`
 take comma lists. `view` names the queue or a saved filter ([above](#queues-the-archive-saved-filters)); `archive=1` shows the archive. A
 table inside a page keeps its band under its `key` ([`DataTable`](#datatable), «The band»). A page rarely calls these:
@@ -342,6 +344,14 @@ tests, a link to a list, a tool.
 A quick filter and a Filter condition's value are the fields' own pickers (decision 0070): `ChoicePick` (several values:
 `multiple`, the same rows with boxes; «All» on top with its count) and `DatePick`, with the same words and colours as the
 cells. A Link filter offers the values the records hold, with their counts (`loadValues`), not a search of the DocType.
+
+**A line of names** (`ListField.line`, `boilerplate/name_lines.py`): a Small Text whose `options` name a DocType that
+exists — the server says so (`line` in `get_list_page`), the browser never guesses — and whose value lists names
+between commas (`,Gas,Gas safety,`; a name has no comma: `names_line` refuses it) — how a product keeps a record's many
+links where the list can filter on them (the skills a job needs). It is filtered as a link, on whole names (`is` only:
+«Gas» never finds «Gas safety»; several names, the rows holding each), the same in the reports; its quick filter offers
+the names the readable records hold, one each (`listing.line_names`); its cell is `tags`, an export writes the names.
+The product's server writes the line from the child table it summarises (`names_line`).
 
 Helpers (`kit/collection/query.ts`, `fields.ts`, `declaration.ts`):
 
@@ -418,8 +428,9 @@ characters under its last word and a short stable mark of the whole, `customers~
 common list's (`readState(query, prefix)`), so the same keys mean the same things; an old link under the key's last word
 still opens the table as it was. The quick filters are the common list's model too (`quickValue`, `setQuickValue`: a
 field and the one condition its kind writes).
-**`modes`**: `{ kind: 'table' }` first, then `calendar`, `timeline` or `board` ([kit-modes.md](kit-modes.md));
-a drag writes through `edit.door`.
+**`modes`** and `opens`: the views a whole-page list offers, save those a table cannot draw ([kit-modes.md › Choosing a
+page's views](kit-modes.md#choosing-a-pages-views)); a gesture writes through `edit.door`, a view's method through it
+too.
 **`window`**: `title(row)`, `subtitle(row)`, `sections: [{ key, label?, text?, columns?, filled?, wide?, fields?, side?,
 visible? }]` (`fields` written at once through `edit.door`; `filled`: only the values the row has, no line of «—»;
 `side`: what the row is seen as — its file, its photo — beside the other parts from `md` up, first on the phone; one part

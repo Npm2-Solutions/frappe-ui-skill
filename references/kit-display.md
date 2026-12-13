@@ -941,7 +941,7 @@ Props: `label`, `options` (required; `{ label, icon?, onClick?, route?, disabled
 `menuLabel` («More options»), `variant` (`subtle`), `theme` (`gray`), `size` (`sm`), `iconLeft`, `loading` (locks the
 arrow too), `loadingText`, `disabled`, `tooltip` (main part), `type`, `reasons` (`'below'`; `'hidden'`: a disabled
 option's reason only for screen readers). **Event** `click`. **Keyboard:** Enter, Space, ↓ on the arrow; Alt+↓ from the
-main part. **Live:** `pages/dispatch/JobPane.vue`.
+main part. **Live:** `/kit/navigation` (`pages/kit/NavigationDemo.vue`).
 
 ### `ButtonGroup`
 

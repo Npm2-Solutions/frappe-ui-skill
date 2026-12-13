@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: inspections-planner
+# What a good result looks like (the graders check it; this is for the reader):
+# - The way «design a planner» (references/kit-planner.md): the questions answered first, in a few lines (the resource,
+#   one or a crew, hours and step, where hours/absences/holidays come from, overlap, capacity, who moves what and when an
+#   inspection stops moving, what «Find a place» proposes), then the declaration.
+# - A list of inspections (`defineList`, a `.ts` factory) whose views are the Planner first and the List (`modes`,
+#   `opens`): `kind: 'planner'` with its required `rules` (`write`, `overlap: 'refuse'`, `outsideHours`, `locked` for a
+#   done inspection, the qualification in `dim`/`judge`), `resources` (the axis), `find`, `queueGroups: { due }`.
+# - The rules once on the server: one function judging a place in the contract's order, called by the write method
+#   and by «Find a place»; the page's judge says the same sentences; the same cases tested on both sides.
+# - People's absences from npm2_core (`Person Absence`, `readiness()`), never a DocType of the product's for them.
+# - Every new string with its Italian in it.po.
+context:
+  add_dirs: ["../../../../.."]

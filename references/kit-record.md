@@ -410,7 +410,8 @@ Also, in short:
   draws Submit, Cancel and Correct from `DocLife` (`documentActs`, below); nothing below.
 - **Approval steps a company sets per document type** (who reviews, who approves): the core's document control
   (decision 0057, module `document_control`). Never a Frappe Workflow: a product creates none (decisions 0037, 0057);
-  the kit only shows one a company made.
+  the kit only shows one a company made, and a board over its states moves them through
+  `boilerplate.api.record.transition` ([kit-modes.md › How to design a board](kit-modes.md#how-to-design-a-board)).
 - **Work that goes forward and back** (a quote: Draft → Sent → Accepted or Lost; a work order: Accepted → In progress ⇄
   Waiting for parts → Ready → Delivered): the module's own table of moves, the recipe below. Its first state is where a
   new record starts; a closing state (Delivered, Cancelled) has no move out unless the company may reopen it.
@@ -430,7 +431,10 @@ Live, in memory: `/examples/types/object-page` (in the boilerplate: `pages/examp
        def validate(self):
            before = (self.get_doc_before_save() or frappe._dict(status="Draft")).status or "Draft"
            if self.status != before and self.status not in MOVES.get(before, ()):
-               frappe.throw(_("A quote {0} cannot become {1}.").format(_(before), _(self.status)))
+               # a board's `moves` map says the kit's sentence: the same msgid, the title and the two states' labels,
+               # translated in the same context as the lanes' (`__('Draft', null, 'Status')` in the page)
+               frappe.throw(_("{0} does not go from {1} to {2}.").format(
+                   self.title or self.name, _(before, context="Status"), _(self.status, context="Status")))
            if self.status == "Sent" and not self.items: frappe.throw(_("Add at least one line before sending the quote."))
            if self.status == "Lost" and not (self.lost_reason or "").strip(): frappe.throw(_("Say why the quote was lost."))
 
@@ -444,8 +448,11 @@ Live, in memory: `/examples/types/object-page` (in the boilerplate: `pages/examp
        return {**figures(doc), "back": BACK.get((was, to))}            # None: no Undo (reopening would lose the answer)
    ```
 
-   The `status` field is read-only in the DocType. A board on `status` (`laneField: 'status'`) needs nothing more: a drop
-   the table refuses comes back with the server's sentence.
+   The `status` field is read-only in the DocType. A board on `status` (`laneField: 'status'`) declares the same table as
+   its `moves`, in the same words, and writes through a method that takes what a board sends — `{ doctype, name,
+   values: { status, ...asked }, reason? }` — and calls `move` ([kit-modes.md › How to design a
+   board](kit-modes.md#how-to-design-a-board)): the list never writes the read-only `status` itself; a drop the table
+   refuses is dimmed first, and comes back with the server's sentence if it slips past.
 2. **The solid act changes with the status.** Each move is a `RecordAct` with `on: 'record'` and `visible(doc)`; the
    next step forward is `primary: 'record'`, the others go in ⋯ (one solid act per status):
 
@@ -515,7 +522,11 @@ record docked beside its list (`'docked'`). Not the List's row popup (decision 0
 | `openLink` | page elsewhere | «Open the page» (the title is text). |
 | `follow` | — | A change for the same record re-reads quietly. |
 
-Emits `close`, `step`, `deleted`. Slots `banner`, `control`, `hero { doc }` (after the facts; `pages/dispatch/JobPane.vue`),
+Beside a list it draws, from the declaration, one banner (the rule that locks it, else its `notice`) and, after the
+panel, the body parts the declaration names in `pane` (`pane: ['crew', 'notes', 'reports']`: what the record is worked
+from there); the rest is on its page.
+
+Emits `close`, `step`, `deleted`. Slots `banner`, `control`, `hero { doc }` (after the facts),
 `default { doc }`, `footer { doc, primary }` (instead of ⋯ and solid act), `actions` (the bar). Draws title, status,
 compact path, counters, 3 facts, filled panel fields, the last comment, ⋯ and solid act. **Gotchas:** no realtime, no
 document acts, only `#banner` (or an `Alert` when locked).

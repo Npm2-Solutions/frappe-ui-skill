@@ -13,7 +13,8 @@ screen take the best fit, not the first that works (founding rule 31); if none f
 13), never by hand in a page. Live: a word is a catalogue route `/kit/<word>` under the app's base (index: `/kit`); a
 path is under `frontend/src/pages/` (`kit/…`, `settings/…`: under `frontend/src/`). Each piece has its ``### `Name` ``
 section in [kit-lists.md](kit-lists.md), [kit-modes.md](kit-modes.md), [kit-record.md](kit-record.md),
-[kit-forms.md](kit-forms.md), [kit-display.md](kit-display.md) or [kit-domain.md](kit-domain.md); this file only routes.
+[kit-forms.md](kit-forms.md), [kit-display.md](kit-display.md) or [kit-domain.md](kit-domain.md) (a planner's design:
+[kit-planner.md](kit-planner.md)); this file only routes.
 Guard: `frontend/tests/unit/skill-kit-map.spec.ts` (a row per exported piece).
 
 `@/kit` is an explicit barrel (decision 0076 §17): the declarations, the page pieces and the helpers this skill documents.
@@ -28,10 +29,11 @@ whole, read it in the boilerplate at the commit `.boilerplate.json` names
 Ask, and take the first yes:
 
 - **Records on a list page of their own** (a DocType, or in memory)? `CollectionPage` + `useCollection(defineList({ doctype, … }))`
-  in a `.ts` factory ([kit-lists.md](kit-lists.md#the-list-page)); a way of seeing them other than the table is a mode
-  ([kit-modes.md](kit-modes.md)).
+  in a `.ts` factory ([kit-lists.md](kit-lists.md#the-list-page)); its views are declared — `modes`, in order, and
+  `opens` ([kit-modes.md › Choosing a page's views](kit-modes.md#choosing-a-pages-views)) —, and a view that moves things
+  with its rules.
 - **Rows inside a page** (a tab, a panel, a dialog)? `defineList({ rows: 'page', … })` + `<DataTable v-bind :rows>`; a
-  short feed `look: 'feed'`; rows under rows `subRows`. **A document's lines?** `defineLines` + `useLines(decl, { draft })`
+  short feed `modes: [{ kind: 'feed' }]`; rows under rows `subRows`. **A document's lines?** `defineLines` + `useLines(decl, { draft })`
   when they are saved with the document, `useLines(decl, { rows, door })` when each cell saves alone, then
   `<DataTable :lines>` ([kit-lists.md › A document's lines](kit-lists.md#a-documents-lines); the whole wiring:
   [domain.md](domain.md) §1).
@@ -71,7 +73,9 @@ page), a CSV (the list's `export:` / `import:`). Retired pieces and old names: [
 | `GridMode` | Cards of records known by a picture. Not `MediaGallery` | `list?mode=grid` |
 | `SheetMode` (by path: `kit/collection/SheetMode.vue`) | Many rows and fields changed at once, as in Excel: declare `{ kind: 'sheet' }`, never import it. Not «Edit…» (one value to many rows), not `edit: true` (a value at a time) | `one-list?mode=sheet` |
 | **Stages** | | |
-| `BoardMode` | Records moving through stages, cards dragged between lanes | `board` |
+| `BoardMode` | Records moving through stages, cards dragged between lanes under the product's `moves` (designed first: [kit-modes.md › How to design a board](kit-modes.md#how-to-design-a-board)) | `board`, `examples/quotes.ts` |
+| **Moving records under the product's rules** | | |
+| `judgeMove` (by path: `kit/modes/moves.ts`) | The common contract of the views that move things (layers, judged and asked before writing, the product's method, undo only where allowed), for a product's own view; the list's door writes it (`kit/edit/changeInTurn.ts`, internal). The kit's board, tree and planner already keep it | `kit/modes/board/BoardMode.vue` |
 | **Planning records on dates** | | |
 | `CalendarMode` | Records by month, week, day. Not `AgendaMode` | `calendar` |
 | `TimelineMode` | A Gantt, or rows by resource. Not `Timeline` | `timeline` |
@@ -81,13 +85,14 @@ page), a CSV (the list's `export:` / `import:`). Retired pieces and old names: [
 | `useNowTick` | «Now» and today for a page's own time piece, one clock (30 s) | `scheduler` |
 | `AgendaMode` (by path: `kit/modes/agenda/AgendaMode.vue`) | A column per resource, time running down | `agenda` |
 | **Giving work to people or machines** | | |
-| `ResourceTimeline` | Dispatch: resources, hours, capacity, a queue. Not `TimelineMode` | `scheduler` |
+| `PlannerMode` (by path: `kit/modes/planner/PlannerMode.vue`) | Records placed on people, vans, rooms over hours under the product's rules: a queue, «Find a place», the product's panes; declare `{ kind: 'planner', … }` (designed with [kit-planner.md](kit-planner.md)), never import it; its rules pure in `kit/modes/planner/planner.ts`. Not `TimelineMode` (phases), not `AgendaMode` (no rules) | `planner`, `kit/plannerDemo.ts` |
+| `ResourceTimeline` | The planner's drawing, generic (resources, hours, capacity, bands in the page's words): by hand only for resources over time that are no list of records. Not `TimelineMode`; records of a list are `PlannerMode` | `scheduler` |
 | `useTimelineHandle` | The page's handle into a `ResourceTimeline` | `scheduler` |
 | **The next days** | | |
 | `AgendaList` | The next days on a dashboard. Not `CalendarMode` | `examples/Dashboard.vue` |
 | `DayStrip` | A week of days to tap on a phone. Never tabs | `dispatch/MyDay.vue` |
 | **A hierarchy** | | |
-| `TreeMode` | A hierarchical DocType as a list mode | `tree` |
+| `TreeMode` | A hierarchical DocType as a list mode, under the product's `moves`, `holds`, `maxDepth` (designed first: [kit-modes.md › How to design a tree](kit-modes.md#how-to-design-a-tree)); written by the product's `write` or `boilerplate/api/tree.py` for a declared tree; its rules pure in `kit/modes/tree/rules.ts` | `tree?demo=tasks` |
 | `TreeView` | A tree the page holds itself, not a DocType | `tree` |
 | `TreeMoveDialog` | «Move to…», or any place picked in a tree | `examples/complex/BomTree.vue` |
 | `OrgChart` | People and their reports. Not things (`TreeView`) | `data` |
@@ -206,7 +211,7 @@ page), a CSV (the list's `export:` / `import:`). Retired pieces and old names: [
 | `useAttachments` | A record's files as gallery items | `gallery` |
 | `ImageCompare` | Before and after, a divider to drag | `display` |
 | **Signing** | | |
-| `RecordSignatures` | A record's signatures, `{ show: 'signatures' }` | `dispatch/JobPane.vue` |
+| `RecordSignatures` | A record's signatures, `{ show: 'signatures' }` | `dispatch/record.ts` |
 | `useRecordSignatures` | The calls behind `RecordSignatures` | `kit/sign/useRecordSignatures.ts` |
 | `SignDialog` | A signature's confirmation | `kit/sign/SignDialog.vue` |
 | `SignatureAdopt` | Setting one's signature or the stamp | Settings › Signature |

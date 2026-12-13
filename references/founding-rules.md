@@ -61,7 +61,7 @@ moving the same act; «Move to…» beside a drag; ⌘K; a selection's act besid
 2 The «+» that creates in place stays. 3 While rows are selected, acts only in the bottom bar; the rows' ⋯ goes. 4 Status
 changes by the clickable path, else its panel field; never an act that writes only the status. 5 A dialog closes by its ×;
 its buttons are outcomes, never «Cancel». 6 The grid: toolbar sorts, groups, shows columns; one row menu. 7 Where a bar has ↶,
-the toast has no Undo; elsewhere Undo is in the field's indicator or the toast. 8 Dispatch: drag, or «Find a slot». 9 Members
+the toast has no Undo; elsewhere Undo is in the field's indicator or the toast. 8 A planner: drag, or «Find a place». 9 Members
 and theme live in Settings; no «My profile». 10 Every list page is the common list (`CollectionPage`).
 
 **Why.** Two ways make people wonder which is right, and drift apart page to page.
@@ -340,15 +340,23 @@ person. **Guard.** `<app>/tests/test_guides.py`, `frontend/tests/unit/guides.spe
 ## 30. Views, tables, tabs and statuses come from the kit
 
 **House style** ([decision 0044](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0044-viste-dal-kit.md), [0045](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0045-modalita-del-prodotto-e-matrice.md),
-[0074](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0074-le-tab-sono-le-code.md)). Ways of seeing records are the list's modes (a product's
-own via `registerMode`) and a `DataTable`'s `modes`. The tabs over a list are its work queues and nothing else, only where
-the list has work to sort: which list has them and what is never a queue is [page-types.md › Worklist](page-types.md#worklist),
-their one statement. A page never offers its own view switch (`TabButtons`, `Tabs`, `Select`, a `v-if` between two
-drawings of the same records), never draws rows (`<table>`, table roles, `frappe-ui/list`), tabs (`role="tab"`) or a status
-colour (`StatusBadge`, `LevelBadge`, `DayStrip`, `toneClasses` draw them). `TabButtons` chooses a value; `Tabs` switch
-panels. What the kit lacks is asked of the boilerplate (AGENTS.md rule 13). **Why.** Agents copy the example in front of
-them; one row of tabs doing four jobs hid the work. **Guard.** `frontend/tests/unit/kit-rules.spec.ts` (exceptions only
-shrink), `frontend/tests/unit/list-queues.spec.ts`; `queueProblems` in the console.
+[0074](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0074-le-tab-sono-le-code.md), [0077](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0077-le-viste-della-lista.md)).
+Ways of seeing records are the list's modes (a product's own via `registerMode`), the same for a whole-page list and a
+`DataTable`. **A page declares its views**: `modes` is exactly the views it offers, in its order, `opens` the one that
+opens first (unsaid: List and Feed on a whole-page list, the List inside a page; neither mandatory). **A view that moves
+things declares its rules** — a board's and a tree's `moves`, a planner's `rules`; «every move» is written too
+(`'free'`) — judged in the page in the server's words and enforced again on the server (rules 3–4): never switched on
+without them. How to choose the views and design the rules: [kit-modes.md](kit-modes.md#choosing-a-pages-views). The tabs
+over a list are its work queues and nothing else, only where the list has work to sort: which list has them and what is
+never a queue is [page-types.md › Worklist](page-types.md#worklist), their one statement. A page never offers its own
+view switch (`TabButtons`, `Tabs`, `Select`, a `v-if` between two drawings of the same records), never draws rows
+(`<table>`, table roles, `frappe-ui/list`), tabs (`role="tab"`) or a status colour (`StatusBadge`, `LevelBadge`,
+`DayStrip`, `toneClasses` draw them). `TabButtons` chooses a value; `Tabs` switch panels. What the kit lacks is asked of
+the boilerplate (AGENTS.md rule 13). **Why.** Agents copy the example in front of them; one row of tabs doing four jobs hid
+the work; a board that moved anything anywhere wrote states the server later refused (NPM2, 13 Dec 2026: «non una cosa
+che attivo e basta»). **Guard.** `frontend/tests/unit/kit-rules.spec.ts` (exceptions only shrink),
+`frontend/tests/unit/list-queues.spec.ts`, `frontend/tests/unit/list-views.spec.ts`, `frontend/tests/unit/moves.spec.ts`;
+the types (`moves` and `rules` required: `yarn typecheck`); `queueProblems` and `modeProblems` in the console.
 
 ## 31. The right piece: pages designed for their purpose, from the piece that fits best
 

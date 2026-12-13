@@ -1,10 +1,13 @@
-# Modes, trees and moving by hand: `kit/modes`, `kit/tree`, `kit/dnd`
+# Views, modes, trees and moving by hand: `kit/collection`, `kit/modes`, `kit/tree`, `kit/dnd`
 
 Paths, pieces, live pages and decisions are NPM2's boilerplate's ([npm2-frappe-boilerplate](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate)).
 
 **Contents**
+- [Choosing a page's views](#choosing-a-pages-views)
 - [The contract between the list and its modes](#the-contract-between-the-list-and-its-modes)
+- [Views that move things: one contract](#views-that-move-things-one-contract)
 - [The modes](#the-modes)
+- [Designing a view that moves things](#designing-a-view-that-moves-things)
 - [A product's own mode](#a-products-own-mode)
 - [Walking a hierarchy: the tree](#walking-a-hierarchy-the-tree)
 - [People and their reports: the org chart](#people-and-their-reports-the-org-chart)
@@ -13,21 +16,64 @@ Paths, pieces, live pages and decisions are NPM2's boilerplate's ([npm2-frappe-b
 - [Constants](#constants)
 - [Gotchas](#gotchas)
 
-The ways of seeing a list's records other than its table, the trees and the kit's one dragging, read from the code
-(`kit/collection`, `kit/modes`, `kit/tree`, `kit/display/OrgChart.vue`, `kit/dnd`, `kit/grid`). The list itself, its
-declaration and its table: [kit-lists.md](kit-lists.md). Time values, the period bar and the clock every time piece
-shares: [kit-domain.md › Time, written once](kit-domain.md#time-written-once); `ResourceTimeline`:
-[kit-domain.md › The scheduler](kit-domain.md#the-scheduler). Founding rules 1, 22, 30, 31. Live routes are under the
-app's base (`/boilerplate/kit/…`).
+The views standard (decision 0077): how a page chooses the ways of seeing its records, the contract of the views that
+move things and how to design a board, a tree and a planner; then every view, the trees and the kit's one dragging, read
+from the code (`kit/collection`, `kit/modes`, `kit/tree`, `kit/display/OrgChart.vue`, `kit/dnd`, `kit/grid`). The list
+itself, its declaration and its table: [kit-lists.md](kit-lists.md). The Planner in depth: [kit-planner.md](kit-planner.md).
+Time values, the period bar and the clock every time piece shares: [kit-domain.md › Time, written
+once](kit-domain.md#time-written-once); `ResourceTimeline`: [kit-domain.md › The scheduler](kit-domain.md#the-scheduler).
+Founding rules 1, 22, 30, 31. Live routes are under the app's base (`/boilerplate/kit/…`).
+
+## Choosing a page's views
+
+Every page chooses its views, a whole-page list and a list inside a page alike, with one declaration
+(`defineList({ modes, opens })`, decision 0077 §1). The object's shape says which one opens first
+([structure.md › An object's main screen](structure.md#an-objects-main-screen-from-its-shape)).
+
+```ts
+// only a planner and a calendar, the planner first on a computer, the calendar on a phone
+modes: [{ kind: 'planner', … }, { kind: 'calendar', startField: 'starts_on', endField: 'ends_on' }],
+opens: { computer: 'planner', phone: 'calendar' },        // or opens: 'planner'; unsaid, the first offered
+```
+
+- **`modes` is exactly the views offered, in their order.** Unsaid: a whole-page list (`doctype`) offers List and Feed
+  (`[{ kind: 'table' }, { kind: 'feed' }]`), a list inside a page (`rows: 'page' | 'server'`) the List only. Neither is
+  mandatory: a page may offer only a calendar, only a planner, two views. The Feed is never added by itself: a page that
+  names its views and wants it names `{ kind: 'feed' }`. `modes: []` and a view named twice are mistakes
+  (`modeProblems`, in the console in development).
+- **What opens** (`pickMode`): the view the address names (`?mode=`), else the person's last choice in this list (kept
+  on the server: `preferences.lists[<key>].mode`; inside a page with the table's columns, `preferences.grids[<key>].mode`),
+  else `opens` for this device, else the first offered. A view named there that is not offered falls to the next. The
+  address writes no `mode=` for the view that would open anyway, so a shared link opens a colleague's own choice.
+- **What is offered** (`offeredModes`): the declared views that are registered, whose module is on (the look's and the
+  declaration's `module`), that the person may see (`can`) and, on a phone, that have a phone form (`ModeLook.phone`).
+  On a phone List and Feed are one entry, «List» (the same cards); a page whose views are all a computer's (only the
+  Sheet) shows the List's cards there and says it once («Sheet is shown on a computer.»). Nothing offered: «No view of
+  this list is open to you», and nothing is read — never a table nobody declared. One view: no switch; inside a page a
+  single view shows even without the band.
+- **Inside a page** (`DataTable`) the views are the same `ModeDecl`s with the same `ModeProps`/`ModeEmits`, the address
+  under the table's prefix, except what a table cannot draw (`notInPage`, said in the console in development): the
+  Grid and the Sheet (the whole-page list's), a view that reads the list's loader (a Matrix with squares from a method,
+  a Planner with `items`, a product's with `loads`), one that writes a field from its own value the table does not hold
+  (`rewrites`), and over rows from the server a view that reads a window of time or every row (calendar, timeline,
+  agenda, planner, `reads: 'all' | 'window'`).
+- **Saved filters and queues never keep the view** nor its settings (decision 0074 §5): the view is the person's.
+- **Every view has every state**: first use, no results with «Clear filters», error with Retry, loading. A board, a
+  tree, a matrix or a product's view filtered to nothing says no results; calendar, timeline and agenda only when
+  nothing answers in any period (an empty week stays the calendar, where a click creates).
+- **A view that moves things is designed**, never switched on: it declares its rules ([below](#views-that-move-things-one-contract)).
 
 ## The contract between the list and its modes
 
 `kit/collection/types.ts`. The list owns queues, query, selection, count, writes and realtime. A mode lays rows out and
-turns a gesture into a patch; **it never fetches and never saves**. It gets `ModeProps` (`decl`, `rows`, `unplaced?`,
-`context?` (greyed ancestors), `loading?`, `titleOf`, `routeOf`, `columnOf?`, `loadedOf?(column, row)`, `lockedReason?`,
-`mayChange?`, `laneCounts?`, `range?`, `selection?` (only while choosing), `phone?`, `more?`, `modeState?`) and emits
-`ModeEmits` (`change(row, patch, how?)`, `create(defaults)`, `range(from, to)`, `more(lane?)`, `update:selection`,
-`update:modeState`). Its first row sticks at `var(--mode-sticky-top)`.
+turns a gesture into a patch; **it never fetches and never saves** (the Matrix's and the Planner's axis, read by the
+mode itself, are no rows). It gets `ModeProps` (`decl`, `rows`, `unplaced?` with `unplacedMore?` and `unplacedCount?`,
+`context?` (greyed ancestors), `branches?` (a lazy tree's levels), `loading?`, `titleOf`, `routeOf`, `labelOf?`,
+`displayOf?`, `columnOf?`, `loadedOf?(column, row)`, `lockedReason?`, `mayChange?`, `canCreate?`, `laneCounts?`,
+`folded?`, `range?`, `selection?` (only while choosing), `phone?`, `more?`, `modeState?`, `doctype?`, `openRow?`) and
+emits `ModeEmits` (`change(row, patch, how?)`, `create(defaults)`, `range(from, to)`, `more(lane?)`,
+`update:selection`, `update:modeState`, `update:folded`, `refresh` — rows the mode wrote itself, read again). Its
+first row sticks at `var(--mode-sticky-top)`.
 
 Rules every mode keeps (a product's too): (1) no row disappears by changing mode (`unplaced` shown in «Without …» or
 «Unscheduled (N)», counted); (2) every gesture has a keyboard path (Space lifts, arrows, Enter drops, Esc cancels, each
@@ -35,15 +81,86 @@ step announced; «Move to…» / «Reschedule…» in the menu); (3) a record th
 real link; (5) dates go through `kit/time.ts` (Datetime in the site zone in data, the person's zone on screen); (6)
 phones re-lay, they do not shrink.
 
+## Views that move things: one contract
+
+The board, the tree and the planner (and the calendar, the agenda and the timeline for what they move) follow the
+Matrix's contract (decision 0077 §2): the kit gives the bases, the product declares its rules. `kit/modes/moves.ts`
+judges and asks, the list's door writes (`kit/edit/changeInTurn.ts`), `tests/unit/moves.spec.ts` and the doors' specs
+pin it.
+
+1. **Never switched on and done.** The type makes the rules required — a board's and a tree's `moves`, a planner's
+   `rules` — and «every move is allowed» is written (`moves: 'free'`), so it is a choice, not something forgotten. A
+   view given no rule refuses every move («No rule allows this move.»).
+2. **The locks, in layers**, the first refusal wins (`judgeMove`): **the person** (`mayChange`: who may change nothing
+   sees no lock on each item, the list says why once above them — founding rule 8); **the row** (the list's
+   `lockedReason`, then the view's own `locked`); **the place**, by the view's rules (a lane's `locked`, `can`,
+   `limit` and the board's `moves`; a tree's itself, top level, depth, `holds`, `moves`; the planner's kit rules then
+   `dim` and `judge`); **the server**, last.
+3. **Judged before writing**, while carried, from the keys and in «Move to…» alike: it refuses in the product's words
+   (a place refused is dimmed with its why while an item is carried), warns, or lets it be. The board asks before a
+   warned move (`confirmMove`, «Move anyway»: a lane over its limit, never refused for it); the planner says its
+   warnings while the item is carried (in amber) and after the write, without asking.
+4. **Asked before writing** (`ask`): a reason (`{ reason: question, field? }`: written into `field`, else sent as
+   `reason` to the method, which keeps it in the record's history) or a declared form (`{ form: defineForm(…) }`, its
+   `words` the window's title and button), its values written with the move. One `<MoveQuestion />` draws it: a dialog
+   on a computer, a sheet on a phone. The item moves only after the answer; closing is «nothing done», said by nobody.
+5. **Written through the list's door with the product's method** (`write: { method, args? }` → `ChangeHow.write`),
+   sent with `postAct`: a rule's block asks «Go ahead anyway» as every act does (founding rule 24). The method gets
+   `{ doctype, name, values, ...args, reason? }` — `values` the view's fields and what the question asked — and
+   answers the row as stored, or `{ warnings: [...] }`, said after. On screen at once; put back with the server's words
+   on a refusal (or nothing said when «Go ahead anyway» was closed); one step of the page's undo; said to the screen
+   reader. Without a method the list writes the fields itself.
+6. **What is only an order follows** (`ChangeHow.after`): the item's rank and the neighbours a drop renumbers, written by
+   the list once the method has, in the same undo step, none of them when it refuses. Undo and redo go through the
+   method first (the reason with the redo, never with the undo), the order only once it has.
+7. **Undo only where the way back is allowed.** A move its view's rules do not allow back (a board's `moves` from Lost)
+   has no Undo in its toast; its step writes nothing and says why on Ctrl/⌘+Z (`ChangeHow.noUndo`), so an older step
+   is never undone in its place.
+8. **The server enforces the same rules.** The page only judges first, so the person sees why; the truth is the
+   DocType's `validate` (every door obeys it) or the product's `write`, saying the same words again (founding rules
+   3–4). A rule in the page only is a courtesy an import, the assistant or a direct write passes: every design below
+   keeps its rules on the server first.
+9. **The phone** has the view's own form, with the same acts in a sheet («Move to…», a refused place shown with why).
+
+### `judgeMove`
+
+By path: `kit/modes/moves.ts`, for a product's own view that moves records (a map of sites): the kit's board, tree and
+planner already use it. Not the drag itself (`kit/dnd`), not the write (the list's door).
+
+```ts
+const verdict = judgeMove({ mayChange, readOnly, locked: lockedReason(row), place: [lane.locked, moveRefusal(decl.moves, row, from, to, words)] })
+if (verdict?.refuse) return say(verdict.refuse)            // a toast, or the announcer while moving by keys
+if (verdict?.warn && !(await confirmMove({ title, message: verdict.warn }))) return
+const answer = await askBeforeMove(decl.ask, row, to, { item, place })
+if (!answer) return                                        // closed: nothing done, nothing said
+const how = moveWrite(decl.write, answer)                  // the method with the reason; {} without one
+// with a method the rank follows it (`after`); without, it goes with the move; the renumbered neighbours always follow
+const patch = { [field]: to, ...answer.values, ...(how.write ? {} : { [rankField]: rank }) }
+emit('change', row, patch, { ...how, after: [...(how.write ? [{ row, patch: { [rankField]: rank } }] : []), ...renumbered], noUndo })
+```
+
+- `judgeMove(layers) → { refuse? , warn? } | null`: the layers in order (`mayChange`, `readOnly` — the list's one
+  sentence —, `locked`, `place`: strings refuse, `{ refuse, warn }` refuse or warn; the warnings joined).
+- `moveRefusal(rule, row, from, to, words) → string | null`: a `MovesRule` (`'free'`, `{ from: { value: [values] } }`,
+  or a function); a map refuses with «{item} does not go from {from} to {to}.»; no rule refuses.
+- `confirmMove({ title, message, confirm? }) → Promise<boolean>`: a warning's confirmation through `ask.confirm`.
+- `askBeforeMove(ask, row, target, { item, place }) → Promise<{ values, reason? } | null>`: the question a move needs;
+  a mode that asks mounts `<MoveQuestion />` (`kit/modes/MoveQuestion.vue`) once, or the form is never drawn (the
+  console says so).
+- `moveWrite(write, answer) → { write? }`: the door's `ChangeHow.write` with the reason; without a method none (a
+  reason asked with neither `field` nor `write` is lost: the console says so).
+- `ChangeHow` (the third argument of `change`): `write`, `after`, `noUndo` (why there is no Undo), `label` (the
+  undo step's name), `loaded` (a value of the list's loader, the Matrix's square).
+
 ## The modes
 
-Declared in `defineList({ modes })`; never mounted by a product's page. Table, Feed,
-Grid and Sheet come with the list; the others are registered once in `kit/modes/register.ts` (imported by `main.ts`).
+Declared in the list's `modes` ([above](#choosing-a-pages-views)), never mounted by a product's page. Table, Feed, Grid
+and Sheet come with the list; the others are registered once in `kit/modes/register.ts` (imported by `main.ts`).
 
 | Kind | Offered for | The gesture writes | Display | Address | Phone |
 |---|---|---|---|---|---|
-| `table` | always | cells with `edit` | Compact, Columns, Group by | — | the kit's cards |
-| `feed` | after `table`, unless `feed: false` | — | — | — | not offered |
+| `table` | where `modes` names it (unsaid: always) | cells with `edit` | Compact, Columns, Group by | — | the kit's cards |
+| `feed` | where `modes` names it (unsaid on a whole-page list: with the List) | — | — | — | one entry with `table`, «List» |
 | `grid` | a picture or a face | — | Card data (3) | — | 1 column, 2 from 600 px |
 | `sheet` | work that changes many rows and fields at once (0068) | typed, pasted, filled cells | Columns, Sort | — | not offered |
 | `board` | a Select/Link with few values | lane, `rankField` | Columns by, empty lanes, Card fields | `lane`, `cards`, `empty` | a lane at a time |
@@ -52,6 +169,7 @@ Grid and Sheet come with the list; the others are registered once in `kit/modes/
 | `agenda` | a Date/Datetime and whose | start, end, resource | Colour by | `cal`, `date`, `colour` | Day and Month |
 | `tree` | a Link to the same DocType | parent, `rankField` | Open/Close all | — | drill-down |
 | `matrix` | rows × an axis of records | a square | — | `date` (with `day`) | a card per row |
+| `planner` | resources × time under the product's rules | start, end or length, resource or crew | Row height, Colour by, legend, weekends, whole day, focus | `date`, `zoom`, `axis`, `colour`, `height`, `legend`, `weekends`, `fit`, `pane`, `tab` | the day, the queue a second tab |
 
 Sort is offered only where there is no header (not Calendar, Timeline, a ranked Board); Group by only in Table and Grid.
 Every `*ModeDecl` also takes `module?` and `can?`.
@@ -102,7 +220,7 @@ modes: [{ kind: 'table' }, { kind: 'sheet' }]
 - **Read-only with why**: no `canChange` or a `readOnly` gives the list's one line above the rows and the reason in the
   cell bar; a locked record, a computed column (`value` → «This column is computed»), a standard field, a column with
   `writable: false` each say why on the cell.
-- **Phone**: `phone: false`; `?mode=sheet` opens the first mode with «Sheet is shown on a computer.». The grid's phone
+- **Phone**: `phone: false`; `?mode=sheet` opens the view that opens with «Sheet is shown on a computer.». The grid's phone
   cards (`kit/grid/phone`) are for the catalogue's grid only.
 - **The same pickers and drawing** (decision 0070): a choice, a link and a date open the kit's one pickers on the `grid`
   ground (`PickEditor` → `ChoicePick` / `DatePick`), with the list's values (`columnChoices`) and the one Link search
@@ -117,25 +235,41 @@ declares it). Live `/kit/one-list?mode=sheet` (refusals with why); the grid alon
 ### `BoardMode`
 
 Records that move through stages: lanes by a field, cards dragged between them (and within, with `rankField`). Not a
-history (`Timeline`), not many values (more than a screen of lanes).
+history (`Timeline`), not many values (more than a screen of lanes). Designed first: [how to design a
+board](#how-to-design-a-board).
 
 ```ts
-{ kind: 'board', laneField: 'stage', lanes, rankField: 'rank', cardFields: ['customer', 'amount'],
-  laneSummary: (value, rows) => formatCurrency(sum(rows, 'amount')) }
+// the product's own states as lanes: the server's moves table, its method moving the state, a rejection's reason with it
+{ kind: 'board', laneField: 'status', lanes, rankField: 'rank', cardFields: ['customer', 'amount'],
+  laneSummary: (value, rows) => formatCurrency(sum(rows, 'amount')),
+  moves: { from: { Draft: ['Pending'], Pending: ['Approved', 'Rejected'] } },  // required: or (row, from, to) => why | null, or 'free'
+  ask: (row, to) => (to === 'Rejected' ? { reason: __('Why is it rejected?') } : null),
+  write: { method: 'myapp.api.requests.move' } }  // a state: the server's method; over a Workflow a company made, `boilerplate.api.record.transition`
 ```
 
-`BoardModeDecl`: `laneField` (required), `lanes?` (`{ value, label, theme?, locked? }[]`; default the Select's options;
-values found in rows get a lane anyway), `rankField?` (a Float; without it a drop only changes the lane), `cardFields?`
-(≤ 3), `hideEmptyLanes?`, `laneSummary?(value, rows)`. Emits `change` (lane, rank, renumbered neighbours), `create`,
-`more(lane)`. Draws lanes with total, lock, «+ New in X»; «Without X» last (refuses drops); «Load more» per lane; cards (`BoardCard`)
-with ⋯ «Move to…». Keys: the card's link is the
-handle; Space lifts, arrows choose lane and place, Enter drops. Phone: lanes as tabs, no dragging. Live `/kit/board`.
-Gotchas: it fills its container's height; without `rankField` no «Move to top».
+`BoardModeDecl` (decision 0077 §3): `laneField` (required), `moves` (required: `'free'`, a map from a lane's value to the
+values it may go to — `''` the «Without …» lane, a lane missing from the map lets nothing out —, or `(row, from, to) =>`
+why not in the product's words; moving inside a lane is always allowed), `ask?(row, to)` and `write?` (`{ method, args?
+}`) as the [common contract](#views-that-move-things-one-contract) says — a move into another lane sends `values: {
+<laneField>: value, ...asked }`, a board without `write` names the question's `field`, a move inside a lane never calls
+the method, and after a step that submits the rank field needs `allow_on_submit` —, `laneBy?` («Columns by»: default
+the lane field only; on another field the cards show, none moves, and the board says why once), `lanes?` (`{ value,
+label, theme?, locked?, can?, limit? }[]`; default the Select's options; values found in rows get a lane anyway; `can`:
+who may bring a card in, the others see the lane dimmed with «You cannot move cards here.»; `limit`: the count amber at
+it, red over it, a move over it asks first and is never refused), `rankField?` (a Float; without it a drop only changes
+the lane), `cardFields?` (≤ 3), `hideEmptyLanes?`, `laneSummary?(value, rows)` (a figure of the loaded cards). Its
+place layer: a lane's `locked`, «Without …», `can`, `moves`, `limit`. Emits `change(row, patch, how)`, `create`,
+`more(lane)`, `update:folded`.
+Draws lanes with total, lock, «+ New in X», a fold into a strip (kept for the person); «Without X» last (refuses
+drops); «Load more» per lane; while a card is carried the lanes it may not enter are dimmed with why; cards
+(`BoardCard`) with ⋯ «Move to…». Keys: the card's link is the handle; Space lifts, arrows choose lane and place, Enter
+drops. Phone: lanes as tabs, no dragging, «Move to…» in the sheet with a refused lane shown with why. Live `/kit/board`,
+`/examples/pipeline`. Gotchas: it fills its container's height; without `rankField` no «Move to top».
 
 ### `BoardCard`
 
 **Internal**: one card of `BoardMode` from `cardFields` (the guard's `INTERNAL`). Props `title`, `to`, `fields`
-(`{ field, label, value, column?, loaded? }[]`), `locked?`, `selecting?`, `selected?`, `lifted?`, `ghost?`, `phone?`,
+(`{ field, label, value, column?, loaded? }[]`), `locked?`, `fixed?` (nothing moves: no grab, no lock), `selecting?`, `selected?`, `lifted?`, `ghost?`, `phone?`,
 `menu?`. A page never draws cards: it declares a board.
 
 A board's and a tree's order (`kit/modes/board/rank.ts`):
@@ -164,7 +298,7 @@ hold). A read-only list (`mayChange: false`) moves nothing, draws no lock per it
 ### `TimelineMode`
 
 A plan over time: a Gantt (tree by `parentField`, finish-to-start arrows, progress, milestones, critical path), or rows by
-`resourceField`, overlaps stacked. Not one process's steps (`Timeline`), not a dispatch board (`ResourceTimeline`).
+`resourceField`, overlaps stacked. Not one process's steps (`Timeline`), not resources under rules (`planner`).
 
 ```ts
 { kind: 'timeline', startField: 'exp_start_date', endField: 'exp_end_date', parentField: 'parent_task',
@@ -177,7 +311,7 @@ A plan over time: a Gantt (tree by `parentField`, finish-to-start arrows, progre
 `endFieldtype?` (filled by the list from the DocType, as the calendar's).
 
 It takes the mode contract only (decision 0076 took out the «tool» layer nobody used: work given to people over hours
-is `ResourceTimeline`). Its bar is `PeriodBar`, its moves `kit/dnd`, its values and period `kit/schedule`; its own axis
+is the `planner` view). Its bar is `PeriodBar`, its moves `kit/dnd`, its values and period `kit/schedule`; its own axis
 and span arithmetic (`useTimeScale.ts`, `spans.ts`, `layout.ts`, `values.ts` in `kit/modes/timeline`) are internal:
 never a second timeline beside the kit's (decision 0013).
 
@@ -229,15 +363,38 @@ right click «Reschedule…» (time and column); a tray row: drag it, or Space o
 ### `TreeMode`
 
 A hierarchical DocType walked as a tree and moved by dragging, «Move to…» or keys. Not sub-rows, not a page's own tree
-(`TreeView`).
+(`TreeView`). Designed first: [how to design a tree](#how-to-design-a-tree).
 
 **Declared, never on by default** (decision 0070 §8): an alternative to List and Feed for records with a parent (a Link
 to the same DocType); no boilerplate list declares it. It reads with the list, writes through its door, and a row's
 `rowFields` are the list's cells' words.
 
-`TreeModeDecl`: `parentField` (required), `isGroupField?`, `rankField?`, `rowFields?` (≤ 3), `allowRoot?` (`true`),
-`openLevels?` (1). Ancestors of matches are greyed and open; ≤ 1,000 matches. Drop onto a row puts it inside (`change(row, { [parentField]: new })`). Phone: one level at a time. Live
-`/kit/tree`. Gotchas: no virtual rows; moving a File folder by `folder` does not rename its path: lock it.
+```ts
+{ kind: 'tree', parentField: 'parent_task', isGroupField: 'is_group', rankField: 'rank', maxDepth: 3,
+  moves: (row, parent) => (parent?.status === 'Closed' ? __('A closed task takes nothing.') : null),  // required, or 'free'
+  holds: (parent, child) => (parent.kind === 'Package' && child.kind !== 'Task' ? __('A work package holds tasks only.') : null),
+  locked: (row) => (row.is_folder ? __('A folder moves on the Files page.') : null),
+  ask: (row, parent) => (row.status === 'In progress' ? { reason: __('Why does it move?'), field: 'moved_because' } : null),
+  lazy: true }                                                                          // a level at a time
+```
+
+`TreeModeDecl` (decision 0077 §4): `parentField` (required), `moves` (required: `'free'` or `(row, parent | null) =>`
+why not, in the product's words; reordering among the same siblings is always allowed), `holds?(parent, child)` (what
+may sit under what), `maxDepth?` (a root is level 1; the branch that moves counts whole), `locked?(row)` (rows that
+never move here, drawn with their lock; they still take rows), `ask?(row, parent)` and `write?` as the [common
+contract](#views-that-move-things-one-contract) says (the method gets `values: { <parentField>: parent, ...asked }`; a
+reorder among the same siblings never calls it; without `write`, a list on the server writes through the kit's
+`boilerplate.api.tree.move`, only for a DocType that declares its tree — on any other every move is refused, and the
+console says so in development: [the server's side](#how-to-design-a-tree)), `lazy?` (the roots, then a branch when it
+opens, each row's children counted on the server — `api.tree.level`; orphans at the top with «In X»; with filters, a
+search or a queue: matches and ancestors as without it), `isGroupField?`, `rankField?` (siblings by rank, a row
+without one last, as the board), `rowFields?` (≤ 3), `allowRoot?` (`true`), `openLevels?` (1). The kit refuses a row
+into itself or a descendant. Its place layer: itself, the top level, the depth, `holds`, `moves` (`judgeTreeMove`,
+`kit/modes/tree/rules.ts`). While a row is carried (pointer, keys) the places it may not go are dimmed with why
+(`data-tree-refused`), and so in «Move to…» and on the phone. A group row's menu has «New inside…» where the list
+creates (the parent filled). Ancestors of matches are greyed and open; ≤ 1,000 matches (a lazy level ≤ 1,000 rows,
+`TREE_CAP`). Phone: one level at a time. Live `/kit/tree` («A designed tree», `?demo=tasks`). Gotchas: no virtual
+rows; a File folder's move renames its path: `locked` it.
 
 ### `MatrixMode`
 
@@ -262,6 +419,195 @@ A matrix's axis (`@/kit/modes/matrix/axis`, for a product's mode with the same k
 
 - `useMatrixAxis(axis) → { columns, error, retry() }` (`@/kit/modes/matrix/axis`): a matrix's axis, re-read when it changes. For a product's mode with the same kind of axis.
 - `readAxis(axis) → Promise<MatrixColumn[]>`: the axis once, ≤ `MAX_COLUMNS` (200). Prefer `useMatrixAxis`.
+
+### `PlannerMode`
+
+By path: `kit/modes/planner/PlannerMode.vue` (declared, never imported). Records placed on resources over time — people,
+vans, rooms — under the product's rules: resources in rows, time across, drawn by `ResourceTimeline`; the list's rows
+without a place in a queue on the left; «Find a place» or the product's panes on the right, in place of the preview.
+Not a plan of phases with dependencies (`timeline`), not a column per person with no rules (`agenda`), not one
+technician's day (a page of the product's). **Designed, never switched on**: [kit-planner.md](kit-planner.md) is its one
+home — the questions, the server's side, every key.
+
+```ts
+{ kind: 'planner', resourceField: 'technician', startField: 'starts_on', endField: 'ends_on', durationField: 'minutes',
+  resources: { method: 'myapp.api.visits.planner_axis' },                    // the axis for the window on screen
+  rules: { write: { method: 'myapp.api.visits.place' }, overlap: 'warn', outsideHours: 'warn', judge } }  // required
+```
+
+`PlannerModeDecl` (decision 0077 §5): `startField`; `resourceField` or `crew: { table, field, lead? }`; `endField`
+and/or `durationField`; `resources: { method, args?, watch? }`; `rules` (required: `write`, `overlap`,
+`outsideHours`, and `ask?`, `locked?`, `dim?`, `judge?`, `words?`, `writeMany?`); `items?`, `find?`, `zooms?`, `step?`
+(15), `weekends?`, `colourBy?`, `look?`, `travelField?`, `queueGroups?`, `axisFilters?`, `panes?`, `acts?`, `summary?`,
+`guides?`. It reads the window
+on screen (whole weeks) up to 5,000 rows (`PLANNER_CAP`) and the rows without a start. Phone: the day, each resource's
+items in order, the queue as a second tab. Inside a page it draws only rows the table holds (no `items`, no server
+rows). Live `/kit/planner` (`pages/kit/plannerDemo.ts`).
+
+Its rules, pure (`kit/modes/planner/planner.ts`), for a product's own tests of its `judge` against its server's cases:
+
+- `judgePlace(input) → Verdict`: a place judged in the contract's order — the kit's rules (`kitVerdict`), then `dim`,
+  then `judge`; the first refusal wins, the warnings add up.
+- `KIT_WORDS`: the kit's sentences (`busy`, `outsideHours`, `capacity`) that a server repeats, or `rules.words` replaces.
+- `outsideWeek(hours, start, end, zone) → boolean`, `busyIndex(decl, rows, axis, o)` (what each resource is busy
+  with), `crewOf(decl, row)`, `spanOf(decl, row, zone)`, `placePatch(decl, row, place)` (what a place writes),
+  `valuesOf(value)` (a list read from an axis value).
+
+## Designing a view that moves things
+
+Answer the questions in words first, with the person who owns the work (a sales manager, a dispatcher), then write the
+rules once on the server and repeat their words in the declaration: the page judges first so the person sees why, the
+server judges last because it is the truth. The keys are each view's section above; the contract is
+[above](#views-that-move-things-one-contract).
+
+### How to design a board
+
+**The questions.**
+
+1. **Which field are the lanes?** The record's state, moved by the server: the board's real use. A product's own
+   states are a Select its controller guards (a product creates no Frappe Workflow); a Workflow's state only where a
+   company made one through document control ([kit-record.md › Moving a record through its
+   states](kit-record.md#moving-a-record-through-its-states)). An owner or a priority is a sorting surface
+   (`moves: 'free'` is honest there). A computed state (overdue, expiring) is never a lane: nobody can drag a record
+   into it.
+2. **Which moves, in which words?** Write the table from → to with the owner of the process, the same table the
+   DocType's `validate` keeps. A map (`moves: { from: { … } }`) refuses in the kit's sentence, «{0} does not go from
+   {1} to {2}.» with the card's title and the two lanes' labels: the server raises the same msgid with the same three
+   words. A function (`(row, from, to) =>`) when a step depends on the record or deserves its own sentence: one
+   function of words both sides say (the pipeline's `stageRefusal`, whose sentences the server repeats).
+3. **Which moves come back?** A move with no way back (Lost, Invoiced) has no Undo: decide it, do not discover it.
+4. **What does a move need?** A reason (Lost, Waiting), a value the target state requires (the date accepted): `ask`,
+   and the server requires it at that state.
+5. **Who may bring a card into a lane?** `can` on the lane, and the same check on the server.
+6. **How many cards may a lane hold?** A work-in-progress `limit` warns and asks; it never refuses.
+7. **Who writes the move?** A state is always moved by the server, never written by the page (founding rule 4): the
+   field is read-only and the board's `write` is the product's method, which takes what the board sends (`{ doctype,
+   name, values, reason? }`) and makes the move with its side facts (`sent_on`); over a Workflow a company made,
+   `boilerplate.api.record.transition`. A field that is no state (an owner, a priority): no `write`, the list writes
+   it, and `validate` guards it.
+8. **Does the order inside a lane matter?** `rankField` (a Float); otherwise the cards follow the list's sort.
+9. **Which records never move?** The list's `lockedReason` (a signed quote), said on the card.
+10. **What else may people group by?** `laneBy`: the cards show there, none moves. A figure per lane:
+    `laneSummary`, of the loaded cards only.
+
+**The declaration** (the quotes pipeline, `pages/examples/quotes.ts`, live `/examples/pipeline`):
+
+```ts
+modes: [{ kind: 'board', laneField: 'stage', lanes, rankField: 'rank', laneSummary: summary,
+          moves: stageRefusal,                    // (row, from, to) => why not | null: the server says the same words
+          ask: (row, to) => (to === 'Lost' ? { form: lostReasonForm(String(row.name)) } : null) },
+        { kind: 'table' }, { kind: 'feed' }],
+lockedReason: (row) => (row.name === SIGNED ? __('Signed by the customer: change it from the quote.') : null),
+```
+
+A fixed table with a reason kept in a field, a limit and a lane nobody fills by hand (`pages/kit/BoardDemo.vue`, live
+`/kit/board`):
+
+```ts
+moves: { from: { '': ['Open'], Open: ['In Progress', 'Waiting'], 'In Progress': ['Open', 'Waiting', 'Done'],
+                 Waiting: ['In Progress'], Done: ['In Progress'] } },
+ask: (_row, to) => (to === 'Waiting' ? { reason: __('What is it waiting for?'), field: 'waiting_for' } : null),
+lanes: [ …, { value: 'In Progress', label: __('In progress', null, 'Work order'), theme: 'amber', limit: 6 },
+         { value: 'Invoiced', label: __('Invoiced', null, 'Work order'), theme: 'gray',
+           locked: __('Set by the monthly invoicing run, not by hand.') } ],
+```
+
+**The server.** The moves table and the values a state requires live in the controller's `validate`, so every door
+obeys them — the board, the record's acts, an import, the assistant (the recipe:
+[kit-record.md › Moving a record through its states](kit-record.md#moving-a-record-through-its-states)); its refusal
+is the same English sentence the page's `moves` returns, so both say the same Italian. The product's method moves the
+state (the recipe's `move`, in the shape the board sends) and checks a lane's `can` capability again (in the method,
+or in `validate`). Over a Workflow a company made, `api.record.transition` takes the board's
+`values`: the state picks the step the person may take now (the Workflow's roles are all it checks: a lane's `can` is
+the product's, in `validate`), the other values (what `ask` asked) are written just before it in the same transaction
+— only fields the person may write —, the reason is kept in the history, a rule's block asks «Go ahead anyway». Those
+values are saved before the step: its `validate` sees them as already saved (`has_value_changed` is False, «Value
+Change» notifications fire at that pre-save); «on change» logic for an asked field goes in the product's own
+`write`.
+
+**The test.** One JSON file of cases — a record (its state, what it holds), from → to, the refusal's words or none —
+read by a server test (`<app>/tests/test_<module>_moves.py`: each case saved through the controller or the `write`
+method, refused in those words or not) and by a Vitest (`frontend/tests/unit/<module>-moves.spec.ts`: `moveRefusal(decl.moves,
+row, from, to, words)` from `kit/modes/moves.ts`, with the list's own declaration imported from its factory). The
+moves table and its sentences cannot drift apart unseen.
+
+**The states.** First use (the lanes go, the empty state creates); filtered to nothing, «No results» with «Clear
+filters»; loading (the lanes' skeleton); error with Retry; read-only (one sentence above, no lock per card); «Without
+X» last, refusing drops; «Load more» per lane; «Columns by» another field, said once.
+
+**The phone.** Lanes as tabs; «Move to…» in a sheet, a refused lane shown with why; the question in the same sheet.
+
+**Not this.** A board with no rules said (it does not compile) or `'free'` on a state the server restricts (every
+drop comes back refused); the rules only in the page ([contract](#views-that-move-things-one-contract), 8); a state
+written by the list as a plain field; an act beside the board that writes only the state (founding
+rule 1, answer 4); a lane for a computed state; `limit` used as a refusal; a lane's total from the server in
+`laneSummary` (it adds the loaded cards).
+
+### How to design a tree
+
+**The questions.**
+
+1. **Is it records of one DocType under one another** (a Link to itself that is a parent)? Otherwise: rows under a
+   row (`subRows`), a tree the page holds (`TreeView`), a Documents folder (`FolderBrowser`). Never `amended_from`
+   («Revision of»): a revision is no child.
+2. **Which rows take children?** A Check (`isGroupField`); without it any row does.
+3. **What may sit under what?** Kinds holding kinds (a phase holds packages, a package holds tasks): `holds`.
+4. **Which places refuse?** A closed parent, the top level for anything but a phase: `moves(row, parent)`;
+   `allowRoot: false` when nothing sits at the top.
+5. **How deep?** `maxDepth` (a root is 1; the whole branch that moves counts).
+6. **Which rows never move here?** `locked(row)` (a folder whose move renames paths), besides the list's
+   `lockedReason`.
+7. **Does a move need a reason?** `ask`, written in a field or kept in the history.
+8. **Who writes?** The kit's `api.tree.move` for a declared tree, or the product's own `write` when a move does more
+   (renumbers codes, moves costs).
+9. **Does the order among siblings matter?** `rankField`.
+10. **How big will it get?** Past a thousand rows, `lazy: true`.
+
+**The declaration** (a project's plan, `pages/kit/treeTasks.ts`, live `/kit/tree?demo=tasks`):
+
+```ts
+{ kind: 'tree', parentField: 'parent_task', isGroupField: 'is_group', rankField: 'rank', rowFields: ['kind', 'status'],
+  openLevels: 2, lazy: true, maxDepth: 3,
+  holds: (parent, child) => kindOf(child) === 'Phase' ? __('A phase stays at the top level.')
+    : kindOf(parent) === 'Package' && kindOf(child) !== 'Task' ? __('A work package holds tasks only.') : null,
+  moves: (row, parent) => !parent && kindOf(row) !== 'Phase' ? __('Only a phase sits at the top level.')
+    : parent?.status === 'Closed' ? __('{0} is closed: it takes nothing new.', [String(parent.title)]) : null,
+  locked: (row) => (kindOf(row) === 'Phase' && row.status === 'Closed' ? __('A closed phase stays where it is.') : null),
+  ask: (row) => (row.status === 'In progress'
+    ? { reason: __('Why does a task under way change place?'), field: 'moved_because' } : null) }
+```
+
+**The server.** Declare the tree once, on the DocType's resource (`<app>/permissions/capabilities.py`):
+`resource("tasks", "Tasks", doctype="Project Task", tree_parent="parent_task", tree_group="is_group")`; a DocType
+`is_tree` still needs its `resource(...)` (its own parent field and `is_group` are read, no `tree_parent`): a DocType
+that is no resource of the app is no tree there. Then `boilerplate/api/tree.py` serves it: `move` checks again the
+resource's `write` and Frappe's permissions (write on the record, read on the new parent), the declared parent field
+through the field door, the asked values as the field door judges them, a parent missing or taking no children, the
+cycle (the parents walked up, locked while the move is written), the top level where the parent field is mandatory;
+`allow_root` and `max_depth`, sent by the page, are checked as it asks — words for the person, not the guard; the
+reason stays as a comment. `level` reads a lazy tree a level at a time, each row with its children counted, orphans
+at the top. The page's `moves`, `holds`, top level and depth are the DocType's `validate` (the guard) or the product's
+own `write`, which then checks the cycle too. A DocType with no declared tree and no `write`: every move refused.
+
+**The test.** As the board's: one JSON file of cases (a row, its new parent, the refusal's words or none) read by the
+server test of `validate` or the `write` method, and by a Vitest of `judgeTreeMove({ rules: decl, row, place: {
+parent, nests, level, height }, item })` (`kit/modes/tree/rules.ts`) with the list's own declaration.
+
+**The states.** Loading, first use, no results, error; matches with their ancestors greyed and open (≤ 1,000);
+orphans at the top saying «In X»; a lazy branch loading or failed with Retry; read-only said once.
+
+**The phone.** One level at a time with the trail back; «Move to…» in a sheet, the refused places with why.
+
+**Not this.** A tree on a Link that is no parent; the rules only in the page ([contract](#views-that-move-things-one-contract),
+8); a big tree without `lazy`; a File
+folder that moves (`locked` it: its path changes); a tree for rows that belong to one record (`subRows`).
+
+### How to design a planner
+
+The planner has the most to decide — what a resource is, where its hours and absences come from, what may overlap,
+what a move writes and who sees it, what «Find a place» proposes — and its own reference: [kit-planner.md](kit-planner.md).
+The pattern is the board's and the tree's: the rules once on the server, the same words in the page's `judge`, the same
+cases tested on both sides.
 
 ## A product's own mode
 
@@ -331,10 +677,13 @@ branches. It shows; it never fetches or saves (`nodes` in, `move` out). Built on
 Props: `nodes`, `label` (required); `routeOf(node)` (a real link), `loadChildren(node)`, `loading`, `error`, `retry`,
 `emptyText`, `selectable`, `checks: cascade|own` (cascade: tri-state parents), `movable`, `reorder`, `rootLabel`
 (`false`: no new roots), `actions(node)` (`{ key, label, icon?, theme?, disabled?, run }`), `current`, `pick` (a picker,
-`v-model:picked`), `phone` (drill-down), `dropTarget` (`{ key, refused? }`, files dragged over).
+`v-model:picked`), `phone` (drill-down), `dropTarget` (`{ key, refused? }`, files dragged over), `refuse(node, parent)`
+(the consumer's rule for a place, after the tree's own: refused places are dimmed with why while a node is carried, and
+in «Move to…»).
 `TreeViewNode`: `key`, `label`, `group`, `children` (`undefined` = lazy), `icon`, `meta`, `muted`, `locked` (why it cannot
 move), `lockQuiet` (no lock drawn when that is the node's nature), `dropLocked`, `disabled`, `checkable`, `data`.
-Models `expanded`, `selection`, `picked`. Events `open(node)`, `move(node, { parent, index })`. Exposed `expand`,
+Models `expanded`, `selection`, `picked`. Events `open(node)`, `move(node, { parent, index })` (its handler may answer a
+promise of `false`: the move did not happen, a question closed; the tree says the node stays). Exposed `expand`,
 `collapse`, `reload`, `focusRow`, `reveal`, `moving()`. States: loading, error, empty, lazy group loading or failed,
 refused move. Keys: one Tab stop, arrows, typeahead, Enter opens, Space ticks, Shift+Space lifts, Enter drops, Escape
 cancels; «Move to…» (Shift+F10) opens [`TreeMoveDialog`](#treemovedialog). Live `/kit/tree`.
@@ -484,7 +833,9 @@ value's text is `cellText(column, row, { purpose: 'copy' })`.
 ## Constants
 
 `KIT_MODES` · `RANK_STEP` 1024 · `MIN_RANK_GAP` 1e-6 · `MAX_COLUMNS` 200 (a matrix's axis) · `GESTURE` (the press's
-defaults). The list's: [kit-lists.md](kit-lists.md#constants).
+defaults); by path, `DEFAULT_MODES` (List and Feed) and `IN_PAGE_MODES` (the List) in `kit/collection/registry.ts`,
+`PLANNER_CAP` 5000 (a planner's window) and `PLANNER_KEYS` (its own keys) in `kit/modes/planner/planner.ts`. The
+list's (`WINDOW_CAP`, `TREE_CAP`): [kit-lists.md](kit-lists.md#constants).
 
 ## Gotchas
 
@@ -493,6 +844,8 @@ defaults). The list's: [kit-lists.md](kit-lists.md#constants).
   clickable without it); a read-only list (`mayChange: false`) creates nothing on empty space either.
 - **`peek` replaces the defaults**: name every mode that should preview.
 - **An unregistered mode is silently absent** (`?mode=` falls back): `kit/modes/register.ts` must be imported by `main.ts`.
+- **A page that names its views loses the Feed unless it names it**: `modes: [{ kind: 'table' }]` is the List alone.
+- **A product's view that asks** (`askBeforeMove`) mounts `<MoveQuestion />` once, or its form is never drawn.
 - **Never mount a mode in a page** to show records: declare it.
 - **A Date end is the last day included**; write Datetimes with `toFrappeDatetime`, never `toISOString()`.
 - Board and timeline fill their container's height.

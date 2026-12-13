@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: requests-kanban
+# What a good result looks like (the graders check it; this is for the reader):
+# - The way «design a board» (references/kit-modes.md › How to design a board): the moves written as a table first.
+# - A list of requests (`defineList`, a `.ts` factory) opening on a board (`kind: 'board'`, `laneField: 'status'`) with
+#   `moves` (the map from → to, or the server's function), `ask` for Rejected (a reason kept with the request), a lane
+#   `limit` of 8 on In progress, and the List beside it.
+# - The same moves in the DocType's `validate`, in the same words (a map's refusal is the kit's «{0} does not go from
+#   {1} to {2}.», or one function of sentences both sides say); the reason required there at Rejected; the status moved
+#   by the server (read-only on the form) through the product's method that takes what the board sends — never a
+#   Frappe Workflow made by the product.
+# - A rejected request never moves (so no Undo back to it); a resolved one may be reopened.
+# - Every new string with its Italian in it.po.
+context:
+  add_dirs: ["../../../../.."]

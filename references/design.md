@@ -176,7 +176,7 @@ The usual shape of each screen, as a starting point — then fit it to the job (
 Question: "which one do I open or do next?"
 **NPM2:** every list is the kit's, one `defineList` ([kit-lists.md](kit-lists.md#which-one)): rows, header, band, paging,
 the click and the states are drawn for you. What is yours to choose:
-- The kind: a feed (`look: 'feed'`) to scan and open; a table whose acts work on a selection (the boxes come with them)
+- The kind: a feed (`modes: [{ kind: 'feed' }]`) to scan and open; a table whose acts work on a selection (the boxes come with them)
   to act on many; a table with figures and totals to compare.
 - Above the rows: the title; queues only where the list has work to sort ([page-types.md › Worklist](page-types.md#worklist));
   the quick filters that match the person's words; a second mode only where it earns its place.
@@ -223,6 +223,7 @@ Question: "where is the work stuck?"
 - `DesktopShell :scroll="false"` (NPM2: the track's height from `useFillHeight`); track `flex h-full gap-3 p-4` in `overflow-x-auto`; columns `w-72 shrink-0 rounded-6 bg-surface-gray-1 dark:bg-transparent dark:border`, each its own `ScrollArea`; cards `rounded-6 border bg-surface-elevation-1 p-3`.
 - Column header: state dot + name + gray count. Card: name, key figure, one outline `Badge`, owner, date.
 - Drag has a keyboard path («Move to…»). On a phone: snap-scrolling columns.
+- **NPM2:** the list's `board` view draws all of this; the page designs its moves: [kit-modes.md › How to design a board](kit-modes.md#how-to-design-a-board).
 
 ### 2.7 Mobile
 The same screen re-laid, not shrunk (founding rule 18).

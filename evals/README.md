@@ -10,4 +10,7 @@ They are not run on every change: run them before and after a large change to th
 
 Cases: a worklist of overdue jobs, an object page for a supplier order with lines, the kinds of job as set-up data in
 Settings, a quick create for a customer (the registry's list already has it: level 0 first, no second window); and two of the app's structure (decision 0062): a new product for customer
-requests (plan first, the part's main screen, nothing beyond day one) and a small change to quotes (only what is asked).
+requests (plan first, the part's main screen, nothing beyond day one) and a small change to quotes (only what is asked);
+and four of the views (decision 0077): a planner designed for a lab's inspections (the rules once on the server, the
+same words in the page), a kanban of requests with its moves, a reason and a limit, a tree of assets with what holds
+what and its depth, and the jobs list reduced to a planner and a calendar, the planner first.
