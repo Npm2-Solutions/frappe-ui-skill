@@ -33,7 +33,7 @@ Paths, pieces, live pages and decisions are NPM2's boilerplate's ([npm2-frappe-b
 - [28. Settings: declared once, decided up a chain, with their source](#28-settings-declared-once-decided-up-a-chain-with-their-source)
 - [29. A new person learns by doing: first steps the server ticks, guides on the page's named parts](#29-a-new-person-learns-by-doing-first-steps-the-server-ticks-guides-on-the-pages-named-parts)
 - [30. Views, tables, tabs and statuses come from the kit](#30-views-tables-tabs-and-statuses-come-from-the-kit)
-- [31. The right piece: pages designed for their purpose, from the piece that fits best](#31-the-right-piece-pages-designed-for-their-purpose-from-the-piece-that-fits-best)
+- [31. The best solution, designed on purpose: first the experience, then the kit](#31-the-best-solution-designed-on-purpose-first-the-experience-then-the-kit)
 - [32. The menu is for daily work; set-up data lives in Settings](#32-the-menu-is-for-daily-work-set-up-data-lives-in-settings)
 
 The rules every NPM2 product keeps, on the kit or not: this file is their one text, each with its tier, its why and the
@@ -210,8 +210,7 @@ way. **Guard.** `noiseProblems`, `toneProblems` in the console; [kit-lists.md](k
 **House style** for the fixed part, **Guidance** for the rest ([decision 0021](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0021-le-singole-cose.md),
 [0060](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0060-ogni-schermata-il-suo-disegno.md)). **Fixed**, from one `defineRecord`: breadcrumb,
 viewers, ‹ 3 of 48 ›, the ⋯ in order (own acts, Duplicate, Print, Copy link, Archive, Delete red last; never «Open»), at most
-one solid act and one banner, the one `h1` with its status. **Designed**, best fit, in three lines first (what the person
-does, the layout, why): a hero where one thing matters, facts where they read best, tabs where the record has distinct areas
+one solid act and one banner, the one `h1` with its status. **Designed**, the best experience for that record, from the design note first (rule 31): a hero where one thing matters, facts where they read best, tabs where the record has distinct areas
 of work, the side panel only where fields must stay in view, the body in `#part-<key>` slots. **Why.** What orients stays put;
 the rest fits its job. **Guard.** `recordNoise` in the console; the review, design.md §3 row 1.
 
@@ -358,17 +357,42 @@ che attivo e basta»). **Guard.** `frontend/tests/unit/kit-rules.spec.ts` (excep
 `frontend/tests/unit/list-queues.spec.ts`, `frontend/tests/unit/list-views.spec.ts`, `frontend/tests/unit/moves.spec.ts`;
 the types (`moves` and `rules` required: `yarn typecheck`); `queueProblems` and `modeProblems` in the console.
 
-## 31. The right piece: pages designed for their purpose, from the piece that fits best
+## 31. The best solution, designed on purpose: first the experience, then the kit
 
-**Guidance** ([decision 0059](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0059-il-pezzo-giusto.md), [0060](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0060-ogni-schermata-il-suo-disegno.md));
-its "never by hand" half is rule 30. A page is designed for what the person does there, not the generic standard the Desk
-gives. Read [kit-map.md](kit-map.md) and `/boilerplate/kit`; for each part ask «what is the person doing here?», list the
-candidates, pick the best fit (not the first that works); none fits → build it in the kit. Name the chosen pieces and those
-set aside in the commit, one line each («Approval route: `Timeline`, not `ActivityTimeline` nor boxes by hand»). The screen
-too: hierarchy with weight, meaningful colour from the tokens, cards, meters, charts; Frappe's own apps and frappe-ui's
-recipes as references. Dialogs and pickers are designed for their purpose (`PeoplePick` with faces, `FolderPickDialog`,
-`ChoiceCards`). Two screens alike with other data are a smell. **Why.** An agent takes the first piece offered. **Guard.**
-`frontend/tests/unit/skill-kit-map.spec.ts`; the review (design.md §3 row 2).
+**House style** ([decision 0078](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0078-la-soluzione-migliore-progettata.md), which changes
+[0059](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0059-il-pezzo-giusto.md); [0060](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0060-ogni-schermata-il-suo-disegno.md));
+its "never by hand" half is rule 30. NPM2: «io voglio che si interroghi a livello UI e UX se c'è una soluzione migliore, la
+costruisce; non se funziona. Deve essere una scelta consapevole per la creazione, non un semplice confronto». The question is
+never «which piece of the kit fits?» but «what is the best way for this person to do this?». For the screen and each of its
+parts, before opening the kit:
+
+1. **The task**: who, how often, what they must see and decide, what goes wrong today.
+2. **The best experience**: the fewest steps, the answer at a glance, mistakes prevented rather than reported, the phone and
+   the keyboard; how the best products in that field do it (Frappe's own apps, frappe-ui's recipes, the field's leaders), and
+   what they get right.
+3. **At least two real alternatives**, one not limited to what the kit has today, judged on those terms; the choice is
+   conscious and has a why. «It works» and «the kit has it» are not reasons.
+
+Then build it: the kit's piece where it already gives that experience ([kit-map.md](kit-map.md), `/boilerplate/kit`); the
+piece **improved in the kit** where it gives less (every product gains, and one way stays one way, rule 1); a **new piece in
+the kit** where none exists (AGENTS.md rule 13); the product's own part, from the kit's atoms, where it belongs to this domain
+alone. A better way to do what a piece already does is that piece, improved or replaced along with every page that uses
+it, never a second piece beside it (rule 1). The fixed parts (the shell, the list's and the record's headers, the statuses,
+the tokens) are improved in the kit, never worked around in a page. In a product the kit changes upstream (AGENTS.md rule
+13): improve it in the boilerplate and update; where that is beyond the task, build with the piece as it is and put the
+better design, with its note, in «Not done, could follow». The screen too: hierarchy with weight, meaningful colour from the tokens, cards, meters, charts; dialogs and pickers
+designed for their purpose (`PeoplePick` with faces, `FolderPickDialog`, `ChoiceCards`). Two screens alike with other data are
+a smell.
+
+**The design note**, in the page's opening comment and in the commit: the task, the alternatives, the choice and why, what the
+kit gained («Approval route: a `Timeline` of the steps with who and when — better than an activity feed, where the order of
+the steps is lost, and than boxes by hand; the kit's `Timeline` gained the waiting step»). **Scale.** A new screen, or a part that
+changes how the person works: the full note, a few lines for the screen and one for each main part. A change inside a part:
+ask the question; if the answer is a better experience, one line in the commit, and a proposal unless it was asked. **Not a
+pretext**: the best solution is for what is asked, never extra features (structure.md, «Do what is asked»). **Why.** An agent takes what is in
+front of it: a catalogue to choose from decides the design, and a better experience the kit does not have yet is never
+thought of. **Guard.** The review asks «is there a better experience for this task?» and names it if there is (design.md §3
+row 2); `frontend/tests/unit/skill-kit-map.spec.ts` keeps the map whole.
 
 ## 32. The menu is for daily work; set-up data lives in Settings
 

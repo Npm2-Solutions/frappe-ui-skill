@@ -30,8 +30,8 @@ Paths, pieces, live pages and decisions are NPM2's boilerplate's ([npm2-frappe-b
 
 The pieces of `@/kit` that **show** something (`kit/display`, `kit/reports`, `kit/activity`,
 `kit/brand`), that **answer** the person (`kit/feedback`) or that **hold the page together** (`kit/layout`,
-`kit/navigation`, `kit/mobile`, `kit/guides`); also `DayStrip` and `LevelBadge`. Pick the piece in
-[kit-map.md](kit-map.md) first; this file says how to use it. Where it and `frontend/src/kit/` differ, the code wins.
+`kit/navigation`, `kit/mobile`, `kit/guides`); also `DayStrip` and `LevelBadge`. Design first, then
+find the piece in [kit-map.md](kit-map.md) (founding rule 31); this file says how to use it. Where it and `frontend/src/kit/` differ, the code wins.
 
 Elsewhere: frappe-ui's `Badge`, `Avatar`, `Progress`, `Alert` in [display.md](display.md); shells, sidebar, `Tabs`,
 `useKeyboardShortcut` in [navigation.md](navigation.md); `Dialog`, `Dropdown`, `BottomSheet`, toasts in

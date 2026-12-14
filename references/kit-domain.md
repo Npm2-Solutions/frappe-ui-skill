@@ -18,7 +18,7 @@ Paths, pieces, live pages and decisions are NPM2's boilerplate's ([npm2-frappe-b
 - [The agenda](#the-agenda)
 - [Build plugins](#build-plugins)
 
-How each domain piece works. Pick the piece in [kit-map.md](kit-map.md) first (founding rule 31). Print and numbering rules: [print.md](print.md#print-and-numbering-declare-never-build);
+How each domain piece works. Design first, then find the piece in [kit-map.md](kit-map.md) (founding rule 31). Print and numbering rules: [print.md](print.md#print-and-numbering-declare-never-build);
 signature rules: [print.md](print.md#signatures-and-the-company-stamp); a record page's parts: [kit-record.md](kit-record.md).
 Where this file and `frontend/src/kit/` differ, the code wins.
 

@@ -18,11 +18,11 @@ Token tables: [setup-and-tokens.md](setup-and-tokens.md). Espresso, the design s
 
 ## 1. Principles
 
-### 1.1 Best fit: each screen designed for its job
-Every screen — a page, a record, a panel — is designed for what the person does there, not copied from the previous one (decision 0060). Before markup, write three lines: what the person does here, the layout chosen, why (and the alternative set aside). Two record types that look alike are a signal, not a rule.
+### 1.1 The best solution: each screen designed for its job
+Every screen — a page, a record, a panel — is designed for what the person does there, not copied from the previous one and not assembled from the first pieces that work (decisions 0060, 0078). Before markup, the design note: the task, the best experience for it, at least two real alternatives (one not limited to what the kit has today), the choice and why (founding rule 31). Two record types that look alike are a signal, not a rule.
 - Name the screen's **one question** ("Which jobs are late?"), today's **finding** ("3 jobs past due, the oldest by 6 days") and the **most frequent job** ("assign the next job"). The biggest block answers the question; the finding reads first, near the action it drives; the job is one click away.
 - Every block answers a next question. Avoid the stock order (KPI row → big chart → two small charts → table) unless it fits.
-- Pick the piece that fits each part best ([kit-map.md](kit-map.md), founding rule 31): the steps of a process are a `Timeline`, a record's history an `ActivityTimeline`, a value against its total a `Meter`. Dialogs and pickers too: a dialog shows what is needed to decide (a preview, the consequences); a picker shows its things as they are (people with faces, folders as a tree, states in colour, the chosen ones in view). What others will need goes in the kit.
+- Design each part for what it must make easy, then build it from the kit ([kit-map.md](kit-map.md), founding rule 31): the steps of a process read as a `Timeline`, a record's history as an `ActivityTimeline`, a value against its total as a `Meter` — and where the kit's piece gives less than the design, the piece is improved in the kit. Dialogs and pickers too: a dialog shows what is needed to decide (a preview, the consequences); a picker shows its things as they are (people with faces, folders as a tree, states in colour, the chosen ones in view). What others will need goes in the kit.
 - Data tells the truth: a fact shown twice is one variable; totals from the values shown; a delta names its baseline ("+5 vs last Monday"); no lorem or Acme. The trade's own nouns.
 
 ### 1.1 bis One bold thing, the rest quiet
@@ -30,7 +30,7 @@ Paraphrased from Anthropic's `frontend-design` skill (§5), fitted to app screen
 - **Spend your boldness in one place.** Each screen gets one element that is clearly its own — a quote's total and validity, a technician's day as a strip, an inspection's outcome — and everything around it stays quiet and disciplined. Two bold things cancel each other.
 - **Let one element be the memorable thing.** Ask what the person should remember after closing the page; make that the largest, most contrasted block (the `#hero`, the first figure, the lane that is late) and cut decoration that does not serve it.
 - **Visual structure is information.** Grouping, order, alignment and weight say what belongs together and what comes first before any word is read; a border, a tint or a size change must mean something (1.7), or go.
-- **Plan → build → critique.** Plan in three lines (1.1) plus the one memorable thing; check the plan against the person's question and revise it before code; build from the kit; then render it (1440, 390, dark) and critique it against §3 as a stranger would, fixing what you find before calling it done.
+- **Plan → build → critique.** Plan with the design note (1.1, founding rule 31) plus the one memorable thing; check the plan against the person's question and revise it before code; build from the kit; then render it (1440, 390, dark) and critique it against §3 as a stranger would, fixing what you find before calling it done.
 
 ### 1.2 Hierarchy, not flat
 One thing reads first, then the next. Flat — every block the same weight, every record the same panel — is the failure decision 0060 names.
@@ -248,7 +248,7 @@ Run by someone who did not write the screen (founding rule 20): render at 1440×
 | # | Check | Passes when | Where |
 |---|---|---|---|
 | 1 | Designed for its job | Not the shape of another screen with other data: a hero where one thing matters, the side panel only if its fields must stay in view, tabs for distinct areas, colour and icons with meaning; dialogs and pickers show what is needed to decide. The commit says the job, the layout, why (decision 0060) | screen |
-| 2 | The right piece | For each main part, the kit piece that fits best ([kit-map.md](kit-map.md)); nothing the kit has drawn by hand; the commit names the pieces chosen (founding rule 31) | src |
+| 2 | The best solution | The design note (the page's opening comment, the commit) says the task, at least two real alternatives — one not limited to what the kit has — the choice and why; the reviewer asks «is there a better experience for this task?» and names it if there is; the build uses the kit where it gives that experience and improved or new kit pieces where it gave less; nothing the kit draws drawn by hand (founding rule 31) | both |
 | 3 | From the kit | No view switch of the page's own; `TabButtons` only for a value; no `<table>`, `frappe-ui/list`, `role="tab"` or computed `Badge` theme outside `src/kit/` (`kit-rules.spec.ts`) | src |
 | 4 | Hierarchy | The biggest block answers the question; the finding reads first; at most one solid button per view | screen |
 | 5 | Where am I | Active nav, one `h1`, a trail, a tab title; the URL keeps the view state; real `<a>` links | both |

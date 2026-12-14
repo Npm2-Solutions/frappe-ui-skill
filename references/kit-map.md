@@ -8,9 +8,10 @@ Paths, pieces, live pages and decisions are NPM2's boilerplate's ([npm2-frappe-b
 - [frappe-ui's components](#frappe-uis-components)
 - [Mounted once, not by a page](#mounted-once-not-by-a-page)
 
-Every piece of `@/kit` (and `@/kit/chat`) by **what the person is doing**. For each part of a
-screen take the best fit, not the first that works (founding rule 31); if none fits, build it in the kit (AGENTS.md rule
-13), never by hand in a page. Live: a word is a catalogue route `/kit/<word>` under the app's base (index: `/kit`); a
+Every piece of `@/kit` (and `@/kit/chat`) by **what the person is doing**. This map comes **after** the design (founding
+rule 31): first decide the best experience for the part, with its alternatives and its why; then look here for the piece
+that gives it. Where the kit's piece gives less than the design, improve it in the kit; where none exists, create it there
+(AGENTS.md rule 13); never by hand in a page, and never settle for a piece only because it works. Live: a word is a catalogue route `/kit/<word>` under the app's base (index: `/kit`); a
 path is under `frontend/src/pages/` (`kit/…`, `settings/…`: under `frontend/src/`). Each piece has its ``### `Name` ``
 section in [kit-lists.md](kit-lists.md), [kit-modes.md](kit-modes.md), [kit-record.md](kit-record.md),
 [kit-forms.md](kit-forms.md), [kit-display.md](kit-display.md) or [kit-domain.md](kit-domain.md) (a planner's design:

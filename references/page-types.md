@@ -4,7 +4,7 @@ Paths, pieces, live pages and decisions are NPM2's boilerplate's ([npm2-frappe-b
 
 A closed list of the pages an NPM2 product is made of, each drawn by one kit piece, and the four places an action can
 live. The idea is borrowed from SAP Fiori's floorplans: name the page's job first, then its layout follows. A screen
-that fits none of these is rare: say why in its three lines (SKILL.md, «Building a screen, step by step», step 2) before inventing a ninth.
+that fits none of these is rare: say why in its design note (SKILL.md, «Building a screen, step by step», step 2) before inventing a ninth.
 Each type is *Guidance* on what fits; what the kit already draws for it (header, states, selection bar) is fixed.
 Live: every example route is under `/boilerplate`; the index of all of them is `/examples/types`.
 

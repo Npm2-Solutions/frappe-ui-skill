@@ -11,9 +11,9 @@ references your row below names.
 
 **Tiers.** Every rule carries one. **Must**: correctness, security, data; breaking it is a bug, a guard fails where one
 exists. **House style**: NPM2's chosen conventions, binding for consistency, a choice rather than a UX truth.
-**Guidance**: design judgment — the best fit for the screen's purpose, not uniformity ([decision 0060](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0060-ogni-schermata-il-suo-disegno.md)).
+**Guidance**: design judgment — the best experience for the screen's purpose, designed on purpose: not uniformity, not the first piece that works ([decision 0060](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0060-ogni-schermata-il-suo-disegno.md), [0078](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0078-la-soluzione-migliore-progettata.md)).
 So: a *Must* and the silent failures exactly as written — a guess compiles and saves nothing; a *House style* unless the
-page's three lines say why not; the layout inside the kit's frames is yours to design.
+page's design note says why not (rule 31); the layout inside the kit's frames is yours to design.
 
 **Precedence** in an NPM2 product: the founding rules and `docs/decisions` → the kit's and frappe-ui's code (where docs and
 code disagree, the code wins) → Espresso ([espresso.md](references/espresso.md)) → [design.md](references/design.md) and
@@ -67,10 +67,14 @@ kind of qualification with a DocType of its own (modules.md §8).
 
 1. **Name the page type** ([page-types.md](references/page-types.md): eight types, each with its piece and a live
    example, and the four places an action may live).
-2. **Plan, build, critique.** Write three lines first: what the person does here, the layout, why (and what you set
-   aside). For each part pick the piece that fits what the person does there in [the kit map](references/kit-map.md)
-   (and the live catalogue at `/boilerplate/kit`), not the first that works; read its section in its `references/kit-*.md`.
-   None fits: build it in the kit (AGENTS.md rule 13).
+2. **Design first, then build** (founding rule 31). Before opening the kit: the task (who, how often, what they must see
+   and decide, what goes wrong today), the best experience for it (the fewest steps, the answer at a glance, mistakes
+   prevented rather than reported, the phone and the keyboard; how the best products in that field do it), and at least two real alternatives, one not limited
+   to what the kit has today, with the choice and its why. «It works» and «the kit has it» are not reasons. Then build it:
+   the kit's piece where it already gives that experience ([the kit map](references/kit-map.md), `/boilerplate/kit`, its
+   section in its `references/kit-*.md`); the piece improved, or a new one created, in the kit where it gives less
+   (AGENTS.md rule 13); the product's own part from the kit's atoms where it is this domain's alone. The design note goes
+   in the page's opening comment and in the commit; its size follows the change (rule 31, «Scale»).
 3. **frappe-ui components** only where the kit has no piece: open the component's `.api.md`; props and slots are not guessable.
 4. **Tokens only** (`text-ink-*`, `bg-surface-*`, `border-outline-*`, `rounded-0`…`9`): [setup-and-tokens.md](references/setup-and-tokens.md).
 5. **Data through the kit's doors**, else the `use*` composables with `callUrl()` ([data.md](references/data.md)).
@@ -113,7 +117,7 @@ repository root; `<app>` is the app's folder.
 28. **Settings: declared once, decided up a chain, with their source.** *Must.* Guard: `<app>/tests/test_settings_declared.py`.
 29. **A new person learns by doing**: first steps the server ticks, guides on named parts. *House style* (progress on the server: *Must*). Guard: `<app>/tests/test_guides.py`.
 30. **Views, tables, tabs and statuses come from the kit.** *House style.* A page declares its views (`modes`, in order, `opens`); a view that moves things declares its rules, never switched on without them ([kit-modes.md](references/kit-modes.md), [decision 0077](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0077-le-viste-della-lista.md)). No view switch, `<table>` or status colour by hand; the tabs over a list are its work queues, only where it has work to sort ([page-types.md › Worklist](references/page-types.md#worklist)). Guard: `frontend/tests/unit/kit-rules.spec.ts`, `frontend/tests/unit/list-queues.spec.ts`, `frontend/tests/unit/list-views.spec.ts`, `frontend/tests/unit/moves.spec.ts`.
-31. **The right piece**: pages designed for their purpose, from the piece that fits best. *Guidance*. Guard: `frontend/tests/unit/skill-kit-map.spec.ts`.
+31. **The best solution, designed on purpose**: first the best experience for the task, with real alternatives and a why; then the kit gives it, improved or extended where it gives less ([decision 0078](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0078-la-soluzione-migliore-progettata.md)). *House style*. Guard: the review (design.md §3 row 2), `frontend/tests/unit/skill-kit-map.spec.ts`.
 32. **The menu is for daily work; set-up data lives in Settings** (`defineSetup`, [decision 0061](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0061-il-menu-e-il-lavoro.md)). *House style.* Guard: `frontend/tests/unit/setup-data.spec.ts`.
 
 ## The most dangerous silent failures
