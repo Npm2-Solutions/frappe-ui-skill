@@ -52,8 +52,9 @@ opens: { computer: 'planner', phone: 'calendar' },        // or opens: 'planner'
   this list is open to you», and nothing is read — never a table nobody declared. One view: no switch; inside a page a
   single view shows even without the band.
 - **Inside a page** (`DataTable`) the views are the same `ModeDecl`s with the same `ModeProps`/`ModeEmits`, the address
-  under the table's prefix, except what a table cannot draw (`notInPage`, said in the console in development): the
-  Grid and the Sheet (the whole-page list's), a view that reads the list's loader (a Matrix with squares from a method,
+  under the table's prefix, the Sheet included where the table has `edit` ([below](#the-sheet-inside-a-page), decision
+  0079), except what a table cannot draw (`notInPage`, said in the console in development): the Grid (the whole-page
+  list's), the Sheet of a table without `edit`, a view that reads the list's loader (a Matrix with squares from a method,
   a Planner with `items`, a product's with `loads`), one that writes a field from its own value the table does not hold
   (`rewrites`), and over rows from the server a view that reads a window of time or every row (calendar, timeline,
   agenda, planner, `reads: 'all' | 'window'`).
@@ -162,7 +163,7 @@ and Sheet come with the list; the others are registered once in `kit/modes/regis
 | `table` | where `modes` names it (unsaid: always) | cells with `edit` | Compact, Columns, Group by | — | the kit's cards |
 | `feed` | where `modes` names it (unsaid on a whole-page list: with the List) | — | — | — | one entry with `table`, «List» |
 | `grid` | a picture or a face | — | Card data (3) | — | 1 column, 2 from 600 px |
-| `sheet` | work that changes many rows and fields at once (0068) | typed, pasted, filled cells | Columns, Sort | — | not offered |
+| `sheet` | work that changes many rows and fields at once (0068; inside a page where the table has `edit`, 0079) | typed, pasted, filled cells | Columns, Sort (inside a page: Columns, when it types the shown ones; the order is the table's headers') | — | not offered |
 | `board` | a Select/Link with few values | lane, `rankField` | Columns by, empty lanes, Card fields | `lane`, `cards`, `empty` | a lane at a time |
 | `calendar` | a Date/Datetime | start, end; create in a slot | Colour by | `cal`, `date`, `colour` | Agenda first |
 | `timeline` | start and end; a resource | start, end, resource | Rows by resource | `scale`, `date`, `rows` | a list by day or resource |
@@ -227,10 +228,70 @@ modes: [{ kind: 'table' }, { kind: 'sheet' }]
   (`columnSearch`); a letter starts the search, Enter writes and goes down, Tab right, Escape puts back. A cell is drawn
   by the list's cells (a status its badge, a link its title).
 
+- **Its own columns** (decision 0079 §3): `columns` names the fields it types, in order — the list's columns, those
+  «Columns» hides too — and groups them under a title (`{ group: __('Planning'), columns: ['planned', 'due'] }`, the
+  grid's column groups). Unsaid: the columns the head shows. The first is the row's title, pinned left.
+- **Two sheets on the same rows: no** (a view declared twice is a mistake, `modeProblems`): one sheet, its columns in
+  groups, types the whole row in one pass; different rows (a job's welds done beside its joints) are another list.
+
 Off by default: a list has List and Feed; declare the Sheet only where the product asks for it (no boilerplate list
-declares it). Live `/kit/one-list?mode=sheet` (refusals with why); the grid alone on memory sources: `/kit/grid`,
-`/kit/grid-editors`. Gotchas: a page never mounts `<DataGrid>` (`lines-sources.spec.ts`); `useDocTypeSource` is gone
-(records are the list's Sheet).
+declares it; the catalogue's examples do). Live `/kit/one-list?mode=sheet` (refusals with why); the grid alone on memory
+sources: `/kit/grid`, `/kit/grid-editors`. Gotchas: a page never mounts `<DataGrid>` (`lines-sources.spec.ts`);
+`useDocTypeSource` is gone (records are the list's Sheet).
+
+#### The Sheet inside a page
+
+**Decision 0079** (`kit/lists/table/TableSheet.vue`, `table/sheet.ts`): a `DataTable` offers the same
+`{ kind: 'sheet' }` where it says how its rows change (`edit`); without `edit` it does not, and the console says why. For
+the tables of a record's page that are typed many rows at a time (a job's joints from a drawing, the results of its
+controls from a laboratory's report).
+
+```ts
+defineList<Joint>({
+  key: 'welding.joints', rows: 'page', columns,
+  edit: { mode: 'row', fields, door, add: { label: __('Add a joint') }, insert, remove },
+  modes: [
+    { kind: 'table' },
+    { kind: 'sheet', columns: ['number', { group: __('Joint'), columns: ['assembly', 'thickness_a'] },
+                               { group: __('Assignment'), columns: ['wps', 'welder'] }] },
+  ],
+})
+```
+
+- **The rows** the table's band keeps (search, quick filters, Filter), in its order, all of them (no pages: the grid
+  scrolls in its box, as high as the window unless the page gives `maxHeight`). The band stays the table's.
+- **One door, the table's** (`useTableEdit`, the row mode's engine): with `edit.door` each gesture goes at once, a row's
+  cells as one write — refused with the door's words, a conflict with who and when («Keep theirs · Keep mine» on the
+  sheet's cell), offline in the table's queue (its bar counts it); without a door the values go into the page's draft and
+  are saved **together** with the page's Save (`EditBar`, its guard). The rules are the table's: `readOnly` once above,
+  `locked`, a column's `locked`, `editable`, `validate`, `required`, the field's type and choices. A column `edit` does
+  not change is read with «… cannot be changed here.»; a refusal or a conflict is said on the sheet's cell, not again
+  above the table (`unmark`).
+- **New rows at its foot** («+ Add row», Mod+Enter) where the table adds and removes rows (`edit.insert` with
+  `edit.add`, and `edit.remove`, which the sheet's undo needs; without it `tableProblems` says so): a row missing a
+  required value waits in the sheet; once whole the table makes it with `edit.add.values`, the sheet finds it among the
+  table's rows (not the band's; a page that adds it a moment later is waited for) and what was typed goes through the
+  door. Refused (the door, the page's `validate`), the row is taken back and the sheet keeps it with the words. Place:
+  `{ after }`, or `{ before }` above the first row (a page whose `insert` ignores `before` puts it at the end). The
+  band's «Add» steps aside while the sheet shows (one «Add» per view). Rows go from the row's menu (`edit.remove`) and
+  come back with the sheet's undo.
+- **A row typed out of the band** (its status written under a status filter) or that the table's sort would move stays
+  under the cursor until the person leaves it or the band changes; writes and undo find rows through the table, never
+  only the band. A row the page adds after the sheet stopped waiting is taken back as soon as it comes.
+- **One predicate adds rows**: `sheetInserts(edit)` (insert, add, remove, not read-only) for the sheet's «+ Add row»,
+  the band's «Add» that steps aside, and an empty table drawn as a sheet; the table's bar drops only «Saving…» and
+  «Saved» (`sheetBarIndicator`), and the sheet shows a value waiting for the network (the editor's overlay).
+- **Saved, or later**: into the page's draft, or waiting in the table's queue without the network, a cell is answered
+  `later` — no «Saved», nothing counted in the sheet: the page's Save, or the table's bar, says it. While the sheet
+  shows, the table's bar drops its «Saving…/Saved» (the sheet's own) and keeps the read-only reason and the offline count.
+- A `Check` field ticks in the sheet; a 0048 `check` field (there or not, with its words) and one the page opens
+  (`open`) are read in the sheet and changed in the List.
+- **The sheet's own undo** (↶, Mod+Z, a whole gesture), no step of the page's; **totals** of the columns with
+  `aggregate`; a row opens from its menu as its click opens it in the List (its page, its window); **phone**: the List's
+  cards, and a link naming the sheet says «Sheet is shown on a computer.» once.
+
+Live: the document register of `/kit/datatable?case=page`, view «Sheet» (the planning under one title, the sheets'
+total). Gotcha: a `DataTable` without `edit` but with a page's own `change` gets no Sheet — say the fields in `edit`.
 
 ### `BoardMode`
 
@@ -825,7 +886,7 @@ Also (`kit/dnd`):
 
 ## The grid's engine (internal)
 
-`DataGrid` is the list's Sheet (`SheetMode`, decision 0068), never mounted by a page; its engine also serves other kit
+`DataGrid` is the list's Sheet (`SheetMode`, decision 0068; `TableSheet` inside a page, 0079), never mounted by a page; its engine also serves other kit
 pieces, and a page imports only its types (`GridRow`, `GridColumn`, `Op`). `kit/grid/core`: cell types, `parseCell`/`formatCell`, ops, history, paste, fill. `GridField.vue`: a
 value's field (row popup, «Edit…», `DeclaredForm`). `kit/grid/editors`, `kit/grid/sources/meta.ts`. A copied
 value's text is `cellText(column, row, { purpose: 'copy' })`.

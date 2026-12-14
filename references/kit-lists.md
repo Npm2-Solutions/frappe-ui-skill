@@ -50,8 +50,9 @@ names, and `oldNames(decl)` gives each old word of a declaration its new one (`v
 [kit-display.md](kit-display.md#valueface)), the same component. Retired, never recreate (guard specs fail on them):
 `FeedList`, `SelectionBar`, `ListFooter`, `BulkAction`, `TableColumn`, `CellValue`, `DocListView`, `useDocList`,
 `usePagedDocList`, `EditableTable`, `RowDialog`, `ColumnSettings`, `Pagination`, `TreeTable`, `expandable`, `FilterBar`;
-and `DocForm`, gone from the kit (an import fails the type check; a declared form is `defineForm`). The Excel-like `DataGrid` is no piece of a page: it is the common list's
-Sheet mode, `{ kind: 'sheet' }` (decision 0068, [kit-modes.md](kit-modes.md#sheetmode)).
+and `DocForm`, gone from the kit (an import fails the type check; a declared form is `defineForm`). The Excel-like `DataGrid` is no piece of a page: it is the
+list's Sheet mode, `{ kind: 'sheet' }` (decision 0068, [kit-modes.md](kit-modes.md#sheetmode)), a whole-page list's and,
+where the table has `edit`, a `DataTable`'s inside a page (decision 0079, [kit-modes.md](kit-modes.md#the-sheet-inside-a-page)).
 
 ## The declaration: `defineList`
 
@@ -430,7 +431,8 @@ still opens the table as it was. The quick filters are the common list's model t
 field and the one condition its kind writes).
 **`modes`** and `opens`: the views a whole-page list offers, save those a table cannot draw ([kit-modes.md › Choosing a
 page's views](kit-modes.md#choosing-a-pages-views)); a gesture writes through `edit.door`, a view's method through it
-too.
+too; the Sheet types through `edit` (its door, or the page's draft: [kit-modes.md › The Sheet inside a
+page](kit-modes.md#the-sheet-inside-a-page)).
 **`window`**: `title(row)`, `subtitle(row)`, `sections: [{ key, label?, text?, columns?, filled?, wide?, fields?, side?,
 visible? }]` (`fields` written at once through `edit.door`; `filled`: only the values the row has, no line of «—»;
 `side`: what the row is seen as — its file, its photo — beside the other parts from `md` up, first on the phone; one part

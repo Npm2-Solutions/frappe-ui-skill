@@ -72,7 +72,7 @@ page), a CSV (the list's `export:` / `import:`). Retired pieces and old names: [
 | `ListCount` | Count under rows that append, «Load more» | `data` |
 | `TablePager` | Pages under a table, rows per page | `datatable` |
 | `GridMode` | Cards of records known by a picture. Not `MediaGallery` | `list?mode=grid` |
-| `SheetMode` (by path: `kit/collection/SheetMode.vue`) | Many rows and fields changed at once, as in Excel: declare `{ kind: 'sheet' }`, never import it. Not «Edit…» (one value to many rows), not `edit: true` (a value at a time) | `one-list?mode=sheet` |
+| `SheetMode` (by path: `kit/collection/SheetMode.vue`) | Many rows and fields changed at once, as in Excel: declare `{ kind: 'sheet' }`, never import it — on a whole-page list, and inside a page on a `DataTable` with `edit` (decision 0079: its door or the page's draft, its columns in groups). Not «Edit…» (one value to many rows), not `edit: true` (a value at a time) | `one-list?mode=sheet`, `datatable?case=page` |
 | **Stages** | | |
 | `BoardMode` | Records moving through stages, cards dragged between lanes under the product's `moves` (designed first: [kit-modes.md › How to design a board](kit-modes.md#how-to-design-a-board)) | `board`, `examples/quotes.ts` |
 | **Moving records under the product's rules** | | |
