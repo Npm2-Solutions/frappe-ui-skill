@@ -910,11 +910,13 @@ header of its own (rule 1: one way to move through time).
 | `views`, `v-model:view` | `[]` | `{ value, label }` (`unitLabel(unit)`); a switch from two up |
 | `viewsLabel` | «Period» | the switch's name for a screen reader |
 | `holdsToday` | false | today is on screen: «Today» steps back to ghost |
-| `compact` | false | the phone: «Today» after the title, the views in a menu |
+| `compact` | false | the phone: «Today» at the end of the row, the views in a menu, the room left (default slot) not drawn |
 | `viewsMenu` | false | the views in a menu in a crowded header |
 | `keys` | `{}` | the page's own keys, said in the tooltips («Previous day ([)») |
 
-**Slots** `title` (a date picker in its place), default (the room left: a legend), `end` (before the views: a tray, whose).
+**Slots** `title` (a date picker in its place: the Planner's is a button that opens `DateCalendar` in a `Popover`),
+default (the room left: a legend), `end` (before the views: a tray, whose). The bar says the period aloud itself, in a
+polite live region of its own, whatever the title slot draws.
 **Events** `step(n)` (−1 or 1), `today`. **Selectors** `[data-period-bar]`, `[data-period]`, `[data-period-step]`,
 `[data-period-today]`, `[data-views]`. **Live:** `/boilerplate/kit/scheduler`; in every mode (`calendar`, `agenda`,
 `timeline`).

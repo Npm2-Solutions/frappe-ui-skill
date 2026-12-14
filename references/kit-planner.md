@@ -267,9 +267,11 @@ return {
 
 ## The phone and the states
 
-- **The phone** has its own form: the day — a strip of the week, then each resource with its items in order and its
-  load — and the queue as a second tab (`tab=queue` in the address), where «Find a place» opens the proposals in a
-  sheet (without `find`, «Schedule…»). An item opens its record's page; nothing is dragged.
+- **The phone** has its own form: on top «Day | To plan (n)», the two tabs of the page (`tab=queue` in the address);
+  then the period bar (‹ ›, the day — a click opens the calendar —, Today at the end, the summary under it); then the
+  day — a strip of the week that only picks a day, then each resource with its items in order and its load — or the
+  queue, where «Find a place» opens the proposals in a sheet (without `find`, «Schedule…»). An item opens its record's
+  page; nothing is dragged.
 - **The states**: the list's (first use, no results with «Clear filters», error, loading — the board's skeleton —,
   read-only said once, offline refused in words); the axis's error with Retry; «Nobody to plan on» (no resource
   answered); «No resource matches these filters» with «Show all» (the axis filters); «Nothing left to plan.» (the

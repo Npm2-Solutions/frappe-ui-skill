@@ -435,8 +435,10 @@ brings back today. House style: a day planner's head is this, never tabs for day
 <DayStrip v-model="day" :today="today()" :busy="new Set(jobs.map((j) => j.day))" />
 ```
 
-Props: `v-model` (`'YYYY-MM-DD'`, required), `today` (required: `today()` of `kit/time.ts`), `busy` (`Set<Day>`). A
-`radiogroup` «Day»; each day is its own Tab stop. **Live:** `pages/dispatch/MyDay.vue`.
+Props: `v-model` (`'YYYY-MM-DD'`, required), `today` (required: `today()` of `kit/time.ts`), `busy` (`Set<Day>`),
+`header` (default `true`; `false` where a `PeriodBar` above it already moves the day, as in the Planner's phone form: one
+period control, the strip only picks a day of the week). A `radiogroup` «Day»; each day is its own Tab stop.
+**Live:** `pages/dispatch/MyDay.vue`, the Planner on a phone (`/kit/planner`).
 
 ## Values: dates, numbers, money
 
