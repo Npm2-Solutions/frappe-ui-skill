@@ -151,10 +151,12 @@ API: `node_modules/frappe-ui/src/components/Select/Select.api.md`; usage and exa
 
 One value from a short flat list, no search (Combobox for search/groups/async).
 
-**In an NPM2 product, a field's value is never a `Select`, `Combobox` or `DatePicker` of a page's own** (decision 0070):
-the kit's `ChoicePick` (choice, status, level, Link, person) and `DatePick` (date) are the one way, everywhere
-(kit-lists.md). These sections are for what is not a field's value (a period, a setting of the screen) and for reading
-how the kit's pickers work.
+**In an NPM2 product, a choice is never a `Select`, `Combobox`, `MultiSelect`, `Autocomplete` or `DatePicker` of a
+page's own** (decisions 0070, 0093 §7): the kit's `ChoicePick` (choice, status, level, Link, person), `ChoiceField` (the
+same with a label, for a value the page holds: a filter, a setting) and `DatePick` (date) are the one way, everywhere
+(kit-lists.md, kit-forms.md). `tests/unit/kit-rules.spec.ts` (rule `picker`) fails on one outside `src/kit/`; the few
+left (a report builder's column picks, the catalogue pages that show frappe-ui's pieces) are listed one by one with why
+in `kit-rules-exceptions.boilerplate.json`. These sections are for reading how the kit's pickers work.
 
 Options: `string | { label, value, disabled?, icon?, description?, slot? }`. Item slots (`item`, `item-prefix`, `item-label`, `item-suffix`, `item-<option.slot>`) get `{ item, selected }`.
 

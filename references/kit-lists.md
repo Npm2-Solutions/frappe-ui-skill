@@ -838,12 +838,23 @@ writes and goes down, Tab right, Shift+Tab left, Escape puts back).
 ```
 
 Props: `name` (required); `value` / `values` + `multiple`, `text` (the value's words when the list has not them),
-`image`, `options` (`Choice[]`: `{ value, label, description?, theme?, icon?, image?, count? }`), `search(text)`
-(250 ms), `look: text|status|level|person` (`lookOf(kind, link)`), `ground` (`table`), `editable`, `locked` (reason
-in a tooltip), `emptyable`, `tabbable`, `seed`, `end`, `size: sm|md`, `fieldSize`, `sheet`, `create(text)` +
-`createLabel`, `placeholder`, `invalid`, `disabled`, `id`, `describedby`, `loading`, `notFound`, `width`/`height`
-(grid). Model `open`. Events `pick(value | null, how: click|enter|tab|back-tab, choice)`, `update:values`, `cancel`
-(closed without a pick on the `grid` ground). Default slot `{ choice, text }`: the cell's own drawing in the trigger
+`image`, `options` (`Choice[]`: `{ value, label, description?, theme?, icon?, image?, count? }`), `search(text, ask?)`
+(`ChoiceSearch`; `ask.start` for «Show more»), `doctype` (a link's: its recents lead the list, its title is read when
+no `text` gives it), `look: text|status|level|person` (`lookOf(kind, link)`), `ground` (`table`), `editable`, `locked`
+(reason in a tooltip), `emptyable`, `required` (no «—», `aria-required`), `tabbable`, `seed`, `end`, `size: sm|md`,
+`fieldSize`, `sheet`, `create(text)` + `createLabel`, `narrowed` (the field's words for what its filters keep: a gray
+line at the foot), `partial` (a filter's first 200 values: a line says to search), `placeholder`, `invalid`,
+`disabled`, `id`, `describedby`, `loading`, `notFound`, `history`, `width`/`height` (grid). Model `open`. Events
+`pick(value | null, how: click|enter|tab|back-tab, choice)`, `update:values`, `cancel` (closed without a pick on the
+`grid` ground), `history`.
+
+**Its numbers and states** (decision 0093, `PICK` in `kit/edit/choices.ts`, never a number of one's own): up to 8
+values without a search box; a search on top beyond 8, always for a link and where it may create; the server asked
+250 ms after the last key, 20 rows and «Show more» for the next 20; opened without typing, up to 5 recents of the kind
+lead; a filter's values the first 200. Searching keeps the last results, lighter; nothing found, the search failed
+(«Try again»), narrowed and «Choose the document type first» (a Dynamic Link) stay in the list's foot, under the rows,
+with «Create “…”», «Show more» and «—». Several values: chips with «+3», the list stays open, «3 chosen», «Clear».
+⌘S/⌘Enter in its search reach the window's save. Default slot `{ choice, text }`: the cell's own drawing in the trigger
 (a level's bars). Gotchas: on a field's ground a value without `text` asks `search(value)` once for its title (never in
 a cell); `pick` does not fire for the same value except on the `grid` ground (Enter must still move).
 

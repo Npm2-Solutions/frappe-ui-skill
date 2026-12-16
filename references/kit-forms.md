@@ -78,7 +78,9 @@ defineForm<T>({ what: __('the work order'), door, tables: LINES_TABLE,          
 `(values) => …`; the server's `choices` win) · `doctype?` (a Link's) · `filters?` (a Link's search narrowed: Frappe's
 filter dict or list — `{ is_active: 1 }` for «only active job types» — or `(values) => …` from what is typed so far —
 `(v) => ({ company: v.company })` for «people of this company»; sent to the one Link search (`columnSearch` → `search_link`), searched again when they change;
-they narrow what is offered, not the value already there) · `required?` (bool or fn; default `reqd`, else
+they narrow what is offered, not the value already there) · `create?` (a Link's «Create “…”», decision 0093 §5: `true`
+with the kind's own «New …» from `registerRecord`, or `(values) => …` giving the new record the values the form knows
+— the quote's customer —; offered only to who may, as the window's detour) · `required?` (bool or fn; default `reqd`, else
 `mandatory_depends_on`) · `readOnly?` (why, string or fn; the server's reason first) · `show?(values)` (default
 `depends_on`) · `default?` · `validate?(value, values)` · `description?` (hidden while an error shows) · `precision?` ·
 `span?: 1–4` (2 for long text, HTML, links, e-mail; the dialog caps at 2) · `own?` (drawn by the page in `#field-<name>`) ·
@@ -455,6 +457,25 @@ Also, in short:
 - `SCRIPT_FONT`: The handwriting faces most systems have, then `cursive`: for a typed signature in the same face.
 
 ## Choosing among a few options
+
+### `ChoiceField`
+
+One value, or several, chosen from a list the page holds (a filter, a setting, a window that saves no record: a new
+job's type, a report's company): the kit's one picker (`ChoicePick`, decisions 0070 and 0093) with a field's label,
+description and error (`FieldFrame`). A record's field is `EditField`/`LinkField`, a declared form's field its own
+control; this is for the rest. Never frappe-ui's `Select`, `Combobox`, `MultiSelect` or `Autocomplete` in a page: the
+`picker` rule of `kit-rules.spec.ts` fails.
+
+```vue
+<ChoiceField v-model="job.type" :options="types" :label="__('Type')" required />
+<ChoiceField v-model="job.skills" :options="skills" :label="__('Skills')" multiple />
+```
+
+Props `options` (`(string | Choice)[]`), `label?`, `name?` (what a screen reader hears when there is no label),
+`description?`, `error?`, `required?` (no «—»), `emptyable?` (default: not `required`), `multiple?`, `disabled?`,
+`placeholder?`, `search?` (a server's search: `linkSearch`), `look?`, `size?` (`sm`), `ground?` (`form`), `id?`;
+`v-model`: `string | null`, or `string[]` with `multiple`. Values are strings: a number is written as one and read back
+with `Number(…)`. A sentinel for «all» or «sample» is a value of its own (`'*all'`), never `null` with two meanings.
 
 ### `ItemsPick`
 

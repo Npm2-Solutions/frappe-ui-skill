@@ -97,6 +97,7 @@ export const customersRecord = () => defineRecord<CustomerRow>({
 | `submitWords` | «Submit» | `{ label, icon?, question?, consequence? }`. |
 | `canChange`, `canDelete` | Frappe | Capability name or check. |
 | `submittable` | `is_submittable` | Draft / Submitted / Cancelled from docstatus. |
+| `create` | — | `RecordCreate` `{ form, can?, text? }` (decision 0093 §5): the kind's «New …» form (its list's), the capability, the field the typed text goes in. A link to the kind offers «Create “…”» with `create: true` (`LinkField`, `EditField`, a `GridField` column, a declared form's field). Never a window of a page's own. |
 | `find` | found by ⌘K | How ⌘K finds it once registered ([`registerRecord`](#registerrecord)): `{ label?, icon?, fields?, title?(row), meta?(row), showName?, limit?, to?(row) }`, only what differs (`showName` by default: an id people say, never a random one); `false`: never found. |
 
 **`BodyPart`** `{ key, label, icon?, can?, count?(doc), guide? }` + one `show`. `icon` (`lucide-*`, decision 0092): every
@@ -634,7 +635,9 @@ and error — a click opens the list with its search on top; what is typed is a 
 (the one Link search, `linkSearch`: `search_link`, 20 rows) or `options?`, `filters?` (the server search narrowed: Frappe's filter dict or list, `LinkFilters` —
 `{ is_active: 1 }`, `[['company', '=', company]]` — passed to `search_link`, and to a product's registered search;
 the same filters in a new object search nothing again, a change searches again; they narrow what is offered, not the
-value held), `label?`, `title?`, `create?(text)` (in a dialog use `FormDialog`'s `detour`), `words?
+value held), `label?`, `title?`, `create?` (`true`: the kind's own «New …», declared once in `registerRecord`'s `create`, offered only to who
+may and only once that text's search found no same name — over the page, or as `FormDialog`'s detour inside a window; a
+kind whose form asks only the name is made at once with «“…” created · Undo»; `(text) => …`: the page creates it), `words?
 { create? }`, `required?`, `placeholder?`, `emptyText?`, `error?`, `size?`, `ground?` (`form`), `id?`;
 `v-model: string | null`. `EditField` passes its own `filters?` to the `LinkField` it draws for a Link; a declared
 form's Link takes `FormFieldDecl.filters` (kit-forms.md).

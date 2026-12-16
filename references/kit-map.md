@@ -109,7 +109,8 @@ page), a CSV (the list's `export:` / `import:`). Retired pieces and old names: [
 | `Cell` | One value drawn by its kind. Never a formatter of one's own | `cells` |
 | `CellField` | A label and its cell. A block: `DescriptionList` | `cells` |
 | `useCellData` | Rich cells read once per column; tables own one | `kit/cells/useCellData.ts` |
-| `ChoicePick` | The one picker of a choice, status, level, link or person, everywhere (0070). Never a `Select`/`Dropdown` of values | `datatable` |
+| `ChoicePick` | The one picker of a choice, status, level, link or person, everywhere (0070; its numbers, states and create in place: 0093). Never a `Select`/`Dropdown` of values | `datatable` |
+| `ChoiceField` | A choice with its label and error, for a value the page holds (a filter, a setting, a window without a record); `multiple` for several. Never frappe-ui's `Select`/`Combobox`/`MultiSelect`/`Autocomplete` | `forms` |
 | `PeoplePick` | Several people in a field. Never a `MultiSelect` of ids | `kit/files/control/RouteDialog.vue` |
 | `DatePick` | The one picker of a date, everywhere (0070) | `datatable` |
 | **A document's lines** | | |
@@ -379,7 +380,8 @@ Icons are literal classes (`lucide-pencil`). Slots are per component. Data goes 
 | You need | Use | Traps |
 |---|---|---|
 | Button, text, number, password, long text, label+error | `Button`, `TextInput`, `Password`, `Textarea`, `FormControl` | [inputs.md](inputs.md) |
-| One of few / of many / many values / yes-no, not a field's value | `Select`, `Combobox`, `MultiSelect`, `Checkbox`, `Switch` (a field's value: `ChoicePick`, `DatePick`) | inputs.md |
+| One of few / of many / many values | the kit's: `ChoiceField` (a value the page holds), `ChoicePick`/`LinkField`/`EditField` (a field's value), `DatePick`; frappe-ui's `Select`, `Combobox`, `MultiSelect`, `Autocomplete` only inside the kit (0093 §7: a test fails) | inputs.md |
+| Yes-no | `Checkbox`, `Switch` | inputs.md |
 | A date, a period, a time | the kit's: `DatePick` (a date field), `PeriodPicker` (a report's period), `DateField`/`TimeField` (typed by parts), `TimeSteps` (the hour of what just happened, in the field); frappe-ui's pickers only inside them | inputs.md, [kit-forms.md](kit-forms.md#a-date-a-time-a-period) |
 | Files | only through the kit (`UploadField`, `UploadButton`, `useUploads`, `useSendFile`, `useFileDrop`), never `FileUploader` | [kit-forms.md](kit-forms.md#adding-files-in-a-form) |
 | Status word, message, person, loading, progress | `Badge` (a status: `StatusBadge`), `Alert`, `Avatar` (a person: `UserChip`), `Skeleton`/`Spinner`, `Progress` | [display.md](display.md) |
