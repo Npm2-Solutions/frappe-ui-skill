@@ -97,7 +97,7 @@ sparkline) only when the shape of the trend is the point.
 ## 3. A section's home
 
 The page a module may give its menu section: the section's name and its rail icon open it. It is **Home narrowed to the
-module**, never a dashboard (0065 §5). One at most per section, and it is not an entry, so it is not one of the 7.
+module**, never a dashboard (0065 §5). One at most per section, and it is not an entry, so it is not counted among the section's entries (decision 0085).
 
 ### When a section gets one
 
