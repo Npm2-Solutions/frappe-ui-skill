@@ -120,7 +120,7 @@ export const notesCollection = () => defineList({
 | `key`, `doctype`, `title` | required; `key` keeps the person's saved filters and choices: stable |
 | `parent` | `{ label, route }`: a trail before the title, the phone's ‹ |
 | `columns` | required: `Column[]` ([below](#the-column-declaration-column)) or `'auto'` (title, up to six In List View fields, `modified`) |
-| `scope` | `() => string[] \| null`: **where the page stands** (`folder:is:<id>`); rows are read and created with it, but it is not the person's filter (not in Filter, the address, «Clear filters»); `null`: not known yet |
+| `scope` | `() => string[] \| null`: **where the page stands** (`folder:is:<id>`); rows are read and created with it, but it is not the person's filter (not in Filter, the address, «Clear filters»); `null`: not known yet. A set-up list's part of its DocType: its section in Settings reads and creates within it too (decision 0089 §3) |
 | `queues` | the work queues, tabs over the list: `{ key, label, filters, sort?, group?, empty, tone? }[]` (`filters` as in the address). **Not required** (most lists have none): [below](#queues-the-archive-saved-filters) |
 | `archive` | `{ filters: [one condition], label }`: the rows hidden until the person turns on its switch ([below](#queues-the-archive-saved-filters)) |
 | `modes`, `opens` | exactly the views offered, in this order, and the one that opens first (decision 0077 §1; unsaid: List and Feed): [kit-modes.md › Choosing a page's views](kit-modes.md#choosing-a-pages-views) |
@@ -269,6 +269,15 @@ const list = useCollection(notesCollection())   // <CollectionPage :list="list" 
   through the list's door, `patch` goes through `setOn` (one step of the page's undo: «Mark done: done for 12 · Undo»,
   or «…done for 10, not for 2. Why»), `run` then the selection cleared (when it acted on it) and `refresh()`; a rule
   that stops a `run` sent with `postAct` opens the one «Go ahead anyway», and closing it is nothing done, in silence.
+- **An act the server owns on the rows chosen** (decision 0087: a check row by row, a question — a date, a reason —, a
+  row that fails rolled back alone, past 25 rows in the background by chunks): declared in the module's
+  `boilerplate.bulk.Acts` and named in the product's `<app>_bulk_acts` hook by place; the list's act is
+  `{ key: 'close', label: __('Close'), run: serverAct('quality.nc', 'close', __('Close')) }`. `serverAct` opens the
+  kit's window (`ServerActDialog`, internal): the plan from `api.bulk.plan` («It touches {0} of the {1} rows chosen.»,
+  what it skips and why), the fields asked, «{0}: {1} rows»; the result in a toast («Done {0} of {1}», «{0} were
+  already done»), in the background a task's toast (`loadTask`). A page's own act on its record with nothing to ask:
+  `await runServerAct(place, act, [name])` (throws the row's why). Pure helpers: `planServerAct`, `sendServerAct`,
+  `serverActWords`, `serverActErrors`. Tests `tests/unit/server-acts.spec.ts`, server `boilerplate/tests/test_bulk.py`.
 - Readers: `page` (Table, Grid, Matrix), `lanes` (Board: 20 per lane), `window` (Calendar, Timeline, Agenda: ≤ 500, plus
   «Unscheduled» 50 at a time), `tree` (≤ 1,000 matches, then ancestors), `all` (a product mode with `reads: 'all'`, ≤ 500).
 - Realtime: `list_update`, debounced, held while a mode drags or writes.
@@ -454,6 +463,11 @@ defineList({ key: 'job.checks', rows: 'page', columns, empty, parts: 'bare' })  
 
 **Room** (0030): one scroll with the page; the header sticks; columns fold by priority (never the title, a 1, a total, or
 one the person touched), their values on the title's second line; the foot (totals, bar, pages) holds the window's bottom.
+
+**A long table** (decision 0089 §1): the first 60 rows (a group's head counts as one) are drawn at once, 80 more in each
+next frame until all are there (`useDrawnInParts`, `lists/table/drawnInParts.ts`): hundreds of groups or thousands of
+rows show their top at once, and a few frames later every row is in the page (the browser's find, print, focus). Only the
+drawing: selection, totals (a group's are its whole rows'), keys and counts read every row. Nothing to declare.
 
 **States it draws** (never the page's own): loading, error with Retry, filtered to nothing («Clear filters», «Clear the
 search»), empty (first use shows «Add …») — the empty ones with the common list's `ListEmpty`, read-only once above, locks, save marks, a group or rich cell loading or failed.
@@ -921,7 +935,9 @@ Declares a document's lines once (quote, invoice, expense report; `mode: 'row'` 
 comes in, what they add up to. Not page rows (`defineList` with `rows: 'page'`). In development the console says what does
 not hold together (`linesProblems(decl)`, as `defineList` does): a field named twice, a `main`, role, sub-line field, sum
 or `afterSubmit` field that is no field, `totals: 'vat'` without the roles it reads, a `currency` without totals
-under the lines, an old name (`totalsRow`, `kindField`, `parentField`).
+under the lines, a `kindField` where the lines have no sections nor notes, a kind field (`kind` by default) that is
+also one of their fields, an old name
+(`totalsRow`, `parentField`).
 
 ```ts
 // in memory, as the showcase: the page adds up. A real document's lines declare `totals: false`, an amount the server
@@ -950,16 +966,25 @@ only for lines in memory: a real document's figures are the server's, `false` [d
 `{ rows(lines) → TotalsRow[], note? }` a document's own, such as an expense report's «To reimburse»; `false`),
 `currency?` (the totals under the lines), `add?` (`{ label? }` or `false`), `lineName?(row, index)`, `newLine?(kind)`,
 `locked?(row)` (`{ word, reason }`), `roles?` (`amount`, `qty`, `unit`, `price`, `discount`, `vat`, `code`),
-`afterSubmit?` (`{ kinds?, fields? }`), `noCopy?`, `emptyText?`, `meta?(row, text)`. A row's kind is always `kind`, a
-sub-line's line `parent_line`.
+`afterSubmit?` (`{ kinds?, fields? }`), `noCopy?`, `emptyText?`, `meta?(row, text)`, `kindField?`. **A row's kind**
+(`line`, `section`, `note`) exists only where the lines have `sections` or `notes`: then the kit reads it from, and writes
+it on every line it adds to, `kind` — or the field `kindField` names, where the DocType's own `kind` means something else
+(a day sheet's Travel or Waiting: `kindField: 'line_kind'`). Lines without sections and notes have no kinds: every row
+is a line, and the kit writes no kind field at all, so a field of the lines called `kind` is the DocType's own (declare
+it as any field). A sub-line's line is `parent_line`.
 
 `LineField`: `key`, `label`, `type` (`CellType`: `data int float currency percent check select link dynamic-link date
 datetime time duration rating color text html attach readonly`), `priority` (1 column, 2 folds first, 3 pop-up only)
 required; `width?`, `pin?`, `align?`, `required?`, `options?`, `doctype?`, `currency?`, `precision?`, `compute?(row)`
 (stored; recompute on the server), `why?`, `sum?`, `format?`, `parse?`, `validate?` (blocks Save), `warn?` (amber),
 `readonly?(row)`, `aggregate?`, `kind?`, `kindOptions?`, `tags?(row)`, `open?`, `gesture?` (written at once in its cell).
+`tags(row)` (`GridTag[]`: `{ label, theme?, icon?, title? }`) are words with a colour beside the value — «From
+UT-2026-00042», the report a line was composed from; «Expired 12 days ago» —, the same at the desk and on the phone: in
+the table after the cell's value, **the line's name too** (`main`: after the description, at most half the cell, each
+cut past 12rem with its words in the tooltip), with their icon; on a card under the line's name.
 
-Server: the lines' DocType has `line_id` and `kind`; sub-lines `line_id` and `parent_line`; `validate` calls
+Server: the lines' DocType has `line_id`, and `kind` (or the `kindField`) where it has sections or notes; sub-lines
+`line_id` and `parent_line`; `validate` calls
 `boilerplate.lines.check_sublines(doc, lines, sublines)`. Gotcha: it only types: a key the rows lack draws empty cells.
 
 ### `useLines`

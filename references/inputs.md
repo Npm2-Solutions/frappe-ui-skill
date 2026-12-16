@@ -110,6 +110,7 @@ Renders a field from one `type` prop (e.g. `v-for` over field definitions).
 Gotchas
 - `type="autocomplete"` is gone (falls to a text box + dev error; use `combobox`). The declared `#default` slot renders nothing. Nothing checks the `v-model` shape.
 - `password` renders `Password` (FormControl.vue:95-96); any other unknown `type` renders a `TextInput` with that HTML type.
+- frappe-ui forwards every attribute to the control; in NPM2's kit a page's `data-*` marks go on the field whole (label, box, help, error) instead, by a change at build (`kit/build/frappeUiMarks.ts`): find the control inside the mark, `[data-x] input` ([kit-forms.md › A field's marks](kit-forms.md#a-fields-marks)).
 
 ## 6. FormLabel
 

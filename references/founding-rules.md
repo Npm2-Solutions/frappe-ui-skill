@@ -20,7 +20,7 @@ Paths, pieces, live pages and decisions are NPM2's boilerplate's ([npm2-frappe-b
 - [15. Values in a list: the kind from the field type](#15-values-in-a-list-the-kind-from-the-field-type)
 - [16. A record page: a few things fixed, the rest designed for that record](#16-a-record-page-a-few-things-fixed-the-rest-designed-for-that-record)
 - [17. Every state designed](#17-every-state-designed)
-- [18. The phone is the same screen re-laid](#18-the-phone-is-the-same-screen-re-laid)
+- [18. The phone is the same screen re-laid; a task done only in the field has its own flow](#18-the-phone-is-the-same-screen-re-laid-a-task-done-only-in-the-field-has-its-own-flow)
 - [19. Accessibility minimums](#19-accessibility-minimums)
 - [20. Tests and screenshots before saying done](#20-tests-and-screenshots-before-saying-done)
 - [21. A shared dev site gets no leftovers](#21-a-shared-dev-site-gets-no-leftovers)
@@ -222,12 +222,20 @@ or deleted by someone else. The kit draws them (`RecordStates`, `EmptyState`, `E
 hand. **Why.** The rare state is the one people remember. **Guard.** `frontend/e2e/states.spec.ts`,
 `frontend/tests/unit/states-atlas.spec.ts`.
 
-## 18. The phone is the same screen re-laid
+## 18. The phone is the same screen re-laid; a task done only in the field has its own flow
 
-**House style.** The same acts in the same order, moved: ⋯ → action sheet, the solid act pinned at the bottom, dialog → bottom
-sheet, the panel right after the header with no field dropped. Inputs 16 px (`size="lg"`), targets ~44 px, «Move to…» beside
-every drag, no peek, nothing only on hover, no sideways scroll at 390 px, never a second component for phones. **Why.** The
-phone is where people work in the field. **Guard.** The e2e at 390 px.
+**House style** ([decision 0082](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0082-il-lavoro-in-campo.md) says it whole). **The office's pages on
+a phone** are the same screen re-laid: the same acts in the same order, moved: ⋯ → action sheet, the solid act pinned at the
+bottom, dialog → bottom sheet, the panel right after the header with no field dropped. Inputs 16 px (`size="lg"`), targets ~44
+px, «Move to…» beside every drag, no peek, nothing only on hover, no sideways scroll at 390 px, never a second component for
+phones. **A task done only in the field** — doing, not managing: a technician's or an inspector's day, the lines of an
+inspection, a stock count, a checklist on site — is another task, not a page's phone version: it has its own flow in the same
+product, in the shell's `focus` frame (`meta.layout: 'focus'` on a group of routes: no menu, ‹ to the level above, the network
+always in view, the person's face to the rest of the app, one `ActionBar` under the thumb), built from the kit's field pieces
+(`NowCard`, `OneByOne`, the large `ToggleGroup`, `NetworkPill`, `mapsUrl`/`telUrl`: [kit-display.md](kit-display.md#working-in-the-field)).
+Decide by the task, never by the device: done also at a desk, it is an office page. **Why.** The phone is where people work in
+the field: there, standing, gloved, with little network, the next act must be under the thumb and the network's state in view;
+in the office's pages the same acts must stay where people know them. **Guard.** The e2e at 390 px; the review (design.md §3).
 
 ## 19. Accessibility minimums
 
@@ -284,7 +292,9 @@ in three tables. **Guard.** `<app>/tests/test_registry.py`.
 Warning with reason, Block with reason, External block. Server: `check(code, failed, message, context=…, answer=…)`
 (`failed=None` = «not assessable», counts as the level), `apply_waivers` with reasons, `raise_if_blocked`. Interface: only
 `postAct` and the kit's act runner (decision 0076 §6: the 417 with `npm2_blocked` opens the app's one `WaiverDialog`,
-mounted in the shell; `useBlockedAct` is its engine), `WaivedMark` («In deroga»), `OutcomeList`. Looser
+mounted in the shell; `useBlockedAct` is its engine; it reads a method's `{ ok: false, outcomes }` too), or — when the
+act is the window, which answers the block and keeps what was typed — the reasons as fields of its draft drawn by
+`OutcomeList :draft` (decision 0086: never a window over a window), `WaivedMark` («In deroga»), `OutcomeList`. Looser
 levels wait for a second person. The recipe, server and page: [kit-domain.md › The rules' blocks](kit-domain.md#the-rules-blocks). **Why.** A block passed in silence is what an audit finds. **Guard.**
 `<app>/tests/test_registry.py`.
 

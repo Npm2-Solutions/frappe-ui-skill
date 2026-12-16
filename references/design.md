@@ -226,7 +226,7 @@ Question: "where is the work stuck?"
 - **NPM2:** the list's `board` view draws all of this; the page designs its moves: [kit-modes.md › How to design a board](kit-modes.md#how-to-design-a-board).
 
 ### 2.7 Mobile
-The same screen re-laid, not shrunk (founding rule 18).
+The same screen re-laid, not shrunk (founding rule 18). A task done only on site is not a page re-laid: it has its own flow in the `focus` frame, from the kit's field pieces ([kit-display.md › Working in the field](kit-display.md#working-in-the-field), decision 0082).
 - `MobileShell` + `PageHeaderMobile` (back or menu in `#prefix`, one action or `…` in `#suffix`) + `MobileNav` (3–5 destinations, the last «You» with an `Avatar`).
 - frappe-ui exports no breakpoint helper: read the preset's widths with VueUse — `useBreakpoints({ sm: 640, md: 768, lg: 1024, xl: 1280 })`, `bp.smaller('sm')` for a phone (no `2xl` in the preset). **NPM2:** the shell is already re-laid; a page asks `useIsMobile()` (`composables/useIsMobile.ts`, under 640 px), the one phone test.
 - Desktop → phone: sidebar → `BottomSheet`; panes → routes; action clusters → one `…`; titles `text-base` → `text-lg`, meta `text-sm` → `text-md`; Dialog → `BottomSheet` (no `actions` prop: a full-width Button in the slot).

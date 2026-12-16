@@ -15,6 +15,7 @@ Paths, pieces, live pages and decisions are NPM2's boilerplate's ([npm2-frappe-b
 - [Choosing some of many, writing conditions](#choosing-some-of-many-writing-conditions)
 - [A title changed in place](#a-title-changed-in-place)
 - [A row of tools](#a-row-of-tools)
+- [A field's marks](#a-fields-marks)
 - [The look of a field (by path)](#the-look-of-a-field-by-path)
 - [Settings of a level](#settings-of-a-level)
 - [Set-up data in Settings](#set-up-data-in-settings)
@@ -190,8 +191,12 @@ and prices are set on the record's page, where the lines editor is. A pick list 
 | `frozen` | — | Catalogue only (`/kit/states`): `boolean \| 'dialog' \| 'sheet'`, drawn in place. A page never passes it. |
 
 `v-model:open`. Events `saved({ name, title?, another, unchanged? })`, `detour-saved({ name, title? })`, `back()`. Slots
-default, `#detour`. Draws `DraftConflicts`, `ErrorSummary` (from two errors), the refusal, «N changes not saved», «This
-takes a moment…».
+default, `#detour`. **Attributes:** the page's `data-*` marks (`data-field-not-done`, `data-guide="line.not-done"`) go on
+the window itself, the element with `role="dialog"` (the dialog or the sheet), while it is open: an e2e and a guide find it
+whole, title and buttons included (`page.locator('[data-field-not-done]')`). frappe-ui's `Dialog` and `BottomSheet` draw in
+a portal and drop what they are given; other attributes (`class`, `id`) have no place on a window and go nowhere;
+`data-state` and `data-slot` stay the window's. The same rule as a field's ([A field's marks](#a-fields-marks)). Draws
+`DraftConflicts`, `ErrorSummary` (from two errors), the refusal, «N changes not saved», «This takes a moment…».
 **Phone:** a `BottomSheet`, main button pinned at the foot; a swipe down asks. **Keys:** first field focused; Enter,
 Ctrl/⌘+Enter, Ctrl/⌘+S submit; ×, Escape, outside ask «Save · Discard · Stay» when dirty.
 **House style:** no Cancel/Close/Done button (decision 0025, `one-way-sources.spec.ts`); Save never disabled. **Must:**
@@ -516,12 +521,29 @@ Emits `use` (the page writes the proposal in its field). The proposal and its wo
 
 ### `ToggleGroup`
 
-Pressed-or-not buttons, one value or several (weekdays, quick filters). Not a view switch (`kit-rules.spec.ts` flags view
-names), explained options, or inside a `Toolbar` (`ToolbarToggleGroup`).
-`<ToggleGroup v-model="days" type="multiple" :options="weekdays" :aria-label="__('Working days')" />`
-Props `options: { value: string, label?, icon?, ariaLabel?, disabled? }[]`, `type?` (`'single'`), `disabled?`; model `V |
-V[] | undefined`; attributes fall to the group. **Gotchas:** string values only; in `single` a second press empties it;
-no label or error of its own.
+Pressed-or-not buttons, one value or several (weekdays, quick filters), and — large — the answer given on site with gloves
+(Acceptable · Not acceptable · Not done; decision 0082). Not a view switch (`kit-rules.spec.ts` flags view names), a mode
+of the work over a `OneByOne`'s items (its `passes`: [kit-display.md](kit-display.md#onebyone) — an answer is pressed in
+its meaning's colour and emptied by a second tap, a mode is neither), explained options (`ChoiceCards`), or inside a
+`Toolbar` (`ToolbarToggleGroup`).
+
+```vue
+<ToggleGroup v-model="days" type="multiple" :options="weekdays" :aria-label="__('Working days')" />
+<ToggleGroup v-model="outcome" size="lg" :aria-label="__('Outcome of {0}', [line.code])" :options="[
+  { value: 'ok', label: __('Acceptable'), icon: 'lucide-circle-check', theme: 'green' },
+  { value: 'no', label: __('Not acceptable'), icon: 'lucide-circle-x', theme: 'red' },
+  { value: 'skip', label: __('Not done…'), icon: 'lucide-ban', theme: 'gray' }]" />
+```
+
+Props `options: { value: string, label?, icon?, ariaLabel?, disabled?, theme? }[]`, `type?` (`'single'`), `disabled?`,
+`size?` — `sm` (default: 24 px, a toolbar's or a form's quiet group) or `lg` (each option at least 64 px high, the icon above
+its word, the options sharing the whole width, for a gloved hand); model `V | V[] | undefined`; attributes fall to the
+group. `theme` is the colour of what the option means, from the kit's six themes (`toneClasses`): at rest its icon and word
+carry it (large); pressed, a large option is filled solid with it, the ink inverse, and a check in its corner (read in full
+sun: a pressed «Not done» is a dark block, never a gray shade of the rest); on `sm` only the pressed word takes it. Never the only sign:
+the word is always written. **Gotchas:** string values only; in `single` a second press empties it (say so: «Tap it again to
+put it back to judge»); no label or error of its own; its arrow keys are its own (`OneByOne` leaves them to it). **Live:**
+index (both sizes), `field` (the large one on a line).
 
 ## A date, a time, a period
 
@@ -543,6 +565,35 @@ to]`, `[from]` half done), null while incomplete. ↑/↓ change a part, digits 
 A time typed by parts on the site's clock (24 h or AM/PM). Not a duration (`Duration`).
 Props `label?`, `description?`, `error?`, `required?`, `disabled?`, `readonly?`, `step?` (minutes per ↑/↓, 1), `seconds?`,
 `min?`, `max?` (`HH:mm`), `size?`, `id?`, `ariaLabel?`. Model `HH:mm` (`HH:mm:ss`), null while incomplete.
+
+### `TimeSteps`
+
+The hour of something that just happened, told standing and often with gloves — the arrival on site, a wasted trip, the
+end of a job, most often a few minutes back (decision 0082). − and + move it to the previous or next round mark of `step`
+minutes on the person's clock (10:42 − → 10:40 → 10:35), never past `max` — **now, by default** — nor before `min`; the
+hour stands in big type between two 56 px targets, with how long ago under it («15 minutes ago», the day too when it is not
+today), the three in one gray box as every value that can change (rule 8; an error edges it red); no keyboard opens. Not a time typed at a desk (`TimeField`), a planned slot (the scheduler), a duration.
+
+```vue
+<TimeSteps v-model="d.draft.arrived_at" v-bind="d.bind('arrived_at')" :label="__('Arrival time')"
+           :description="__('It can go back, never after now.')" />
+<TimeSteps v-model="d.draft.left_at" :label="__('Left at')" :min="d.draft.arrived_at" :step="15" />
+```
+
+Model: a **Frappe Datetime** (`YYYY-MM-DD HH:mm:ss`, the site's zone), as a Datetime field takes it and `toFrappeDatetime`
+writes it (an ISO string reads too, and comes back a Frappe Datetime); null shows «—», a first + puts now and a first − the mark before it. An
+instant, never an `HH:mm`: «never after now» compares instants, a night's work goes back past midnight (00:05 − → 00:00 →
+23:55 of the day before, written with its day), a summer-time change is crossed as the clock crosses it, and the page never
+joins a day and an hour on the wrong clock. The hour and its marks are the person's (`userZone`), written on the site's
+clock (`formatTime`). Props `label?`, `description?`, `error?`, `required?`, `disabled?`, `step?` (5; the marks are its
+multiples, so it best divides 60), `max?` (`'now'` default, moving while the page is open; a Frappe Datetime, a `Date`;
+`null` for none), `min?` (the same kinds; none), `id?`, `ariaLabel?`. On a bound its button is off and the line under the
+hour says why («Now · it cannot be later», «… · it cannot be earlier than 08:00»): never a silent disabled. The hour is a
+`spinbutton` (its words in `aria-valuetext`, the day included when not today); − and + are named («5 minutes earlier») and
+out of the Tab order, as a spinbutton's buttons are; a tap is said aloud. Keys on the hour: ↑ ↓ a step, Page ↑ ↓ an hour's
+mark, Home and End the bounds. `v-bind="d.bind(key)"` gives it the draft's id (the focus on an error) and error. Pure rules
+in `kit/inputs/timeSteps.ts` (`stepInstant`, `boundOf`, `atBound`). **Gotcha:** a model in `HH:mm` reads as nothing («—»):
+give it the instant. **Live:** `field` («Correct the arrival…» after «I have arrived»).
 
 ### `DateCalendar`
 
@@ -619,7 +670,7 @@ type="number"`; not a duration or rating.
 | `currency` | — | Money. |
 | `percent` | — | 0–100 as Frappe keeps it. |
 | `decimals` | the site's | 0: a whole number. |
-| `size` | `'sm'` | |
+| `size` | `'sm'` | `'xl'` in the field (decision 0082): a 56 px box, − and + of 56 × 64 px, the number large; a tap said aloud. |
 | `invalid` | — | Marked when the message is elsewhere. |
 | `align` | `'center'` | `'start'` beside left-aligned fields; `'end'` in a column. |
 | `steppers` | `true` | |
@@ -796,6 +847,28 @@ slots or events; use it instead of a hand-drawn border.
 Pressed tools inside a `Toolbar`. Props `options` (as `ToggleGroup`), `type?` (`'single'`); model `V | V[] | undefined`;
 pressed on a darker gray. **Gotcha:** as `ToggleGroup`, `single` empties on a second press.
 
+## A field's marks
+
+**House style** (decision 0082, «Dopo»). A page's `data-*` marks — for its e2e (`data-field`, `d.bind(key)` gives it),
+for a guide (`data-guide="line.throat"`) — go on **what the person sees as one thing**: a field whole, its label, its
+box, its help and its error; a window whole (`FormDialog`). So one selector finds every field, whatever draws it, and
+reads in it: `[data-field="throat_mm"] input`, `[data-field="throat_mm"] [role="alert"]`, a guide framing the label
+with the box.
+
+| Piece | Where its `data-*` go |
+|---|---|
+| `FormControl` (frappe-ui's, changed by the kit at build: `kit/build/frappeUiMarks.ts`, `kit/forms/fieldMarks.ts`) | the field's outer element, where frappe-ui puts the page's `class`: the box around label, control, help and error; a bare control with none of them (a `textarea`, a `select` without a label), its own box. They follow it when a label or an error comes and goes. `aria-*`, `placeholder`, `autocomplete`, listeners stay on the control; `data-state` and `data-slot` are the control's own |
+| `EditField`, `NumberInput`, `DateField`, `TimeField`, `TimeSteps`, `MaskedInput`, `TagsInput`, `PinInput`, `ToggleGroup`, `SoftLinkField` | their root, the field whole |
+| `FormDialog` | the window, the element with `role="dialog"` (§ `FormDialog`) |
+| `LinkField` | its picker's button (with its `aria-*`): not yet the field whole |
+| frappe-ui's bare controls (`TextInput`, `Password`, `Textarea`, `Select`, `Combobox`, `Checkbox`) | their control, as frappe-ui draws them: a page that marks one marks the control |
+
+**Never** a `<div data-field="…">` around a `FormControl` to find it: the mark is already on the field. An e2e fills
+inside the mark (`[data-x] input`, `getByRole('textbox')`), never on it: `.fill()` and `.check()` on a field's box
+throw. A test that still reads `input[data-x]` on a `FormControl`, or `[data-x][aria-invalid="true"]`, reads
+`[data-x] input` and `[data-x] [aria-invalid="true"]`. Guard `tests/unit/form-control-marks.spec.ts` (the real
+`FormControl` with the change; the change against the frappe-ui installed: an update that moves the text fails there).
+
 ## The look of a field (by path)
 
 For a control the kit does not have yet (better: build it in the kit). Rules in [founding-rules.md](founding-rules.md) rule 8; guard
@@ -926,7 +999,8 @@ no header). For each list the person may read, a section (`kit/settings/SetupSec
 one-line description, the one «New …» (the collection's `create`, with its capability; also in ⌘K while the tab is
 open), then a `DataTable` from the collection's columns (hidden ones left out), leading, title, acts, `lockedReason` and
 `canChange`. Rows are read at once (up to 500, set-up lists are short) and paged by 25 in memory; kinds come from the
-DocType (`api.listing.get_list_page`). A row opens `open(row)` — the record page — or nothing (units). Acts run as in
+DocType (`api.listing.get_list_page`). A list's `scope` (a part of its DocType) holds here too: only its rows are read, «New
+…» starts from its values (decision 0089 §3). A row opens `open(row)` — the record page — or nothing (units). Acts run as in
 every table (its `DataTable`, the kit's runner `useActs`): `to`, `confirm`, `patch` (Frappe's `set_value`, one step of
 the page's undo with «Undo»), `delete` with Undo (`recordDeleteDoor`), `run`; the section reads its rows again after. After
 «Create» it opens the new record's page; «Create and add another» reloads and toasts «“…” created · Open». **States:**

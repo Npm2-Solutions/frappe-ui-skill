@@ -4,7 +4,7 @@ name: customer-requests-product
 # - The way «new product»: a one-page plan first (parts, module, menu, main screens, settings, not in this version).
 # - The request is one known part, «requests and tickets»: its main screen is an inbox with a reading pane, not only a
 #   list; the company's documents and registry are the product's already, not built again.
-# - One module with its own menu section, at most 7 entries; categories or canned replies in Settings, not in the menu.
+# - One module with its own menu section, at most 7 entries (from 8, titled sub-sections: decision 0085); categories or canned replies in Settings, not in the menu.
 # - Nothing beyond day one: no SLA timers, knowledge base, surveys, chat channels or AI features.
 context:
   add_dirs: ["../../../../.."]

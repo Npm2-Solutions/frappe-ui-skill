@@ -198,6 +198,9 @@ record folders keep name and place.
 
 Props `current`, `view`, `phone`. **Events** `open(node)` (`kind: system | free | record | area`, `record`, `closed`…),
 `view(key)`, `changed()`. Exposed `reload()`, `node`, `under`, `answer` (the views' `conditions`, the list's `scope`).
+Thousands of folders (decision 0089 §2): the answer is held whole (`shallowRef`, never changed in place), each folder's
+sub-folders worked out once per answer (`folderChildren`, `foldersUnder` in `folderNodes.ts`, pure); `reload()` asked while
+a read is on its way reads once more when it is back, shared by every ask in between (a burst costs two reads, none stale).
 A failed read is `ErrorState` with Retry. **Live:** `/documents`.
 
 ### `FolderPickDialog`
@@ -619,7 +622,9 @@ const demo = useBlockedAct({ send: inMemory })                               // 
 ```
 
 Returns `open`, `outcomes`, `what`, `run(method, args, { what })` → `{ ok, data | cancelled | error }` (an error in a
-toast), `send(method, args, { what })` → the answer (an error thrown; closed: `ActStopped`), `goOn(reasons)`, `close()`.
+toast), `send(method, args, { what })` → the answer (an error thrown; closed: `ActStopped`), `ask(outcomes, again,
+{ what })` → as `run`, for an act whose own answer carried the block (decision 0086; the app's is `goOnPast`),
+`goOn(reasons)`, `close()`. `sendAct` reads a 200 answer `{ ok: false, outcomes }` with a block as blocked, like a 417.
 Options `send` (default `sendAct`: the headers `post` sends, the body of a refusal kept), `sender()` (asked at each
 sending). Words `{ what, onBlocked? }`: `onBlocked` runs right before the dialog opens. **Gotchas:** an instance of
 your own needs its `<WaiverDialog :act>` or `run` waits forever; **Must:** a blockable method goes through `postAct` (or
@@ -635,8 +640,43 @@ may be waived, «Blocked by the controls», read-only, saying who can. Prop `act
 
 ### `OutcomeList`
 
-A check's outcomes, blocks first, each with level, source and «Why?»; with a `draft` each waivable block gets its reason
-field. Props `outcomes`, `draft?`, `fieldOf?`, `size?`. Drawn by `WaiverDialog`; a page shows a dry run with it.
+A check's outcomes, blocks first, each with its level, its word (one of the six of 0028 §3: value, inside, outside,
+not applicable, a datum is missing, needs a judgement — `verdictLabel`), «Not assessable», the source, where the missing
+datum is written (`details.route` + `details.route_label`, a link: `whereOf`) and «Why?» (`WhyAnswer`); then the
+warnings. Nothing at all when nothing blocks or warns. Props `outcomes`, `draft?`, `fieldOf?`, `size?`, `what?` (what
+the rules judged, kept in sight while the reasons are written). Drawn by `WaiverDialog`; a page shows a dry run with it.
+
+**The block asked in the window that acts** (decision [0086](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0086-il-blocco-dove-si-agisce.md)):
+when the act's own window answers the block (its method returns `{ ok: false, outcomes }` and the window stays, with
+what was typed), the reasons are fields of that window's draft — never a window over a window:
+
+```ts
+import { addReasonFields, blockedResult, reasonFieldErrors, reasonsFromFields, nobodyHere } from '@/kit'
+const blocked = ref<RuleOutcome[]>([])
+const d = useDraft({ …, validate: (v) => ({ ...mine(v), ...reasonFieldErrors(blocked.value, v) }),
+  door: { async save({ values }) {
+    const words = nobodyHere(blocked.value); if (words) return { ok: false, error: words }
+    const r = await post('app.api.record', { …, reasons: reasonsFromFields(blocked.value, values) })
+    if (blockedResult(r)) { blocked.value = r.outcomes; addReasonFields(d.draft, r.outcomes); return { ok: false } }
+    … } } })
+// <OutcomeList :outcomes="blocked" :draft="d" :what="__('The calibration of {0}', [code])" />
+```
+
+Each block the person may waive has its field `reasonField(o)` (`reason:<key>`); with two or more, `addReasonFields`
+adds «Same reason for all» (`SAME_REASON_ON`, `SAME_REASON`: one reason written once, sent for each block, never applied
+in silence); a reason the product offers (`suggested_reason`, `suggested_from`: written before for the same rule on the
+same difference) is shown with «Use this reason» while the field is empty. `reasonFieldLabel` names the fields in the
+draft's summary; `blocksOf` the blocks still to pass. A block nobody here may waive says who can (`whoWaives`,
+`nobodyHere`). When nothing of the window is to keep, send with `postAct` instead: it reads `{ ok: false, outcomes }` as a
+block too, and the shell's dialog asks; an act whose own answer carries the block in another shape (a door, a queue kept
+on the device) uses `goOnPast(outcomes, again, { what })`.
+
+### `WhyAnswer`
+
+The «Why?» of an answer (0028 §3): its trace (strings, or steps with their words: `whyLines`), numbered, in a popover
+beside a ghost «Why?» button. `OutcomeList` draws it under each outcome; a table puts it in a cell, a panel beside the
+value. Props `why` (the trace), `subject?` (the button's name to a screen reader: «Why? Welder qualification»). Nothing
+without a trace. **Keyboard:** the button opens and Esc closes, as frappe-ui's `Popover`.
 
 ### `WaivedMark`
 
@@ -695,13 +735,23 @@ the focus in the field. **Live:** `pages/documents/DocumentPage.vue`.
 ## Work in the background
 
 Decision [0049](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0049-permessi-e-lavori-in-background.md) §3: a long job runs on the server
-and the person follows it.
+and the person follows it. Decision [0084](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0084-il-lavoro-fermo-e-riprendi.md): the server
+side says what goes back when it stops (`background.start(…, undo=background.ALL_OR_NOTHING)`, or `CHUNKED` with
+`progress.commit(done, words)` at the end of each chunk), a file written by hand says its path first
+(`progress.will_write(path)`), and the queue — never a timer — says how a task is: its RQ job failed, killed or
+stopped → it ends «Failed» with the reason («Interrupted: …»); its job gone from Redis, or started by a worker no longer
+registered → stuck, and only its owner resumes or cancels it; queued, or running on a live worker → never stuck, however
+slow. The server asks when a page reads the task (`api.tasks.get`, `mine`, `watching`) and every hour (`background.sweep`).
 
 ### `useTask`
 
 `startTask(method, params)` posts the method and follows the task: a toast «Working…» with Stop, then success (Download
 or «See the result»), failure or stopped; refusals toast and answer null. `useTask(name)` → a computed task kept live by
-the socket: `status` (`Queued | Running | Done | Failed | Cancelled`), `done`, `total`, `message`, `error`, `result`. `cancelTask(name)`, `loadTask(name)` (a page opened after the start), `progressText(task)`.
+the socket: `status` (`Queued | Running | Done | Failed | Cancelled`), `done`, `total`, `message`, `error`, `result`,
+`stuck`, `undo`, `resumed_as`; once resumed it is the task that does the work now (`latestOf(name)`).
+`cancelTask(name)` (a stuck one ends now), `resumeTask(name)` (a stuck one: a new task with the same work takes its place),
+`loadTask(name)` (a page opened after the start), `progressText(task)`, `stuckText()`. A stuck task's toast says it
+with Resume and «Cancel the work».
 
 ```ts
 const task = await startTask('api.reports.export', { filters }); if (task) started.value = task.name
@@ -710,7 +760,9 @@ const task = await startTask('api.reports.export', { filters }); if (task) start
 ### `TaskProgress`
 
 A task followed on the page where it started: `JobProgress` with Stop, then Download (`result.file_url`) or «See the
-result»; while mounted the toast steps aside. Props `task`, `unit?`; event `dismiss()`. **Live:** `/boilerplate/kit/tasks`.
+result»; while mounted the toast steps aside. Stuck, it shows `JobProgress`'s `stuck` state with «Cancel the work» and Resume, and
+follows the new task once resumed. Props `task`, `unit?`; event `dismiss()`. **Live:** `/boilerplate/kit/tasks` («A stuck
+one»).
 
 ## The assistant and its chat
 

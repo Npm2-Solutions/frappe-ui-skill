@@ -40,7 +40,8 @@ One page, before any code, in this order:
 2. **Parts**: the things people do, from the request. For each: already in level 0 ([the layers](#the-layers-level-0-the-cores-modules-the-product)),
    a core module to choose (`--with`), a known part ([known-parts.md](known-parts.md)), or its own. A product is usually a mix.
 3. **Modules**: key, label, icon; one module per shape or per job; which depend on which.
-4. **Menu**: per module its entries in order (main screen first), at most 7; whether it needs a section home and which
+4. **Menu**: per module its entries in order (main screen first): up to 7 flat, 8–21 in at most 3 titled sub-sections of
+   at most 7 (and their titles), more is two modules; whether it needs a section home and which
    reports sit in its section (usually none); the Company block is already there.
 5. **Main screens**: per entry its page type ([page-types.md](page-types.md)) and the main piece (by shape, below).
 6. **Objects**: DocTypes, their states (computed on the server), what links to what; who someone is comes from `npm2_core`.
@@ -138,6 +139,12 @@ Every product has the same shell; a product never moves its parts nor changes it
   capability `product.manage`).
 - **Phone**: Home, the first three module entries with `nav.mobile`, «You» (the person's photo at 24 px; the
   assistant, Appearance, Language and Help open from «You»).
+- **Frames** (`meta.layout`): `app` (the menu, the default), `blank` (no shell: the sign-in), and **`focus`** for a task
+  done only in the field (decision 0082): no menu, a bar with ‹, the title, the network (`NetworkPill`) and the person's face,
+  the page's one `ActionBar` at the bottom (`layouts/FocusLayout.vue`). A product puts a group of routes in it by the
+  parent's meta (`meta.layout: 'focus'`, `meta.up` for ‹); the pieces and the recipe:
+  [kit-display.md › Working in the field](kit-display.md#working-in-the-field). The office's pages stay in `app`, re-laid
+  on a phone (founding rule 18).
 - **The product's places** (decision 0075): what a product adds to the shell — a part in every page header, a band under
   the connection's, the offline words, rows of «You», work at the start and at sign-out, a reader in front of `get`
   (`setReader`), its parts of a party's page (`registerPartyParts`), its kinds of evidence (`registerEvidence`) — goes
@@ -151,19 +158,39 @@ Every product has the same shell; a product never moves its parts nor changes it
 
 - A module declares its section once in `<app>/modules.py`: `section=Section("Instruments", "lucide-gauge", 30)`, or
   `section="trade"` to join another module's section. A route with `meta.module` and `meta.nav` (`label`, `icon`,
-  `order`, `mobile`) lands in it by itself; an entry of a fixed block says `nav.section` (`main`, `company`,
+  `order`, `mobile`, `subsection`) lands in it by itself; an entry of a fixed block says `nav.section` (`main`, `company`,
   `development`). Never a hand-written menu.
-- `frontend/tests/unit/shell-menu.spec.ts` fails on an entry with no module or block, a section over 7 entries, two
-  entries with the same label or icon, an «Assistant» outside the top block.
-- Inside a section: the module's **main screen first**, then the other objects people work on every week. **At most 7
-  entries**; more means the module is two modules.
+- Inside a section: the module's **main screen first**, then the other objects people work on every week.
+- **The ceiling** ([decision 0085](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0085-le-sottosezioni-del-menu.md)): **up to 7 entries** a section is one flat list; **from 8** its entries stand in
+  **titled sub-sections**, at most 7 entries each and **at most 3**; beyond that the module is two modules. The section
+  declares them, in order, and each route names its own:
+
+  ```python
+  section=Section("Welding", "lucide-flame", 30, subsections=(
+      Subsection("procedures", "Procedures"),
+      Subsection("people", "Welders"),
+  )),
+  ```
+  ```ts
+  nav: { label: 'WPS', icon: 'lucide-file-cog', order: 10, subsection: 'procedures' },
+  ```
+
+  The titles take their Italian in `it.po`, like the section's name. The shell counts what the person sees: from 8, a
+  small title over each group (the sidebar, where only the whole section folds, never a sub-section; the rail's sidebar;
+  the folded menu's flyout); 7 or fewer, one list in the same order. A title takes no focus: each group is a
+  `role="group"` named by it. On the phone the bar is unchanged and «You» puts each title over its tiles. Never a
+  collapsible group inside a section, never a «More…» entry, never a module split only to fit the menu.
+- `frontend/tests/unit/shell-menu.spec.ts` fails on an entry with no module or block; a flat section of 8+ entries; a
+  section with sub-sections and 7 or fewer; more than 3 sub-sections; a sub-section of 8+ entries or none; an entry
+  naming no sub-section, or one not declared, or naming one in a flat section; two entries with the same label or icon;
+  an «Assistant» outside the top block.
 - **A section's home**, optional (decision 0065 §5): only when it really serves, one route of the module with
   `meta.sectionHome: true` beside `meta.module` and no `nav`. The section's name and its rail icon open it; without one
   they open the first entry. It is a home, not a dashboard: `SectionHome`, scoped to the module (overdue, expiring,
-  assigned to me; its first steps; the figures it gives Home; what I opened last). Not an entry, not one of the 7. When
+  assigned to me; its first steps; the figures it gives Home; what I opened last). Not an entry, not counted. When
   one is worth it and what goes in it: [home-and-figures.md](home-and-figures.md#3-a-sections-home).
 - **Reports in a section**, optional: the module's reports and dashboards declared `in_section=True` sit at the section's
-  end in a folding group «Reports»; not counted in the 7. Across modules, the Company block's «Reports» holds all of them
+  end in a folding group «Reports»; not entries, not counted, never in a sub-section. Across modules, the Company block's «Reports» holds all of them
   and the saved ones. A dashboard is never a section's first page; no figures added above lists.
 - Sections in the order of use of the main role; Home is first, Company and Development last.
 - Labels: short plural nouns («Quotes», «Instruments»), never «Manage …» or «… list». One icon per entry, never shared.

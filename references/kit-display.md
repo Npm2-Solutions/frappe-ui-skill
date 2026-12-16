@@ -22,6 +22,7 @@ Paths, pieces, live pages and decisions are NPM2's boilerplate's ([npm2-frappe-b
 - [Waiting, finding nothing, meeting an error](#waiting-finding-nothing-meeting-an-error)
 - [Acting: main act, menus, shortcuts, windows from code](#acting-main-act-menus-shortcuts-windows-from-code)
 - [Arranging the page](#arranging-the-page)
+- [Working in the field](#working-in-the-field)
 - [Finding anything: the command palette's model](#finding-anything-the-command-palettes-model)
 - [Learning the product](#learning-the-product)
 - [Opening a section](#opening-a-section)
@@ -30,7 +31,7 @@ Paths, pieces, live pages and decisions are NPM2's boilerplate's ([npm2-frappe-b
 
 The pieces of `@/kit` that **show** something (`kit/display`, `kit/reports`, `kit/activity`,
 `kit/brand`), that **answer** the person (`kit/feedback`) or that **hold the page together** (`kit/layout`,
-`kit/navigation`, `kit/mobile`, `kit/guides`); also `DayStrip` and `LevelBadge`. Design first, then
+`kit/navigation`, `kit/mobile`, `kit/guides`, `kit/field`); also `DayStrip` and `LevelBadge`. Design first, then
 find the piece in [kit-map.md](kit-map.md) (founding rule 31); this file says how to use it. Where it and `frontend/src/kit/` differ, the code wins.
 
 Elsewhere: frappe-ui's `Badge`, `Avatar`, `Progress`, `Alert` in [display.md](display.md); shells, sidebar, `Tabs`,
@@ -60,7 +61,7 @@ Sections: [steps](#following-the-steps-of-a-process) ·
 [history](#reading-what-happened-and-what-changed) · [technical values](#reading-and-copying-technical-values) ·
 [pictures](#looking-at-pictures-and-files) · [timing](#timing-work) · [notices](#reading-a-notice-for-everyone) ·
 [states](#waiting-finding-nothing-meeting-an-error) · [acts](#acting-main-act-menus-shortcuts-windows-from-code) ·
-[layout](#arranging-the-page) · [palette](#finding-anything-the-command-palettes-model) ·
+[layout](#arranging-the-page) · [field](#working-in-the-field) · [palette](#finding-anything-the-command-palettes-model) ·
 [learning](#learning-the-product) · [brand](#seeing-the-brand).
 
 ## Following the steps of a process
@@ -433,12 +434,17 @@ brings back today. House style: a day planner's head is this, never tabs for day
 
 ```vue
 <DayStrip v-model="day" :today="today()" :busy="new Set(jobs.map((j) => j.day))" />
+<DayStrip v-model="day" :today="today()" :busy="busy" start="today" />   <!-- a day in the field: today and the next six -->
 ```
 
 Props: `v-model` (`'YYYY-MM-DD'`, required), `today` (required: `today()` of `kit/time.ts`), `busy` (`Set<Day>`),
 `header` (default `true`; `false` where a `PeriodBar` above it already moves the day, as in the Planner's phone form: one
-period control, the strip only picks a day of the week). A `radiogroup` «Day»; each day is its own Tab stop.
-**Live:** `pages/dispatch/MyDay.vue`, the Planner on a phone (`/kit/planner`).
+period control, the strip only picks a day of the week), `start` (default `'week'`: the calendar week, from the locale's
+first day; `'today'`: today and the six days after it, the arrows «7 days earlier» and «7 days later» moving in sevens
+counted from today — for a day that looks ahead, a person's work in the field, where the days of this week already gone
+are not what they open on). `firstDay(day, today, start)` (exported by the file) says the first of the seven days shown.
+A `radiogroup` «Day»; each day is its own Tab stop.
+**Live:** `pages/dispatch/MyDay.vue`, the Planner on a phone (`/kit/planner`), `start="today"` on `field`.
 
 ## Values: dates, numbers, money
 
@@ -824,8 +830,11 @@ Time on a job, `hh:mm:ss`: a stopwatch (`v-model`), counting up `since` a start,
 ```
 
 Props: `v-model` (`{ startedAt: ms | null, elapsed: ms }`), `since`, `deadline` (Frappe datetime, `Date`, ms),
-`duration`, `controls` (on for stopwatch and countdown), `compact`, `size` (`md`), `hours` (`'always'`; `'auto'`: `mm:ss`
-under an hour), `label`. **Events** `start`, `pause`, `reset`, `done`. **Slot** `actions { status, elapsed, value }`.
+`duration`, `target` (a stopwatch's time to reach, in ms: «Running · target 10:00» beside its state, a thin bar filling
+toward it, then «Reached · 10:00» and the clock in green, counting on past it), `controls` (on for stopwatch and
+countdown), `compact`, `size` (`md`), `hours` (`'always'`; `'auto'`: `mm:ss` under an hour), `label`. The ring at the
+target, wherever the person is, is not the `Timer`'s: a wait that rings is kept (`useKeptTimer`, [Working in the
+field](#usekepttimer)). **Events** `start`, `pause`, `reset`, `done`. **Slot** `actions { status, elapsed, value }`.
 Computed from the clock (a sleeping laptop loses nothing). Helpers `timerElapsed`, `timerStatus`, `startTimer`,
 `pauseTimer`, `resetTimer`.
 
@@ -892,6 +901,89 @@ The network gone, in words, with the last time online (an amber `Alert`). Only f
 Props: `offline` (follows the browser; `true` shows, `false` **never** shows), `title` («You are offline»), `message`,
 `icon` (`'lucide-wifi-off'`).
 
+### `NetworkPill`
+
+The network always in view, as a pill in a bar (decision 0082), with what the device holds that has not reached the server:
+gray «Online»; blue «Sending… 3»; amber «Offline since 10:42 · 5»; red «1 to fix» (refused, or changed meanwhile: it comes
+first, and without the network both are said: «Offline since 10:42 · 1 to fix»). On a phone (below `sm`, the shell's line
+between phone and computer) the words the icon already says are cut, so the bar's title keeps its room: the wifi-off icon
+and «10:42 · 5»; the red circle and «1», with the wifi-off icon after it without the network; «Online» and «Sending… 3»
+stay as they are. The words whole are in the pill's accessible name and at the top of «To send». A tap opens «To send» (a `BottomSheet` on a phone, a `Dialog` on a computer): the state in one sentence, then
+**To fix** (the server's words; a refusal offers «Retry» and «Discard…», asked with `ask.danger` — when the product
+discards other acts with it, the question names them, «With it go 2 acts that depend on it: «Line W-01» and «Line
+W-02»…», and the answer counts them all, «Discard all 3»; a conflict «Keep the server's» and «Put mine back»; «Open» where the item says where to correct it), **On this device** (with the real time of
+the fact) and **Arrived today** (with the server's answer). The first time the network goes in a page's life the whole
+offline sentence shows for five seconds under the pill that follows the browser (never under one with `online` forced). The
+moment of the loss is the page's one (`network.since`, one watcher for every pill: `watchNetwork`), so two pills never
+disagree. The queue's acts run through `attempt`: a refusal of the product's is said in a toast and the list stays. Every
+target is 44 px or more (the pill, Retry, Discard, Keep the server's, Put mine back, Open). The shell's `focus` frame draws it in its bar; the office's pages keep
+`OfflineBanner` (there the network is rarely the subject). When the network comes back, the band under the bar says what
+went and what arrived ([`NetworkReturn`](#networkreturn)), and opens the same «To send» (`NetworkSheet`, the kit's own:
+each piece holds its own open state). Not a badge with a number (it says nothing when all is fine).
+
+```ts
+// src/product.ts, once: the product's queue as the kit reads it (kit/feedback/network.ts)
+import { setNetworkQueue } from '@/kit'
+setNetworkQueue({
+  items: computed(() => outbox.acts.value.map((a) => ({
+    id: a.uid, label: a.label, at: a.happened_at, words: a.error,
+    state: a.status === 'done' ? 'arrived' : a.status,          // waiting · sending · refused · conflict · arrived
+    open: a.route ? () => router.push(a.route) : null,
+  }))),
+  retry: (id) => outbox.retry(id), discard: (id) => outbox.discard(id),
+  keepTheirs: (id) => outbox.discard(id), putMineBack: (id) => outbox.amend(id, { force: true }),
+  dependants: (id) => outbox.after(id).map((a) => a.label),   // what discard(id) removes with it
+})
+```
+
+```vue
+<NetworkPill />                                        <!-- the product's queue, the browser's network -->
+<NetworkPill :queue="demoQueue" :online="false" />     <!-- a catalogue or a test: its own -->
+```
+
+Props: `queue` (`NetworkQueue | null`; by default the product's, `networkQueue`), `online` (force the state; by default the
+browser's, `useOnline`). `NetworkQueue`: `items` (a ref of `WaitingItem[]`: `{ id, label, state, at?, words?, open? }`, `state`
+one of `waiting`, `sending`, `refused`, `conflict`, `arrived`), and the acts it lets the person do — `retry`, `discard`,
+`keepTheirs`, `putMineBack` — each `(id) => unknown`, awaited; an act left out is not offered. `dependants` (optional,
+`(id) => readonly string[]`): the labels of the queued acts the product's `discard(id)` removes together with this one
+(the lines judged after an arrival); the question names the first five and counts the rest. Left out or empty, the act
+goes alone and the question is the plain one. The kit removes nothing itself: the product's `discard` does what it said. Without a queue the pill says
+only whether the network is there. Pure helpers: `networkState(online, items)` (`{ kind, theme, toFix, waiting }`),
+`waitingGroups(items)`, `discardQuestion(label, dependants)` (`{ title, message, confirmLabel }`), `setNetworkQueue(queue | null)`, `network` (`{ online, since, telling }`). `at` may be a Frappe
+datetime (read in the site's zone, `parseFrappeDate`), a `Date` or ms; it is said on the person's clock. **Rules:** the queue is the product's (how an act is stored, sent,
+merged); the kit never sends anything. A state is never only a colour: the pill's words and its `aria-label` («Offline since
+10:42, 5 waiting on this device: open what is to send») say it. **Gotcha:** the pill's root is a `div` with the sheet beside
+it: a `class` goes to the `div`. **Live:** `field` (the bar's pill over the page's pretend queue, and the four states side by
+side).
+
+### `NetworkReturn`
+
+The network back, said (decision 0082): when the network returns and things waited on the device, a short band — first
+«Network back: sending 3 things…» (blue) while they go, the pill counting down beside it; then «3 things arrived» (green)
+or «2 things arrived · 1 to fix» (red) with «Open the queue», which opens «To send» (the pill's sheet). With nothing to
+fix it goes by itself after eight seconds; with something to fix it stays, its counts following the queue (a refusal
+retried and arrived moves to «arrived»), until nothing is left to fix, then goes the same way; the network gone again
+takes it away. Only the acts that waited when the network came back are counted — one done meanwhile goes at once and is
+not news; nothing waited, nothing is said. An act that leaves the queue while on its way counts as arrived (a product
+that lists no «Arrived today»). frappe-ui's `Alert` says it to a screen reader (politely; at once when something is to
+fix); «Open the queue» keeps the Alert's look with a glove's 44 px target around it. **The shell draws it**: in the `focus` frame's head,
+under its bar (in view while the page scrolls), and at the top of an office page (`ConnectionBanner`, where the offline
+banner was): a page never mounts one. Why a band and not a toast: a toast is small, low where the thumb's `ActionBar` is,
+gone while the person looks at the line, and cannot keep «1 to fix» in view; the sheet opened by itself would cover the
+work for news that is mostly good; the pill alone going gray says nothing of what arrived.
+
+```vue
+<NetworkReturn />                                  <!-- the shell's: the product's queue, the browser's network -->
+<NetworkReturn :queue="demoQueue" :online="on" />  <!-- a catalogue or a test: its own -->
+```
+
+Props: `queue` (`NetworkQueue | null`; by default the product's), `online` (force the state; by default the browser's).
+A `class` goes to the band. Without a queue nothing ever waits and it never shows. Pure helpers in
+`kit/feedback/network.ts`: `networkReturned(items)` (the acts waiting now, `ReturnState` `{ phase: 'idle' | 'sending' |
+'done', ids, arrived, toFix }`; `RETURN_IDLE` when none), `followReturn(state, items)` (done once none is going; while
+done the counts follow the queue; the same object when nothing changed), `returnWords(state)`. **Live:** `field` («Lose
+the network, then get it back»: three lines go, the server refuses one; an e2e's `setOffline` does the same).
+
 ### `JobProgress`
 
 A long job the person started (past ~10 s): what it is, how far («120 of 480 customers · about 2 minutes left»), Stop,
@@ -902,9 +994,10 @@ and a result that stays (what failed and why, Retry). Not a server-tracked task 
              :failures="failed" :unit="__('customers')" @stop="stop" @retry="retry" @dismiss="hide" />
 ```
 
-Props: `title`, `done`, `total` (0: no bar), `status` (`queued` · `running` · `done` · `failed` · `stopped`),
+Props: `title`, `done`, `total` (0: no bar), `status` (`queued` · `running` · `stuck` · `done` · `failed` · `stopped`),
 `startedAt` (gives the time left), `failures` (`string[]`), `unit` («items»), `message`, `error`. **Events** `stop`
-(while queued or running), `retry` (rows failed, or failed without `error`), `dismiss` (once ended).
+(while queued or running; «Cancel the work» while stuck), `resume` (Resume while stuck: nothing runs the job any more, `message`
+says it; decision 0084), `retry` (rows failed, or failed without `error`), `dismiss` (once ended).
 
 Also, in short:
 
@@ -945,6 +1038,25 @@ arrow too), `loadingText`, `disabled`, `tooltip` (main part), `type`, `reasons` 
 option's reason only for screen readers). **Event** `click`. **Keyboard:** Enter, Space, ↓ on the arrow; Alt+↓ from the
 main part. **Live:** `/kit/navigation` (`pages/kit/NavigationDemo.vue`).
 
+### `OffButton`
+
+A button that, off, says why (decision [0086](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0086-il-blocco-dove-si-agisce.md)): a
+disabled frappe-ui `Button`'s own `tooltip` never shows, so this one wraps it. Not a record's act (the declaration's
+`disabled` reason, `RecordPage`), not a menu item (`SplitButton`'s `reason`), not an act that calls the server and
+waits (its `loading`, never off for «invalid»: Save is never disabled, founding rule 12).
+
+```vue
+<OffButton variant="solid" :label="__('Import')" :disabled="!rows.length"
+  :why="!rows.length ? __('No row can be imported: every one has an error') : null" @click="run" />
+```
+
+Props: `disabled`, `why` (the reason, in words), `whyBelow` (the reason written under the button: where the cause is
+not beside it, and on the phone, which has no hover); everything else (label, icons, variant, size, loading, `@click`)
+goes to the `Button`. Off with a `why`: the button keeps its words and look and takes no click; a focusable span around
+it carries the tooltip (hover and keyboard focus) and `aria-describedby` to the reason. Off without a `why` it is a
+plain disabled `Button`: give the reason. **Slots:** the default (the label). **Gotchas:** the attributes and class go
+to the wrapper when off, to the `Button` when on. **Live:** the rules' catalogue (`/boilerplate/kit` › Rules).
+
 ### `ButtonGroup`
 
 Buttons that belong together as one bar (zoom in/out, previous/next). Not a choice of one (`TabButtons`). Props
@@ -964,6 +1076,55 @@ Props: `title`, `actions` (`{ label, icon?, danger?, run }[]`, keyed by `label`)
 Also, in short:
 
 - `SheetClose`: **By path** (`@/kit/mobile/SheetClose.vue`). The named close button of a `BottomSheet`, placed **first** in its default slot (the drag guard leaves it alone). Emits `close`.
+
+### `ActionBar`
+
+The bar fixed at the bottom of the screen, under the thumb (decision 0082): **one solid act** — the next step, in words that
+say what it does («Start MT», «I have arrived», «Next ›») — and **at most one second act**, outlined, before it («Wasted
+trip…»); above them one line of where things stand («Saved on this device at 10:42»). Targets 56 px, for gloves. At the
+screen's bottom edge — the `focus` frame says so with `provide(actionBarAtEdge, true)` (`kit/mobile/edge.ts`), a bar alone
+with `edge` — it keeps clear of the phone's own bars (the safe area under it) and rises above the keyboard
+(`kit/mobile/keyboardInset.ts`: iOS shrinks only the visible area); over the office shell's tabs it adds neither (the tabs
+keep the safe area). A field the person types in stays above it (`data-keep-clear`, `useKeepInView`). **A gloved double
+tap never starts the act that took the first one's place**: acts that come in within 400 ms of a tap on the bar —
+another `key`, or other words where there is none — fade in and take no tap until those 400 ms from the tap are over
+(`data-act-arriving`; no pointer, so a finger's tap meets a button visibly still coming in, and an e2e's click waits for
+it). The same act with new words (its own save: «Sign · 2 missing» → «Sign») and acts the page changes without a tap on
+the bar (a line judged, a save, the network) take a tap at once. So give each act its `key`: it is what says «the same
+act». **Nor does a double tap run the same act twice when it has moved on to another thing**: `on` says what the act is
+on («Next» on W-03), and after a tap the same act on another thing («Next» on W-04, the same words under the same
+finger) is held for the same 400 ms from the tap — no pointer, no press, `data-act-arriving` —, but nothing fades: a
+quick person sees no flicker at each step and waits for nothing, since no tap that soon can come from having seen the
+next thing. A tap that lands on it then (on the bar, since the act takes no pointer) fades it in over what is left: the
+tap held is seen. `OneByOne` gives its next act `on` by itself; a page's own bar gives it where its one act walks through
+things (the next film, the next bin). Why, for a person in the field: a dropped tap is never silent (the act is seen arriving), the guard is as short as
+a double tap and only where one can land; a guard of a fixed half second after every change dropped deliberate taps after
+a save without a sign, and none at all let «I have arrived» run on into «Start MT»; a key per thing («next:W-04») would
+fade the busiest button at every step and make it look new when it is not. In the `focus` frame every page
+ends with one; on a phone it is also the foot of an office page whose one act is the next step of the person's work
+(`MyDay`'s Start and Finish). Not a record's solid act (`RecordPage` pins its own), not a menu (`⋯`,
+`ActionSheet`), never two bars on a screen.
+
+```vue
+<ActionBar
+  :act="{ key: 'arrived', label: __('I have arrived'), run: arrive, loading: busy }"
+  :second="{ key: 'wasted', label: __('Wasted trip…'), run: openWasted }"
+  :note="savedWords"
+/>
+<ActionBar :act="{ label: __('Sign MT'), blocked: missing ? __('First fix the {0} things above', [missing]) : null, run: sign }" />
+```
+
+Props: `act` and `second` (`BarAct | null`: `{ label, icon?, iconRight?, run?, to?, href?, loading?, blocked?, aria?, key?, on? }`
+— `to` a route, `href` a link out; `blocked` is why it cannot be done now: the button stays, dimmed, and the words stand
+above it in amber — never a silent disabled; `aria` the name when the words do not say on what; `key` → `data-act`,
+and what makes two acts the same act; `on` what the act is on, where the same act moves from thing to thing), `note` (the line above), `tone` (the note's colour from its meaning, `gray` by
+default), `edge` (at the screen's edge; by default the frame's `actionBarAtEdge`). **Slots** `lead` (small controls before the
+acts: `OneByOne`'s ‹ and «3 of 14»), `note` (the line drawn by the page: `OneByOne`'s «W-03 · Acceptable · Undo»). The root
+is `sticky bottom-0`: put it last in the page's column, inside the scroller. **The toasts rise above it**: while a bar
+is on the page it puts its height on the root (`kit/mobile/toastClearance.ts`: `--npm2-action-bar-height` and
+`data-npm2-action-bar`, the tallest bar's, with the safe area it keeps and the keyboard it rises over), and its own
+unscoped style adds that to the toaster's bottom offset — over the shell's tabs where there are tabs; a page without a
+bar changes nothing. Never lift the toasts by hand. **Live:** `field`, `pages/dispatch/MyDay.vue`.
 
 ### `AppMenubar`
 
@@ -1124,6 +1285,325 @@ Props: `sections` (required), `title` («On this page»), `compact` (on phones),
 (marked `data-keep-clear`; a record's `[data-record-primary]` bar counts). Call once in a page with fields and such a
 bar: `useKeepInView(isMobile)`. `scrollToClear(field, view)` is the pure arithmetic. **Live:**
 `pages/examples/TechnicianRecord.vue`.
+
+## Working in the field
+
+A task done only on site — doing, not managing: a technician's or an inspector's day, an inspection's lines, a count, a
+checklist — has its own flow in the shell's `focus` frame (founding rule 18, decision 0082). The frame is the shell's
+(`layouts/FocusLayout.vue`): no menu; a thin bar with ‹ to the level above, the title, `NetworkPill` and the person's face
+(«You», and from there the rest of the app); under it the running timers kept on the device (`useKeptTimer`), small, with
+«Open», and, when the network comes back, what went and what arrived (`NetworkReturn`); the page under them, ending with its one `ActionBar`; the safe areas kept; on a computer the same in one column. A group of routes enters it by its meta — the children take the parent's:
+
+```ts
+{ path: '/field', meta: { layout: 'focus', access: 'field.work', module: 'field' }, children: [
+    { path: '', name: 'FieldDay', component: () => import('@/pages/field/FieldDay.vue'), meta: { title: 'Your day' } },
+    { path: 'job/:job', name: 'FieldJob', component: () => import('@/pages/field/FieldJob.vue'), meta: { title: 'Job', up: 'FieldDay' } },
+] }
+```
+
+`meta.up` names the level above (it gets the params its path takes from this page's, never a child's own: `paramsFor`);
+none: no ‹ (the day). The frame is drawn on frappe-ui's `MobileShell`: its `<main>` is the app's one scroll area, so the
+router's scroll on a new page, a list's infinite scroll and «to the top», and `PageAnchors` work as in the office's shell.
+A cold open of a `focus` page draws no shell until its route is known (`App.vue`): the menu never flashes. The demo's
+banner and path, the unread dot on the face, the site's read-only state and the product's notices are drawn as elsewhere. `meta.you` the person's page (default `You`). The
+connection's banner is not drawn (the pill says it); the product's notices (`places.banners`) and the read-only site are.
+The pages build from these pieces and the kit's atoms (`DayStrip`, `TimeSteps` for the hour of what just happened
+([kit-forms.md](kit-forms.md#timesteps)), `Timer` and a wait that rings at its target (`useKeptTimer`, below), a form kept on
+the device until it is sent (`useKeptDraft`, below), rows of quantities (`QuantityList`, below), `useCamera`, `SignaturePad`,
+`NumberInput` (`size="xl"` in the field), `BottomSheet`); the domain's parts (a method's preparation, an indication) are the product's.
+
+**What the device keeps for the person** is one store (`kit/field/kept.ts`): the forms not sent yet (`useKeptDraft`), the
+ticks of «What to bring» (`NowCard`) and the timers that ring (`useKeptTimer`) live under the person, in `localStorage`
+(`<app>.kept.<user>:<key>`: the product's own), and go together when they sign out — one line, once, in `src/product.ts`:
+
+```ts
+places.leaving.push(() => forgetKept())     // forms, ticks and timers go with the person ('@/kit')
+```
+
+`forgetTicks()` and `forgetTimers()` still forget only theirs (a product that wrote them keeps working; one `forgetKept()`
+replaces both). A device that kept ticks or a running timer in the stores before this one has them taken over once.
+
+### `useFocusFrame`
+
+`useFocusFrame({ title?, up? })` — a page in the `focus` frame says the bar's title and where ‹ leads, while it is mounted;
+each a value, a ref or a getter. Unsaid, the route's `meta.title` (translated) and `meta.up` speak; `up: null` takes ‹ away.
+The last page to speak owns what it said: a page leaving after the next one spoke takes nothing away.
+
+```ts
+useFocusFrame({
+  title: () => `${method} · ${line.value.code}`,
+  up: () => ({ name: 'FieldJob', params: { job: props.job } }),
+})
+```
+
+‹ goes back when the page before is the level above (Back and ‹ agree), else it opens it. **Gotcha:** only the `focus`
+frame reads it; in the office's shell a page's title is its `AppPageHeader`. The bar's title is no `h1`: the page keeps its
+own (founding rule 19). **Live:** `field`.
+
+### `NowCard`
+
+The card of the job at hand at the top of a day on site: «Now · 08:00–12:00» (or «Next»), its state, for whom, where (the
+site, the address, the access notes in two lines with «All»), what (the product's lines in the default slot: «MT · 8 lines»),
+**What to bring** (a line «2 tools · 2 lots · 2 papers · 0 of 6» opening a sheet of ticks kept on this device under the job's
+key: the person's list for the van, never a fact of the company), **Ready offline** (green, or amber with «Load now»,
+outlined: the card draws no solid button, the screen's one solid act is the page's `ActionBar`), and
+**Navigate** and **Call** as large real links with the address and the number written under them. Work in the house has no
+address and no phone: they are not drawn. The acts of the moment are the page's `ActionBar`, never on the card. Not a
+record's page, not a list of the day's jobs (the rest of the day goes under it, compact).
+
+A job that is over says so on the same top line, in the product's words and theme: `ended` takes the place of «Now» or
+«Next» — «✓ Done · 08:00–11:40» in green, «! Wasted trip · 13:30» in amber — with an icon by theme (a check green, a cross
+red, a mark amber, a dash gray; `icon` for the product's own) and the word always written, never the colour alone. The rest
+of the card is drawn as before: what it shows of a job over (no «What to bring», no «Ready offline») is the props the page
+passes.
+
+```vue
+<NowCard :ended="{ label: __('Done'), theme: 'green' }" :start="job.start" :end="job.end" :title="job.customer" … />
+<NowCard :ended="{ label: __('Wasted trip'), theme: 'amber' }" :start="job.start" :title="job.customer" … />
+```
+
+```vue
+<NowCard :start="job.start" :end="job.end" :status="job.status" status-context="Job status"
+         :title="job.customer" :place="job.site" :address="job.address" :notes="job.access_notes"
+         :navigate="mapsUrl({ point: pointOf(job.lat, job.lng), address: job.address, label: job.customer })"
+         :phone="job.contact_phone" :contact="job.contact" :bring="bring" :bring-key="job.name"
+         :ready="{ ok: carried, text: carriedWords, act: carried ? null : { label: __('Load now'), run: carry } }"
+         @open="openJob(job)">
+  <p class="text-lg-medium">{{ __('MT · {0} lines', [lines]) }}</p>
+</NowCard>
+```
+
+Props: `title` (required), `kind` (`now` | `next`), `ended` (`EndedLine`: `{ label, theme?, icon? }`, `theme` one of
+the kit's six, `gray` by default; set, it wins over `kind`), `start`, `end` (a `Date`, ms, a Frappe datetime or `HH:mm`: drawn with
+`formatTime`), `status` + `statusContext` (a `StatusBadge`), `place`, `address`, `notes`, `navigate` (the maps link:
+`mapsUrl`), `phone` (as written; the call is `telUrl(phone)`), `contact`, `bring` (`BringGroup[]`: `{ label, summary?, items:
+{ key, label, detail?, warn? }[] }`, `warn` draws the detail in amber), `bringKey` (where the ticks are kept; without it they
+last the page; kept per person in the store of the kept things, `bring.<job>`, two people on one phone never see each
+other's; `forgetKept()` at sign-out, `forgetTicks(key?)` the signed-in person's of one job or all), `ready` (`{ ok, text, act? }`). Every control is 44 px or more («All», «Load now»). **Event** `open`: the whole card becomes a
+button under its parts; a tap on text goes to it, a tap on a link or a button stays theirs. **Slot** default: the product's
+lines. Attributes go to the card (`data-…`). **Live:** `field`, `pages/dispatch/MyDay.vue`.
+
+### `OneByOne`
+
+One item per screen, for alike things done on the spot one after the other (an inspection's lines, a count's bins, a
+checklist, readings). The page draws the item in the default slot; `OneByOne` draws the rest: above it every item as a
+segment coloured by its state and «3 of 8 done»; at the bottom an `ActionBar` with ‹ (previous), «3 of 14» (the list of
+all items, grouped, each with its state, «To do · N» or «All», a tap to jump) and the next act — «Next ›», «Skip ›» on an
+item not done, `finishLabel` on the last. Swiping sideways (touch) and ← → move too (never while the focus is in a field or
+in a group that takes the arrows: a `ToggleGroup`, tabs, a menu). After a gesture that settles the item the page calls
+`advance` (once the item says its new state): «W-03 · Acceptable · Undo» in the bar, the next item a moment later; Undo puts
+it back and returns to it. It moves only if the item still says the same and `canLeave` lets it go: judged again or emptied
+by a second tap meanwhile, or held («Not acceptable» without what was found), it stays; `cancel` stops it from the page.
+A new item comes with its top in view, and the swipe area pans up and down (`touch-pan-y`) so a phone never cancels the
+sideways swipe. A gloved double tap on «Next» moves one item: the act is on the item on screen (`BarAct.on`), so the
+second tap of the double tap is held on the item just reached ([`ActionBar`](#actionbar)) — nothing fades and nothing
+waits at each step; only a tap within 400 ms of the one that moved is held, and seen when it lands. Before
+the end, what is still to do is said: «Finish» with items not done opens their list, each a tap away, with «Finish anyway».
+Not a wizard whose answers decide the next question (`FormWizard`), not a list to scan (`DataTable`).
+
+**Passes: the same items gone through more than once** (`passes`), each time for another part of the work — RT's
+exposures in the field, then the reading of the films after their development; a count, then the recount; a checklist
+before the work, then after it. Each pass (`OneByOnePass`) says its own rules: `stateOf`, `isDone` (what «3 of 12» counts
+in it), `skips`, `skipLabel`, `missing`, `title` (the list's heading), `finishLabel` (its end: «End of the exposures»);
+what it leaves unsaid is the component's prop. With more than one, `OneByOne` draws **their chooser at its top**: the
+passes sharing the width, 56 px high for a glove, each its word over how far it is («Exposures · 12 of 12 ✓», «Reading ·
+3 of 12»), the one on screen raised on a gray track — neutral, never an answer's colour, so it never reads as the large
+`ToggleGroup` drawn on the item under it. A radio group: one Tab stop, the arrows move between the passes. The progress,
+the list, the skip and the end are the pass's on screen; the slot gets `pass`, and the page draws the item for it. The
+pass is `v-model:pass` and, with `address` and more than one pass, in the address beside the position (`passAddress`, `pass` by default:
+`?pass=reading&line=W-03`, written in one replace); at the start the address's, else the page's (the server says which
+pass the work is in), else the first pass with something to do. **Each pass keeps its place**: back in a pass, the person
+lands where they left it, else on its first item still to do. The page's `canLeave(item, 'pass')` may hold the item: the
+pass stays and the reason is said above the bar. A page may change the pass (`v-model:pass`): no `canLeave` then, the
+page decided. `finish(missing, pass)` says which pass ends. **When**: the same items, done again for another part of the
+work, each with its own «done». **Not**: a view of the items (rule 30), the list's «To do» and «All» (a filter, in the
+list), an item's answer (the large `ToggleGroup`), two jobs on other items (two `OneByOne`s, two screens). A page never
+draws its own chooser of a mode over a `OneByOne` (a `TabButtons`, a `ToggleGroup`): the passes are the component's.
+
+```vue
+<OneByOne v-model="line" v-model:pass="pass" :items="lines" :key-of="(l) => l.name" :label-of="(l) => l.code"
+          address="line" :passes="[
+            { key: 'exposures', label: __('Exposures'), stateOf: exposureState, isDone: exposed,
+              title: __('Exposures of RT'), finishLabel: __('End of the exposures') },
+            { key: 'reading', label: __('Reading', null, 'RT pass'), stateOf: resultState,
+              title: __('Reading of RT'), finishLabel: __('End of RT') }]"
+          @finish="(missing, pass) => (pass === 'exposures' ? backToTheJob() : toTheEnd())">
+  <template #default="{ item, pass, advance }">
+    <LineScreen :line="item" :pass="pass" @done="(said, undo) => advance({ said, undo })" />
+  </template>
+</OneByOne>
+```
+
+```vue
+<OneByOne v-model="line" :items="lines" :key-of="(l) => l.name" :label-of="(l) => l.code"
+          :detail-of="(l) => l.test" :group-of="(l) => l.object" :state-of="stateOf" address="line"
+          :can-leave="(l) => (l.result === 'No' && !l.indications.length ? __('Add the indication first') : true)"
+          :title="__('MT lines')" :finish-label="__('End of MT')" :note="savedWords" @finish="toTheEnd">
+  <template #default="{ item, advance }">
+    <LineScreen :line="item" @judged="(said, undo) => advance({ said, undo })" />
+  </template>
+</OneByOne>
+```
+
+Props: `items`, `keyOf`, `labelOf` (required); `detailOf`, `groupOf` (the list's second line and headings), `stateOf` (an
+`ItemState` `{ label, theme }` or null: the segment's colour and the list's word), `isDone` (default: it has a state:
+«3 of 8 done», the list's «To do», what is still to do at the end), `skips(item)` (leaving it now is a skip, apart from
+`isDone`; default: not done — a preparation's screen counts once gone through, and is a skip only while something it
+requires is missing), `skipLabel` (the skip's words, «Skip for now»; default «Skip»),
+`canLeave(item, to)` (`true` or why not: said above the bar in amber, the screen stays; `to` is `previous`, `next`, `jump`,
+`finish` or `pass`), `missing(items)` (what is still to do before the end; default the items not done), `address` (a query key that
+keeps the position: Back and a reload land on it), `title` (the list's heading), `finishLabel`, `note` (the bar's line),
+`listAct` (`OneByOneAct` `{ label, icon?, run, key? }`: the page's own act at the head of the list, outlined — «Report a
+part found» —, `data-one-list-act="<key>"`), `listGroups` (`OneByOneGroup[]` `{ label, rows: { key, label, detail?,
+state?, open? }[] }`: groups that are not items to go through, under the items with «All» — «Reported from the field»;
+a row with `open` is a button, `data-one-extra="<key>"`; an empty group is not drawn). A tap on the act or a row closes
+the list, then runs it: what it opens is never a window over the list. Before the end the list is only what is still to
+do, without them. `passes` (`OneByOnePass[]` `{ key, label, stateOf?, isDone?, skips?, skipLabel?, missing?, title?,
+finishLabel? }`: above; the chooser `data-one-passes`, each pass `data-one-pass="<key>"` with `aria-checked`, a check
+`data-one-pass-done` once it is all done; none or one: no chooser and no pass in the address), `passAddress` (`pass`).
+`v-model`: the current item's key (by default the address's, else the first not done). `v-model:pass`: the pass on screen.
+**Event** `finish(missing, pass)` (`pass` null without passes). **Slots** default `{ item, index, total, next, previous,
+go, advance, cancel, pass }` (`advance({ said, undo?, delay? })`, 1000 ms), `empty`. The reason `canLeave` gave goes as
+soon as it is no longer true.
+Pure rules in `kit/field/oneByOne.ts` (`swipeOf`, `isOwnKey`). **Live:** `field` (eight MT lines: a clean «Acceptable» moves
+on by itself, a «Not acceptable» is held until it says what was found; RT's joints in two passes, «Open RT's joints»).
+
+### `useKeptTimer`
+
+A wait of a few minutes that rings at its target while the person goes on with other work and other screens: PT's
+penetrant and developer dwell, a coating that must cure, a test pressure held. The kit keeps what must not depend on the
+page that started it: the value on this device for this person (the store of the kept things, `timers`: the product's
+own, as its routes are), worked out from the clock, so it runs on between screens and a reload loses nothing; one watcher, started by the shell, that rings once at the target
+whatever page is open — the device vibrates and sounds three short tones where it allows (the sound is readied on the tap
+that starts it, as browsers ask) —, and again at a target changed, never while paused; the screen kept on while one runs
+toward its target (`navigator.wakeLock` where there is one: a sleeping phone rings nothing). The `focus` frame draws every
+running timer small under its bar (`RunningTimers`, `kit/field/RunningTimers.vue`): the label, the time against its
+target, «Open» to the screen that holds it — blue on its way, green once reached, said once to a screen reader —, except
+those the page on screen draws itself (it called `useKeptTimer`). The page keeps what is its own: where the timer is drawn
+and what reaching the target writes.
+
+```ts
+const dwell = useKeptTimer(`${job}.penetrant_dwell`, {
+  label: __('Penetrant dwell'),
+  target: () => (minutes.value ? minutes.value * 60_000 : null),
+  open: () => ({ name: 'FieldSetup', params: { job }, query: { screen: 'times' } }),
+})
+// the page writes what reaching it means; `immediate`: reached while the person was on another screen, written on return
+watch(dwell.reached, (yes) => yes && writeMinutes(minutes.value), { immediate: true })
+```
+
+```vue
+<Timer v-bind="dwell.bind" size="lg" @pause="writeMinutes(minutesOf(dwell.elapsed.value))" />
+```
+
+Arguments: `key` (unique in the product: the job and what is timed), `{ label, target?, open? }` (each a value, a ref or a
+getter; `target` in ms, none a plain kept stopwatch; `open` a route). Returns `value` (the `Timer`'s `v-model`), `bind`
+(`v-bind` on the `Timer`: value, target, label), `elapsed` (ms, ticking), `reached`, `status` (`idle` · `running` ·
+`paused`), `forget()`. The person's timers go at sign-out with the forms and the ticks (`forgetKept()`, once in
+`src/product.ts`); `forgetTimers(prefix)` forgets a job's, `forgetTimers()` all of them. **Gotcha:** call it in the component
+that draws the timer — a page that calls it is the page that shows it, and the strip leaves it out there. Not a time on a
+job card or a timesheet (`Timer` with a `v-model` of the page's: a record's field). **Live:** `field` (PT's dwell of ten
+seconds: start it, then «Start MT»).
+
+### `useKeptDraft`
+
+A field form kept on the device until one act sends it: the end of a day on site (the hours of the crew, the
+kilometres, the waits, the materials, the notes), a count, a checklist's notes. The person writes it standing; a call
+comes, the phone locks, the browser is closed to free memory: what they wrote is there when they come back, on this
+device and for them only, until the act that sends it — or puts it in the product's queue — forgets it. Every change is
+kept at once, with its hour; the page says it in the `ActionBar`'s note, «Kept on this phone at 10:42». A form back to
+how it started keeps nothing: there is nothing of the person's to lose, and a proposal that moves with the clock (the end
+of the day «now») stays a proposal on the next opening.
+
+```ts
+const { value: form, note, forget } = useKeptDraft(
+  () => (end.value ? `${job}:${end.value.day}` : null),          // null while the page loads: `value` is null
+  { initial: () => blankDayEnd(end.value!), accept: (v) => Array.isArray((v as DayEndForm | null)?.hours) },
+)
+async function confirm() {
+  await sendOrQueue(payloadOf(form.value!))                     // on the server, or in the product's queue
+  forget()                                                       // sent: the copy goes; a change after it is kept again
+}
+```
+
+```vue
+<NumberInput v-model="form.km.out" size="xl" :label="__('Out, km')" />
+<ActionBar :act="act" :note="offline ? __('Without network: it waits on the phone…') : note" />
+```
+
+Arguments: `key` (a value, a ref or a getter; unique in the product: the job and the day; null while the page does not
+know it), `{ initial, accept? }` (`initial()` is the form at its start, called once the key is known; `accept(value)`
+says whether a value read back is still this form — a product that changed the form's shape refuses the old one, and
+the form starts again). Returns `value` (a `Ref<T | null>`: the page writes into it deep, `v-model="form.km.out"` once
+destructured), `keptAt` (`Date | null`), `note` («Kept on this phone at 10:42», or null while nothing is kept),
+`forget()`. It reads again when the key changes (another job, another day) and when the person changes; two people on one
+phone never see each other's forms. `forgetKeptDrafts(prefix?)` forgets the person's forms whose key starts with
+`prefix` (a job done), or all; `forgetKept()` at sign-out forgets them with the ticks and the timers.
+
+**Which one.** A record's fields saved on Save, in a dialog or an edit page: `useDraft` ([kit-record.md](kit-record.md#usedraft)),
+whose `keepCopy` is a copy in the tab offered back with Resume or Discard — an office's question, and a guard that asks
+before leaving. A field form sent by one act, often without a network, written over minutes between other work: this —
+no question, no guard (leaving loses nothing), the form simply there. An act already sent (or waiting for the network):
+the product's queue (`setNetworkQueue`, `NetworkPill`), never a kept form. What the act still lacks is the page's
+(`ActionBar`'s `blocked`, from the server's rules where they are). **Gotcha:** it keeps on every change (a phone can be
+put away at any moment): a form of a few hundred values is fine, a photo is not — files go through the product's queue.
+Not for the office: a page at a desk saves where it is. **Live:** `field` («Open the end of the day»: write, reload, the
+rows are still there).
+
+### `QuantityList`
+
+Rows of a quantity each, filled on site: the materials used today, the waits, a count's bins, the lines a person writes
+on a day sheet. Each row says what it is, its quantity between − and + of 56 px (`NumberInput size="xl"`: typing stays,
+120 is quicker typed than tapped) and a remove of 56 px on the row's top line, away from the + under the thumb; under the
+rows the page's usual things, one tap each («+ Developer, can»), and, if the page asks, a word typed («Another
+material»). A row removed leaves «Removed: Developer · Undo» in its place for 8 s (`UNDO_MS`): a glove that missed puts it
+back with one tap, nothing asked first (founding rule 13). Additions and removals are said aloud.
+
+```vue
+<QuantityList v-model="form.materials" :label="__('The materials')" :min="1" :decimals="0"
+              :presets="usual.map((m) => ({ label: m.what }))" :other="__('Another material')" />
+<QuantityList v-model="form.waits" :label="__('The waits')" :quantity-label="__('Minutes')" :min="15" :step="15"
+              :presets="[{ label: __('A wait'), quantity: 30, repeat: true }]"
+              :row-label="(w, i) => __('Wait {0}', [i + 1])"
+              :make="(from) => ({ key: newRowKey(), label: '', quantity: from.quantity, reason: null })">
+  <template #row="{ row, index }">
+    <ToggleGroup v-model="row.reason" size="lg" :options="reasons" :aria-label="__('Why wait {0} happened', [index + 1])" />
+  </template>
+</QuantityList>
+```
+
+Props: `label` (required: the group's name for a screen reader; the heading above is the page's), `v-model` (the rows,
+`QuantityRow` `{ key, label, quantity }` and the page's own fields), `rowLabel(row, index)` (a row's words when they are
+not its `label`), `quantityLabel` (the number's own label, «Minutes»; none: the row's words name it), `min`, `max`, `step`
+(1), `decimals`, `presets` (`QuantityPreset[]` `{ label, quantity?, repeat?, icon? }`: a preset already in the list is not
+offered again — its row's − and + say how many — unless `repeat`, each tap a new row; a new row starts from the preset's
+`quantity`, else `min` above 0, else one `step`), `make(from)` (a new row from `{ label, quantity, preset }`, with the
+page's own fields; default `{ key: newRowKey(), label, quantity }`), `other` (the label of a word typed; a word naming a
+row there adds one step to it), `otherPlaceholder`, `emptyText` (said while there is no row), `readOnly` (a reason: the
+rows as text, «Developer, can · 2», with why; nothing to add or remove). **Slot** `row` `{ row, index }`: the page's own
+fields under the number (a wait's why, «To bill the customer»). Marks for tests: `data-quantity-list`,
+`data-quantity-row="<key>"`, `data-quantity-value`, `data-quantity-remove`, `data-quantity-removed`,
+`data-quantity-preset="<label>"`, `data-quantity-other`. Pure rules in `kit/field/quantities.ts` (`addQuantity`,
+`presetsLeft`, `startQuantity`, `newRowKey`).
+
+What the rows mean and what is still missing are the page's: its act says it (`blocked`: «Still missing: why wait 2
+happened»). **When**: a handful of rows, each mostly one number, filled standing. **Not**: a document's lines in the
+office (`defineLines` + `DataTable :lines`: a table, a pop-up per line, a door, totals); things chosen without a quantity
+(`ItemsPick`); one number (`NumberInput size="xl"` alone). **Live:** `field` («Open the end of the day»: the materials and
+the waits).
+
+Also, in short (`@/kit`):
+
+- `mapsUrl({ point?, address?, label? }, userAgent?)`: the link that opens the phone's maps on the way there — Apple Maps on
+  an iPhone, an iPad or a Mac, `geo:` on Android (the person's maps app, `label` names the pin), Google Maps elsewhere; with
+  a point the route to it, without a search for the address as written; null without either. The dispatch example's
+  `navigateUrl` is built on it.
+- `telUrl(number)`: `tel:` with the digits (a leading + kept), or null without a number. `pointOf(lat, lng)`: a `GeoPoint` or
+  null (0, 0 is «not located»).
+- `forgetKept()`: everything the device keeps for the signed-in person — forms, ticks, timers —, at sign-out, once, in
+  `src/product.ts`: `places.leaving.push(() => forgetKept())`.
+- `forgetTicks(job?)`: the signed-in person's ticks of «What to bring», of one job or all.
+- `newRowKey()`: a new row's key, for a `QuantityList`'s `make`.
 
 ## Finding anything: the command palette's model
 

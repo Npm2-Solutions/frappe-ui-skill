@@ -28,8 +28,11 @@ files and the test. `<app>` is the product's app (`boilerplate` here), `<key>` t
 3. Its pages in `frontend/src/pages/<key>/`, their routes with `meta.module: '<key>'`.
 4. Its **menu section** (decision 0062): `section=Section("<Label>", "lucide-…", <order>)` on its declaration, or the key
    of the module whose section it joins (`section="trade"`). Its routes' `nav` carries no `section`: they land there by
-   themselves, the main screen first. At most 7 entries, each with a label and an icon no other entry has; no entry for a
-   child record, set-up data or a report. Guard: `frontend/tests/unit/shell-menu.spec.ts`.
+   themselves, the main screen first. Up to 7 entries flat; from 8, titled sub-sections declared on the section
+   (`Section(…, subsections=(Subsection("<key>", "<Title>"), …))`, each route `nav.subsection: '<key>'`), at most 7
+   entries each and at most 3; beyond, two modules (decision 0085, [structure.md › The menu](structure.md#the-menu-a-section-per-module)).
+   Each entry with a label and an icon no other entry has; no entry for a child record, set-up data or a report. Guard:
+   `frontend/tests/unit/shell-menu.spec.ts`.
 5. `reload_doc`, then `bench --site <site> run-tests --module <app>.tests.test_modules` (the declaration guard).
 
 **Offered and available** (decision 0062 §4): `Module(offered=False)` keeps a module out of the product, in code; which offered

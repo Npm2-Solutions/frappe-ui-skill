@@ -133,7 +133,7 @@ Gotchas
 
 API: `node_modules/frappe-ui/src/components/TabButtons/TabButtons.api.md`; usage and examples: `TabButtons.md`.
 
-A segmented control (radio group) choosing **one value** from a few: period, theme, unit, density. **NPM2: never** to change how records are seen (`kit-rules.spec.ts` fails on two views offered by a page; founding rule 30), never to switch panels (Tabs).
+A segmented control (radio group) choosing **one value** from a few: period, theme, unit, density. **NPM2: never** to change how records are seen (`kit-rules.spec.ts` fails on two views offered by a page; founding rule 30), never to switch panels (Tabs), never a pass over the items of a task in the field (`OneByOne`'s `passes` draw their own large chooser: `TabButtons` stops at `md`, too small for a glove).
 
 ```vue
 <TabButtons v-model="period" :options="[{ value: 'day', label: __('Day') }, { value: 'week', label: __('Week') }]" />

@@ -714,7 +714,9 @@ Returns `draft`, `name`, `what`, `dirty`, `unsaved`, `unsavedWords`, `valueAt`, 
 { ok, name?, title?, unchanged?, cancelled? }`, `validateNow`, `discard()` (returns an undo), `reset`, `next(keep)`,
 `resume`, `dropCopy`, `leave`, `outcome()`.
 Errors show after submit, then live; past `LONG_SAVE_MS` «This takes a moment…»; offline keeps what was written.
-**House style:** Save is never disabled (`edit-rules`). **Gotcha:** `save` throws without `doctype` and `door`.
+**House style:** Save is never disabled (`edit-rules`). **Gotcha:** `save` throws without `doctype` and `door`. Not a
+field form sent by one act on site, kept on the device across a reload without a question: `useKeptDraft`
+([kit-display.md](kit-display.md#usekeptdraft)).
 
 Also, in short:
 

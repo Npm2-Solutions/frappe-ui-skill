@@ -56,6 +56,13 @@ Ask, and take the first yes:
 - **An act** (a button that does something)? Declared, run by the kit's one runner (`useActs`; a method a rule may stop is
   sent with `postAct`); a question through `ask.confirm` / `ask.danger` / `ask.prompt` (`@/kit/feedback/ask`), never
   `dialog.*` directly.
+- **A task done only in the field** (a day on site, an inspection's lines, a count; founding rule 18, decision 0082)? Its routes
+  in the shell's `focus` frame (`meta.layout: 'focus'`, `useFocusFrame`), the job at hand `NowCard`, things one per screen
+  `OneByOne` (gone through twice: its `passes`), the answer the large `ToggleGroup`, the hour of what just happened `TimeSteps`, a wait that rings at its
+  target `useKeptTimer`, a form kept on the device until it is sent `useKeptDraft`, rows of quantities (materials, waits,
+  a count) `QuantityList`, the act `ActionBar`, the network `NetworkPill` over the product's queue (and, when it
+  comes back, `NetworkReturn`, drawn by the frame)
+  ([kit-display.md › Working in the field](kit-display.md#working-in-the-field)). An office page on a phone stays re-laid.
 
 Never by hand: what founding rules 22 and 30 list (a `<table>`, a view switch, tabs, a status colour, a list's band), a
 breadcrumb or a record header (`RecordPage`), a state (rule 17), a write past the kit's doors (`setValue.submit` from a
@@ -91,7 +98,7 @@ page), a CSV (the list's `export:` / `import:`). Retired pieces and old names: [
 | `useTimelineHandle` | The page's handle into a `ResourceTimeline` | `scheduler` |
 | **The next days** | | |
 | `AgendaList` | The next days on a dashboard. Not `CalendarMode` | `examples/Dashboard.vue` |
-| `DayStrip` | A week of days to tap on a phone. Never tabs | `dispatch/MyDay.vue` |
+| `DayStrip` | A week of days to tap on a phone (the calendar week, or from today with `start="today"` for a day in the field). Never tabs | `dispatch/MyDay.vue`, `field` |
 | **A hierarchy** | | |
 | `TreeMode` | A hierarchical DocType as a list mode, under the product's `moves`, `holds`, `maxDepth` (designed first: [kit-modes.md › How to design a tree](kit-modes.md#how-to-design-a-tree)); written by the product's `write` or `boilerplate/api/tree.py` for a declared tree; its rules pure in `kit/modes/tree/rules.ts` | `tree?demo=tasks` |
 | `TreeView` | A tree the page holds itself, not a DocType | `tree` |
@@ -140,7 +147,8 @@ page), a CSV (the list's `export:` / `import:`). Retired pieces and old names: [
 | **Past a rule's block** | | |
 | `useBlockedAct` | The engine under `postAct` (a page sends with `postAct`); its own only in memory | index |
 | `WaiverDialog` | «Go ahead anyway»; the shell mounts the one `postAct` opens | index |
-| `OutcomeList` | What the rules said about an act | index |
+| `OutcomeList` | What the rules said about an act: the six words, where a missing datum is written, «Why?»; with a `draft`, the reasons in the window that acts (0086) | index |
+| `WhyAnswer` | The «Why?» of an answer, its trace beside the button: in a table cell or a panel. `OutcomeList` draws its own | index |
 | `WaivedMark` | «Waived» on a record, each waiver on a click | index |
 | **Changing a value that exists** | | |
 | `useRecordEdit` | Saved at once, field by field. Not `useDraft` | `editing` |
@@ -170,15 +178,16 @@ page), a CSV (the list's `export:` / `import:`). Retired pieces and old names: [
 | `ChoiceCards` | Options that need explaining, as cards | `forms` |
 | `ProposedValue` | A decisive field left empty: «Proposed: …» and «Use it». Never a default written | index |
 | `ItemsPick` | Several things with a state, not people | `/examples/showcase/job/JOB-2026-0418` |
-| `ToggleGroup` | Pressed-or-not buttons. Never a view switch | index |
+| `ToggleGroup` | Pressed-or-not buttons; `size="lg"` (64 px, the word under the icon) with a `theme` per option for an answer given on site with gloves (Acceptable · Not acceptable · Not done). Never a view switch, nor a mode of the work (`OneByOne`'s `passes`) | `field` |
 | **Dates, times, periods** | | |
 | `DateField` | A date typed by parts in the site's order: a `datetime` field's date half, a page's own date that is no field. A form's or a record's date field is `DatePick` | `forms` |
 | `TimeField` | A time, typed on the site's clock | `forms` |
+| `TimeSteps` | The hour of what just happened, with − and + by 5 minutes, never after now, for a gloved thumb (the arrival on site, a wasted trip). Not a time typed at a desk (`TimeField`) | `field` |
 | `DateCalendar` | A month grid always on screen. Not a field | index |
 | `DateRangeCalendar` | A period on a visible month grid | index |
 | `PeriodPicker` | A report's or filter's period, presets | `forms` |
 | **Numbers, codes, words, colours** | | |
-| `NumberInput` | A number or money. Never `type="number"` | index |
+| `NumberInput` | A number or money. Never `type="number"`; in the field `size="xl"` (− and + of 56 px) | index |
 | `MaskedInput` | IBAN, partita IVA, codice fiscale, CAP | `forms` |
 | `PinInput` | A short code, a box per character | index |
 | `TagsInput` | Free values as chips. Known: `MultiSelect` | index |
@@ -256,12 +265,16 @@ page), a CSV (the list's `export:` / `import:`). Retired pieces and old names: [
 | `ErrorState` | An error in the failed block, Retry | `states` |
 | `ListSkeleton` | A list while it loads | index |
 | `OfflineBanner` | The connection gone, what happens now | index |
+| `NetworkPill` | The network always in view in a bar, with what the device holds (the product's queue: `setNetworkQueue`) and «To send» a tap away: in the `focus` frame. Not `OfflineBanner` (an office page, only when gone) | `field` |
+| `NetworkReturn` | The network back: «Sending 3 things…», then «3 things arrived» or «2 arrived · 1 to fix» with «Open the queue», gone by itself once nothing is left to fix. The shell draws it (under the `focus` frame's bar, atop an office page). Not a toast (gone before it is read), not the pill alone (never says what arrived) | `field` |
 | `JobProgress` | A long job's progress on the page | index |
-| `TaskProgress` | A `startTask` background task (0049) | `tasks` |
-| `useTask` | Following one background task | `tasks` |
+| `TaskProgress` | A `startTask` background task (0049); stuck, Resume and Cancel (0084) | `tasks` |
+| `useTask` | Following one background task (and the one that resumed it, 0084); `resumeTask` | `tasks` |
 | `AnnouncementBanner` | A notice for everyone | `display` |
 | **Acting** | | |
+| `ActionBar` | The one solid act fixed under the thumb, at most one second act, a line of where things stand: a task in the field, and a page's foot on a phone; a gloved double tap never runs the act that took the tapped one's place, nor the same act again on the next thing (`on`). Not a record's solid act (`RecordPage` pins its own) | `field`, `dispatch/MyDay.vue` |
 | `SplitButton` | A main act and its variants. Not the ⋯ | `navigation` |
+| `OffButton` | A button that, off, says why (hover, focus, a screen reader; under it with `whyBelow`). Not a record's act (its `disabled` reason), not a menu item (`SplitButton`'s `reason`) | index |
 | `ButtonGroup` | Related acts joined in one control | index |
 | `ActionSheet` | The phone's menu of a row or page | index |
 | `AppMenubar` | Desktop menus for an editor or tool | index |
@@ -271,6 +284,13 @@ page), a CSV (the list's `export:` / `import:`). Retired pieces and old names: [
 | `ToolbarToggleGroup` | Toggle buttons in a `Toolbar` | index |
 | `ShortcutHint` | A shortcut beside a menu row | `navigation` |
 | `useOverlay` | A dialog or sheet from code, awaited | `navigation` |
+| **Working in the field** (a task done only on site, decision 0082) | | |
+| `useFocusFrame` | A page in the shell's `focus` frame (`meta.layout: 'focus'`) says its title and the level above ‹ leads to. Not a page of the office's shell (`AppPageHeader`) | `field` |
+| `NowCard` | The job at hand at the top of a day on site: when, where, what, what to bring, ready offline, Navigate and Call; a job over says so in the product's words (`ended`: Done, Wasted trip). Not a record's page (`RecordPage`), not a list of jobs | `field`, `dispatch/MyDay.vue` |
+| `useKeptTimer` | A wait that rings at its target while the person goes on with other screens (PT's dwell, a coating curing): kept on the device, rung wherever the page is, shown small under the `focus` frame's bar with «Open»; `v-bind="dwell.bind"` on a `Timer`. Not a time on a job card (`Timer` with its own `v-model`) | `field` |
+| `useKeptDraft` | A field form kept on the device until one act sends it (a day's end: hours, kilometres, waits, materials): per person, back after a reload or a phone put away, «Kept on this phone at 10:42», forgotten when sent and at sign-out (`forgetKept`, with the ticks and the timers). Not a record's fields saved on Save (`useDraft`, its copy in the tab), not an act already sent (the product's queue, `NetworkPill`) | `field` |
+| `QuantityList` | Rows of a quantity each, filled on site: the materials used, the waits, a count's bins, a day sheet's own lines — a number between − and + of 56 px, a remove apart with Undo in its place, the usual things one tap each, a word typed; the page's own fields under a row. Not a document's lines in the office (`defineLines` + `DataTable :lines`), not things chosen without a quantity (`ItemsPick`) | `field` |
+| `OneByOne` | Things done one per screen on the spot (an inspection's lines, a count, a checklist): ‹ 3 of 14 ›, the list to jump (with the page's act and groups: «Report a part found»), Undo after an auto-advance, «Skip for now»; the same items gone through more than once (`passes`: RT's exposures, then the reading), each pass with its own counts, place and end, chosen large at the top. Not a wizard whose answers decide the next (`FormWizard`), not a page's own switch of mode over it | `field` |
 | **Layout** | | |
 | `Panel` | A bordered block on a dashboard | `examples/Dashboard.vue` |
 | `CollapsibleSection` | Content folding under its heading | index |
@@ -309,7 +329,7 @@ page), a CSV (the list's `export:` / `import:`). Retired pieces and old names: [
 | `SchemeBuilder` | A number's pieces, the next numbers | Settings › Numbering |
 | `NumberHolder` (by path: `kit/numbering/NumberHolder.vue`) | The paper holding a refused number | `documents/DocumentPage.vue` |
 | **Timing** | | |
-| `Timer` | A stopwatch or countdown on a job | `display` |
+| `Timer` | A stopwatch or countdown on a job; a stopwatch's `target` (a bar toward it, «Reached»). The ring at the target is `useKeptTimer`'s | `display`, `field` |
 | **The assistant (`@/kit/chat`)** | | |
 | `ChatPanel` | A whole chat, ready to place | `chat` |
 | `useChat` | A conversation and its reply's state | `chat` |
@@ -359,7 +379,7 @@ Icons are literal classes (`lucide-pencil`). Slots are per component. Data goes 
 |---|---|---|
 | Button, text, number, password, long text, label+error | `Button`, `TextInput`, `Password`, `Textarea`, `FormControl` | [inputs.md](inputs.md) |
 | One of few / of many / many values / yes-no, not a field's value | `Select`, `Combobox`, `MultiSelect`, `Checkbox`, `Switch` (a field's value: `ChoicePick`, `DatePick`) | inputs.md |
-| A date, a period, a time | the kit's: `DatePick` (a date field), `PeriodPicker` (a report's period), `DateField`/`TimeField` (typed by parts); frappe-ui's pickers only inside them | inputs.md, [kit-forms.md](kit-forms.md#a-date-a-time-a-period) |
+| A date, a period, a time | the kit's: `DatePick` (a date field), `PeriodPicker` (a report's period), `DateField`/`TimeField` (typed by parts), `TimeSteps` (the hour of what just happened, in the field); frappe-ui's pickers only inside them | inputs.md, [kit-forms.md](kit-forms.md#a-date-a-time-a-period) |
 | Files | only through the kit (`UploadField`, `UploadButton`, `useUploads`, `useSendFile`, `useFileDrop`), never `FileUploader` | [kit-forms.md](kit-forms.md#adding-files-in-a-form) |
 | Status word, message, person, loading, progress | `Badge` (a status: `StatusBadge`), `Alert`, `Avatar` (a person: `UserChip`), `Skeleton`/`Spinner`, `Progress` | [display.md](display.md) |
 | Modal, feedback, menu, anchored panel, phone sheet | `Dialog`, `toast`, `Dropdown`/`ContextMenu`, `Popover`/`Tooltip`, `BottomSheet`; a question: the kit's `ask` | [overlays.md](overlays.md) |
@@ -372,5 +392,6 @@ Icons are literal classes (`lucide-pencil`). Slots are per component. Data goes 
 In `App.vue`: `kit/feedback/RouteProgress.vue`, `kit/navigation/OverlayHost.vue`, `TourHost.vue`,
 `kit/guides/GuidesHost.vue`, `kit/acts/WaiverHost.vue` (the one «Go ahead anyway» of `postAct`). `kit/transfer/ImportWizard.vue` is `/import/<DocType>`. Inside kit pieces:
 `kit/mobile/SheetClose.vue`, `kit/record/RecordBanner.vue`, `kit/edit/DraftConflicts.vue`, `kit/forms/NewRecordDialog.vue`
-(a list's «New …» from its `create: { form }`: `CollectionPage`, `SetupSection`). Catalogue only (`/kit/states`):
+(a list's «New …» from its `create: { form }`: `CollectionPage`, `SetupSection`), `kit/acts/ServerActDialog.vue` (opened by
+`serverAct`, a list's act the server owns). Catalogue only (`/kit/states`):
 `kit/forms/DialogFrame.vue` and `FormDialog`'s `frozen`.
