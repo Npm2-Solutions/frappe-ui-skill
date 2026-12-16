@@ -65,7 +65,7 @@ Espresso: «guide, don't overwhelm» — one primary at a time, and «if there's
 frappe-ui is compact: keep it; calm comes from hierarchy. One density per screen: **sparse** (settings, one object: 56–60px rows, `p-6`), **medium** (lists: 44–60px, `p-4`), **dense** (an all-day queue: `:row-height="40"`). Row height, padding and type move together. One control height per row (`sm` 28px, `lg` 40 for touch).
 
 ### 1.5 Spacing rhythm and edges
-Usual geometry: sidebar `14rem` · gutters `px-3 sm:px-5` on header and body alike (phone `px-4`) · sections `space-y-6`, settings `space-y-11` · fields `space-y-4` · inline actions `gap-2` · scroll areas end `pb-10`+ · widths: reading `max-w-[940px]`, prose `max-w-[770px]`, dashboards `max-w-4xl`, dense tables full width.
+Usual geometry: sidebar `14rem` · gutters `px-3 sm:px-5` on header and body alike (phone `px-4`) · sections `space-y-6`, settings `space-y-11` · fields `space-y-4` · inline actions `gap-2` · scroll areas end `pb-10`+ · widths: **NPM2** a page's `width` on `AppPage` (content `narrow` 672 px for a form or a procedure, `normal` 940 for most, `wide` 1240 for a dashboard or three columns, `full` for dense tables and boards), never a `max-w-*` of its own.
 - **One left edge** from header to last row. A `List` bleeds its hover into the gutter with `-mx-3 list-row-px-3` so its text stays on the edge.
 - Group tightly, separate generously; spacing on the 4px scale, no `p-[13px]`.
 - Card grids: one gap both ways, no orphan cell, no stretched card over a blank band (`items-start`).
@@ -138,6 +138,7 @@ Motion is feedback only, short: press, hover, a menu opening, a row arriving. No
 - The person's words, one name per concept everywhere. Titles are nouns; no greeting, no emoji.
 - Buttons say what will happen: verb + object («Close job», not «Submit»/«OK»); override `dialog.*`'s generic `'Confirm'`/`'Delete'`.
 - Sentence case, short. Room for translation (+30–40%): no fixed widths on Buttons or Badges.
+- Understood at first reading (founding rule 33): what happened, then what to do; the trade's words, never the code's; a block says what, why and what to do; written first in the language people read.
 
 ### 1.13 Accessibility and dark mode
 **Must**, all of it.
@@ -198,7 +199,7 @@ Question: "what state is this one thing in, and what do I do next?"
 
 ### 2.3 Dashboard
 Question, e.g.: "is the shop on plan this week?"
-- Width follows content: `mx-auto max-w-4xl space-y-6` for one or two columns; full width when three columns or a wide table need it.
+- Width follows content: `AppPage width="normal"` for one or two columns; `wide` when three columns or a wide table need it.
 - The finding line first, then the block that answers the question, biggest. Each block fetches on its own and shows its own placeholder.
 - KPIs are type, not tiles: one strip split by dividers (`grid grid-cols-4 divide-x`, or `NumberCard :card="false"` cells in one box; NPM2: `KpiStrip`). `delta` with `delta-caption` naming the baseline; `sparkline` off unless the trend is the point.
 - Charts in `<ChartCard class="h-64">`…`h-80` (no height, no plot); the chart's `title` is its heading; one question per chart; `referenceLines` with a `label` for a target. Do not restyle chart chrome.
@@ -262,6 +263,7 @@ Run by someone who did not write the screen (founding rule 20): render at 1440×
 | 13 | Dark | Every surface, border and text reads; dark scrollbars; no `dark:` where a token exists | screen |
 | 14 | Phone | MobileShell; tables as two-line rows; 44px targets; inputs ≥16px; no sideways scroll | screen |
 | 15 | Own parts | Anything not from frappe-ui is built from Espresso's scales: tokens, radius by size, the elevation pair, all states, measured edges ([espresso.md](espresso.md) §7–§8) | both |
+| 16 | Words (founding rule 33) | Read every text as the person who will use the screen: each one understood at the first reading; what happened, then what to do; the trade's words, no code words, no explanation of how the program works; blocks say what, why, what to do; empty states why and how to fill; changed texts listed «before → after» | both |
 
 Source grep for rows 8, 9 and 12 (review each hit; `#` hits include slot names):
 

@@ -99,7 +99,8 @@ export const customersRecord = () => defineRecord<CustomerRow>({
 | `submittable` | `is_submittable` | Draft / Submitted / Cancelled from docstatus. |
 | `find` | found by ⌘K | How ⌘K finds it once registered ([`registerRecord`](#registerrecord)): `{ label?, icon?, fields?, title?(row), meta?(row), showName?, limit?, to?(row) }`, only what differs (`showName` by default: an id people say, never a random one); `false`: never found. |
 
-**`BodyPart`** `{ key, label, can?, count?(doc), guide? }` + one `show`:
+**`BodyPart`** `{ key, label, icon?, can?, count?(doc), guide? }` + one `show`. `icon` (`lucide-*`, decision 0092): every
+part or none (`recordNoise` warns); with icons the activity tab takes `lucide-activity`.
 
 | `show` | Keys | Drawn as |
 |---|---|---|

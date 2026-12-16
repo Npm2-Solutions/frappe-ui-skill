@@ -293,6 +293,16 @@ defineList<Joint>({
 Live: the document register of `/kit/datatable?case=page`, view «Sheet» (the planning under one title, the sheets'
 total). Gotcha: a `DataTable` without `edit` but with a page's own `change` gets no Sheet — say the fields in `edit`.
 
+**The tree sheet** (decision 0091): rows that hold rows of the same table (a bill of materials: assemblies and parts) are
+written as a sheet when the table's `subRows` say the field of the row a row stands in —
+`subRows: { kind: 'same', of, parent: 'parent', holds: (r) => r.kind === 'a' || __('A part holds nothing.'), paste, pasteColumns }`.
+The kit draws the outline numbers (1, 1.1, 1.2.1) and the arrow; Alt+→ / Alt+← write `parent` through the table's door
+(one step of Mod+Z); Mod+Enter, «Insert above/below», «Duplicate» and «+ Add row» ask the page's `edit.insert` for a row
+in its place (`RowPlace.parent` with `after` or `before`); a block from Excel with its level in the first column goes to
+`paste(rows, { into, after })`, which makes them in one go and answers their keys. A cell `editable` answers `{ blank }`
+for is gray, empty and says why (NPM2 keeps the gray). `cellBar: false` on the sheet mode takes away the cell bar over the
+cells, where the cells say it all. Never a tree of the page's own over the grid.
+
 ### `BoardMode`
 
 Records that move through stages: lanes by a field, cards dragged between them (and within, with `rankField`). Not a

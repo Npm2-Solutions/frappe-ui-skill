@@ -1171,6 +1171,40 @@ Also, in short:
 
 ## Arranging the page
 
+### `AppPage`
+
+A page of its own — an overview, a section's home, a tool, a settings screen that is no record — with its header, width and
+tabs (decision 0092). Not a list (`CollectionPage`), not a record (`RecordPage`); never a `max-w-*` or a `PageHeader` by hand.
+
+```vue
+<AppPage :title="__('Rossi warehouse')" header="title" icon="lucide-warehouse" width="wide" :tabs="tabs">
+  <template #actions><Button :label="__('Share')" /></template>
+  <template #tab-overview>…</template>
+  <template #tab-costs><DataTable v-bind="costs" /></template>
+</AppPage>
+```
+
+| Prop | Values | When |
+|---|---|---|
+| `header` | `bar` (default): the title in the shell's bar | lists of one's own, settings, tools: what one opens to do |
+| | `title`: `icon`, title, `status` (+ `statusContext`), `subtitle` in the page; the bar shows the level above and the acts, the title climbs into it on scroll | one thing that is no kit record: a plant, a customer seen whole, a section's home |
+| | `hero`: a band tinted by `tone` (a `Theme`, `blue`) with icon, title and 2–4 `figures` (`Kpi[]`), the tabs on its edge | an area's home, a portal, a profile: at most one per area, never on a list, a form or a record; its figures not repeated below |
+| `width` | `narrow` 672 · `normal` 940 (default) · `wide` 1240 · `full` (content; `PAGE_WIDTH` adds the gutters) | a form, a procedure · most pages · dashboards, three columns · dense tables, the plan, a board. On a phone always whole |
+| `tabs` | `PageTab[]`: `{ key, label, icon?, count?, tone?: 'red', countLabel?, can?, guide? }` | two distinct areas or more (0060); the tab lives in `?tab=`, a panel loads on first open and stays |
+| `tabsAt` | `top` (default, up to 7) · `side` | `side` past 7 or for areas that are pages of their own; on a phone `side` becomes a list opening each area, ‹ back |
+| `back` | a route | the level above, when `meta.up` does not say it |
+
+**Slots** default (no tabs), `actions` (always in the bar, whatever the header), `lead` (under the title or the hero's
+figures), `tab-<key>`. **Rules:** icons on every tab or none, lucide with a meaning; the count counts things, red only for
+what is late or waits for someone (`countLabel` says it to a screen reader); never tabs to switch a view (founding rule
+30), a list's tabs stay its queues (0074). `pageProblems` warns in DEV on a mix of icons, a single tab, more than 7 on top,
+red without a count, a hero's figures out of 2–4, figures on another header. **The `full` frame:** a page that wants the
+whole screen (the week's plan, a board, a long document, the department's TV) is a route with `meta: { layout: 'full', up:
+'<Route>' }`: no menu or phone nav, ✕ in the bar and Esc back where one came from or to `up`; never a list that would fit
+in the shell, and the field keeps its `focus` frame. **Gotchas:** on a phone the `title` and `hero` headers draw no second
+`h1` (the bar has it); the phone's bar holds the title and two icons at most, so acts there are icon Buttons with a
+`label`. **Live:** `/boilerplate/kit/page` (the «Try» menu: every header, width and kind of tabs).
+
 ### `Panel`
 
 The house card (frappe-ui has none): a bordered block with an optional header (title, description, actions) and footer.
@@ -1337,7 +1371,7 @@ useFocusFrame({
 ```
 
 ‹ goes back when the page before is the level above (Back and ‹ agree), else it opens it. **Gotcha:** only the `focus`
-frame reads it; in the office's shell a page's title is its `AppPageHeader`. The bar's title is no `h1`: the page keeps its
+frame reads it; in the office's shell a page's title is its `AppPage`. The bar's title is no `h1`: the page keeps its
 own (founding rule 19). **Live:** `field`.
 
 ### `NowCard`

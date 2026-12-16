@@ -22,15 +22,16 @@ How a screen is framed and moved through: the traps and NPM2's rules per compone
 are in the package's own docs, `node_modules/frappe-ui/src/components/<Name>/<Name>.api.md` and `<Name>.md`; the
 composables at the end have none and are described in full. `file:line` is relative to `src/components/`. In NPM2 the
 shell below is already built and the same in every product (`layouts/`, [structure.md](structure.md#the-shell-is-fixed) «The shell
-is fixed»): a page draws only its header (`AppPageHeader`, or the one `CollectionPage`, `RecordPage` and `RecordEditPage` draw) and its body.
+is fixed»): a page draws only its header (`AppPage` for a page of its own, decision 0092; or the one `CollectionPage`,
+`RecordPage` and `RecordEditPage` draw; `AppPageHeader` on pages written before 0092) and its body.
 
 
 ## App frame at a glance
 
 **A page never mounts the shell.** `FrappeUIProvider`, `DesktopShell`, `MobileShell`, `MobileNav`, the `Sidebar` family
-and `SidebarRail` are NPM2's boilerplate's shell (`frontend/src/layouts/`, `App.vue`), the same in every product; their
-traps below are for the shell's authors. A page draws its header — `AppPageHeader` (it teleports `PageHeader` into the
-shell's header), or the one `CollectionPage`, `RecordPage`, `RecordEditPage` draw — and its body; a full-height pane takes
+and `SidebarRail` are the boilerplate's shell (`frontend/src/layouts/`, `App.vue`), the same in every product; their
+traps below are for the shell's authors. A page draws its header — `AppPage` (it teleports `PageHeader` into the
+shell's header and lays the body: header kind, width, tabs; [page-types.md › A page's header, width and tabs](page-types.md#a-pages-header-width-and-tabs)), or the one `CollectionPage`, `RecordPage`, `RecordEditPage` draw — and its body; a full-height pane takes
 its height from the kit's `useFillHeight`. Frappe v16's `@framework/ui` (link fields, form layout, filters, timeline)
 sits on frappe-ui: setup-and-tokens.md §16.
 

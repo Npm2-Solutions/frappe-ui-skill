@@ -11,6 +11,7 @@ Live: every example route is under `/boilerplate`; the index of all of them is `
 **Contents**
 - [How to pick](#how-to-pick)
 - [The eight types](#the-eight-types)
+- [A page's header, width and tabs](#a-pages-header-width-and-tabs)
 - [The four places for actions](#the-four-places-for-actions)
 - [What never goes where](#what-never-goes-where)
 
@@ -121,6 +122,11 @@ not a dashboard beside it.
   `CalendarMode` / `TimelineMode` (records on dates); `AgendaMode` (a column per resource).
 - **Example** `/kit/planner` (the reference declaration); `/kit/calendar`, `/kit/timeline`, `/examples/bookings`.
 - **Open** the zoom that opens first; what a drag refuses and how it says so; the phone's list instead of the grid.
+
+## A page's header, width and tabs
+
+A page of its own, no list or record, is an `AppPage` (0092): header `bar`, `title` or `hero`, four widths, tabs on
+top or at the side, the `full` frame: [kit-display.md › `AppPage`](kit-display.md#apppage).
 
 ## The four places for actions
 

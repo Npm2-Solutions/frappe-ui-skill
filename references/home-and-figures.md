@@ -1,7 +1,5 @@
 # Entry pages and figures: Home, a section's home, reports, dashboards
 
-Paths, pieces, live pages and decisions are NPM2's boilerplate's ([npm2-frappe-boilerplate](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate)).
-
 Decisions [0052](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0052-report-e-cruscotti.md)
 (reports and dashboards), [0062](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0062-il-guscio-del-prodotto.md)
 (Home) and [0065](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0065-il-livello-0.md)

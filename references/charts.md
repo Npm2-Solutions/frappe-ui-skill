@@ -5,7 +5,7 @@ server (`useReport`, `useReportTiles` → `ReportChart`, `ReportTable`, `KpiStri
 summed in the browser; a ratio is two server sums divided on the page. The pieces and their formats (`formatFigure`,
 `formatAxis`, `keyLabel`): [kit-display.md › Reading figures the server computed](kit-display.md#reading-figures-the-server-computed);
 which figures, where, and what they say: [home-and-figures.md](home-and-figures.md); guide `docs/REPORT.md`, tests
-`frontend/tests/unit/reports-engine.spec.ts` (in NPM2's boilerplate). A page draws a frappe-ui chart by hand only for figures that are no
+`frontend/tests/unit/reports-engine.spec.ts`. A page draws a frappe-ui chart by hand only for figures that are no
 records' (a gauge of its own data), or inside a kit piece.
 
 The API of each chart (props, slots, emits, examples) is the package's `node_modules/frappe-ui/src/charts/docs/<Name>.api.md`

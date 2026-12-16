@@ -1,7 +1,5 @@
 # The structure of a product
 
-Paths, pieces, live pages and decisions are NPM2's boilerplate's ([npm2-frappe-boilerplate](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate)).
-
 **Contents**
 - [Do what is asked](#do-what-is-asked)
 - [The product plan](#the-product-plan)
@@ -144,7 +142,9 @@ Every product has the same shell; a product never moves its parts nor changes it
   the page's one `ActionBar` at the bottom (`layouts/FocusLayout.vue`). A product puts a group of routes in it by the
   parent's meta (`meta.layout: 'focus'`, `meta.up` for ‹); the pieces and the recipe:
   [kit-display.md › Working in the field](kit-display.md#working-in-the-field). The office's pages stay in `app`, re-laid
-  on a phone (founding rule 18).
+  on a phone (founding rule 18). **`full`** (decision 0092): the menu and the phone's nav give way to one page that
+  holds the whole width — a builder, a long editor, a plan — with ✕ in the bar back to `meta.up` (Esc too); the page is an
+  `AppPage`, everything else as in `app`.
 - **The product's places** (decision 0075): what a product adds to the shell — a part in every page header, a band under
   the connection's, the offline words, rows of «You», work at the start and at sign-out, a reader in front of `get`
   (`setReader`), its parts of a party's page (`registerPartyParts`), its kinds of evidence (`registerEvidence`) — goes
@@ -161,7 +161,7 @@ Every product has the same shell; a product never moves its parts nor changes it
   `order`, `mobile`, `subsection`) lands in it by itself; an entry of a fixed block says `nav.section` (`main`, `company`,
   `development`). Never a hand-written menu.
 - Inside a section: the module's **main screen first**, then the other objects people work on every week.
-- **The ceiling** ([decision 0085](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0085-le-sottosezioni-del-menu.md)): **up to 7 entries** a section is one flat list; **from 8** its entries stand in
+- **The ceiling** ([decision 0085](../../../docs/decisions/0085-le-sottosezioni-del-menu.md)): **up to 7 entries** a section is one flat list; **from 8** its entries stand in
   **titled sub-sections**, at most 7 entries each and **at most 3**; beyond that the module is two modules. The section
   declares them, in order, and each route names its own:
 

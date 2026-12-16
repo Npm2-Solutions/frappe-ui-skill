@@ -35,6 +35,7 @@ Paths, pieces, live pages and decisions are NPM2's boilerplate's ([npm2-frappe-b
 - [30. Views, tables, tabs and statuses come from the kit](#30-views-tables-tabs-and-statuses-come-from-the-kit)
 - [31. The best solution, designed on purpose: first the experience, then the kit](#31-the-best-solution-designed-on-purpose-first-the-experience-then-the-kit)
 - [32. The menu is for daily work; set-up data lives in Settings](#32-the-menu-is-for-daily-work-set-up-data-lives-in-settings)
+- [33. Words anyone understands at first reading](#33-words-anyone-understands-at-first-reading)
 
 The rules every NPM2 product keeps, on the kit or not: this file is their one text, each with its tier, its why and the
 test that guards it; `SKILL.md` lists them in one line each, with the same numbers. A rule's number never changes: where
@@ -423,3 +424,39 @@ guidelines («options that don't require frequent readjustment»), Odoo's per-ap
 Units), Salesforce Setup, HubSpot's pipelines in settings. **Guard.** `frontend/tests/unit/setup-data.spec.ts`
 (`setupProblems`: a set-up DocType's page or old address in the menu, a page highlighting a menu item, an address that
 leads nowhere, a DocType declared twice).
+
+## 33. Words anyone understands at first reading
+
+**House style** ([decision 0090](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0090-parole-semplici.md)). NPM2: «il linguaggio è importante perché
+crea confusione quello che non si capisce». Every text a person reads — a label, a message, the reason of a block, an empty
+state, a hint, a toast — is understood at the first reading by someone who uses the product for their work and has never
+seen how it is built.
+
+**Before writing a text:**
+1. **Say it first in the language people read**, aloud, as a colleague would say it; then write the English source that says
+   the same. Never translate word by word: abstract sentences come from there.
+2. **What happened, then what to do.** A whole sentence, subject and verb; one idea per sentence, short (about 15 words).
+3. **The trade's words, never the code's**: no door, act, fact, outcome, scope, payload, «not assessable», «is born», «the
+   row says»; never how the program works inside (when it computes, which module answers). Things do not talk: «the record
+   has», not «the record says».
+4. **A block says what, why and what to do**: «Invoice F-12 not sent: the customer has no e-mail address. Add it on the
+   customer and press «Send» again.» An **empty state** says why it is empty and how to fill it. When a button must be
+   pressed, name it with its label.
+5. **A label is the name of the thing**, without explanations of the system in brackets.
+6. **Before changing an existing text**, look where the same source string is used (the catalogue is one for the whole
+   product: a word right on one page can be wrong on another — then give that page its own string) and which browser tests
+   look for it; update them in the same commit.
+7. **The pull request carries a «before → after» table** of every text changed, for the person who decides to read.
+
+| Before | After |
+|---|---|
+| A rule stops it: write why it goes on, then save again | Something blocks the save (see below). To save it anyway, write the reason and press «Save» again. |
+| Invalid payload: customer_email not set | The customer has no e-mail address. Add it, then press «Send» again. |
+| Transition not allowed from state Draft | This order is still a draft. Confirm it first, then ship it. |
+| They stay as they are: confirm, or correct the day. | Those records do not change. If the date is right, confirm; if not, correct it. |
+
+**Why.** A sentence nobody understands is a wrong decision, a phone call or a workaround; the code's words feel clear only to
+who wrote the code. **Guard.** The review by someone who did not write the screen (design.md §3 row 16). The code's words to
+avoid depend on the trade: a product lists its own in its skill, and may guard its catalogue with a test that looks for
+them.
+
