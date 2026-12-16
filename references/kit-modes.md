@@ -360,7 +360,9 @@ Records with a date or span by month, week, day or agenda, moved by drag or «Re
 
 `CalendarModeDecl`: `startField` (required), `endField?` (else a point), `fieldtype?` (`Date|Datetime`; the list fills it
 from the DocType's field, so a page never writes it; a mode used alone reads it from the values),
-`allDayField?`, `colourField?`, `lanes?`, `views?` (`month|week|day|agenda`, all; the first is default), `snapMinutes?`
+`allDayField?`, `colourField?`, `lanes?`, `whatField?`, `whereField?`, `whoField?` (what, where, who: each its line on a
+block of Week and Day as its height holds, one line under the title in the Agenda, in the Month's tooltip and in what a
+screen reader hears; an empty one left out), `views?` (`month|week|day|agenda`, all; the first is default), `snapMinutes?`
 (15). Emits `change` (changed fields only), `create` (a click is an hour), `range(from, to)`. Writes: Datetime via `toFrappeDatetime` (site zone); Date `YYYY-MM-DD`; all-day on a Datetime
 `00:00:00`–`23:59:59` plus `allDayField: 1`. Keys: Space lifts, arrows move, Shift+↑/↓ the end,
 Shift+F10 «Reschedule…» (the one `RescheduleDialog`). Its bar is `PeriodBar`, its moves `kit/dnd` (a finger after a 250 ms
