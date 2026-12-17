@@ -51,10 +51,12 @@ with «Back».
   (rules 3, 4): `boilerplate/modes.py`; the doors refuse writes outside Edit, the page reads `DocLife.mode`
   ([kit-record.md › The record's mode](kit-record.md#the-records-mode-edit-review-read-decision-0095)).
 - **Entering, the first thing is this person's next step**: the header's solid act (below).
-- **Review is a surface of its own**, not the edit page with its controls off: the thing as it is, what changed, the
-  comments written while looking, and on top two acts whose words follow the comments («Approve» / «Reject», «Approve
-  with comments» / «Reject with comments»; «Reject» without comments asks a line). Not in the kit yet (Review draws as
-  Read with the approver's steps); documents have their route (decision 0057, [kit-domain.md › Document control](kit-domain.md#document-control)).
+- **Review is a surface of its own**, not the edit page with its controls off: the thing as it is, the comments written
+  while looking (open until who made it marks them done), and on top two acts in sight whose words follow the comments
+  («Approve» / «Reject…», «Approve with comments» / «Reject with comments»; «Reject» without comments asks a line). The
+  kit draws it from the table ([kit-record.md › The record's mode](kit-record.md#the-records-mode-edit-review-read-decision-0095));
+  what changed against the version in force comes with versions (0095 step 3); documents have their route (decision
+  0057, [kit-domain.md › Document control](kit-domain.md#document-control)).
 - **The shape** changes with the mode only for composed things; facts and lines stay where they were written and only
   the controls change ([design.md › 2.2](design.md#22-record-page)).
 - **Saving** is rule 12: a fact of an existing thing saves at once («Saved · Undo»); what holds only together has Save
@@ -128,7 +130,7 @@ it does not draw buttons.
 
 | Place | Acts on | Drawn by | Declared as |
 |---|---|---|---|
-| **Page header** | the whole page or record: one solid act, the rest in ⋯ | `RecordPage` header; `CollectionPage`'s «New» | `RecordAct` `primary: 'record'` (one per status), others `on: 'record'` (≤ 4 own acts in ⋯); `create:` on the collection |
+| **Page header** | the whole page or record: one solid act, the rest in ⋯ (in Review the decision's two acts, both in sight) | `RecordPage` header; `CollectionPage`'s «New» | `RecordAct` `primary: 'record'` (one per status), others `on: 'record'` (≤ 4 own acts in ⋯); `create:` on the collection |
 | **List toolbar and selection bar** | many records | `CollectionPage` toolbar (search, filters, modes, sort, columns; each piece can go with `parts`); the floating selection bar | the list's declaration; `Act` `on: 'selection'` or `'both'`, `bulkEdit` |
 | **Row** | one row | the row's inline act and its ⋯ | `Act` `on: 'row'`; **one** `primary` shows in the row, the rest in its ⋯ (`tableProblems` refuses a second) |
 | **Record footer / edit bar** | a draft being written | `EditBar` (Discard, the outcomes), `FormDialog`'s footer | `useDraft`; `outcomes` on `EditBar` |

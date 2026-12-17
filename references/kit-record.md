@@ -500,11 +500,13 @@ people take turns on it (who writes, who approves) declares **one table** on the
 
 | Where | What |
 |---|---|
-| `boilerplate/modes.py` | `Modes(states={<state>: InState(author=, approver=, other=, why=)}, state=, author='owner', approvers=)`, registered in hooks.py: `npm2_modes = {"<DocType>": "<dotted path>"}` |
+| `boilerplate/modes.py` | `Modes(states={<state>: InState(author=, approver=, other=, why=)}, state=, author='owner', approvers=, approve='Approve', reject='Reject')`, registered in hooks.py: `npm2_modes = {"<DocType>": "<dotted path>"}` |
 | the doors | outside Edit a write is refused with the reason `mode` (`editing.record_reason`, `field_reason`): the fields are text, the reason said once |
 | `DocLife.mode` | `{ mode, as, state, why, waiting }` from `api.record.document`; on the view `view.mode`, and `view.frozen` is `'mode'` |
-| `RecordPage` | Read and Review: the banner `mode` («Waiting for Paolo Rossi: it does not change meanwhile.»), no controls, no writing acts; the workflow's steps stay (the approver's Approve, Reject) |
-| a record in memory | its source's `life` answers the same with `modeIn(table, state, as, waiting)` (the contract example: `CONTRACT_MODES`) |
+| `RecordPage` | Read and Review: the banner `mode` («Waiting for Paolo Rossi: it does not change meanwhile.»), no controls, no writing acts; the workflow's steps stay |
+| Review (`boilerplate/review.py`, `DocLife.review`) | under the header the review's comments (`RecordReview`): who reviews writes them there while reading, one per point; on top **both acts in sight**, their words following the open comments: «Approve» (solid) and «Reject…» (asks what to review), or «Approve with comments» and «Reject with comments» (no question: the comments are the reason) |
+| the comments | Frappe Comments of the record, marked open or done (in the activity too: «Review comment, open»); open until who made it marks each «Done», when it is back to them; approving with comments leaves them open for next time |
+| a record in memory | its source's `life` answers the same with `modeIn(table, state, as, waiting)` and `reviewIn(mode, as, comments, steps)`, its `review: { add, mark }` keeps the comments (the contract example: `CONTRACT_MODES`) |
 
 - **The person** is the first that holds: `author` (the field `author`, default `owner`), `approver` (`approvers(doc)`
   → users; without it, whoever may take a workflow step from the state), `other`.
@@ -512,10 +514,13 @@ people take turns on it (who writes, who approves) declares **one table** on the
   Edit For», submitted.
 - **Never the turns written in a page** (a `readOnly(doc)` that asks who the person is, acts hidden by hand): `readOnly`
   stays for the record's own conditions (a closed period), the table holds the turns.
-- **Not yet** (0095, step 2): the Review surface — the thing as it is, what changed, the comments written while looking,
-  the two acts whose words follow the comments. Until then Review draws as Read with the approver's steps.
+- **A thing of facts and rows** (a contract, a quote) keeps its page in Review: the fields as text, the comments under
+  the header, the decision on top. A composed thing (a book, a report) changes shape (0095 §4): not in the kit yet.
+- **Not yet** (0095, step 3): what changed against the version in force, and the comments that pass to the next
+  revision (versions and revisions per kind).
 
-Live: `/examples/contracts/<name>` (the strip's «You are»: Paolo Rossi reviews a pending one, Chiara reads it).
+Live: `/examples/contracts/<name>` (the strip's «You are»: Paolo Rossi reviews a pending one and comments it, Chiara reads
+it; the rejected CT-2026-0010 has her comments to do).
 
 ## The others, previous and next
 
