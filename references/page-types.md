@@ -105,8 +105,21 @@ The work queues (decision 0074; this is their one statement, the rest of the ski
 
 ## A page's header, width and tabs
 
-A page of its own, no list or record, is an `AppPage` (0092): header `bar`, `title` or `hero`, four widths, tabs on
-top or at the side, the `full` frame: [kit-display.md › `AppPage`](kit-display.md#apppage).
+The top of a page is not chosen apart: it follows from the four answers. Decision 0092 has the headers; the kit draws
+them (`CollectionPage`, `RecordPage`, and [`AppPage`](kit-display.md#apppage) for a page of its own).
+
+| The answers | Header | Width |
+|---|---|---|
+| a group: a list, a worklist, a calendar, a planner | the list's: title in the bar, «New», the band | the list's; the `full` frame for the week's plan, a board |
+| one thing that is a kit record, in any mode | the record's: the state in the title, the one solid act | the record's column, its fields' panel |
+| one thing that is no kit record, read whole (a summary, a plant, a section's home) | `title`: icon, title, status, subtitle | `normal`; `wide` for three columns |
+| an area seen whole (an area's home, a portal, a profile) | `hero`: 2–4 figures, tabs on its edge; one per area | `wide` |
+| a composed thing in Edit (the tool) | `bar` in the `full` frame, ✕ and Esc back | `full` |
+| a procedure, a form, a settings screen | `bar` | `narrow` |
+| the window way in | the window's title names the task | the window's |
+
+The acts are always in the bar; the solid one is this person's next step in this mode. Tabs follow too: two distinct
+areas of one thing or more (`tabsAt: 'side'` past 7); over a list only its queues; never a face (rule 30).
 
 ## The four places for actions
 

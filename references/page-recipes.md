@@ -22,6 +22,7 @@ what is there today and what a product asks the boilerplate for (AGENTS.md rule 
 
 ## List report
 - **Answers** a group with the List (or another face); in by the page; no queues.
+- **Header** the list's (title in the bar, «New», the band); the list's width.
 - **Use when** the person browses or hunts records of one kind in a large set: filters, saved filters, export, a few modes.
 - **Don't use when** the list answers «what first?» (Worklist) or the rows belong to one record (`DataTable` in the record).
 - **Piece** `CollectionPage` + `defineList` with `doctype` in a `.ts` factory (`memorySource` without a DocType).
@@ -34,6 +35,7 @@ what is there today and what a product asks the boilerplate for (AGENTS.md rule 
 
 ## Worklist
 - **Answers** a group with its work queues as tabs; in by the page or a glance.
+- **Header** the list's, its queues as the tabs under it; the list's width.
 - **Use when** the person works through items that need action, most urgent first, and returns every day.
 - **Don't use when** nothing is sorted by urgency (List report) or the person only reads figures (Overview page).
 - **Piece** `CollectionPage` with `queues` in `defineList`. What a queue is and is not: [page-types.md ›
@@ -46,6 +48,7 @@ what is there today and what a product asks the boilerplate for (AGENTS.md rule 
 
 ## Object page
 - **Answers** one thing; read and edit together (most kinds), or Edit / Review / Read by its state and the person.
+- **Header** the record's (`RecordPage`): the state in the title, this person's next step as the one solid act.
 - **Use when** one record is seen, changed and moved through its states.
 - **Don't use when** a glance beside a list is enough (`RecordPane`, `peek`) or the record is only started (Quick create).
 - **Piece** `RecordPage` from `defineRecord` (`status`, `path`, `evidence`, `acts`, `body`); values at once by default
@@ -62,6 +65,7 @@ what is there today and what a product asks the boilerplate for (AGENTS.md rule 
 
 ## Overview page
 - **Answers** several small groups on one page, each with its own face; in by the page of each thing.
+- **Header** `bar` on Home, `normal` or `wide` by the columns; an area's own home `hero` (one per area).
 - **Use when** one role needs cards across modules: a few figures, short lists, the next days, what changed.
 - **Don't use when** the cards are one list cut in pieces (Worklist with queues) or a module's figures alone
   (`DashboardView` from its declaration).
@@ -73,6 +77,7 @@ what is there today and what a product asks the boilerplate for (AGENTS.md rule 
 
 ## Settings page
 - **Answers** the groups of set-up data, in Settings; values that read and edit together.
+- **Header** the Settings dialog's (`SettingsHeader`); never a page header of its own.
 - **Use when** configuration or set-up data (units, reasons, price lists, numbering) is touched rarely, by few people.
 - **Don't use when** the records are daily work (List report); a setting the code reads is a declared `Setting`
   ([settings.md](settings.md)), drawn for you by `DeclaredPanel`.
@@ -85,6 +90,7 @@ what is there today and what a product asks the boilerplate for (AGENTS.md rule 
 
 ## Guided task (wizard)
 - **Answers** Edit's empty state, designed in steps.
+- **Header** `bar`, `narrow`; the steps under it.
 - **Use when** a few steps are done once, in order, and an answer decides the next question.
 - **Don't use when** the fields are independent (Quick create, or the record's own page) or the work repeats daily.
 - **Piece** `FormWizard` with `useDraft` (inside `RecordEditPage` when it belongs to a record).
@@ -93,6 +99,7 @@ what is there today and what a product asks the boilerplate for (AGENTS.md rule 
 
 ## Quick create
 - **Answers** the window way in, for a new thing; then its page.
+- **Header** the window's title names the task («New job»).
 - **Use when** a record is started fast — the two or three facts that make it — and finished on its own page.
 - **Don't use when** the record needs sections or many lines at birth (`RecordEditPage` + `EditBar`).
 - **Piece** the list's `create: { form }` over `defineForm({ create: [...], words })`: the kit draws the window, its ⌘K
@@ -104,6 +111,7 @@ what is there today and what a product asks the boilerplate for (AGENTS.md rule 
 
 ## Planner
 - **Answers** a group with the calendar or planner face, the rules to move on the server; in by a glance.
+- **Header** the list's; the `full` frame where the plan wants the whole screen (the week's plan).
 - **Use when** work is placed in time over people or resources: who is free, what overlaps, what moves.
 - **Don't use when** dates are only a column (List report with a `due` cell) or the next days on a home (`AgendaList`).
 - **Piece** a list's `planner` (people over hours, a queue, the product's rules: [kit-planner.md](kit-planner.md));
@@ -115,6 +123,7 @@ what is there today and what a product asks the boilerplate for (AGENTS.md rule 
 - **Answers** a group with the chat face; the conversation worked beside, the list staying open while one passes from
   one to the next. The conversation is itself a group of messages with the chat face: newest at the bottom, its «New» the
   box one writes in.
+- **Header** the list's (title in the bar, the filter on top); the conversation's own head is the person or the thread.
 - **Use when** people or threads are answered one after the other: a CRM's clients, an inbox, the messages of a job.
 - **Don't use when** the rows are work to clear (Worklist: «beside, working» is for chat and mail only, decision 0095) or
   the messages are a record's history (its activity).
@@ -126,6 +135,7 @@ what is there today and what a product asks the boilerplate for (AGENTS.md rule 
 ## Builder
 - **Answers** a composed thing (a book, a report, a dashboard, a bill of materials, a print layout): the tool in Edit;
   Review and Read apart, each its own shape.
+- **Header** `bar` in the `full` frame (✕ and Esc back), `full` width; Read and Review take the thing's own header.
 - **Use when** the person puts a thing together from pieces and needs to see it whole while doing it.
 - **Don't use when** the thing is facts and lines (Object page: the page stays the same, only the controls change).
 - **Piece** the skeleton is not in the kit yet (0095 §6): the work area, the pieces to add, the chosen piece's
@@ -137,6 +147,7 @@ what is there today and what a product asks the boilerplate for (AGENTS.md rule 
 
 ## Summary of one thing
 - **Answers** one thing in Read: a big header and its figures from the server, then the groups that belong to it.
+- **Header** `title` (`icon`, `status`, `subtitle`), `normal` or `wide`; `hero` only for an area seen whole.
 - **Use when** one thing is seen whole, across what hangs on it: a customer, a plant, a job's progress.
 - **Don't use when** the thing is a kit record worked daily (Object page, its `#hero` for one part in evidence) or the
   figures belong to a module (`DashboardView`).
@@ -147,6 +158,7 @@ what is there today and what a product asks the boilerplate for (AGENTS.md rule 
 
 ## Calendar to read
 - **Answers** a group with the calendar face; in by a glance; nothing is moved there.
+- **Header** the list's.
 - **Use when** the person reads what happens when (deadlines, visits, holidays) and opens one to see it.
 - **Don't use when** work is placed and moved over people or resources (Planner) or the next days on a home
   (`AgendaList`).
