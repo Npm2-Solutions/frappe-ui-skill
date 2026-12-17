@@ -41,7 +41,7 @@ Every list is written one way: `defineList` (decision 0073, founding rule 22). O
 | A document's lines (quote, invoice, timesheet) | `defineLines` + `useLines` + `DataTable :lines` ([below](#a-documents-lines)) |
 | A row that opens into rows under it | `subRows` ([below](#rows-under-rows-sub-rows)); a draggable hierarchy: the `tree` mode or [`TreeView`](kit-modes.md#treeview) |
 | People and their reports | [`OrgChart`](kit-modes.md#orgchart) |
-| Some items and their order | [`PickList`](kit-forms.md#picklist) (no order: `MultiSelect`) |
+| Some items and their order | [`PickList`](kit-forms.md#picklist) (no order: `ChoiceField multiple`) |
 | Nested and/or conditions | [`FilterBuilder`](kit-forms.md#filterbuilder) |
 
 **Old names and retired pieces** (this is their one list). `defineCollection` and `defineTable` are `defineList`'s old

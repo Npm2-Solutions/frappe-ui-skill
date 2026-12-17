@@ -191,7 +191,7 @@ page), a CSV (the list's `export:` / `import:`). Retired pieces and old names: [
 | `NumberInput` | A number or money. Never `type="number"`; in the field `size="xl"` (− and + of 56 px) | index |
 | `MaskedInput` | IBAN, partita IVA, codice fiscale, CAP | `forms` |
 | `PinInput` | A short code, a box per character | index |
-| `TagsInput` | Free values as chips. Known: `MultiSelect` | index |
+| `TagsInput` | Free values as chips. Known: `ChoiceField multiple` | index |
 | `ColorPicker` | A colour for a label; swatches first | index |
 | **Some of many, conditions** | | |
 | `PickList` | Some items and their order | `data` |

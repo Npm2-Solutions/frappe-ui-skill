@@ -32,7 +32,7 @@ Paths, pieces, live pages and decisions are NPM2's boilerplate's ([npm2-frappe-b
 - [27. Coexistence: never tread on another app's toes](#27-coexistence-never-tread-on-another-apps-toes)
 - [28. Settings: declared once, decided up a chain, with their source](#28-settings-declared-once-decided-up-a-chain-with-their-source)
 - [29. A new person learns by doing: first steps the server ticks, guides on the page's named parts](#29-a-new-person-learns-by-doing-first-steps-the-server-ticks-guides-on-the-pages-named-parts)
-- [30. Views, tables, tabs and statuses come from the kit](#30-views-tables-tabs-and-statuses-come-from-the-kit)
+- [30. Views, tables, tabs, statuses and pickers come from the kit](#30-views-tables-tabs-statuses-and-pickers-come-from-the-kit)
 - [31. The best solution, designed on purpose: first the experience, then the kit](#31-the-best-solution-designed-on-purpose-first-the-experience-then-the-kit)
 - [32. The menu is for daily work; set-up data lives in Settings](#32-the-menu-is-for-daily-work-set-up-data-lives-in-settings)
 - [33. Words anyone understands at first reading](#33-words-anyone-understands-at-first-reading)
@@ -152,7 +152,7 @@ one text of rules 9, 10 and 11.
   computed; fetched, with the link); a whole record's reason once, in its banner. A disabled control only when its cause
   sits beside it.
 - **Empty.** At rest «—» in cells, panels and read-only values (`EmptyValue`), never a hint word («Search», «Select
-  option»); a hint only while focused. Empty is `null`, a real zero prints `0`. Every `Select` gets a placeholder.
+  option»); a hint only while focused. Empty is `null`, a real zero prints `0`.
 - **Red.** Only for danger and errors, one red mark per object, beside a word. An error: red border on a white box, the
   sentence under the field in `text-ink-red-6` (`ERROR_TEXT`), never `ink-red-5`/`-7`. Warning is amber.
 
@@ -347,10 +347,11 @@ themselves or over a window; a step points at `data-guide="<area>.<part>"`, boun
 Progress`, never `localStorage`. Frappe's setup wizard never shows. **Why.** A guide on a renamed part fails a test, not a
 person. **Guard.** `<app>/tests/test_guides.py`, `frontend/tests/unit/guides.spec.ts`.
 
-## 30. Views, tables, tabs and statuses come from the kit
+## 30. Views, tables, tabs, statuses and pickers come from the kit
 
 **House style** ([decision 0044](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0044-viste-dal-kit.md), [0045](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0045-modalita-del-prodotto-e-matrice.md),
-[0074](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0074-le-tab-sono-le-code.md), [0077](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0077-le-viste-della-lista.md)).
+[0074](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0074-le-tab-sono-le-code.md), [0077](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0077-le-viste-della-lista.md),
+[0093](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0093-scegliere-e-creare-sul-posto.md)).
 Ways of seeing records are the list's modes (a product's own via `registerMode`), the same for a whole-page list and a
 `DataTable`. **A page declares its views**: `modes` is exactly the views it offers, in its order, `opens` the one that
 opens first (unsaid: List and Feed on a whole-page list, the List inside a page; neither mandatory). **A view that moves
@@ -361,10 +362,13 @@ over a list are its work queues and nothing else, only where the list has work t
 never a queue is [page-types.md › Worklist](page-types.md#worklist), their one statement. A page never offers its own
 view switch (`TabButtons`, `Tabs`, `Select`, a `v-if` between two drawings of the same records), never draws rows
 (`<table>`, table roles, `frappe-ui/list`), tabs (`role="tab"`) or a status colour (`StatusBadge`, `LevelBadge`,
-`DayStrip`, `toneClasses` draw them). `TabButtons` chooses a value; `Tabs` switch panels. What the kit lacks is asked of
+`DayStrip`, `toneClasses` draw them), never a frappe-ui picker for a value (`Select`, `Combobox`, `MultiSelect`,
+`Autocomplete`: the kit's `ChoiceField` for a value the page holds, `ChoicePick`/`LinkField`/`EditField` for a field's,
+with their numbers, states and «Create “…”», kit-forms.md › `ChoiceField`). `TabButtons` chooses a value; `Tabs` switch panels. What the kit lacks is asked of
 the boilerplate (AGENTS.md rule 13). **Why.** Agents copy the example in front of them; one row of tabs doing four jobs hid
 the work; a board that moved anything anywhere wrote states the server later refused (NPM2, 13 Dec 2026: «non una cosa
-che attivo e basta»). **Guard.** `frontend/tests/unit/kit-rules.spec.ts` (exceptions only shrink),
+che attivo e basta»); each page's own `Select` had its own words, its own limits and no state (NPM2, 16 Dec 2026:
+«vedo errori dappertutto»). **Guard.** `frontend/tests/unit/kit-rules.spec.ts` (exceptions only shrink),
 `frontend/tests/unit/list-queues.spec.ts`, `frontend/tests/unit/list-views.spec.ts`, `frontend/tests/unit/moves.spec.ts`;
 the types (`moves` and `rules` required: `yarn typecheck`); `queueProblems` and `modeProblems` in the console.
 

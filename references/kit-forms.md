@@ -481,7 +481,7 @@ with `Number(…)`. A sentinel for «all» or «sample» is a value of its own (
 
 Several things chosen in a form, each with its state in view (instruments with their calibration, documents with their
 revision): rows (icon, name, a line, `StatusBadge`, ×), then one button opening a search of the things not yet chosen. A
-thing with `why` is not offered and said under the button. Not people (`PeoplePick`), one thing (`Select`), free words
+thing with `why` is not offered and said under the button. Not people (`PeoplePick`), one thing (`ChoiceField`), free words
 (`TagsInput`), ordered columns (`PickList`).
 
 ```vue
@@ -504,8 +504,8 @@ thing with `why` is not offered and said under the button. Not people (`PeoplePi
 
 ### `ChoiceCards`
 
-A few options that need explaining (a plan, a kind of visit), one or several. Not plain words (`Select`), many options
-(`Combobox`), a view switch.
+A few options that need explaining (a plan, a kind of visit), one or several. Not plain words or many options
+(`ChoiceField`), a view switch.
 
 ```vue
 <ChoiceCards v-model="visit.kind" :label="__('Kind of visit')" :options="[
@@ -717,7 +717,7 @@ boxes; no `error` prop (use `FieldErrorText`).
 
 ### `TagsInput`
 
-Free values as chips (tags, e-mails); known values are `MultiSelect`. Props `label?`, `description?`, `error?`,
+Free values as chips (tags, e-mails); known values are `ChoiceField multiple`. Props `label?`, `description?`, `error?`,
 `placeholder?`, `max?`, `disabled?`, `validate?(value)`. Model `string[]`. Enter, comma, paste or blur adds; duplicates
 skipped. `validate` returns the reason: said under the field, the text kept to correct. **Gotcha:** no `required` or
 `size`.
@@ -751,7 +751,7 @@ Also, in short:
 ### `TreeSelect`
 
 One node of a hierarchy in a field (an account, an item group), or several. Not browsing a tree (`TreeView`, `TreeMode`),
-a flat choice (`Combobox`).
+a flat choice (`ChoiceField`).
 `<TreeSelect v-model="entry.account" :nodes="accounts" :load-children="load" :label="__('Account')" :label-of="(k) => names[k]" />`
 
 | Prop | Default | Effect |
@@ -780,7 +780,7 @@ Also, in short:
 ### `PickList`
 
 Available and Selected lists, to choose some items **and order them** (a report's columns, a team). Not choosing
-without order (`MultiSelect`); not a table's columns («Columns»).
+without order (`ChoiceField multiple`); not a table's columns («Columns»).
 
 ```vue
 <PickList v-model="chosen" :options="fields" :available-label="__('Fields')" :selected-label="__('Exported, in order')" />

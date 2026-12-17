@@ -213,7 +213,7 @@ Question, e.g.: "is the shop on plan this week?"
 
 ### 2.5 Form and dialog
 - A modal for a short task or a decision (rename, assign, move); a record with many fields is a page. The title names the task. One modal at a time.
-- `FormControl`, label above; one column, most important first; the right control (`Select`, `MultiSelect`, `Combobox`, date pickers) or a picker designed for the purpose (1.1). `TextInput` sets `autocomplete="off"`: pass a real one on login fields.
+- `FormControl`, label above; one column, most important first; the kit's control for the value (a choice or a link: `ChoiceField`, `LinkField`, several with `multiple`, the linked record created in place with `create`; a date: `DatePick`), never frappe-ui's `Select`, `MultiSelect`, `Combobox` (decision 0093), or a picker designed for the purpose (1.1). `TextInput` sets `autocomplete="off"`: pass a real one on login fields.
 - Validate on submit, then re-check as fields are fixed; the server always validates. Errors beside their field; a failed save keeps the input. Submit never `disabled` for "invalid".
 - **Must** (correctness): in a `Dialog`, `#default` and `#actions` are sibling divs, so no `<form>` wraps both: `<form id="new-job" novalidate>` in the body and `Button type="submit" form="new-job"` in `#actions`. Always `novalidate`, or the browser's `required` bubble blocks your validation. `dialog.prompt` blocks an empty `required` field without a message: leave `required` off and let `validate` return it.
 - **Must** (correctness): `:dismissible="false"` stops Escape and outside clicks, not the header ×. To warn about unsaved work, control it — `:open="open" @update:open="onOpenChange"` — and ask there while dirty.
@@ -279,7 +279,7 @@ grep -rnP --include=*.vue '#[0-9a-fA-F]{3,8}\b|\b(?:bg|text|border|ring|divide|f
 |---|---|
 | Every record the same shape: icon, title, four facts, a table, the 20rem panel | Designed for its job (1.1, 2.2) |
 | Raw hex, `bg-gray-100`, `rounded-lg`, bare `rounded`, `2xl:` (no CSS) | Tokens, `rounded-<n>`, `xl:` |
-| A hand-made Modal/Toggle/Select lookalike | `Dialog`, `Switch`, `Select` |
+| A hand-made Modal/Toggle/Select lookalike, or frappe-ui's `Select` in a page | `Dialog`, `Switch`, `ChoiceField` |
 | Four KPI cards with icons in tinted circles and green pills | One divided strip; gray when flat |
 | Green on every rise, a rainbow of hues per bar | `negative-is-better`; one hue per chart |
 | Every block in a bordered card with a shadow | Headings + `divide-y`; border or shadow, never both |
