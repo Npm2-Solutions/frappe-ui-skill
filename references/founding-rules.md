@@ -399,8 +399,8 @@ better design, with its note, in «Not done, could follow». The screen too: hie
 designed for their purpose (`PeoplePick` with faces, `FolderPickDialog`, `ChoiceCards`). Two screens alike with other data are
 a smell.
 
-**The design note**, in the page's opening comment and in the commit: the task, the alternatives, the choice and why, what the
-kit gained («Approval route: a `Timeline` of the steps with who and when — better than an activity feed, where the order of
+**The design note**, in the page's opening comment and in the commit: the task, the four answers (the group, the way in, the
+mode, the tool: [page-types.md](page-types.md#the-four-questions)), the alternatives, the choice and why, what the kit gained («Approval route: a `Timeline` of the steps with who and when — better than an activity feed, where the order of
 the steps is lost, and than boxes by hand; the kit's `Timeline` gained the waiting step»). **Scale.** A new screen, or a part that
 changes how the person works: the full note, a few lines for the screen and one for each main part. A change inside a part:
 ask the question; if the answer is a better experience, one line in the commit, and a proposal unless it was asked. **Not a

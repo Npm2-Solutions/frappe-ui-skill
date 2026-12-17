@@ -167,7 +167,7 @@ Motion is feedback only, short: press, hover, a menu opening, a row arriving. No
 
 ## 2. Screen types
 
-The usual shape of each screen, as a starting point — then fit it to the job (1.1). The closed list of page types, their pieces and examples, and the four places for actions: [page-types.md](page-types.md). NPM2 builds most of them from the kit (`CollectionPage`, `RecordPage`, `FormDialog`, settings doors): [kit-map.md](kit-map.md).
+The usual shape of each screen, as a starting point — then fit it to the job (1.1). The four questions a page is designed by (the group, the way in, the mode, the tool), the recipes with their pieces and examples, and the four places for actions: [page-types.md](page-types.md). NPM2 builds most of them from the kit (`CollectionPage`, `RecordPage`, `FormDialog`, settings doors): [kit-map.md](kit-map.md).
 
 ### 2.0 The shell
 `DesktopShell` + `Sidebar width="14rem" class="border-r"`; `SidebarHeader` names product and scope. Counts only on queues that need action. `PageHeader` is the only top bar. Split panes: `DesktopShell :scroll="false"`, each pane its own `ScrollArea`.
@@ -195,6 +195,7 @@ Question: "what state is this one thing in, and what do I do next?"
   - the **body**: the sections, tools and layout of that kind of record.
 - The body opens with the state and the finding (one `text-p-base` line). Sections `mt-10 border-t pt-6` with a heading and gray count, or routed `Tabs`.
 - Editing: in place, each field on commit (founding rule 12, decision 0022). Read-only → values as text plus why.
+- **The shape follows the mode only for a composed thing** (decision 0095 §4): a book, a report, a print layout changes shape between its tool (Edit), Review and Read. Facts and lines (a quote, a customer) keep one page in every mode and only the controls change (the grey box becomes text): the reader looks for each thing where it was written. Review is never the edit page with its controls off: the thing as it is, what changed, the comments written while looking, the two acts on top.
 - Two-pane (inbox): `List v-model:active` on a route param; `PageHeaderBase` splits the header.
 
 ### 2.3 Dashboard

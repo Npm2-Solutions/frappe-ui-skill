@@ -1,127 +1,107 @@
-# Page types and the four places for actions
+# Designing a page: four questions, the recipes, the places for actions
 
 Paths, pieces, live pages and decisions are NPM2's boilerplate's ([npm2-frappe-boilerplate](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate)).
 
-A closed list of the pages an NPM2 product is made of, each drawn by one kit piece, and the four places an action can
-live. The idea is borrowed from SAP Fiori's floorplans: name the page's job first, then its layout follows. A screen
-that fits none of these is rare: say why in its design note (SKILL.md, «Building a screen, step by step», step 2) before inventing a ninth.
-Each type is *Guidance* on what fits; what the kit already draws for it (header, states, selection bar) is fixed.
-Live: every example route is under `/boilerplate`; the index of all of them is `/examples/types`.
+A page is designed by answering four questions, in order (decision 0095): **the group** (how many things are seen
+together), **the way in** (what a click on one does), **the mode** (what the thing is for this person, in its state) and
+**the tool** (only where the thing is composed). They nest: inside a thing there are groups again (a quote's lines, a
+conversation's messages, a book's pages, the files) and the same questions hold. The design note (founding rule 31;
+SKILL.md, «Building a screen, step by step», step 2) states the four answers. The known combinations are **recipes**,
+each with its piece and a live example; a page that fits none is designed from the answers, not forced into the nearest.
+Fixed in every product: the group's capabilities, the ways in, the three modes, the tool's skeleton. Not fixed: which
+face, how many queues, what is inside a tool. Live examples are under `/boilerplate`; their index is `/examples/types`.
 
 **Contents**
-- [How to pick](#how-to-pick)
-- [The eight types](#the-eight-types)
+- [The four questions](#the-four-questions)
+- [The recipes](#the-recipes)
+- [Worklist](#worklist)
 - [A page's header, width and tabs](#a-pages-header-width-and-tabs)
 - [The four places for actions](#the-four-places-for-actions)
 - [What never goes where](#what-never-goes-where)
 
-## How to pick
+## The four questions
 
-| The person's question | Type | Piece |
+**1. The group: one engine, many faces.** The face is the product's choice, the `modes` of one `defineList`: the List
+(`table`), `feed`, `grid` (cards, a gallery), `sheet`, `board`, `calendar`, `agenda`, `timeline`, `tree`, `matrix`,
+`planner` ([kit-modes.md](kit-modes.md)). The capabilities are the list's and the same in every face: search, filter, a
+saved filter, group, sort, select many, export, count, the work queues. A face may turn a piece off (`parts`, decision
+0071), never draw one of its own. **Not in the kit yet: the chat face** (rows on the left with a face, the name, the last
+message, the time, the unread count; the conversation on the right, itself a group of messages, newest at the bottom, its
+«New» the box one writes in). `kit/chat` is the assistant's only; a product that needs one asks the boilerplate (AGENTS.md
+rule 13).
+
+**2. The way in: chosen by how much work the thing asks.**
+
+| Way | When | Kit |
 |---|---|---|
-| «Where is that record? Which ones match?» | List report | `CollectionPage` |
-| «What do I do first today?» | Worklist | `CollectionPage` with its work queues (`queues`) |
-| «What is this one, and what comes next for it?» | Object page | `RecordPage` |
-| «How is my area doing, across modules?» | Overview page | `Panel`, `KpiStrip`, a feed (`modes: [{ kind: 'feed' }]`), `AgendaList`, `DashboardView` |
-| «How does the product behave? Which codes, units, reasons exist?» | Settings page | the Settings panels, `defineSetup` |
-| «Walk me through this, once» | Guided task | `FormWizard` |
-| «Start one now, I will finish it on its page» | Quick create | `FormDialog` + `defineForm` |
-| «Who works on what, and when?» | Planner | a list's `planner`, `CalendarMode`, `TimelineMode` |
+| There, in the row | one or two values change | the cell's picker |
+| Beside, a glance | look or sort without losing the group | `peek`, `RecordPane` (default on board, calendar, timeline, agenda, matrix) |
+| Beside, working | the thing is worked next to the group, which stays open: only chat and mail, never a work queue | not yet: the chat face's |
+| Window | a short task, or a new small thing | `create: { form }`, `FormDialog`, the List's popup (`window`) |
+| Page | much work: parts, lines, history | `RecordPage`, the List's default (0025 §4) |
 
-Two questions on one screen usually mean two pages, or one page and a window: a worklist's counts are on its queue tabs,
-not a dashboard beside it.
+Declared once per view (`peek: true | ModeKind[]`). Ctrl/⌘-click always opens the page; on a phone «beside» is a page
+with «Back».
 
-## The eight types
+**3. The mode: the state and the person decide.**
+- **Edit, Review, Read.** What changes all the time in small pieces (a customer, a register) reads and edits together:
+  values change in place (`edit: 'now'`). **Build** is Edit while the thing is empty, and that empty state is designed
+  (pick a template, add the first pieces; later, back where one left off).
+- **Who decides**: a table state × person (who made it, who approves, the others) → mode, once per kind, on the server
+  (rules 3, 4). Not in the kit yet: today the page says it with `readOnly(doc)` (why it does not change), the acts'
+  `visible(doc)` and `notice(doc)` («Waiting for Paolo») ([kit-record.md](kit-record.md)).
+- **Entering, the first thing is this person's next step**: the header's solid act (below).
+- **Review is a surface of its own**, not the edit page with its controls off: the thing as it is, what changed, the
+  comments written while looking, and on top two acts whose words follow the comments («Approve» / «Reject», «Approve
+  with comments» / «Reject with comments»; «Reject» without comments asks a line). Not in the kit yet; documents have
+  their route (decision 0057, [kit-domain.md › Document control](kit-domain.md#document-control)).
+- **The shape** changes with the mode only for composed things; facts and lines stay where they were written and only
+  the controls change ([design.md › 2.2](design.md#22-record-page)).
+- **Saving** is rule 12: a fact of an existing thing saves at once («Saved · Undo»); what holds only together has Save
+  (`useDraft` + `EditBar`). **Versions and revisions**: each kind picks its level once (history only; versions and
+  revisions; with approval); documents have them (0057), other kinds not yet.
 
-### List report
-- **Use when** the person browses or hunts records of one kind in a large set: filters, saved filters, export, a few modes.
-- **Don't use when** the list answers «what first?» (Worklist) or the rows belong to one record (`DataTable` in the record).
-- **Piece** `CollectionPage` + `defineList` with `doctype` in a `.ts` factory (`memorySource` without a DocType).
-- **Example** `/examples/customers`, `/examples/invoices`.
-- **No queues** (decision 0074): no tabs. The person narrows it with the quick filters and «Filter», keeps their own in
-  «Saved ▾». A list with work to sort is a worklist (below).
-- **Open** which quick filters ship (by the person's words); which columns fold first on a phone (`priority`); whether a
-  second mode (board, calendar) earns its place; which pieces of the band and the table this list does without
-  (`parts`, decision 0071; `'bare'`: headers and rows).
+**4. The tool: only where the thing is composed** (a book, a report, a dashboard, a bill of materials, a print layout):
+the work area, the pieces to add, the chosen piece's properties, the preview, Undo and Redo, saving as above, the whole
+screen (`AppPage`, the `full` frame). What is inside is the domain's. Not in the kit yet: ask the boilerplate first.
 
-### Worklist
-- **Use when** the person works through items that need action, most urgent first, and returns every day.
-- **Don't use when** nothing is sorted by urgency (List report) or the person only reads figures (Overview page).
-- **Piece** `CollectionPage` with its work queues as tabs (`queues` in `defineList`).
-- **Queues** (decision 0074; this is their one statement, the rest of the skill points here):
-  - a queue is a drawer of the daily work the product decides (to do, to approve, late); the tabs over a list are its
-    queues and nothing else. **Not required**: only where the list really has work to sort; most lists (registers,
-    catalogues, set-up data) have none and no tab row. In doubt, none: add one when the work asks for it.
-  - at most 4, each with its count and `empty` (its words when empty); `tone: 'red'` only for a delay to catch up; «All»
-    is the kit's, last; the first opens by default (a person may pick another, or a saved filter, as their own).
-  - never a queue: a kind of record (a quick filter), the archive (`archive: { filters, label }`, a switch in «Display»,
-    off by default), a person's filters («Saved ▾», theirs), a grouping or an order («Display», a mode).
-  - a queue's conditions are the queue's: not in «Filter», not counted there. Changing queue keeps the person's search
-    and filters.
-  - a tab never changes page: another list is an entry of its section's menu.
-  - said once: no `KpiStrip` that repeats the queues; a strip only for figures that are not queues (an amount, an
-    average time), from `useReportTiles` (a report declared in `<module>/analytics.py`, decision 0052).
-- **Example** `/examples/types/worklist` (service jobs); `/examples/lists/approvals` (expense reports).
-- **Open** which queues the work really has (fewer is better; none is a list report) and the first one (the list opens
-  there; `opensQueue: 'all'` where the main view needs every row, as a planner's week); which count is
-  red (`tone: 'red'`, a delay to catch up); the row's one inline act, if any. Which figures earn the strip: [home-and-figures.md](home-and-figures.md#2-which-figures-earn-a-place).
+## The recipes
 
-### Object page
-- **Use when** one record is seen, changed and moved through its states.
-- **Don't use when** a glance beside a list is enough (`RecordPane`, `peek`) or the record is only started (Quick create).
-- **Piece** `RecordPage` from `defineRecord` (`status`, `path`, `evidence`, `acts`, `body`); values at once by default
-  (`edit: 'now'`: the page builds the record's door; `useRecordDoor(view)` when the page's own code writes a field); a new
-  one from its list's `create: { form }` (a declared form with its `words`); lines on Save with `useDraft` + `useLines` (the recipe in [domain.md](domain.md) §1); status moves on the
-  server ([kit-record.md](kit-record.md#moving-a-record-through-its-states)).
-- **Example** `/examples/types/object-page` (a service job: parts on Save, moves with Undo, a reason to cancel);
-  `/examples/purchase-orders/<name>`; on a real DocType `pages/quotes/QuoteRecord.vue`.
-- **Open** a side panel or the full width; tabs or one page read top to bottom; what goes in evidence (≤ 2).
+Each one's use, limits, piece and open points: [page-recipes.md](page-recipes.md).
 
-### Overview page
-- **Use when** one role needs cards across modules: a few figures, short lists, the next days, what changed.
-- **Don't use when** the cards are one list cut in pieces (Worklist with queues) or a module's figures alone
-  (`DashboardView` from its declaration).
-- **Piece** `Panel`s laid by the page; `KpiStrip`, a `DataTable` feed (`modes: [{ kind: 'feed' }]`), `AgendaList`, `ActivityTimeline`, `NewsCard`,
-  `ChecklistCard`; figures from `useReportTiles`.
-- **Example** `/examples/dashboard`, `/examples/lists/today`; the product's own `Home.vue`.
-- **Open** which card leads (one finding in a sentence, then the rest); how many cards (≤ 6); the phone's order. In a
-  product the overview page is Home; another one only when NPM2 asks ([home-and-figures.md](home-and-figures.md)).
+| Recipe | The answers | Piece | Example |
+|---|---|---|---|
+| List report | a group, the List; in by the page | `CollectionPage` + `defineList` | `/examples/customers` |
+| [Worklist](#worklist) | a group with its work queues | `CollectionPage`, `queues` | `/examples/types/worklist` |
+| Object page | one thing: read and edit together, or Edit / Review / Read by state | `RecordPage` + `defineRecord` | `/examples/types/object-page` |
+| Overview page | several small groups on one page: Home | `Panel`, `KpiStrip`, a feed, `AgendaList` | `/examples/dashboard` |
+| Settings page | the set-up data's groups, in Settings | the Settings panels, `defineSetup` | `/examples/lists/rates` |
+| Guided task | Edit's empty state, in steps | `FormWizard` + `useDraft` | `/examples/contracts/<name>/renew` |
+| Quick create | the window way in, for a new thing | the list's `create: { form }` | `/examples/types/quick-create` |
+| Planner | a calendar or planner face, with the rules to move | a list's `planner`, `CalendarMode`, `TimelineMode` | `/kit/planner` |
+| Conversations | a group with the chat face; worked beside | not yet | — |
+| Builder | a composed thing: the tool in Edit, Review and Read apart | `AppPage` `full`; the skeleton not yet | — |
+| Summary of one thing | one thing in Read, a big header, figures from the server | `AppPage` `header="title"`, `useReportTiles` | `/kit/page` |
+| Calendar to read | a group with the calendar face; in by a glance | `modes: [{ kind: 'calendar' }]`, `peek` | `/kit/calendar` |
 
-### Settings page
-- **Use when** configuration or set-up data (units, reasons, price lists, numbering) is touched rarely, by few people.
-- **Don't use when** the records are daily work (List report); a setting the code reads is a declared `Setting`
-  ([settings.md](settings.md)), drawn for you by `DeclaredPanel`.
-- **Piece** a panel in `frontend/src/settings/registry.ts` (`SettingsHeader` / `SettingsBody` / `SettingsRow`);
-  set-up rows as a `DataTable` whose `defineList` has `edit: { mode: 'row', door }`; values with `useRecordEdit` + `SaveIndicator`.
-  Set-up records with their own DocType and page are declared with `defineSetup` in `frontend/src/settings/setup.ts`:
-  `SetupLists` draws them in their module's tab, not in the menu (rule 32).
-- **Example** `/examples/lists/rates` (set-up rows), `/examples/invoicing-settings` (values with dependencies).
-- **Open** one panel or a panel per kind; which rows are locked and why (`locked`, `readOnly`).
+Home, Settings and the field task stay apart ([structure.md](structure.md), [kit-display.md › Working in the
+field](kit-display.md#working-in-the-field)). Two questions on one screen usually mean two pages, or one page and a window.
 
-### Guided task (wizard)
-- **Use when** a few steps are done once, in order, and an answer decides the next question.
-- **Don't use when** the fields are independent (Quick create, or the record's own page) or the work repeats daily.
-- **Piece** `FormWizard` with `useDraft` (inside `RecordEditPage` when it belongs to a record).
-- **Example** `/examples/contracts/<name>/renew`.
-- **Open** how many steps (3–5); what the summary step shows; where «Done» lands.
+## Worklist
 
-### Quick create
-- **Use when** a record is started fast — the two or three facts that make it — and finished on its own page.
-- **Don't use when** the record needs sections or many lines at birth (`RecordEditPage` + `EditBar`).
-- **Piece** the list's `create: { form }` over `defineForm({ create: [...], words })`: the kit draws the window, its ⌘K
-  entry, `?new` and the record's page after (decision 0076 §13). With first items as `ItemsPick` under the form, sent
-  with the draft (a pick list is no lines editor), the window is the page's own: `create: { label, start }` opening
-  `FormDialog` around `useForm(…)` + `DeclaredForm part="create"`; `@saved` routes to the page.
-- **Example** `/examples/types/quick-create` («New job» with first parts, then the job's page).
-- **Open** which fields are asked (the required ones and no more); whether «Create and add another» helps.
-
-### Planner
-- **Use when** work is placed in time over people or resources: who is free, what overlaps, what moves.
-- **Don't use when** dates are only a column (List report with a `due` cell) or the next days on a home (`AgendaList`).
-- **Piece** a list's `planner` (people over hours, a queue, the product's rules: [kit-planner.md](kit-planner.md));
-  `CalendarMode` / `TimelineMode` (records on dates); `AgendaMode` (a column per resource).
-- **Example** `/kit/planner` (the reference declaration); `/kit/calendar`, `/kit/timeline`, `/examples/bookings`.
-- **Open** the zoom that opens first; what a drag refuses and how it says so; the phone's list instead of the grid.
+The work queues (decision 0074; this is their one statement, the rest of the skill points here):
+- a queue is a drawer of the daily work the product decides (to do, to approve, late); the tabs over a list are its
+  queues and nothing else. **Not required**: only where the list really has work to sort; most lists (registers,
+  catalogues, set-up data) have none and no tab row. In doubt, none: add one when the work asks for it.
+- at most 4, each with its count and `empty` (its words when empty); `tone: 'red'` only for a delay to catch up; «All»
+  is the kit's, last; the first opens by default (a person may pick another, or a saved filter, as their own).
+- never a queue: a kind of record (a quick filter), the archive (`archive: { filters, label }`, a switch in «Display»,
+  off by default), a person's filters («Saved ▾», theirs), a grouping or an order («Display», a mode).
+- a queue's conditions are the queue's: not in «Filter», not counted there. Changing queue keeps the person's search
+  and filters.
+- a tab never changes page: another list is an entry of its section's menu.
+- said once: no `KpiStrip` that repeats the queues; a strip only for figures that are not queues (an amount, an
+  average time), from `useReportTiles` (a report declared in `<module>/analytics.py`, decision 0052).
 
 ## A page's header, width and tabs
 

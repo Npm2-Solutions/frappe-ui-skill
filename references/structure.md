@@ -41,7 +41,7 @@ One page, before any code, in this order:
 4. **Menu**: per module its entries in order (main screen first): up to 7 flat, 8–21 in at most 3 titled sub-sections of
    at most 7 (and their titles), more is two modules; whether it needs a section home and which
    reports sit in its section (usually none); the Company block is already there.
-5. **Main screens**: per entry its page type ([page-types.md](page-types.md)) and the main piece (by shape, below).
+5. **Main screens**: per entry its four answers and recipe ([page-types.md](page-types.md)) and the main piece (by shape, below).
 6. **Objects**: DocTypes, their states (computed on the server), what links to what; who someone is comes from `npm2_core`.
 7. **Settings**: per module, its set-up lists (`defineSetup`) and its declared settings; nothing else.
 8. **Roles**: which capabilities a Manager and a User get per module.
