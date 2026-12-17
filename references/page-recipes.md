@@ -56,9 +56,9 @@ what is there today and what a product asks the boilerplate for (AGENTS.md rule 
   one from its list's `create: { form }` (a declared form with its `words`); lines on Save with `useDraft` + `useLines`
   (the recipe in [domain.md](domain.md) §1); status moves on the server
   ([kit-record.md](kit-record.md#moving-a-record-through-its-states)).
-- **The mode today**: `readOnly(doc)` says why it does not change, the acts' `visible(doc)` show the state's next step,
-  `notice(doc)` the band («Waiting for Paolo»). The table state × person on the server and the Review surface are 0095's
-  next step; until then one kind writes them in its declaration, never a page by hand.
+- **The mode**: where people take turns on it (who writes, who approves), the kind's table of states and people on
+  the server (`boilerplate/modes.py`, [kit-record.md › The record's mode](kit-record.md#the-records-mode-edit-review-read-decision-0095)):
+  the page follows it, never a `readOnly(doc)` that asks who the person is. The Review surface is not in the kit yet.
 - **Example** `/examples/types/object-page` (a service job: parts on Save, moves with Undo, a reason to cancel);
   `/examples/purchase-orders/<name>`; on a real DocType `pages/quotes/QuoteRecord.vue`.
 - **Open** a side panel or the full width; tabs or one page read top to bottom; what goes in evidence (≤ 2).

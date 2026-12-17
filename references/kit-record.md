@@ -8,6 +8,7 @@ Paths, pieces, live pages and decisions are NPM2's boilerplate's ([npm2-frappe-b
 - [The page's parts](#the-pages-parts)
 - [Acting on the record](#acting-on-the-record)
 - [Moving a record through its states](#moving-a-record-through-its-states)
+- [The record's mode: Edit, Review, Read (decision 0095)](#the-records-mode-edit-review-read-decision-0095)
 - [The others, previous and next](#the-others-previous-and-next)
 - [Beside a list, or in passing](#beside-a-list-or-in-passing)
 - [Changing a field at once (decision 0022)](#changing-a-field-at-once-decision-0022)
@@ -491,6 +492,30 @@ Live, in memory: `/examples/types/object-page` (in the boilerplate: `pages/examp
 5. **What the state locks says so.** Fields and lines that no longer change get a reason: `lockedReason(doc)` for the
    whole record, `useLines(decl, { readOnly })` for the lines ([kit-lists.md](kit-lists.md#uselines)).
 6. **Test each move** on the server: allowed, refused with its sentence, its side facts, its way back.
+
+## The record's mode: Edit, Review, Read (decision 0095)
+
+What the record is for the person looking at it, from its state and who they are to it (decision 0095 §4). A kind whose
+people take turns on it (who writes, who approves) declares **one table** on the server, and its pages follow it:
+
+| Where | What |
+|---|---|
+| `boilerplate/modes.py` | `Modes(states={<state>: InState(author=, approver=, other=, why=)}, state=, author='owner', approvers=)`, registered in hooks.py: `npm2_modes = {"<DocType>": "<dotted path>"}` |
+| the doors | outside Edit a write is refused with the reason `mode` (`editing.record_reason`, `field_reason`): the fields are text, the reason said once |
+| `DocLife.mode` | `{ mode, as, state, why, waiting }` from `api.record.document`; on the view `view.mode`, and `view.frozen` is `'mode'` |
+| `RecordPage` | Read and Review: the banner `mode` («Waiting for Paolo Rossi: it does not change meanwhile.»), no controls, no writing acts; the workflow's steps stay (the approver's Approve, Reject) |
+| a record in memory | its source's `life` answers the same with `modeIn(table, state, as, waiting)` (the contract example: `CONTRACT_MODES`) |
+
+- **The person** is the first that holds: `author` (the field `author`, default `owner`), `approver` (`approvers(doc)`
+  → users; without it, whoever may take a workflow step from the state), `other`.
+- **A state the table does not name** reads and edits together, as before: the permissions, the workflow's «Only Allow
+  Edit For», submitted.
+- **Never the turns written in a page** (a `readOnly(doc)` that asks who the person is, acts hidden by hand): `readOnly`
+  stays for the record's own conditions (a closed period), the table holds the turns.
+- **Not yet** (0095, step 2): the Review surface — the thing as it is, what changed, the comments written while looking,
+  the two acts whose words follow the comments. Until then Review draws as Read with the approver's steps.
+
+Live: `/examples/contracts/<name>` (the strip's «You are»: Paolo Rossi reviews a pending one, Chiara reads it).
 
 ## The others, previous and next
 

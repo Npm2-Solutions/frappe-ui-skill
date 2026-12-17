@@ -48,13 +48,13 @@ with «Back».
   values change in place (`edit: 'now'`). **Build** is Edit while the thing is empty, and that empty state is designed
   (pick a template, add the first pieces; later, back where one left off).
 - **Who decides**: a table state × person (who made it, who approves, the others) → mode, once per kind, on the server
-  (rules 3, 4). Not in the kit yet: today the page says it with `readOnly(doc)` (why it does not change), the acts'
-  `visible(doc)` and `notice(doc)` («Waiting for Paolo») ([kit-record.md](kit-record.md)).
+  (rules 3, 4): `boilerplate/modes.py`; the doors refuse writes outside Edit, the page reads `DocLife.mode`
+  ([kit-record.md › The record's mode](kit-record.md#the-records-mode-edit-review-read-decision-0095)).
 - **Entering, the first thing is this person's next step**: the header's solid act (below).
 - **Review is a surface of its own**, not the edit page with its controls off: the thing as it is, what changed, the
   comments written while looking, and on top two acts whose words follow the comments («Approve» / «Reject», «Approve
-  with comments» / «Reject with comments»; «Reject» without comments asks a line). Not in the kit yet; documents have
-  their route (decision 0057, [kit-domain.md › Document control](kit-domain.md#document-control)).
+  with comments» / «Reject with comments»; «Reject» without comments asks a line). Not in the kit yet (Review draws as
+  Read with the approver's steps); documents have their route (decision 0057, [kit-domain.md › Document control](kit-domain.md#document-control)).
 - **The shape** changes with the mode only for composed things; facts and lines stay where they were written and only
   the controls change ([design.md › 2.2](design.md#22-record-page)).
 - **Saving** is rule 12: a fact of an existing thing saves at once («Saved · Undo»); what holds only together has Save
