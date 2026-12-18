@@ -55,7 +55,8 @@ What is always never rests on a choice: the core stops the declaration and names
 a choice: make … always too»). A part said always is refused by `switch` («… comes with the product: it is not switched.»).
 
 **Levels**: parts in a row, each standing on the one before; level 0 is the module with none on. The module's declarer lists
-them in order (`"levels": [{"key", "label", "description", "when_off"}, …]`, `"level_zero": {"label", "description"}`); the
+them in order (`"levels": [{"key", "label", "description", "when_off"}, …]`, `"level_zero": {"label", "description"}`; each
+description and `when_off` one short sentence: the cards draw the description, the switch's window says the `when_off`); the
 product says from which to which: `level=("revisions", "transmittals")` imposes the first and stops at the last,
 `level="approval"` fixes it, no `level` is 0 to the last. The contract lowers the ceiling with a level's key
 (`"documents.approval"`: up to approval; the module's key alone: every level; a list naming neither: level 0), never below

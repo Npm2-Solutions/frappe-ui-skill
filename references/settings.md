@@ -70,6 +70,8 @@ RECORDS: dict[str, Reach] = {
   words. `shown_if={"dispatch.use_locations": 1}` hides it while another setting says otherwise. `boot=True` sends the company's value
   in the boot (`getBoot().settings`).
 - **Words**: label, description, changes, section, unit and the options' labels, each with its Italian (the guard reads `it.po`).
+  The description is one short sentence (under ~100 characters, rule 33): the row draws only it under the label; `changes`
+  is not drawn, the assistant reads it. An example or an exception goes in the decision, not on the screen.
 - **Kept by the product** (decision 0098): before leaving a choice to the company, try every value. One that cannot work (a
   norm, another document that depends on it, an outside party that expects it) is kept: `fixed="<why, in English>"`, the value
   is its `default`. Another layer's setting (the core's, the boilerplate's) is kept from the product's `hooks.py`:
