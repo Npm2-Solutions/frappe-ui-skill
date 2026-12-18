@@ -1206,6 +1206,38 @@ in the shell, and the field keeps its `focus` frame. **Gotchas:** on a phone the
 `h1` (the bar has it); the phone's bar holds the title and two icons at most, so acts there are icon Buttons with a
 `label`. **Live:** `/boilerplate/kit/page` (the «Try» menu: every header, width and kind of tabs).
 
+### `ToolPage`
+
+The tool where a composed thing is made (decision 0095 §6, the Builder recipe): a book, a report, a dashboard, a print
+layout. The frame is the kit's, what is inside is the domain's. The route has `meta: { layout: 'full', up: '<Route>' }`.
+
+```vue
+<ToolPage :title="book.title" :status="book.status" :subtitle="`${book.job} · ${book.template}`" v-model:chosen="open"
+          :pieces-label="__('Index')" :properties-label="__('The chosen section')" ground="gray">
+  <template #actions><Button variant="solid" :label="__('Issue', null, 'Verb')" @click="issue" /></template>
+  <template #pieces><BookIndex … @choose="open = true" /></template>
+  <BookPages … />
+  <template #properties><SectionPanel … /></template>
+</ToolPage>
+```
+
+| Prop | Values | When |
+|---|---|---|
+| `title`, `status` (+ `statusContext`), `subtitle` | in the bar (`AppPage`'s `bar`: the status beside the title, the line on a wide screen) | what is being made, its state, what it belongs to |
+| `chosen` (`v-model`) | a piece is open | on a phone: the work area and the properties instead of the pieces, «‹ <pieces>» back |
+| `piecesLabel`, `workLabel`, `propertiesLabel` | the panes' names | said to a screen reader; the phone's ‹ |
+| `ground` | `base` (default) · `gray` | `gray` for a preview of sheets or cards set apart |
+| `readOnly` | no Undo and Redo | the tool seen in Read or Review |
+| `back` | a route | where ✕ goes when `meta.up` does not say it |
+
+**Slots** `pieces` (left: the outline, what can be added), default (the work area), `properties` (right; without it two
+panes), `actions` (the bar, after Undo and Redo: the one solid act is this person's next step, the rest behind a ⋯).
+**Undo and Redo** are the page's (`usePageUndo`): each change the tool makes records one step,
+`undo.push(label, { undo, redo })`, and the toast says what was undone; Ctrl/⌘+Z works outside text fields. **Saving**
+is rule 12: a change of an existing thing saves at once. **Gotchas:** each pane scrolls by itself under the bar
+(`useFillHeight`), so a pane never sets its own height; the panes have no padding of their own except the properties':
+the pieces and the work area set theirs. **Live:** `/boilerplate/kit/tool`.
+
 ### `Panel`
 
 The house card (frappe-ui has none): a bordered block with an optional header (title, description, actions) and footer.

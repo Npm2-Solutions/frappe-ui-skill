@@ -139,9 +139,9 @@ what is there today and what a product asks the boilerplate for (AGENTS.md rule 
 - **Header** `bar` in the `full` frame (✕ and Esc back), `full` width; Read and Review take the thing's own header.
 - **Use when** the person puts a thing together from pieces and needs to see it whole while doing it.
 - **Don't use when** the thing is facts and lines (Object page: the page stays the same, only the controls change).
-- **Piece** the skeleton is not in the kit yet (0095 §6): the work area, the pieces to add, the chosen piece's
-  properties, the preview, Undo and Redo, saving by rule 12, on `AppPage` with the `full` frame
-  ([kit-display.md › `AppPage`](kit-display.md#apppage)). The empty state is designed: pick a template, add the first
+- **Piece** `ToolPage` (0095 §6, [kit-display.md › `ToolPage`](kit-display.md#toolpage)): the pieces on the left,
+  the work area, the chosen piece's properties on the right, Undo and Redo of the page, saving by rule 12, in the
+  `full` frame. The empty state is designed: pick a template, add the first
   pieces; later, back where one left off.
 - **Open** which pieces exist and how they are added (drag, a list, a template); what the preview shows; the phone
   (usually Read only).

@@ -65,7 +65,7 @@ with «Back».
 
 **4. The tool: only where the thing is composed** (a book, a report, a dashboard, a bill of materials, a print layout):
 the work area, the pieces to add, the chosen piece's properties, the preview, Undo and Redo, saving as above, the whole
-screen (`AppPage`, the `full` frame). What is inside is the domain's. Not in the kit yet: ask the boilerplate first.
+screen: `ToolPage` ([kit-display.md › `ToolPage`](kit-display.md#toolpage)). What is inside is the domain's.
 
 ## The recipes
 
@@ -82,7 +82,7 @@ Each one's use, limits, piece and open points: [page-recipes.md](page-recipes.md
 | Quick create | the window way in, for a new thing | the list's `create: { form }` | `/examples/types/quick-create` |
 | Planner | a calendar or planner face, with the rules to move | a list's `planner`, `CalendarMode`, `TimelineMode` | `/kit/planner` |
 | Conversations | a group with the chat face; worked beside | not yet | — |
-| Builder | a composed thing: the tool in Edit, Review and Read apart | `AppPage` `full`; the skeleton not yet | — |
+| Builder | a composed thing: the tool in Edit, Review and Read apart | `ToolPage` in the `full` frame | `/kit/tool` |
 | Summary of one thing | one thing in Read, a big header, figures from the server | `AppPage` `header="title"`, `useReportTiles` | `/kit/page` |
 | Calendar to read | a group with the calendar face; in by a glance | `modes: [{ kind: 'calendar' }]`, `peek` | `/kit/calendar` |
 
