@@ -154,7 +154,8 @@ body scrolls. **On a phone there are no sizes.**
 - **Title**: the act and the thing («Issue Rev. B», «Move 3 documents»); a question is a question («Delete 3 notes?»).
   Never only «Confirm» or «Warning».
 - **One line under it** (`note`), only when not obvious: what happens after («It goes back to Chiara with what to
-  review; the signatures already given lapse»).
+  review; the signatures already given lapse»). `WindowFrame` makes it what a screen reader says when the window
+  opens: write there what the window is for, not a second title.
 - **Body**: at most six fields (twelve on two columns); errors under their field, the summary from two; the server's
   refusal in words above the buttons (`error`). **Never a toast while the window is open**: the toast says the fact
   after, once it is closed.
