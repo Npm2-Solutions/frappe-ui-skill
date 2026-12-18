@@ -232,7 +232,7 @@ server gives each document's `control` and the `acts` the person may do now; the
 
 Also, in short:
 
-- `useLevels()` → readonly `levels` (`{ revision_control, approval, transmittals }`), `loaded`, `reload()`. Read once per page load, all off until answered or on failure. **Gotcha:** module state; a change made elsewhere shows after `reload()`.
+- `useLevels()` → readonly `levels` (`{ revision_control, approval, transmittals }`), `loaded`, `reload()`. Read once per page load, all off until answered or on failure; the levels are the documents' module levels, chosen in Settings › Modules (decision 0097). **Gotcha:** module state; a change made elsewhere shows after `reload()` (Settings › Modules calls it after a change).
 
 ### `useDocumentControl`
 

@@ -70,6 +70,15 @@ RECORDS: dict[str, Reach] = {
   words. `shown_if={"dispatch.use_locations": 1}` hides it while another setting says otherwise. `boot=True` sends the company's value
   in the boot (`getBoot().settings`).
 - **Words**: label, description, changes, section, unit and the options' labels, each with its Italian (the guard reads `it.po`).
+- **Kept by the product** (decision 0098): before leaving a choice to the company, try every value. One that cannot work (a
+  norm, another document that depends on it, an outside party that expects it) is kept: `fixed="<why, in English>"`, the value
+  is its `default`. Another layer's setting (the core's, the boilerplate's) is kept from the product's `hooks.py`:
+  `npm2_fixed_settings = {"documents.withdraw_approval": {"value": 0, "why": "…"}}`. Every migrate puts the value back (the
+  history keeps the one before), any change but the product's code (`frappe.flags.from_code`) is refused with the why, and no
+  screen draws it: not the form, not the first day's questions, not the assistant's list. Read it with
+  `npm2_core.settings.fixed(key)`. A kind of document keeps its fields the same way: `"fixed": {"regime": "<why>"}` in
+  `npm2_company_documents["kinds"]` (`regime`, `usually`, `numbered`, `revisions`, `after`, `route`, `validity`,
+  `answer_days`), read with `npm2_core.documents.declared.fixed_of(kind)`. A module or a level is not kept here: decision 0097.
 
 ## 3. Read it
 

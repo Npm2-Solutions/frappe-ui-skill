@@ -129,7 +129,9 @@ compiles to nothing, silently; the stock palette does not switch in dark mode. *
 **House style** ([decision 0023](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0023-aspetto-dei-campi.md), 0029 §2 bis/ter). A value a person can
 change sits in a gray box (`subtle`); typed in, a white box with border and ring. The kit picks the look from the ground
 (`kit/inputs/fieldStyles.ts`); a page never writes `variant`. A value changes through its box only: no pencil, no «Edit»
-beside it; a section edited in a dialog has one «Edit» on its title and shows text.
+beside it; a section edited in a dialog has one «Edit» on its title and shows text. A choice the product keeps
+([decision 0098](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0098-le-scelte-che-il-prodotto-blocca.md): a fixed setting, a fixed field of a
+declared kind, a level the product or the contract decided) is not drawn at all: not gray, not text with a reason.
 
 | Ground | Look |
 |---|---|
@@ -316,7 +318,11 @@ function or schema for the agent: the in-app assistant and the MCP server list t
 `<app>/modules.py`; its places carry its key (`<app>/<key>/`, `<app>/api/<key>.py`, `frontend/src/pages/<key>/`) and
 everything finds its module from where it lives. Off: writes refused from any path, records hidden but for System Managers,
 rules, prints and numbers quiet; data and Links stay. A field into another module is a soft link (`SoftLinkField`); another
-module is read through its `doors.py`, two modules meet in a bridge. **Why.** Off must mean off everywhere at once. **Guard.**
+module is read through its `doors.py`, two modules meet in a bridge. Three hands decide, the strongest first
+([decision 0097](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0097-chi-impone-moduli-e-livelli.md)): the product says each module and part
+always, a choice or out (`always=True`, nothing, `offered=False`) and a module's levels from which to which (`level=`); the
+contract (`npm2_modules_available`) only narrows; the company chooses the rest in Settings › Modules. **Why.** Off must mean
+off everywhere at once. **Guard.**
 `<app>/tests/test_modules.py`, `<app>/tests/test_modules_boundaries.py`, `frontend/tests/unit/modules.spec.ts`.
 
 ## 27. Coexistence: never tread on another app's toes
@@ -326,7 +332,8 @@ module is read through its `doors.py`, two modules meet in a bridge. **Why.** Of
 (`override_doctype_class`, `override_whitelisted_methods`, `standard_queries`/`doctype_js` on others' DocTypes, home page
 hooks, `app_include_*`, fixtures of shared records); `has_permission` returns `True` explicitly (`None` denies), never `"*"`
 outside npm2_core. Every name in `hooks.py` once (a second `scheduler_events` replaces the first silently). A word Frappe
-translates otherwise gets a `msgctxt`. Checklist: 0037 §12 C9. **Why.** A product installs beside ERPNext or another
+translates otherwise gets a `msgctxt`. Two products keeping one setting at two values (`npm2_fixed_settings`, decision
+0098) stop the migrate: one must give way. Checklist: 0037 §12 C9. **Why.** A product installs beside ERPNext or another
 product. **Guard.** `<app>/tests/test_coexistence.py`.
 
 ## 28. Settings: declared once, decided up a chain, with their source
@@ -335,7 +342,9 @@ product. **Guard.** `<app>/tests/test_coexistence.py`.
 code reads to decide how to work is a `Setting` in its module's place, key prefixed by the module, changed by
 `<module>.settings`; never a field of a Single. Read with `npm2_core.settings.value`/`decide` up the chain (each DocType's
 `Reach` once), `prefetch` before a list; never a cascade by hand, never a record field named like a Frappe default
-(`language`). A website user never reads settings. **Why.** One way to add a knob, and every value says where it comes from.
+(`language`). A website user never reads settings. A value that would break the work is not left to the company: the product
+keeps it with `fixed="why"` (another layer's, with the hook `npm2_fixed_settings`), put back at every migrate, refused from any
+path, never drawn (decision 0098). **Why.** One way to add a knob, and every value says where it comes from.
 **Guard.** `<app>/tests/test_settings_declared.py`, `frontend/tests/unit/settings.spec.ts`.
 
 ## 29. A new person learns by doing: first steps the server ticks, guides on the page's named parts

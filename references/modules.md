@@ -41,9 +41,31 @@ listed in Settings › Modules, refused by `switch`; a module depending on one n
 `modules.available(key)` (npm2_core's `product_modules.available`), never site_config by hand. The company (`modules.manage`)
 switches only among the available ones.
 
-**Always on**: a module that is the product's work itself — without it the product does nothing (a laboratory's work and
-instruments in NDT Next) — is `Module(..., always=True)`: its section of the menu like any module, and the core keeps it on,
-never switched, never listed in Settings › Modules, as the core's documents (decision 0063 §1). The others stay switchable.
+**Who decides** (decision 0097): three hands, the strongest first — the product (`<app>/modules.py`), the contract
+(`npm2_modules_available`), the company (Settings › Modules); each only narrows what the one above leaves. For every module and
+every part, the core's too (`shared=True`), the product says one of three states:
+
+| State | Write | Settings › Modules | The contract |
+|---|---|---|---|
+| Always: the product's work itself | `Module(..., always=True)`, `Part(..., always=True)` | not listed (only its levels, if there is one to choose) | cannot take it away |
+| A choice | nothing: the default | the switch with its preview | may take it away |
+| Out | `Module(..., offered=False)`, `Part(..., offered=False)` | not listed | — |
+
+What is always never rests on a choice: the core stops the declaration and names both («… is always on, but needs …, which is
+a choice: make … always too»). A part said always is refused by `switch` («… comes with the product: it is not switched.»).
+
+**Levels**: parts in a row, each standing on the one before; level 0 is the module with none on. The module's declarer lists
+them in order (`"levels": [{"key", "label", "description", "when_off"}, …]`, `"level_zero": {"label", "description"}`); the
+product says from which to which: `level=("revisions", "transmittals")` imposes the first and stops at the last,
+`level="approval"` fixes it, no `level` is 0 to the last. The contract lowers the ceiling with a level's key
+(`"documents.approval"`: up to approval; the module's key alone: every level; a list naming neither: level 0), never below
+the product's first. Settings › Modules draws the levels to choose as `ChoiceCards` in one column under their module, through
+the same window as a switch (`ModuleSwitchDialog` with `level`), and only those: none below the first, none above the
+ceiling, no line saying who decided. Going down switches the levels above off: nothing is deleted. Read them with
+`product_modules.level_of(key)`/`levels_of(key)` (`modules_payload` sends `levels` and `level`); set them with
+`modules.set_level(key, level, reason)`, the door `modules.set_module_level` (the agent's `modules_set_level`) and its preview
+`modules.preview_level`. The documents' levels are the four of 0057: `documents.revisions`, `documents.approval`,
+`documents.transmittals`, read as `control.levels()` (the frontend's `useLevels()`).
 
 ## 2. Add a page, a method, a rule, a print, a tool, a settings tab, a job
 
@@ -166,7 +188,7 @@ tab, menu entry or string, and the core keeps them out).
 | Module | Whose | Choose it |
 |---|---|---|
 | `trade` (items, price books, taxes, units, payment terms) | npm2_core | `--with trade`, by a product that sells |
-| `document_control` (revisions, review and approval, document lists and transmittals: the levels of 0057) | npm2_core | `--with document_control`. The documents of level 0 (archive, folders, «My files», a record's files) are in every product |
+| `document_control` (revisions, review and approval, document lists and transmittals: the levels 1–3 of the documents, 0057, 0097) | npm2_core | `--with document_control`: `DOCUMENT_LEVELS = ("", "transmittals")` in `modules.py`, the company chooses 0–3 in Settings › Modules; change it to impose a level or stop the ceiling. Without it the documents stay at level 0 (archive with versions, folders, «My files», a record's files), in every product |
 | `customer_settings` (settings by customer, 0038) | npm2_core | `--with customer_settings` |
 | `qualifications` (courses, certificates, required courses, the Expiry calendar of every kind) | npm2_core | `--with qualifications` |
 | `safety` (fitness for the job; depends on `qualifications`) | `npm2_safety`, an app of its own | `--with safety` (keeps the qualifications too) |

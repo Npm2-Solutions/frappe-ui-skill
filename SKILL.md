@@ -102,7 +102,7 @@ repository root; `<app>` is the app's folder.
 5. **Every string in `__()`, with its Italian in the same commit.** *Must.* Whole sentences with `{0}`. Guard: `frontend/tests/unit/translations.spec.ts`.
 6. **Numbers and dates in the site's format.** *Must.* `kit/format.ts`, `pickerFormat()`; never `toLocaleString` or `Intl`. Guard: `frontend/tests/unit/edit-rules.spec.ts`.
 7. **Only frappe-ui's tokens.** *Must.* Other classes compile to nothing, silently. Guard: `frontend/tests/unit/tailwind-classes.spec.ts`.
-8. **Gray means it can change.** *House style.* A changeable value sits in a gray box; the kit picks the look from the ground; a page never writes `variant` ([decision 0023](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0023-aspetto-dei-campi.md)). Guard: `frontend/tests/unit/look-rules.spec.ts`.
+8. **Gray means it can change.** *House style.* A changeable value sits in a gray box; the kit picks the look from the ground; a page never writes `variant` ([decision 0023](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0023-aspetto-dei-campi.md)); a choice the product keeps is not drawn at all (decision 0098). Guard: `frontend/tests/unit/look-rules.spec.ts`.
 9. **Values at rest: read-only is text with its reason, empty is «—», one red.** *House style.* Never a silent disabled box. Guard: `frontend/tests/unit/edit-rules.spec.ts`, `frontend/tests/unit/look-rules.spec.ts`.
 10. **Empty is «—».** *House style.* In rule 9.
 11. **One red.** *House style.* In rule 9.
@@ -120,7 +120,7 @@ repository root; `<app>` is the app's folder.
 23. **Who someone is lives in `npm2_core`** (`Party`, functions, evidence). *Must.* Guard: `<app>/tests/test_registry.py`.
 24. **Warnings and blocks go through the core's rules, passed only with a reason.** *Must.* `postAct` and the kit's act runner (one «Go ahead anyway»). Guard: `<app>/tests/test_registry.py`.
 25. **Every API method is an agent's tool, or says why not.** *Must.* Guard: `<app>/tests/test_declarations.py`.
-26. **Modules: one declaration, off means off.** *Must.* Guard: `<app>/tests/test_modules.py`.
+26. **Modules: one declaration, off means off.** *Must.* The product says each module and part always, a choice or out, and a module's levels; the contract narrows; the company chooses the rest (decision 0097). Guard: `<app>/tests/test_modules.py`.
 27. **Coexistence: never tread on another app's toes.** *Must.* Guard: `<app>/tests/test_coexistence.py`.
 28. **Settings: declared once, decided up a chain, with their source.** *Must.* Guard: `<app>/tests/test_settings_declared.py`.
 29. **A new person learns by doing**: first steps the server ticks, guides on named parts. *House style* (progress on the server: *Must*). Guard: `<app>/tests/test_guides.py`.
