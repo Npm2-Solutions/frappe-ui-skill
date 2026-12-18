@@ -173,7 +173,7 @@ body scrolls. **On a phone there are no sizes.**
 Every window rises from the bottom: the question, the form, the window to read. As wide as the screen, the × top right,
 the foot pinned above the safe area with the main act full width under the thumb, the second above it; dragging it down
 closes (asking first when something is written). The keyboard covers neither the field nor the act. One column always.
-`FormDialog` and `WindowFrame` do it themselves; `ask` is still centred today (decision 0096 «Che cosa cambia», step 2).
+`FormDialog`, `WindowFrame` and `ask` (whose questions `WindowFrame` draws) do it themselves.
 
 ## The words
 

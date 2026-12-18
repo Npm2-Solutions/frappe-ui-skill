@@ -1005,11 +1005,12 @@ Also, in short:
 
 ### `ask`
 
-**By path** (`@/kit/feedback/ask`). frappe-ui's `dialog.confirm` / `dialog.danger` / `dialog.prompt` with buttons only
-for outcomes: the answer (solid, last) and an optional second answer; no Cancel button (×, Esc, a click outside run
-`onCancel`). `ask.prompt` is the question with fields (a reason, a date): the kit's build teaches frappe-ui's prompt to
-draw no Cancel (`kit/build/frappeUiWords.ts`, which also puts frappe-ui's own words through `__()`).
-Decision [0025](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0025-un-modo-solo.md) D5.
+**By path** (`@/kit/feedback/ask`). A question from code, with frappe-ui's `dialog.confirm` / `dialog.danger` /
+`dialog.prompt` arguments, drawn by `WindowFrame` (size `sm`; on a phone from the bottom, like every window) from
+`AskHost`, mounted once in `App.vue`. Buttons only for outcomes: the answer (solid, last) and an optional second
+answer; no Cancel button (×, Esc, a click outside run `onCancel`). `ask.prompt` is the question with fields (a reason,
+a name: text, textarea, checkbox; `required`, `validate`); something written asks before closing. Decisions
+[0025](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0025-un-modo-solo.md) D5 and [0096](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0096-le-finestre.md).
 
 ```ts
 ask.danger({ title: __('Delete the contract?'), message: __('Its 12 visits are deleted too.'),

@@ -231,12 +231,15 @@ case, and the six shapes of making something new: [windows.md](windows.md). Fiel
 | `act` | — | The main outcome's verb. None: a window to read, no foot. |
 | `danger` | `false` | The act destroys: red. |
 | `second` | — | A second outcome that does something else («Only this one»). Never a way out. |
+| `secondDanger` | `false` | The second outcome destroys: red (the leave question's «Don’t save»). |
 | `steps`, `step` | `[]`, `1` | At most three names: the `Stepper` under the title (compact on a phone); «Back» from step 2. |
 | `back` | `false` | «Back» on the left without steps (a detour of the page's own). |
 | `status` | — | On the left of the foot: «Copied», «2 changes». |
 | `error` | — | The server's refusal in words, above the buttons. |
 | `busy` | `false` | The act runs. |
 | `dirty`, `what` | — | Closing asks the one question; «Save» only where the act saves (no steps, or the last step). |
+| `actSaves` | `true` | `false` when the act is no save (Reject, Send): closing with something written offers only «Leave without saving». |
+| `focus` | `'field'` | Where the cursor goes on opening: the first field, the act (`'act'`), or the × (`'none'`, a red question). |
 
 Events `act`, `second`, `back`, `update:open`. **Keys:** Enter from a one-line field, Ctrl/⌘+Enter and Ctrl/⌘+S from
 anywhere run `act`. **Gotchas:** it never closes itself on its act: the page closes it once the act is done, then a
