@@ -246,13 +246,20 @@ const solid = solidActIndex(ctl.acts.value)   // the first act that moves the do
 
 Returns `levels`, `control`, `history`, `failed`, `loading`, `on`, `pending`, `acts` (`{ key, label, icon, run }`), the
 window flags `issuing`, `receiving`, `approving`, `sendingFor`, `load()`, `changed(sentence?)`, `cancel(revision, code,
-inApproval)`.
+inApproval)`, and the review's `reviewAdd(html)`, `reviewMark(comment, done)`, `reviewDraft`, `reviewSending`,
+`reviewMarking`. The acts follow decision 0095: «Reject…» (`send_back`; «Reject with comments», no window, once the
+signer wrote review comments) — mark it `second: true` on the page so it stands in sight beside «Approve…» (or
+«Approve with comments…»); «Withdraw the approval…» (`withdraw_approval`, the company's setting
+`documents.withdraw_approval`, off by default: an approved revision not gone out comes back to work and keeps its code)
+is never the solid one. `control.delete_refused` says why «Delete» is not offered: in draft a document is deleted, the
+revision issued stays.
 
 ### `DocumentControl`
 
-A document's control on its page: where it is, what was sent back and why, what «always the latest» downloads, its
-revisions, and the windows of its acts (`IssueDialog`, `ReceiveDialog`, `ApproveDialog`, `TransmittalDialog`). The acts
-are the page's header; the approval is `ApprovalTimeline`.
+A document's control on its page: where it is, its review comments (`show: 'all'`: `RecordReview` on `control.review`;
+a page with a hero draws them there, in sight on every tab), what was rejected and why, what «always the latest»
+downloads, its revisions, and the windows of its acts (`IssueDialog`, `ReceiveDialog`, `ApproveDialog`,
+`TransmittalDialog`). The acts are the page's header; the approval is `ApprovalTimeline`.
 
 ```vue
 <template #part-control><DocumentControl :handle="ctl" :title="doc.title" show="part" /></template>
@@ -269,7 +276,7 @@ itself. **Live:** `pages/documents/DocumentPage.vue`.
 ### `ApprovalTimeline`
 
 A document's approval as the kit's `Timeline`: sent by whom, the module's check, each step with signer, hands,
-signatures, the step now with «n of m», due day and lateness, steps to come; or a revision sent back; or who approved
+signatures, the step now with «n of m», due day and lateness, steps to come; or a revision rejected; or who approved
 the revision in force. Its place is the record's side panel (`#panel-top`).
 
 ```vue
