@@ -446,7 +446,7 @@ page](kit-modes.md#the-sheet-inside-a-page)).
 visible? }]` (`fields` written at once through `edit.door`; `filled`: only the values the row has, no line of «—»;
 `side`: what the row is seen as — its file, its photo — beside the other parts from `md` up, first on the phone; one part
 at most), `related: { label, load, columns, acts, noun, empty, limit }`, `pager` (J/K), `size` (`2xl`; `4xl` with
-related; `3xl` with a `side` part).
+related or a `side` part: a file beside its facts).
 
 **`parts`** ([the pieces](#the-pieces-parts)): `false` takes a piece of the band (`search`,
 `quickFilters`, `filter`, `count`, `display` and its tools `columns`, `select`) or of the table (`headerSort`,

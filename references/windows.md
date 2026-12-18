@@ -143,7 +143,7 @@ when it is ready»).
 | `sm` | 384 px | a question; a name; a reason |
 | **`md`** (default) | 448 px | a form on one column, up to six fields; something short to read; a few steps |
 | `2xl` | 672 px | a form on two columns (up to twelve short fields); a choice among many with a search; a small table to read |
-| `4xl` | 896 px | rows that belong to an act |
+| `4xl` | 896 px | rows that belong to an act; a file seen beside its facts (a document's quick look) |
 
 By what is inside: «Delete the customer» is `sm` like «Delete the note». No `lg`, `xl`, `3xl` (`lg` → `md`; `xl`,
 `3xl` → `2xl`); wider than `4xl` is a page. The height follows the content up to the screen; head and foot stay, the

@@ -102,7 +102,7 @@ icon. `part="about"`: with revision control the control line and the route of a 
 the linked records. Without `part`, both. The two parts ask the server once.
 
 ```ts
-window: { size: '3xl', sections: [{ key: 'file', side: true }, { key: 'about' }, { key: 'facts', filled: true, columns }] }
+window: { size: '4xl', sections: [{ key: 'file', side: true }, { key: 'about' }, { key: 'facts', filled: true, columns }] }
 ```
 
 ```vue
