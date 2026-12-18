@@ -31,6 +31,7 @@ The traps and NPM2's rules for everything that floats over the page, component b
 ## Dialog
 
 A modal window. From code: `dialog.*`; on a phone: `BottomSheet`. `import { Dialog } from 'frappe-ui'` — also `Dialog.Title`, `Dialog.Description`, `Dialog.Close`.
+**NPM2: a page never opens it itself** — it picks `ask`, `FormDialog` or `WindowFrame`, which open it ([windows.md](windows.md)). These traps are for the kit's authors.
 API: `node_modules/frappe-ui/src/components/Dialog/Dialog.api.md`; usage and examples: `Dialog.md`.
 
 ```vue

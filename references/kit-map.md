@@ -167,6 +167,7 @@ page), a CSV (the list's `export:` / `import:`). Retired pieces and old names: [
 | `useForm` | A declared form's draft, for a window or edit page of the page's own | `examples/WorkOrderForm.vue` |
 | `DeclaredForm` | Draws a declared form's part | `examples/WorkOrderForm.vue` |
 | `FormDialog` | A few fields saved together in a window | `editing` |
+| `WindowFrame` | Every other window: a question with a field, one to read, a few steps (at most three). Which one when: [windows.md](windows.md) | `windows` |
 | `useDraft` | A draft saved at the end. Not `useRecordEdit` | `editing` |
 | `EditBar` | An edit page's bar: state, Discard, outcomes | `lines` |
 | `ErrorSummary` | The form's errors, each a link | `states` |

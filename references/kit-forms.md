@@ -200,7 +200,8 @@ a portal and drop what they are given; other attributes (`class`, `id`) have no 
 `data-state` and `data-slot` stay the window's. The same rule as a field's ([A field's marks](#a-fields-marks)). Draws
 `DraftConflicts`, `ErrorSummary` (from two errors), the refusal, «N changes not saved», «This takes a moment…».
 **Phone:** a `BottomSheet`, main button pinned at the foot; a swipe down asks. **Keys:** first field focused; Enter,
-Ctrl/⌘+Enter, Ctrl/⌘+S submit; ×, Escape, outside ask «Save · Discard · Stay» when dirty.
+Ctrl/⌘+Enter, Ctrl/⌘+S submit; ×, Escape, outside ask the one question when dirty («Don’t save» · «Save»;
+[windows.md](windows.md#closing-with-something-written-the-one-question)).
 **House style:** no Cancel/Close/Done button (decision 0025, `one-way-sources.spec.ts`); Save never disabled. **Must:**
 `:draft` on every `FormDialog` (`edit-rules.spec.ts`); a dialog over a dialog is a `detour`. **Gotcha:** after `saved`
 without `another` it closes itself.
@@ -208,6 +209,39 @@ without `another` it closes itself.
 Also, in short:
 
 - `DialogFrame`: Catalogue only, by path `@/kit/forms/DialogFrame.vue` (not in `@/kit`): a dialog's or sheet's chrome drawn still, without overlay or focus trap, so states stand side by side — only `/kit/states` and `FormDialog`'s `frozen`. Props `title`, `message?`, `sheet?`, `size?` (`'md'`), `closable?` (true), `danger?`; event `close`; slots default, `#actions`.
+
+### `WindowFrame`
+
+The one frame of a window (decision 0096 §3): frappe-ui's `Dialog` on a computer, its `BottomSheet` on a phone (from the
+bottom, the act full width pinned at the foot). For every window that is not a draft's form: a question with a real field
+or two answers, a window to read (no `act`: only the ×), a choice among many, **a few steps**. Which window for which
+case, and the six shapes of making something new: [windows.md](windows.md). Fields saved together stay `FormDialog`.
+
+```vue
+<WindowFrame v-model:open="open" :title="__('New document')" :steps="[__('Kind'), __('Details'), __('Check')]" :step
+             :act="step < 3 ? __('Next', null, 'Step') : __('Create document')" :busy :dirty :what="__('the new document')"
+             @act="next" @back="step--">…</WindowFrame>
+```
+
+| Prop | Default | Effect |
+|---|---|---|
+| `open`, `title` | required | `v-model:open`; the title names the act and the thing. |
+| `note` | — | One line under the title, only when what follows is not obvious. |
+| `size` | `'md'` | `'sm' \| 'md' \| '2xl' \| '4xl'`, by what is inside; none on a phone. |
+| `act` | — | The main outcome's verb. None: a window to read, no foot. |
+| `danger` | `false` | The act destroys: red. |
+| `second` | — | A second outcome that does something else («Only this one»). Never a way out. |
+| `steps`, `step` | `[]`, `1` | At most three names: the `Stepper` under the title (compact on a phone); «Back» from step 2. |
+| `back` | `false` | «Back» on the left without steps (a detour of the page's own). |
+| `status` | — | On the left of the foot: «Copied», «2 changes». |
+| `error` | — | The server's refusal in words, above the buttons. |
+| `busy` | `false` | The act runs. |
+| `dirty`, `what` | — | Closing asks the one question; «Save» only where the act saves (no steps, or the last step). |
+
+Events `act`, `second`, `back`, `update:open`. **Keys:** Enter from a one-line field, Ctrl/⌘+Enter and Ctrl/⌘+S from
+anywhere run `act`. **Gotchas:** it never closes itself on its act: the page closes it once the act is done, then a
+toast says what was done; the page moves `step` (check the step first). Marks `data-window-frame`, `data-window-foot`,
+`data-window-back`, `data-window-steps` for the e2e. Live: `/boilerplate/kit/windows`.
 
 ### `ErrorSummary`
 
@@ -226,10 +260,12 @@ closing the tab gets the browser's.
 const { leave, confirmDiscard } = useUnsavedChanges(dirty, { what: __('the work order'), count: changes, save })
 ```
 
-Options `what?`, `count?`, `save?` (adds «Save»; true lets the move go on), `title?`, `message?`; `confirmLabel?`,
+Options `what?`, `count?`, `save?` (adds «Save»; true lets the move go on), `title?`, `message?`, `discardLabel?`; `confirmLabel?`,
 `cancelLabel?` deprecated. Returns `{ leave(), confirmDiscard() }`. Guards route leave, a move to another record of the
-same page, `beforeunload`; under `provideUnsavedSurface()` it registers there. House style: «Save · Discard · Stay», focus
-on Stay. **Gotcha:** after a save that navigates, call `leave()` first.
+same page, `beforeunload`; under `provideUnsavedSurface()` it registers there. House style (decision 0096 §10): with
+`save`, «Save … before leaving?» with «Don’t save» · «Save» (focused); without, «Leave … without saving?» with one red
+«Leave without saving» (`discardLabel?` for the case's words). Staying is the ×, never a button. **Gotcha:** after a
+save that navigates, call `leave()` first.
 
 Also, in short:
 

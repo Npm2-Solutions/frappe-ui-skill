@@ -739,8 +739,8 @@ const d = useDraft({ doctype: 'Work Order', initial: () => ({ customer: null }),
 ```
 
 Options: `initial` (a function), `what` (for the leave question), `doctype?`, `name?`, `door?` (`serverDoor`),
-`validate?(draft, outcome)`, `label?`, `focus?`, `keepCopy?` (offered back by `DraftCopy`), `guard?` (`true`: «Save ·
-Discard · Stay»), `outcome?` (`'save'`), `sendUnchanged?`, `ask?`, `errorKey?`, `timing?`, `tables?` (`{ key?, changed?(n)
+`validate?(draft, outcome)`, `label?`, `focus?`, `keepCopy?` (offered back by `DraftCopy`), `guard?` (`true`: the one
+question before leaving, windows.md), `outcome?` (`'save'`), `sendUnchanged?`, `ask?`, `errorKey?`, `timing?`, `tables?` (`{ key?, changed?(n)
 }`, rows by `line_id`, then `name`).
 Returns `draft`, `name`, `what`, `dirty`, `unsaved`, `unsavedWords`, `valueAt`, `changed`, `errors`, `summary`, `showSummary`,
 `formError`, `state`, `saving`, `slow`, `nothing`, `conflicts`, `labelOf`, `keepTheirs`, `keepMine`, `copy`, `id(field)`,
