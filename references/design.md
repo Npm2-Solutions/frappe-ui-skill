@@ -11,7 +11,9 @@ How to make a frappe-ui screen well designed, not only correct: principles, the 
 
 Token tables: [setup-and-tokens.md](setup-and-tokens.md). Espresso, the design system behind the tokens: [espresso.md](espresso.md). frappe-ui's own full screens: [recipes.md](recipes.md). Which kit piece does what: [kit-map.md](kit-map.md).
 
-**Precedence** (SKILL.md's): the founding rules and `docs/decisions` win, this file comes last.
+**Precedence** (SKILL.md's): the founding rules and `docs/decisions` win, this file comes last — in a conflict, never in
+importance. The process for every change people see (plan the whole page, review it against the tells, build, shoot and
+critique) is SKILL.md's [How it looks](../SKILL.md#how-it-looks-design-every-change-people-see); this file is its depth.
 
 
 ---
@@ -30,7 +32,7 @@ Paraphrased from Anthropic's `frontend-design` skill (§5), fitted to app screen
 - **Spend your boldness in one place.** Each screen gets one element that is clearly its own — a quote's total and validity, a technician's day as a strip, an inspection's outcome — and everything around it stays quiet and disciplined. Two bold things cancel each other.
 - **Let one element be the memorable thing.** Ask what the person should remember after closing the page; make that the largest, most contrasted block (the `#hero`, the first figure, the lane that is late) and cut decoration that does not serve it.
 - **Visual structure is information.** Grouping, order, alignment and weight say what belongs together and what comes first before any word is read; a border, a tint or a size change must mean something (1.7), or go.
-- **Plan → build → critique.** Plan with the design note (1.1, founding rule 31) plus the one memorable thing; check the plan against the person's question and revise it before code; build from the kit; then render it (1440, 390, dark) and critique it against §3 as a stranger would, fixing what you find before calling it done.
+- **Plan → review → build → critique.** SKILL.md's [How it looks](../SKILL.md#how-it-looks-design-every-change-people-see): the design note (1.1, founding rule 31) with the one memorable thing and a wireframe of the whole page; the plan read against the tells and revised before code; built from the kit; then shot with `scripts/shoot.cjs` (1440, 1280, 1024, 390, light and dark) and critiqued as a stranger would, against §3, fixing what you find before calling it done.
 
 ### 1.2 Hierarchy, not flat
 One thing reads first, then the next. Flat — every block the same weight, every record the same panel — is the failure decision 0060 names.
@@ -138,7 +140,7 @@ Motion is feedback only, short: press, hover, a menu opening, a row arriving. No
 - The person's words, one name per concept everywhere. Titles are nouns; no greeting, no emoji.
 - Buttons say what will happen: verb + object («Close job», not «Submit»/«OK»); override `dialog.*`'s generic `'Confirm'`/`'Delete'`.
 - Sentence case, short. Room for translation (+30–40%): no fixed widths on Buttons or Badges.
-- Understood at first reading (founding rule 33): what happened, then what to do; the trade's words, never the code's; a block says what, why and what to do; written first in the language people read.
+- Understood at first reading (founding rule 33): what happened, then what to do; the trade's words, never the code's; a message that stops an act says what, why and what to do; each text one job, no sentence that repeats its heading; written first in the language people read.
 
 ### 1.13 Accessibility and dark mode
 **Must**, all of it.
@@ -246,7 +248,7 @@ frappe-ui has no chat component: read Frappe's **Flow** (`apps/frappe/flow/harne
 
 ## 3. Review checklist
 
-Run by someone who did not write the screen (founding rule 20): render at 1440×900, 768 and 390, light and dark; walk it by keyboard. `src` = the code settles it; `screen` = only the rendered page (a source-only review reports those as not checked).
+Run first by the author on the images of `scripts/shoot.cjs` (SKILL.md › How it looks, step 4), then by someone who did not write the screen (founding rule 20): 1440×900, 1280, 1024 (a wide screen with a panel docked beside the page), 390, light and dark; walk it by keyboard. `src` = the code settles it; `screen` = only the rendered page (a source-only review reports those as not checked).
 
 | # | Check | Passes when | Where |
 |---|---|---|---|
@@ -266,6 +268,7 @@ Run by someone who did not write the screen (founding rule 20): render at 1440×
 | 14 | Phone | MobileShell; tables as two-line rows; 44px targets; inputs ≥16px; no sideways scroll | screen |
 | 15 | Own parts | Anything not from frappe-ui is built from Espresso's scales: tokens, radius by size, the elevation pair, all states, measured edges ([espresso.md](espresso.md) §7–§8) | both |
 | 16 | Words (founding rule 33) | Read every text as the person who will use the screen: each one understood at the first reading; what happened, then what to do; the trade's words, no code words, no explanation of how the program works; blocks say what, why, what to do; empty states why and how to fill; changed texts listed «before → after» | both |
+| 17 | No generated tells | None of the tells in SKILL.md › How it looks: no grey sentence under every heading, no « · » meta, no column of grey boxes for a record at rest, no text crushed at 1024 px, one element clearly first, the new thing designed into the page rather than appended; `scripts/shoot.cjs` measures no fault | screen |
 
 Source grep for rows 8, 9 and 12 (review each hit; `#` hits include slot names):
 
@@ -276,6 +279,8 @@ grep -rnP --include=*.vue '#[0-9a-fA-F]{3,8}\b|\b(?:bg|text|border|ring|divide|f
 ---
 
 ## 4. What not to do
+
+NPM2's own tells, each seen on its screens, are in SKILL.md's [How it looks](../SKILL.md#how-it-looks-design-every-change-people-see); the general ones:
 
 | Slop | Instead |
 |---|---|
@@ -307,7 +312,7 @@ Espresso ([espresso.md](espresso.md)) ranks first for look and feel. The guides 
 - **GOV.UK** validation — design-system.service.gov.uk/patterns/validation (OGL v3.0).
 - **Linear** — linear.app/now/how-we-redesigned-the-linear-ui (© Linear): density with calm.
 - **Refactoring UI** — refactoringui.com (© The UI Company): chapter titles only.
-- **Anthropic skills** — github.com/anthropics/skills: `frontend-design` (Apache-2.0, its LICENSE.txt; §1.1 bis paraphrases «spend your boldness in one place», «let one element be the memorable thing», the quiet around it and its plan → review → build → critique loop), `webapp-testing` (see its LICENSE.txt). The agent-skill shape of this skill (a short SKILL.md, a table of contents on long references, degrees of freedom, evaluations) follows Anthropic's «Skill authoring best practices» (platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices).
+- **Anthropic skills** — github.com/anthropics/skills: `frontend-design` (Apache-2.0, its LICENSE.txt; §1.1 bis paraphrases «spend your boldness in one place», «let one element be the memorable thing», the quiet around it and its plan → review → build → critique loop; SKILL.md's How it looks adapts its stance, its process with a wireframe and screenshots, its list of generated tells and «remove one accessory» to NPM2's screens), `webapp-testing` (see its LICENSE.txt). The agent-skill shape of this skill (a short SKILL.md, a table of contents on long references, degrees of freedom, evaluations) follows Anthropic's «Skill authoring best practices» (platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices).
 - **Frappe's apps** — CRM, Helpdesk, Gameplan, Drive, Insights: real screens to compare (decision 0060).
 
 Left out as unfit for app screens: hero-first marketing pages, a distinctive typeface, per-project hex palettes, Title Case, illustrated empty states, mobile-first everywhere.

@@ -7,7 +7,8 @@ description: Build, change and review the screens and the structure of NPM2 busi
 
 The **founding rules** that keep an NPM2 product correct, **references** looked up on demand (which kit piece or frappe-ui
 component does what, its options, the gotchas that fail silently) and **design guidance**. Read this file, then only the
-references your row below names.
+references your row below names. **Correct is not done**: a screen that keeps every rule can still be grey sentences in
+crushed columns. Every change people will see goes through [How it looks](#how-it-looks-design-every-change-people-see).
 
 **Tiers.** Every rule carries one. **Must**: correctness, security, data; breaking it is a bug, a guard fails where one
 exists. **House style**: NPM2's chosen conventions, binding for consistency, a choice rather than a UX truth.
@@ -18,7 +19,7 @@ page's design note says why not (rule 31); the layout inside the kit's frames is
 **Precedence** in an NPM2 product: the founding rules and `docs/decisions` → the kit's and frappe-ui's code (where docs and
 code disagree, the code wins) → Espresso ([espresso.md](references/espresso.md)) → [design.md](references/design.md) and
 [recipes.md](references/recipes.md). Where a reference contradicts a rule, the rule wins: follow it and fix the reference
-(AGENTS.md rule 13: in the boilerplate).
+(AGENTS.md rule 13: in the boilerplate). Precedence settles conflicts; it does not make design optional.
 
 ## What you are doing → what to read
 
@@ -26,7 +27,9 @@ Find the row of what you are doing, read its references, keep its rules first, r
 asked** — what you think of beyond it goes in a closing list of proposals, never into the code; ask one question only when
 the request is ambiguous on the structure ([structure.md](references/structure.md#do-what-is-asked)). **The structure is
 decided and level 0 is the rule** ([structure.md](references/structure.md)): the shell, a menu section per module,
-Settings, Home, what the core already gives — used as built, never rebuilt or restyled.
+Settings, Home, what the core already gives — used as built, never rebuilt or restyled. **Every row that changes what
+people see also runs [How it looks](#how-it-looks-design-every-change-people-see)**: the plan of the whole page, the
+screenshots, the critique.
 
 | You are… | Read | Rules first | Check |
 |---|---|---|---|
@@ -54,6 +57,7 @@ Settings, Home, what the core already gives — used as built, never rebuilt or 
 | an API method or a capability on the server | [founding-rules.md](references/founding-rules.md) (3, 4, 25, 27) | 3, 4, 25 | `test_access.py`, `test_declarations.py` |
 | adding an optional module (trade, document control, customer settings, qualifications, Safety), or a new kind of certificate | [modules.md](references/modules.md) §7, [§8](references/modules.md#8-a-world-of-qualifications-of-the-products-own) | 23, 26 | `test_modules.py`, `test_registry.py` |
 | using a frappe-ui component | [kit-map.md › frappe-ui's components](references/kit-map.md#frappe-uis-components) (kit first), then its traps file and `node_modules/frappe-ui/src/components/<Name>/<Name>.api.md` | 7, 8 | `tailwind-classes.spec.ts`, `scripts/slotscan.cjs` |
+| adding to a screen that exists: a field, a section, a text, a button, a tab | [How it looks](#how-it-looks-design-every-change-people-see) first — draw the whole page with the new thing in it, not the new thing alone — then the reference of the piece | 16, 31, 33 | `scripts/shoot.cjs` before and after, then the piece's guard |
 | fixing one line in a screen | [gotchas.md](references/gotchas.md), the reference of the piece you touch | the rule the line touches | that rule's guard |
 | reviewing a product or a screen | the rows of what you review, page-types.md, founding-rules.md, design.md §3 | all | every guard; findings by severity with file and fix, nothing changed until NPM2 picks |
 
@@ -75,20 +79,86 @@ kind of qualification with a DocType of its own (modules.md §8).
    piece and a live example ([page-recipes.md](references/page-recipes.md)); a page that fits none is designed from them.
    Where an answer needs a piece the kit lacks (the chat face, the Review surface, the tool's skeleton), ask the
    boilerplate (AGENTS.md rule 13).
-2. **Design first, then build** (founding rule 31). Before opening the kit: the task (who, how often, what they must see
-   and decide, what goes wrong today), the best experience for it (the fewest steps, the answer at a glance, mistakes
-   prevented rather than reported, the phone and the keyboard; how the best products in that field do it), and at least two real alternatives, one not limited
-   to what the kit has today, with the choice and its why. «It works» and «the kit has it» are not reasons. Then build it:
-   the kit's piece where it already gives that experience ([the kit map](references/kit-map.md), `/boilerplate/kit`, its
-   section in its `references/kit-*.md`); the piece improved, or a new one created, in the kit where it gives less
-   (AGENTS.md rule 13); the product's own part from the kit's atoms where it is this domain's alone. The design note goes
-   in the page's opening comment and in the commit; its size follows the change (rule 31, «Scale»).
+2. **Design first, then build** (founding rule 31): the plan and its review in [How it looks](#how-it-looks-design-every-change-people-see)
+   — the task, the best experience for it, at least two real alternatives (one not limited to what the kit has today),
+   the choice and its why; «it works» and «the kit has it» are not reasons. Then build it: the kit's piece where it
+   already gives that experience ([the kit map](references/kit-map.md), `/boilerplate/kit`, its `references/kit-*.md`);
+   the piece improved, or a new one created, in the kit where it gives less (AGENTS.md rule 13); the product's own part
+   from the kit's atoms where it is this domain's alone. The design note goes in the page's opening comment and in the
+   commit; its size follows the change (rule 31, «Scale»).
 3. **frappe-ui components** only where the kit has no piece: open the component's `.api.md`; props and slots are not guessable.
 4. **Tokens only** (`text-ink-*`, `bg-surface-*`, `border-outline-*`, `rounded-0`…`9`): [setup-and-tokens.md](references/setup-and-tokens.md).
 5. **Data through the kit's doors**, else the `use*` composables with `callUrl()` ([data.md](references/data.md)).
 6. **Every state**: loading, empty by cause, error with Retry, saving, refused, offline, read-only (rule 17).
-7. **Render and look** at 1440, 1280 and 390 px, light and dark; critique it against design.md §3.
+7. **Look at it**: `scripts/shoot.cjs`, every image opened, critiqued and fixed ([How it looks](#how-it-looks-design-every-change-people-see), step 4).
 8. **Tests**: typecheck, lint, Vitest (the guards), the backend tests and e2e touched (rule 20).
+
+## How it looks: design every change people see
+
+Bad screens here come from three habits: adding without redesigning the page, explaining instead of showing, never
+looking at the result. This section is for every change a person will see — a new page or one more field.
+
+**The stance.** Work as the design lead of a studio known for calm, clear business software. The tokens, the type and
+the kit are fixed: your design is what reads first, how the page is laid out and what you leave out. The person is at
+work, opens this page many times a day and wants the answer at a glance and the next act within reach — not a tour of the
+program.
+
+**Ground it in the trade.** Name who opens the page, how often, the one question they open it for («Is this instrument
+good to use today?»), today's finding («its calibration ran out 24 days ago») and the most frequent act («Record a
+calibration»). Plan with real content: real names and lengths (a 40-character customer, a three-line description,
+Italian a third longer than English), the empty case and the busy one. Look at how a good screen of that kind is laid
+out: the nearest frappe-ui recipe in `assets/recipes/` ([recipes.md](references/recipes.md) says which), the kit's live
+example, the products the person already uses.
+
+**1. Plan, before code.** Write the one question, the one thing the person should remember — it gets the size and the
+space; spend your boldness there and nowhere else — and an ASCII wireframe of the **whole page** at 1280 px. For a
+change to a page that exists, draw it as it is, then as it will be: where the new thing sits, what moves, what shrinks,
+what goes. A change lands in a page: making the page right with it is part of the change (new features are not —
+[do what is asked](references/structure.md#do-what-is-asked)).
+
+```
+┌ Instruments / Clamp meter, van 2 ─────────────────────── ⋯  [Record a calibration] ┐
+│ ● Calibration ran out          Fluke 376 FC        Serial FL-376-2210              │
+│ 24 days ago (valid until 26 Nov)                                                   │
+├ Jobs 3 ─ Documents 1 ─ Activity ───────────────────────────────────────────────────┤
+│ 12 Dec  Boiler service, Hotel Lago     Rossi     used it                           │
+```
+
+**2. Review the plan, then revise it.** Read it against the tells below and ask what a generic generated screen would do
+here — then check you are not doing it. Cut every element that neither answers the page's question nor drives its act;
+then take away one more.
+
+**3. Build it from the kit** (the steps above). The kit gives the frames and the pieces; the composition inside is yours.
+
+**4. Look at it.** `node .claude/skills/frappe-ui-screens/scripts/shoot.cjs <path>` signs in to the dev site and takes the
+page at 1440, 1280, 1024 and 390 px, light and dark; it also prints sideways scroll, text crushed into one-word lines and
+controls drawn over text. Open every image (Read shows it) and critique it as NPM2 will at first sight, not as its
+author: what reads first, what is crushed, cut or overlapping, which sentence nobody will read, what can go. Fix, shoot
+again. A picture is worth a thousand tokens: faults no test and no code reading finds are plain here. Show the final
+desktop and phone images in your answer; without them it is not done.
+
+**Tells of a generated screen**, each seen on NPM2 screens. One in your plan or your images is a symptom: redesign, don't
+patch.
+
+| Tell | Instead |
+|---|---|
+| A grey sentence under every heading, setting, step or field, saying again what the heading says | The heading alone; help only where a person would be stuck, on demand |
+| Facts joined with « · », and «quoted» names of buttons and fields inside sentences | Each fact in its place (a column, a label beside its value); the button itself |
+| A record page that is a column of grey boxes, one per field | Values at rest as text, label and value in a grid; the box where a person edits now (rules 8, 9) |
+| Panels side by side that crush text into one-word lines at 1024 px or beside a docked panel | One column with the secondary part below, or the grid the content's length allows |
+| Every block the same size; the page's answer lost among small grey labels | One element large: the status, the figure, the next date ([design.md](references/design.md) §1.2) |
+| A tab per relation, most of them empty; tiles that read «—» | Tabs for distinct work; an empty or a zero said once, in place |
+| «→» or «…» after a label, «Learn more», numbers on things that have no order | The verb and the object |
+| A new feature appended as one more section at the bottom | The page redesigned with it: the new thing where its question belongs |
+| A card around every block, a card inside a card | Headings and space; a border or a tint only where it means something |
+| An empty state, a warning or a hint in two or three sentences | One sentence: why it is empty, and the button that fills it |
+
+**Words: each text has one job.** A heading names, a label names a value, a button says what will happen, a message says
+what happened and what to do (rule 33). No sentence repeats its heading, describes the screen, or says how the program
+works. A page that needs a paragraph to be understood is the wrong page.
+
+**Restraint.** Calm is the default; one bold thing per page. Before you finish, remove one accessory — a line, a border,
+an icon, a sentence, a section: if nothing is lost, it stays out.
 
 ## Founding rules of NPM2 products
 
@@ -127,7 +197,7 @@ repository root; `<app>` is the app's folder.
 30. **Views, tables, tabs, statuses and pickers come from the kit.** *House style.* A page declares its views (`modes`, in order, `opens`); a view that moves things declares its rules, never switched on without them ([kit-modes.md](references/kit-modes.md), [decision 0077](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0077-le-viste-della-lista.md)). No view switch, `<table>`, status colour or frappe-ui picker (`Select`, `Combobox`, `MultiSelect`, `Autocomplete`) by hand: a choice is `ChoiceField`, `ChoicePick` or `LinkField` ([decision 0093](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0093-scegliere-e-creare-sul-posto.md)); the tabs over a list are its work queues, only where it has work to sort ([page-types.md › Worklist](references/page-types.md#worklist)). Guard: `frontend/tests/unit/kit-rules.spec.ts`, `frontend/tests/unit/list-queues.spec.ts`, `frontend/tests/unit/list-views.spec.ts`, `frontend/tests/unit/moves.spec.ts`.
 31. **The best solution, designed on purpose**: first the best experience for the task, with real alternatives and a why; then the kit gives it, improved or extended where it gives less ([decision 0078](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0078-la-soluzione-migliore-progettata.md)). *House style*. Guard: the review (design.md §3 row 2), `frontend/tests/unit/skill-kit-map.spec.ts`.
 32. **The menu is for daily work; set-up data lives in Settings** (`defineSetup`, [decision 0061](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0061-il-menu-e-il-lavoro.md)). *House style.* Guard: `frontend/tests/unit/setup-data.spec.ts`.
-33. **Words anyone understands at first reading.** *House style* ([decision 0090](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0090-parole-semplici.md)). Every text people read says what happened and what to do, one idea per short sentence, in their trade's words — never the code's words or how the program works inside; a block says what, why and what to do; an empty state why and how to fill it. Written first in the language people read, then the English. Guard: the review (design.md §3 row 16); a product may guard its own list of code words.
+33. **Words anyone understands at first reading.** *House style* ([decision 0090](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0090-parole-semplici.md)). Every text people read says what happened and what to do, one idea per short sentence, in their trade's words — never the code's words or how the program works inside; a message that stops an act says what, why and what to do; an empty state why and how to fill it. Written first in the language people read, then the English. Guard: the review (design.md §3 row 16); a product may guard its own list of code words.
 
 ## The most dangerous silent failures
 
@@ -156,5 +226,5 @@ Each file owns its subject; a second file points to it.
 - [modules.md](references/modules.md), [settings.md](references/settings.md), [guides.md](references/guides.md), [print.md](references/print.md), [brand.md](references/brand.md), [domain.md](references/domain.md): NPM2's recipes on `npm2_core`.
 - [gotchas.md](references/gotchas.md): every silent failure of frappe-ui, its English words, tooling, 1.3.0's changes, the slot scanner. [data.md](references/data.md): the data composables. [setup-and-tokens.md](references/setup-and-tokens.md): packages, tokens, dark mode, tooling.
 - frappe-ui's traps per component (the API is the package's `.api.md`): [inputs.md](references/inputs.md), [display.md](references/display.md), [overlays.md](references/overlays.md), [navigation.md](references/navigation.md), [charts.md](references/charts.md), [editors.md](references/editors.md); [list.md](references/list.md) is for kit authors only.
-- [design.md](references/design.md) (per screen type; review checklist §3), [espresso.md](references/espresso.md), [recipes.md](references/recipes.md) (`assets/recipes/`): design.
+- [design.md](references/design.md) (principles, per screen type; review checklist §3), [espresso.md](references/espresso.md), [recipes.md](references/recipes.md) (`assets/recipes/`): design. `scripts/shoot.cjs`: a page's screenshots at four widths, light and dark, with the layout faults it measures.
 - `evals/`: test cases for this skill (`claude plugin eval`); [SOURCE.md](SOURCE.md): where this copy lives and its mirror.

@@ -452,7 +452,7 @@ seen how it is built.
 3. **The trade's words, never the code's**: no door, act, fact, outcome, scope, payload, «not assessable», «is born», «the
    row says»; never how the program works inside (when it computes, which module answers). Things do not talk: «the record
    has», not «the record says».
-4. **A block says what, why and what to do**: «Invoice F-12 not sent: the customer has no e-mail address. Add it on the
+4. **A block — a message that stops an act — says what, why and what to do**: «Invoice F-12 not sent: the customer has no e-mail address. Add it on the
    customer and press «Send» again.» An **empty state** says why it is empty and how to fill it. When a button must be
    pressed, name it with its label.
 5. **A label is the name of the thing**, without explanations of the system in brackets.
