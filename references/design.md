@@ -78,7 +78,7 @@ One family (Inter, from the preset). Size and weight are one utility: `text-base
 | Role | Class |
 |---|---|
 | Page title | `PageHeaderTitle` (16px semibold) or `Breadcrumbs` |
-| Record title in the body | `text-2xl-semibold text-ink-gray-8` |
+| Record title in the body | the kit's Title header: `text-4xl-semibold text-ink-gray-9` (24 px), `text-3xl-semibold` on a phone (decision 0099 §3) |
 | Section heading | `text-base-semibold` / `text-lg-semibold` |
 | Body, cells | `text-base` (phone `text-lg`) |
 | Meta | `text-sm text-ink-gray-5` (phone `text-md`) |

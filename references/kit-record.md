@@ -80,7 +80,7 @@ export const customersRecord = () => defineRecord<CustomerRow>({
 | `words` | `wordsOf` | `{ notFound?, noPermission?, whoCan?, whoChanges?, back?, newTitle? }`, whole sentences. |
 | `titleOf` / `titleField` | `title_field`, then `name` | The `h1`; with an edit door the title field changes in place. |
 | `subtitleOf` | — | Under the title. |
-| `leading` | `image_field` | `{ kind: 'avatar' \| 'image' \| 'icon', field?, icons?, iconField?, image?, shape? = 'square' }`. |
+| `leading` | `image_field` | `{ kind: 'avatar' \| 'image' \| 'icon', field?, icons?, iconField?, image?, shape? = 'square' }`. The page's header draws only what identifies (decision 0099 §2): an `image` that has one, an `avatar` with its `image` or round (a person); an icon or a thing's initials stay on the list's rows. |
 | `status` | `workflow_state`, `status`, docstatus | `Column \| false`: the one coloured badge (colours from `registerStatusThemes`). |
 | `facts` | In Preview (≤ 4) | `Column[]`, 2–4 pairs; not the status. |
 | `evidence` | `'auto'` when `facts` is left out | `EvidenceDecl \| 'auto' \| false` → [`RecordEvidence`](#recordevidence). Writing `facts` means none unless `'auto'`. |

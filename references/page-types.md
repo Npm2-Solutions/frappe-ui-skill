@@ -107,21 +107,22 @@ The work queues (decision 0074; this is their one statement, the rest of the ski
 
 ## A page's header, width and tabs
 
-The top of a page is not chosen apart: it follows from the four answers. Decision 0092 has the headers; the kit draws
-them (`CollectionPage`, `RecordPage`, and [`AppPage`](kit-display.md#apppage) for a page of its own).
+**Pick the header first, one of three** (0099); the kit draws it ([`AppPage`](kit-display.md#apppage), the list's,
+the record's), never the page (no `PageHeader`, `h1`, title spacing, `max-w-*`).
 
-| The answers | Header | Width |
-|---|---|---|
-| a group: a list, a worklist, a calendar, a planner | the list's: title in the bar, «New», the band | the list's; the `full` frame for the week's plan, a board |
-| one thing that is a kit record, in any mode | the record's: the state in the title, the one solid act | the record's column, its fields' panel |
-| one thing that is no kit record, read whole (a summary, a plant, a section's home) | `title`: icon, title, status, subtitle | `normal`; `wide` for three columns |
-| an area seen whole (an area's home, a portal, a profile) | `hero`: 2–4 figures, tabs on its edge; one per area | `wide` |
-| a composed thing in Edit (the tool) | `bar` in the `full` frame, ✕ and Esc back | `full` |
-| a procedure, a form, a settings screen | `bar` | `narrow` |
-| the window way in | the window's title names the task | the window's |
+| Header | For | Draws | Why |
+|---|---|---|---|
+| **Bar** (`bar`, the list's) | doing: a list, worklist, calendar, planner, settings, a form (`narrow`), a tool, the full page; **any free body** | the title (16 px) in the bar, the acts on its right; nothing above the work | the menu said where you are; the top is for the work |
+| **Title** (`title`, `RecordPage`'s) | one thing seen whole, a record or not (`normal`, `wide`) | bar: the level above, the acts; page: the title (24 px, 20 on a phone), status, one line of facts, a record's 2–4 facts, the tabs | know the thing at a glance: what, which state |
+| **Cover** (`hero`) | an area's home, a portal, a profile (`wide`); one per area | a tinted band: the area's icon, the title (24 px), 2–4 figures, no boxes; tabs on its edge | it answers «how is it going?» |
 
-The acts are always in the bar; the solid one is this person's next step in this mode. Tabs follow too: two distinct
-areas of one thing or more (`tabsAt: 'side'` past 7); over a list only its queues; never a face (rule 30).
+- **A free page** (a route board, a map) or a tool takes the **Bar**, in the `full` frame for the screen: the body is
+  free, the header is not.
+- Before the title only a photo, a logo or a person; the title is the largest text; the acts in the bar; nothing
+  boxed under it (0099 §2–§5).
+
+Tabs: two distinct areas or more (`side` past 7); over a list only its queues; never a face (rule 30). It opens on the
+first tab that has something (not a 0; a draft being written keeps its first).
 
 ## The four places for actions
 

@@ -41,9 +41,12 @@ with full data, or was judged only on data made up in the browser, is not done. 
 out: the nearest frappe-ui recipe in `assets/recipes/` ([recipes.md](references/recipes.md) says which), the kit's live
 example, the products the person already uses.
 
-**1. Plan, before code and before the kit.** Draw the page from the person's question, on paper, before you open a
-kit reference: the kit's frames (a hero, tabs, a side panel, tiles) are how a design is built, not where it starts —
-started from them, every page gets the same shape. Write the one question, the one thing the person should remember — it gets the size and the
+**1. Plan, before code and before the kit.** First pick the page's header — always one of the kit's three: **Bar**
+for a page to do something and for any body designed freely, **Title** for one thing seen whole (a record or not),
+**Cover** for an area's home ([page-types.md › header](references/page-types.md#a-pages-header-width-and-tabs),
+decision 0099); never a header, a title or its spacing written by hand. Then draw the body from the person's question,
+on paper, before you open a kit reference: the kit's frames (a hero, tabs, a side panel, tiles) are how a design is
+built, not where it starts — started from them, every page gets the same shape. Write the one question, the one thing the person should remember — it gets the size and the
 space; spend your boldness there and nowhere else — and an ASCII wireframe of the **whole page** at 1280 px. For a
 change to a page that exists, draw it as it is, then as it will be: where the new thing sits, what moves, what shrinks,
 what goes. A change lands in a page: making the page right with it is part of the change (new features are not —
@@ -80,6 +83,7 @@ patch.
 | A record page that is a column of grey boxes, one per field | Values at rest as text, label and value in a grid; the box where a person edits now (rules 8, 9) |
 | Panels side by side that crush text into one-word lines at 1024 px or beside a docked panel | One column with the secondary part below, or the grid the content's length allows |
 | Every block the same size; the page's answer lost among small grey labels | One element large: the status, the figure, the next date ([design.md](references/design.md) §1.2) |
+| A header written by hand: a title with margins of its own, a grey tile with an icon or an initial before it, a band of boxes | One of the kit's three headers, picked first; before the title only a photo, a logo or a person (decision 0099) |
 | A tab per relation, most of them empty; tiles that read «0» or «—» | Tabs only for distinct work; an empty or a zero said once, quietly, in place |
 | The page opens on an empty tab or section while another part has something | Open on what has something; what is empty is one quiet line |
 | «→» or «…» after a label, «Learn more», numbers on things that have no order | The verb and the object |
@@ -118,7 +122,7 @@ person's question before the references below, then the screenshots and the crit
 | designing a kanban: a board whose cards move between states, with a reason, a limit, a workflow | [kit-modes.md › How to design a board](references/kit-modes.md#how-to-design-a-board), [kit-record.md › Moving a record through its states](references/kit-record.md#moving-a-record-through-its-states) | 3, 4, 30 | `moves.spec.ts`, `board-door.spec.ts`, the module's tests of each move |
 | designing a tree of records: what holds what, the depth, the locks, a big tree | [kit-modes.md › How to design a tree](references/kit-modes.md#how-to-design-a-tree) | 3, 4, 30 | `tree-rules.spec.ts`, `test_tree.py` |
 | making a record's page | [page-types.md › The four questions](references/page-types.md#the-four-questions) (the way in, the mode), [page-recipes.md › Object page](references/page-recipes.md#object-page), [kit-record.md](references/kit-record.md), [design.md](references/design.md) | 12, 13, 16 | `record-anatomy.spec.ts`, `one-way.spec.ts` |
-| making a page of its own (no list, no record): its header, width, tabs | [page-types.md › A page's header, width and tabs](references/page-types.md#a-pages-header-width-and-tabs), [kit-display.md › `AppPage`](references/kit-display.md#apppage) | 16, 30, 31 | `kit-rules.spec.ts`, `kit-imports.spec.ts` |
+| making a page of its own (no list, no record): its header (one of three, picked first: decision 0099), width, tabs | [page-types.md › A page's header, width and tabs](references/page-types.md#a-pages-header-width-and-tabs), [kit-display.md › `AppPage`](references/kit-display.md#apppage) | 16, 30, 31 | `kit-rules.spec.ts`, `kit-imports.spec.ts` |
 | a field where a value is chosen: a choice, a link, several values, the linked record created in place | [kit-forms.md › `ChoiceField`](references/kit-forms.md#choicefield) (a value the page holds), [kit-lists.md › `ChoicePick`](references/kit-lists.md#choicepick) (its numbers and states), [kit-record.md › `LinkField`](references/kit-record.md#linkfield) and the kind's `create` ([decision 0093](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0093-scegliere-e-creare-sul-posto.md)); live: `/boilerplate/kit/pickers` | 8, 30 | `kit-rules.spec.ts` (rule `picker`), `kit-link-search.spec.ts` |
 | moving a record through its states | [kit-record.md › Moving a record through its states](references/kit-record.md#moving-a-record-through-its-states) | 4, 13 | the module's tests of each move |
 | making a form, a quick create or a guided task | [kit-forms.md](references/kit-forms.md) | 8, 9, 12 | `look-rules.spec.ts`, `edit-rules.spec.ts` |
@@ -153,7 +157,8 @@ kind of qualification with a DocType of its own (modules.md §8).
 
 1. **Answer the four questions** ([page-types.md](references/page-types.md)): the group (which face, the list's
    capabilities), the way in (in the row, beside, a window, the page), the mode (Edit, Review, Read, by the state and the
-   person; Build is Edit while empty) and the tool (only for a composed thing). The answers name a recipe, each with its
+   person; Build is Edit while empty) and the tool (only for a composed thing). The answers pick the header first — Bar,
+   Title or Cover, the kit's, never one of the page's own (decision 0099) — and name a recipe, each with its
    piece and a live example ([page-recipes.md](references/page-recipes.md)); a page that fits none is designed from them.
    Where an answer needs a piece the kit lacks (the chat face, the Review surface, the tool's skeleton), ask the
    boilerplate (AGENTS.md rule 13).
