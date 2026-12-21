@@ -41,8 +41,8 @@ what is there today and what a product asks the boilerplate for (AGENTS.md rule 
 - **Piece** `CollectionPage` with `queues` in `defineList`. What a queue is and is not: [page-types.md ›
   Worklist](page-types.md#worklist), their one statement.
 - **Example** `/examples/types/worklist` (service jobs); `/examples/lists/approvals` (expense reports).
-- **Open** which queues the work really has (fewer is better; none is a list report) and the first one (the list opens
-  there; `opensQueue: 'all'` where the main view needs every row, as a planner's week); which count is red (`tone:
+- **Open** which queues the work really has (fewer is better; none is a list report) and their order (after «All»,
+  where the list always opens); which count is red (`tone:
   'red'`, a delay to catch up); the row's one inline act, if any. Which figures earn the strip:
   [home-and-figures.md](home-and-figures.md#2-which-figures-earn-a-place).
 

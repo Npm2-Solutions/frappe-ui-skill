@@ -96,7 +96,7 @@ The work queues (decision 0074; this is their one statement, the rest of the ski
   queues and nothing else. **Not required**: only where the list really has work to sort; most lists (registers,
   catalogues, set-up data) have none and no tab row. In doubt, none: add one when the work asks for it.
 - at most 4, each with its count and `empty` (its words when empty); `tone: 'red'` only for a delay to catch up; «All»
-  is the kit's, last; the first opens by default (a person may pick another, or a saved filter, as their own).
+  is the kit's, first, and opens by default (a person may pick another, or a saved filter, as their own).
 - never a queue: a kind of record (a quick filter), the archive (`archive: { filters, label }`, a switch in «Display»,
   off by default), a person's filters («Saved ▾», theirs), a grouping or an order («Display», a mode).
 - a queue's conditions are the queue's: not in «Filter», not counted there. Changing queue keeps the person's search

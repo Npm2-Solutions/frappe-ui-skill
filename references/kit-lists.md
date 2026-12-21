@@ -187,7 +187,7 @@ What a queue is, when a list has queues (most have none) and what is never a que
 (decision 0074), their one statement. The mechanics, all the DocType list's:
 
 - `queues`: tabs over the list in band 1, each with its count (`queueCounts`), at most 4, each with `empty`; «All» is the
-  kit's, last; a queue without `filters` only sets its order and group. In the address as `view=<key>`; a queue's
+  kit's, first and where the list opens; a queue without `filters` only sets its order and group. In the address as `view=<key>`; a queue's
   conditions are never written in `f` nor counted in «Filter». The one menu of the queue in force: «Open the list here» /
   «Stop opening the list here» (`setOpening`). `queueProblems(decl)` (dev console) says what breaks the policy.
 - `archive: { filters: [one condition], label }`: the rows hidden until the person turns on its switch, first in «Display»
@@ -256,7 +256,7 @@ const list = useCollection(notesCollection())   // <CollectionPage :list="list" 
 |---|---|
 | Declaration | `decl`, `ready`, `setupError`, `retrySetup()`, `fields`, `labelOf`, `titleOf`, `routeOf`, `columnOf`, `lockedReason`, `mayChange`, `readOnlyWhy` |
 | Address | `state`, `conditions` (the person's, never `scope`), `scoped`, `narrowed`, `summary`, `filterCount`, `sort`, `group`, `setConditions`, `setSearch`, `setSort`, `setGroup`, `clearFilters()` |
-| Queues, saved filters, archive | `tabs` (the queues, «All» last), `activeTab`, `queueCounts` (each queue's count), `activeChoice` (the queue or the saved filters in force), `choose(key)` (a queue, or saved filters `mine:<id>`), `setOpening(key \| null)`, `isOpening(key)` (which the list opens with); `savedFilters` (the person's, «Saved ▾»), `activeSaved`, `changed`, `undoChanges`, `saveFilters(label)`, `saveFilterChanges`, `renameSaved`, `moveSaved`, `deleteSaved`, `leaveSaved()`; `archive` (`{ label, shown } \| null`), `setArchive(show)` |
+| Queues, saved filters, archive | `tabs` («All» first, then the queues), `activeTab`, `queueCounts` (each queue's count), `activeChoice` (the queue or the saved filters in force), `choose(key)` (a queue, or saved filters `mine:<id>`), `setOpening(key \| null)`, `isOpening(key)` (which the list opens with); `savedFilters` (the person's, «Saved ▾»), `activeSaved`, `changed`, `undoChanges`, `saveFilters(label)`, `saveFilterChanges`, `renameSaved`, `moveSaved`, `deleteSaved`, `leaveSaved()`; `archive` (`{ label, shown } \| null`), `setArchive(show)` |
 | Modes | `offered`, `mode`, `modeDecl`, `reader`, `setMode`, `setModeState`, `draggingActive` |
 | Data | `rows`, `unplaced`, `groups`, `loading`, `error`, `total` (`{ n, over }`), `counting`, `range`, `loadMore(lane?)`, `refresh()`, `cellData`, `serverTotals` |
 | Columns | `shownColumns`, `setColumns`, `page`, `setPage`, `pageSize`, `density`, `quickFields`, `setQuick` |
