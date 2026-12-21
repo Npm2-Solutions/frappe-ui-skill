@@ -1187,7 +1187,7 @@ tabs (decisions 0092, 0099: one of three headers, picked first, never written by
 
 | Prop | Values | When |
 |---|---|---|
-| `header` | `bar` (default): the title in the shell's bar | a page to do something (a list of one's own, settings, a form, a procedure, a tool, the full page) and **every body designed freely** |
+| `header` | `bar` (default): the level above (`back` or `meta.up`) / the title in the shell's bar, the page's only title; the work starts under it. Live with a free body: `/boilerplate/kit/free` (a board of rounds, and its full page) | a page to do something (a list of one's own, settings, a form, a procedure, a tool, the full page) and **every body designed freely** |
 | | `title`: the title in the page (24 px, 20 on a phone), `status` (+ `statusContext`), `subtitle` (one line of facts); no tile before it, an `icon` is not drawn; the bar shows the level above and the acts, the title climbs into it on scroll | one thing that is no kit record, seen whole: a plant, a summary, a section's home — the same header `RecordPage` draws for a record |
 | | `hero`: a band tinted by `tone` (a `Theme`, `blue`) with the area's `icon`, the title (24 px) and 2–4 `figures` (`Kpi[]`) written on the band, no boxes (`KpiStrip bare`), the tabs on its edge | an area's home, a portal, a profile: at most one per area, never on a list, a form or a record; its figures not repeated below |
 | `width` | `narrow` 672 · `normal` 940 (default) · `wide` 1240 · `full` (content; `PAGE_WIDTH` adds the gutters) | a form, a procedure · most pages · dashboards, three columns · dense tables, the plan, a board. On a phone always whole |

@@ -108,16 +108,16 @@ The work queues (decision 0074; this is their one statement, the rest of the ski
 ## A page's header, width and tabs
 
 **Pick the header first, one of three** (0099); the kit draws it ([`AppPage`](kit-display.md#apppage), the list's,
-the record's), never the page (no `PageHeader`, `h1`, title spacing, `max-w-*`).
+the record's), never the page (no `PageHeader`, `h1`, own spacing, `max-w-*`).
 
 | Header | For | Draws | Why |
 |---|---|---|---|
 | **Bar** (`bar`, the list's) | doing: a list, worklist, calendar, planner, settings, a form (`narrow`), a tool, the full page; **any free body** | the title (16 px) in the bar, the acts on its right; nothing above the work | the menu said where you are; the top is for the work |
-| **Title** (`title`, `RecordPage`'s) | one thing seen whole, a record or not (`normal`, `wide`) | bar: the level above, the acts; page: the title (24 px, 20 on a phone), status, one line of facts, a record's 2–4 facts, the tabs | know the thing at a glance: what, which state |
-| **Cover** (`hero`) | an area's home, a portal, a profile (`wide`); one per area | a tinted band: the area's icon, the title (24 px), 2–4 figures, no boxes; tabs on its edge | it answers «how is it going?» |
+| **Title** (`title`, `RecordPage`'s) | one thing seen whole, a record or not | bar: the level above, the acts; page: the title (24 px, 20 on a phone), status, one line of facts, a record's 2–4 facts, the tabs | know the thing at a glance: what, which state |
+| **Cover** (`hero`) | an area's home, a portal, a profile (`wide`); one per area | a tinted band: the area's icon, the title (24 px), 2–4 figures, no boxes; tabs on its edge | «how is it going?» |
 
-- **A free page** (a route board, a map) or a tool takes the **Bar**, in the `full` frame for the screen: the body is
-  free, the header is not.
+- **A free page** (a route board, a map) or a tool takes the **Bar** (level above / title), `full` frame for the
+  screen: the body is free, the header not. Live: `/boilerplate/kit/free`.
 - Before the title only a photo, a logo or a person; the title is the largest text; the acts in the bar; nothing
   boxed under it (0099 §2–§5).
 

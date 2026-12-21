@@ -44,7 +44,8 @@ example, the products the person already uses.
 **1. Plan, before code and before the kit.** First pick the page's header — always one of the kit's three: **Bar**
 for a page to do something and for any body designed freely, **Title** for one thing seen whole (a record or not),
 **Cover** for an area's home ([page-types.md › header](references/page-types.md#a-pages-header-width-and-tabs),
-decision 0099); never a header, a title or its spacing written by hand. Then draw the body from the person's question,
+decision 0099); never a header, a title or its spacing written by hand. A free body under the Bar, live:
+`/boilerplate/kit/free` — its only title is the bar's, not a record with tabs. Then draw the body from the person's question,
 on paper, before you open a kit reference: the kit's frames (a hero, tabs, a side panel, tiles) are how a design is
 built, not where it starts — started from them, every page gets the same shape. Write the one question, the one thing the person should remember — it gets the size and the
 space; spend your boldness there and nowhere else — and an ASCII wireframe of the **whole page** at 1280 px. For a
