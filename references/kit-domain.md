@@ -970,6 +970,7 @@ header of its own (rule 1: one way to move through time).
 | `viewsLabel` | «Period» | the switch's name for a screen reader |
 | `holdsToday` | false | today is on screen: «Today» steps back to ghost |
 | `compact` | false | the phone: «Today» at the end of the row, the views in a menu, the room left (default slot) not drawn |
+| `wrap` | false | groups that do not fit go onto a second row, whole, and the bar grows; the default slot is never narrower than its words (the Planner's summary). Unsaid: one row of 44 px whose room shrinks (the calendar's legend measures itself) |
 | `viewsMenu` | false | the views in a menu in a crowded header |
 | `keys` | `{}` | the page's own keys, said in the tooltips («Previous day ([)») |
 

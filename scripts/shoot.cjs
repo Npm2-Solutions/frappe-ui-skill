@@ -19,7 +19,8 @@
  * After each shot it prints what it measured on the page:
  *   - sideways scroll (the page wider than the window);
  *   - crushed text: a text broken into four or more lines of a word or two (a column too narrow for it);
- *   - overlap: a button, link or field drawn over another text.
+ *   - overlap: a button, link or field drawn over another text (what is clipped, see-through or scrolls under a held
+ *     bar is not drawn there).
  * No line printed is not a pass: the images are the check.
  */
 const fs = require("fs");
@@ -97,21 +98,44 @@ function measure() {
       `sideways scroll: the page is ${doc.scrollWidth}px in a ${window.innerWidth}px window`,
     );
   }
-  const visible = (el) => {
+  // the part of an element on screen: none under a see-through ancestor (an act shown on hover), and cut by every
+  // ancestor that clips or scrolls (a strip scrolled sideways, a board's hours scrolled away)
+  const shownBox = (el) => {
     const s = getComputedStyle(el);
     if (
       s.visibility === "hidden" ||
       s.display === "none" ||
       Number(s.opacity) === 0
     )
-      return false;
+      return null;
     const r = el.getBoundingClientRect();
-    return (
-      r.width > 0 &&
-      r.height > 0 &&
-      r.bottom > 0 &&
-      r.top < window.innerHeight * 3
-    );
+    const box = { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+    for (
+      let p = el.parentElement;
+      p && p !== document.body;
+      p = p.parentElement
+    ) {
+      const ps = getComputedStyle(p);
+      if (Number(ps.opacity) === 0) return null;
+      if (ps.position === "fixed") break;
+      const c = p.getBoundingClientRect();
+      if (ps.overflowX !== "visible") {
+        box.left = Math.max(box.left, c.left);
+        box.right = Math.min(box.right, c.right);
+      }
+      if (ps.overflowY !== "visible") {
+        box.top = Math.max(box.top, c.top);
+        box.bottom = Math.min(box.bottom, c.bottom);
+      }
+    }
+    box.width = box.right - box.left;
+    box.height = box.bottom - box.top;
+    return box.width > 0 &&
+      box.height > 0 &&
+      box.bottom > 0 &&
+      box.top < window.innerHeight * 3
+      ? box
+      : null;
   };
   const ownText = (el) =>
     [...el.childNodes]
@@ -129,8 +153,9 @@ function measure() {
     )
       continue;
     const t = ownText(el);
-    if (t.length < 2 || !visible(el)) continue;
-    texts.push({ el, t });
+    if (t.length < 2) continue;
+    const box = shownBox(el);
+    if (box) texts.push({ el, t, box });
   }
   const crushed = new Set();
   for (const { el, t } of texts) {
@@ -148,6 +173,14 @@ function measure() {
       );
     }
   }
+  // a bar held over the page (sticky: the list's band, its foot with the pages): what scrolls under it is not drawn
+  // over by it, so a control and a text count only within the same layer
+  const layerOf = (el) => {
+    for (let e = el; e && e !== document.body; e = e.parentElement) {
+      if (getComputedStyle(e).position === "sticky") return e;
+    }
+    return null;
+  };
   const fixedInside = (el) => {
     for (let e = el; e && e !== document.body; e = e.parentElement) {
       if (getComputedStyle(e).position === "fixed") return true;
@@ -158,14 +191,16 @@ function measure() {
     ...document.body.querySelectorAll(
       'button, a[href], input, textarea, select, [role="button"]',
     ),
-  ].filter((el) => visible(el) && !fixedInside(el));
+  ]
+    .filter((el) => !fixedInside(el))
+    .map((el) => ({ el, box: shownBox(el) }))
+    .filter((c) => c.box);
   const seen = new Set();
-  for (const c of controls) {
-    const a = c.getBoundingClientRect();
-    for (const { el, t } of texts) {
+  for (const { el: c, box: a } of controls) {
+    for (const { el, t, box: b } of texts) {
       if (c === el || c.contains(el) || el.contains(c) || fixedInside(el))
         continue;
-      const b = el.getBoundingClientRect();
+      if (layerOf(c) !== layerOf(el)) continue;
       const w = Math.min(a.right, b.right) - Math.max(a.left, b.left);
       const h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
       if (w <= 2 || h <= 2) continue;
