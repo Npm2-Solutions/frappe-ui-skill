@@ -25,9 +25,9 @@ face, how many queues, what is inside a tool. Live examples are under `/boilerpl
 (`table`), `feed`, `grid` (cards, a gallery), `sheet`, `board`, `calendar`, `agenda`, `timeline`, `tree`, `matrix`,
 `planner` ([kit-modes.md](kit-modes.md)). The capabilities are the list's and the same in every face: search, filter, a
 saved filter, group, sort, select many, export, count, the work queues. A face may turn a piece off (`parts`, decision
-0071), never draw one of its own. **Not in the kit yet: the chat face** (rows on the left with a face, the name, the last
-message, the time, the unread count; the conversation on the right, itself a group of messages, newest at the bottom, its
-«New» the box one writes in). `kit/chat` is the assistant's only; a product that needs one asks the boilerplate (AGENTS.md
+0071), never draw one of its own. **Not in the kit yet: the chat face** (rows on the left: face, name, last message,
+time, unread count; the conversation on the right, newest at the bottom, its «New» the box one writes in). `kit/chat`
+is the assistant's only; a product that needs one asks the boilerplate (AGENTS.md
 rule 13).
 
 **2. The way in: chosen by how much work the thing asks.**
@@ -112,12 +112,13 @@ the record's), never the page (no `PageHeader`, `h1`, own spacing, `max-w-*`).
 
 | Header | For | Draws | Why |
 |---|---|---|---|
-| **Bar** (`bar`, the list's) | doing: a list, worklist, calendar, planner, settings, a form (`narrow`), a tool, the full page; **any free body** | the title (16 px) in the bar, the acts on its right; nothing above the work | the menu said where you are; the top is for the work |
+| **Bar** (`bar`, the list's) | doing: a list, worklist, calendar, planner, settings, a form (`narrow`), a tool; **any free body** | the title (16 px) in the bar, the acts on its right; nothing above the work | the menu said where; the top is the work's |
 | **Title** (`title`, `RecordPage`'s) | one thing seen whole, a record or not | bar: the level above, the acts; page: the title (24 px, 20 on a phone), status, one line of facts, a record's 2–4 facts, the tabs | know the thing at a glance: what, which state |
 | **Cover** (`hero`) | an area's home, a portal, a profile (`wide`); one per area | a tinted band: the area's icon, the title (24 px), 2–4 figures, no boxes; tabs on its edge | «how is it going?» |
 
-- **A free page** (a route board, a map) or a tool takes the **Bar** (level above / title), `full` frame for the
-  screen: the body is free, the header not. Live: `/boilerplate/kit/free`.
+- **Pick its frame with it** (`frame`): `menu` (most; a dashboard), `expand` («Full page» in the bar: a board, a
+  plan), `full` (no menu, ✕: a tool); the last two take the Bar. A free body: the Bar, live `/boilerplate/kit/dashboard`,
+  `/kit/board`.
 - Before the title only a photo, a logo or a person; the title is the largest text; the acts in the bar; nothing
   boxed under it (0099 §2–§5).
 

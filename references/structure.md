@@ -142,9 +142,9 @@ Every product has the same shell; a product never moves its parts nor changes it
   the page's one `ActionBar` at the bottom (`layouts/FocusLayout.vue`). A product puts a group of routes in it by the
   parent's meta (`meta.layout: 'focus'`, `meta.up` for ‹); the pieces and the recipe:
   [kit-display.md › Working in the field](kit-display.md#working-in-the-field). The office's pages stay in `app`, re-laid
-  on a phone (founding rule 18). **`full`** (decision 0092): the menu and the phone's nav give way to one page that
-  holds the whole width — a builder, a long editor, a plan — with ✕ in the bar back to `meta.up` (Esc too); the page is an
-  `AppPage`, everything else as in `app`.
+  on a phone (founding rule 18). **The whole screen is not a route's frame**: an `AppPage` with the Bar says it with
+  its `frame` (decision 0099 §1) — `expand` for «Full page» in its bar (a board, a plan), `full` for always (a builder,
+  with ✕ back to `meta.up`, Esc too); everything else as in `app`.
 - **The product's places** (decision 0075): what a product adds to the shell — a part in every page header, a band under
   the connection's, the offline words, rows of «You», work at the start and at sign-out, a reader in front of `get`
   (`setReader`), its parts of a party's page (`registerPartyParts`), its kinds of evidence (`registerEvidence`) — goes

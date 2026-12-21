@@ -1178,7 +1178,7 @@ A page of its own — an overview, a section's home, a tool, a settings screen t
 tabs (decisions 0092, 0099: one of three headers, picked first, never written by hand). Not a list (`CollectionPage`), not a record (`RecordPage`); never a `max-w-*` or a `PageHeader` by hand.
 
 ```vue
-<AppPage :title="__('Rossi warehouse')" header="title" icon="lucide-warehouse" width="wide" :tabs="tabs">
+<AppPage :title="__('Rossi warehouse')" header="title" frame="menu" width="wide" :tabs="tabs">
   <template #actions><Button :label="__('Share')" /></template>
   <template #tab-overview>…</template>
   <template #tab-costs><DataTable v-bind="costs" /></template>
@@ -1187,9 +1187,10 @@ tabs (decisions 0092, 0099: one of three headers, picked first, never written by
 
 | Prop | Values | When |
 |---|---|---|
-| `header` | `bar` (default): the level above (`back` or `meta.up`) / the title in the shell's bar, the page's only title; the work starts under it. Live with a free body: `/boilerplate/kit/free` (a board of rounds, and its full page) | a page to do something (a list of one's own, settings, a form, a procedure, a tool, the full page) and **every body designed freely** |
+| `header` (required) | `bar`: the level above (`back` or `meta.up`) / the title in the shell's bar, the page's only title; the work starts under it. Live with a free body: `/boilerplate/kit/dashboard` (a dashboard), `/boilerplate/kit/board` (a board of rounds) | a page to do something (a list of one's own, settings, a form, a procedure, a tool) and **every body designed freely** |
 | | `title`: the title in the page (24 px, 20 on a phone), `status` (+ `statusContext`), `subtitle` (one line of facts); no tile before it, an `icon` is not drawn; the bar shows the level above and the acts, the title climbs into it on scroll | one thing that is no kit record, seen whole: a plant, a summary, a section's home — the same header `RecordPage` draws for a record |
 | | `hero`: a band tinted by `tone` (a `Theme`, `blue`) with the area's `icon`, the title (24 px) and 2–4 `figures` (`Kpi[]`) written on the band, no boxes (`KpiStrip bare`), the tabs on its edge | an area's home, a portal, a profile: at most one per area, never on a list, a form or a record; its figures not repeated below |
+| `frame` (required, chosen with the header) | `menu`: beside the menu · `expand`: beside the menu, «Full page» in the bar opens it without the menu and «Exit full page» brings it back (`?full=1`; Back and Esc come back; a computer's only) · `full`: always without the menu, ✕ in the bar (and Esc) back where one came from or to `back` / `meta.up` | `menu` almost always, a dashboard too · `expand` a wide body some people want whole at times: a board, the week's plan, a wide sheet, the office's TV · `full` a tool (`ToolPage`). `expand` and `full` take the Bar |
 | `width` | `narrow` 672 · `normal` 940 (default) · `wide` 1240 · `full` (content; `PAGE_WIDTH` adds the gutters) | a form, a procedure · most pages · dashboards, three columns · dense tables, the plan, a board. On a phone always whole |
 | `tabs` | `PageTab[]`: `{ key, label, icon?, count?, tone?: 'red', countLabel?, can?, guide? }` | two distinct areas or more (0060); the tab lives in `?tab=`, a panel loads on first open and stays |
 | `tabsAt` | `top` (default, up to 7) · `side` | `side` past 7 or for areas that are pages of their own; on a phone `side` becomes a list opening each area, ‹ back |
@@ -1199,18 +1200,19 @@ tabs (decisions 0092, 0099: one of three headers, picked first, never written by
 figures), `tab-<key>`. **Rules:** icons on every tab or none, lucide with a meaning; the count counts things, red only for
 what is late or waits for someone (`countLabel` says it to a screen reader); never tabs to switch a view (founding rule
 30), a list's tabs stay its queues (0074). `pageProblems` warns in DEV on a mix of icons, a single tab, more than 7 on top,
-red without a count, a hero's figures out of 2–4, figures on another header, an icon on a `title` header. **The tab that
-opens** with none in the address is the first that has something: a `count` of 0 is passed over (decision 0099 §4). **The `full` frame:** a page that wants the
-whole screen (the week's plan, a board, a long document, the department's TV) is a route with `meta: { layout: 'full', up:
-'<Route>' }`: no menu or phone nav, ✕ in the bar and Esc back where one came from or to `up`; never a list that would fit
-in the shell, and the field keeps its `focus` frame. **Gotchas:** on a phone the `title` and `hero` headers draw no second
+red without a count, a hero's figures out of 2–4, figures on another header, an icon on a `title` header, `expand` or
+`full` without the Bar. **The tab that
+opens** with none in the address is the first that has something: a `count` of 0 is passed over (decision 0099 §4). **The frame is the page's**, never the route's (no
+`meta.layout: 'full'`): `kit/page/frame.ts` tells the shell to drop the menu and the phone's nav; never a list that
+would fit in the shell, and the field keeps its `focus` frame. **Gotchas:** on a phone the `title` and `hero` headers draw no second
 `h1` (the bar has it); the phone's bar holds the title and two icons at most, so acts there are icon Buttons with a
 `label`. **Live:** `/boilerplate/kit/page` (the «Try» menu: every header, width and kind of tabs).
 
 ### `ToolPage`
 
 The tool where a composed thing is made (decision 0095 §6, the Builder recipe): a book, a report, a dashboard, a print
-layout. The frame is the kit's, what is inside is the domain's. The route has `meta: { layout: 'full', up: '<Route>' }`.
+layout. The frame is the kit's, what is inside is the domain's: always `full` (it passes `frame="full"` to `AppPage`);
+the route's `meta.up` (or `back`) is where ✕ goes.
 
 ```vue
 <ToolPage :title="book.title" :status="book.status" :subtitle="`${book.job} · ${book.template}`" v-model:chosen="open"
