@@ -21,6 +21,84 @@ code disagree, the code wins) → Espresso ([espresso.md](references/espresso.md
 [recipes.md](references/recipes.md). Where a reference contradicts a rule, the rule wins: follow it and fix the reference
 (AGENTS.md rule 13: in the boilerplate). Precedence settles conflicts; it does not make design optional.
 
+## How it looks: design every change people see
+
+Bad screens here come from four habits: starting from the kit's frames instead of the person's question, adding
+without redesigning the page, explaining instead of showing, and never looking at the result — or looking only at data
+made up to fill it. This section is for every change a person will see — a new page or one more field.
+
+**The stance.** Work as the design lead of a studio known for calm, clear business software. The tokens, the type and
+the kit are fixed: your design is what reads first, how the page is laid out and what you leave out. The person is at
+work, opens this page many times a day and wants the answer at a glance and the next act within reach — not a tour of the
+program.
+
+**Ground it in the trade.** Name who opens the page, how often, the one question they open it for («Is this instrument
+good to use today?»), today's finding («its calibration ran out 24 days ago») and the most frequent act («Record a
+calibration»). Plan with real content: real names and lengths (a 40-character customer, a three-line description,
+Italian a third longer than English). **The real records first**: on most days a record is half empty (a new customer
+has no contacts, no jobs, one quote), so the page must read well that way; then the busy case. A design that only works
+with full data, or was judged only on data made up in the browser, is not done. Look at how a good screen of that kind is laid
+out: the nearest frappe-ui recipe in `assets/recipes/` ([recipes.md](references/recipes.md) says which), the kit's live
+example, the products the person already uses.
+
+**1. Plan, before code and before the kit.** Draw the page from the person's question, on paper, before you open a
+kit reference: the kit's frames (a hero, tabs, a side panel, tiles) are how a design is built, not where it starts —
+started from them, every page gets the same shape. Write the one question, the one thing the person should remember — it gets the size and the
+space; spend your boldness there and nowhere else — and an ASCII wireframe of the **whole page** at 1280 px. For a
+change to a page that exists, draw it as it is, then as it will be: where the new thing sits, what moves, what shrinks,
+what goes. A change lands in a page: making the page right with it is part of the change (new features are not —
+[do what is asked](references/structure.md#do-what-is-asked)).
+
+```
+┌ Instruments / Clamp meter, van 2 ─────────────────────── ⋯  [Record a calibration] ┐
+│ ● Calibration ran out          Fluke 376 FC        Serial FL-376-2210              │
+│ 24 days ago (valid until 26 Nov)                                                   │
+├ Jobs 3 ─ Documents 1 ─ Activity ───────────────────────────────────────────────────┤
+│ 12 Dec  Boiler service, Hotel Lago     Rossi     used it                           │
+```
+
+**2. Review the plan, then revise it.** Read it against the tells below and ask what a generic generated screen would do
+here — then check you are not doing it. Cut every element that neither answers the page's question nor drives its act;
+then take away one more.
+
+**3. Build it from the kit** (the steps above). The kit gives the frames and the pieces; the composition inside is yours.
+
+**4. Look at it.** `node .claude/skills/frappe-ui-screens/scripts/shoot.cjs <path>` signs in to the dev site and takes the
+page at 1440, 1280, 1024 and 390 px, light and dark; it also prints sideways scroll, text crushed into one-word lines and
+controls drawn over text. Open every image (Read shows it) and critique it as NPM2 will at first sight, not as its
+author: what reads first, what is crushed, cut or overlapping, which sentence nobody will read, what can go. Fix, shoot
+again. A picture is worth a thousand tokens: faults no test and no code reading finds are plain here. Show the final
+desktop and phone images in your answer; without them it is not done.
+
+**Tells of a generated screen**, each seen on NPM2 screens. One in your plan or your images is a symptom: redesign, don't
+patch.
+
+| Tell | Instead |
+|---|---|
+| A grey sentence under every heading, setting, step or field, saying again what the heading says | The heading alone; help only where a person would be stuck, on demand |
+| Facts joined with « · », and «quoted» names of buttons and fields inside sentences | Each fact in its place (a column, a label beside its value); the button itself |
+| A record page that is a column of grey boxes, one per field | Values at rest as text, label and value in a grid; the box where a person edits now (rules 8, 9) |
+| Panels side by side that crush text into one-word lines at 1024 px or beside a docked panel | One column with the secondary part below, or the grid the content's length allows |
+| Every block the same size; the page's answer lost among small grey labels | One element large: the status, the figure, the next date ([design.md](references/design.md) §1.2) |
+| A tab per relation, most of them empty; tiles that read «0» or «—» | Tabs only for distinct work; an empty or a zero said once, quietly, in place |
+| The page opens on an empty tab or section while another part has something | Open on what has something; what is empty is one quiet line |
+| «→» or «…» after a label, «Learn more», numbers on things that have no order | The verb and the object |
+| A new feature appended as one more section at the bottom | The page redesigned with it: the new thing where its question belongs |
+| A card around every block, a card inside a card | Headings and space; a border or a tint only where it means something |
+| An empty state, a warning or a hint in two or three sentences | One sentence: why it is empty, and the button that fills it |
+
+**Hierarchy can be type alone.** A record can be a ruled sheet: a label on the left, one sentence on the right, the
+sentence's size following how much it matters now — «€ 2,159.40 in 2 open quotes» large with «Lapses in 3 days» in
+amber beside it, «No phone yet» small and grey. No tile, no card, no box: the order and the size say what comes first.
+An example of the freedom you have inside the tokens, not a pattern to copy.
+
+**Words: each text has one job.** A heading names, a label names a value, a button says what will happen, a message says
+what happened and what to do (rule 33). No sentence repeats its heading, describes the screen, or says how the program
+works. A page that needs a paragraph to be understood is the wrong page.
+
+**Restraint.** Calm is the default; one bold thing per page. Before you finish, remove one accessory — a line, a border,
+an icon, a sentence, a section: if nothing is lost, it stays out.
+
 ## What you are doing → what to read
 
 Find the row of what you are doing, read its references, keep its rules first, run its check. In every row: **do what is
@@ -28,8 +106,8 @@ asked** — what you think of beyond it goes in a closing list of proposals, nev
 the request is ambiguous on the structure ([structure.md](references/structure.md#do-what-is-asked)). **The structure is
 decided and level 0 is the rule** ([structure.md](references/structure.md)): the shell, a menu section per module,
 Settings, Home, what the core already gives — used as built, never rebuilt or restyled. **Every row that changes what
-people see also runs [How it looks](#how-it-looks-design-every-change-people-see)**: the plan of the whole page, the
-screenshots, the critique.
+people see starts with [How it looks](#how-it-looks-design-every-change-people-see)** (above): the page planned from the
+person's question before the references below, then the screenshots and the critique.
 
 | You are… | Read | Rules first | Check |
 |---|---|---|---|
@@ -92,73 +170,6 @@ kind of qualification with a DocType of its own (modules.md §8).
 6. **Every state**: loading, empty by cause, error with Retry, saving, refused, offline, read-only (rule 17).
 7. **Look at it**: `scripts/shoot.cjs`, every image opened, critiqued and fixed ([How it looks](#how-it-looks-design-every-change-people-see), step 4).
 8. **Tests**: typecheck, lint, Vitest (the guards), the backend tests and e2e touched (rule 20).
-
-## How it looks: design every change people see
-
-Bad screens here come from three habits: adding without redesigning the page, explaining instead of showing, never
-looking at the result. This section is for every change a person will see — a new page or one more field.
-
-**The stance.** Work as the design lead of a studio known for calm, clear business software. The tokens, the type and
-the kit are fixed: your design is what reads first, how the page is laid out and what you leave out. The person is at
-work, opens this page many times a day and wants the answer at a glance and the next act within reach — not a tour of the
-program.
-
-**Ground it in the trade.** Name who opens the page, how often, the one question they open it for («Is this instrument
-good to use today?»), today's finding («its calibration ran out 24 days ago») and the most frequent act («Record a
-calibration»). Plan with real content: real names and lengths (a 40-character customer, a three-line description,
-Italian a third longer than English), the empty case and the busy one. Look at how a good screen of that kind is laid
-out: the nearest frappe-ui recipe in `assets/recipes/` ([recipes.md](references/recipes.md) says which), the kit's live
-example, the products the person already uses.
-
-**1. Plan, before code.** Write the one question, the one thing the person should remember — it gets the size and the
-space; spend your boldness there and nowhere else — and an ASCII wireframe of the **whole page** at 1280 px. For a
-change to a page that exists, draw it as it is, then as it will be: where the new thing sits, what moves, what shrinks,
-what goes. A change lands in a page: making the page right with it is part of the change (new features are not —
-[do what is asked](references/structure.md#do-what-is-asked)).
-
-```
-┌ Instruments / Clamp meter, van 2 ─────────────────────── ⋯  [Record a calibration] ┐
-│ ● Calibration ran out          Fluke 376 FC        Serial FL-376-2210              │
-│ 24 days ago (valid until 26 Nov)                                                   │
-├ Jobs 3 ─ Documents 1 ─ Activity ───────────────────────────────────────────────────┤
-│ 12 Dec  Boiler service, Hotel Lago     Rossi     used it                           │
-```
-
-**2. Review the plan, then revise it.** Read it against the tells below and ask what a generic generated screen would do
-here — then check you are not doing it. Cut every element that neither answers the page's question nor drives its act;
-then take away one more.
-
-**3. Build it from the kit** (the steps above). The kit gives the frames and the pieces; the composition inside is yours.
-
-**4. Look at it.** `node .claude/skills/frappe-ui-screens/scripts/shoot.cjs <path>` signs in to the dev site and takes the
-page at 1440, 1280, 1024 and 390 px, light and dark; it also prints sideways scroll, text crushed into one-word lines and
-controls drawn over text. Open every image (Read shows it) and critique it as NPM2 will at first sight, not as its
-author: what reads first, what is crushed, cut or overlapping, which sentence nobody will read, what can go. Fix, shoot
-again. A picture is worth a thousand tokens: faults no test and no code reading finds are plain here. Show the final
-desktop and phone images in your answer; without them it is not done.
-
-**Tells of a generated screen**, each seen on NPM2 screens. One in your plan or your images is a symptom: redesign, don't
-patch.
-
-| Tell | Instead |
-|---|---|
-| A grey sentence under every heading, setting, step or field, saying again what the heading says | The heading alone; help only where a person would be stuck, on demand |
-| Facts joined with « · », and «quoted» names of buttons and fields inside sentences | Each fact in its place (a column, a label beside its value); the button itself |
-| A record page that is a column of grey boxes, one per field | Values at rest as text, label and value in a grid; the box where a person edits now (rules 8, 9) |
-| Panels side by side that crush text into one-word lines at 1024 px or beside a docked panel | One column with the secondary part below, or the grid the content's length allows |
-| Every block the same size; the page's answer lost among small grey labels | One element large: the status, the figure, the next date ([design.md](references/design.md) §1.2) |
-| A tab per relation, most of them empty; tiles that read «—» | Tabs for distinct work; an empty or a zero said once, in place |
-| «→» or «…» after a label, «Learn more», numbers on things that have no order | The verb and the object |
-| A new feature appended as one more section at the bottom | The page redesigned with it: the new thing where its question belongs |
-| A card around every block, a card inside a card | Headings and space; a border or a tint only where it means something |
-| An empty state, a warning or a hint in two or three sentences | One sentence: why it is empty, and the button that fills it |
-
-**Words: each text has one job.** A heading names, a label names a value, a button says what will happen, a message says
-what happened and what to do (rule 33). No sentence repeats its heading, describes the screen, or says how the program
-works. A page that needs a paragraph to be understood is the wrong page.
-
-**Restraint.** Calm is the default; one bold thing per page. Before you finish, remove one accessory — a line, a border,
-an icon, a sentence, a section: if nothing is lost, it stays out.
 
 ## Founding rules of NPM2 products
 

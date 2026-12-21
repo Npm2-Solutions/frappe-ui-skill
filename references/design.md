@@ -268,7 +268,7 @@ Run first by the author on the images of `scripts/shoot.cjs` (SKILL.md › How i
 | 14 | Phone | MobileShell; tables as two-line rows; 44px targets; inputs ≥16px; no sideways scroll | screen |
 | 15 | Own parts | Anything not from frappe-ui is built from Espresso's scales: tokens, radius by size, the elevation pair, all states, measured edges ([espresso.md](espresso.md) §7–§8) | both |
 | 16 | Words (founding rule 33) | Read every text as the person who will use the screen: each one understood at the first reading; what happened, then what to do; the trade's words, no code words, no explanation of how the program works; blocks say what, why, what to do; empty states why and how to fill; changed texts listed «before → after» | both |
-| 17 | No generated tells | None of the tells in SKILL.md › How it looks: no grey sentence under every heading, no « · » meta, no column of grey boxes for a record at rest, no text crushed at 1024 px, one element clearly first, the new thing designed into the page rather than appended; `scripts/shoot.cjs` measures no fault | screen |
+| 17 | No generated tells | None of the tells in SKILL.md › How it looks: no grey sentence under every heading, no « · » meta, no column of grey boxes for a record at rest, no text crushed at 1024 px, no tile reading «0», no first tab or section that is empty while another has something, one element clearly first, the new thing designed into the page rather than appended; it reads well on a real, half-empty record; `scripts/shoot.cjs` measures no fault | screen |
 
 Source grep for rows 8, 9 and 12 (review each hit; `#` hits include slot names):
 
