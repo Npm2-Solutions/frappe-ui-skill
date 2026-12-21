@@ -35,7 +35,7 @@ Every list is written one way: `defineList` (decision 0073, founding rule 22). O
 
 | Ask | Use |
 |---|---|
-| A list page of one kind of records | `useCollection(defineList({ key, doctype, … }))` + `<CollectionPage :list>`, in a `.ts` factory ([the list page](#the-list-page)) |
+| A list page of one kind of records | `useCollection(defineList({ key, doctype, … }))` + `<CollectionPage :list frame>`, in a `.ts` factory ([the list page](#the-list-page)) |
 | Rows inside a page (a record's tab, a panel, a dialog): read, changed in place, with a band, modes or a popup | [`defineList`](#definelist)`({ key, rows: 'page', … })` + `<DataTable v-bind="list" :rows :loading :error>` |
 | A short list to scan, no headers (a dashboard's last five) | the same, with `modes: [{ kind: 'feed' }]` |
 | A document's lines (quote, invoice, timesheet) | `defineLines` + `useLines` + `DataTable :lines` ([below](#a-documents-lines)) |
@@ -74,7 +74,7 @@ const list = useCollection(defineList({
   archive: { filters: ['disabled:is:1'], label: __('Show the ones out of use') }, // no queues: no work to sort
   empty: { firstUse: __('No instruments yet'), none: __('No instruments match these filters') },
 }))
-// <CollectionPage :list="list" />
+// <CollectionPage :list="list" frame="menu" />
 
 // inside a page
 const prices = defineList<Price>({
@@ -249,7 +249,7 @@ Live `/kit/list-cases`, row «Pieces of the list» (every piece, no filters nor 
 The common list's state, from `defineList({ doctype })`, drawn by `CollectionPage`. Call once per page in `setup`.
 
 ```ts
-const list = useCollection(notesCollection())   // <CollectionPage :list="list" />: «New …» is its create: { form }
+const list = useCollection(notesCollection())   // <CollectionPage :list="list" frame="menu" />: «New …» is its create: { form }
 ```
 
 | Group | Members |
@@ -300,7 +300,7 @@ later reaches them too), and «Reset» in Display › Columns forgets them. The 
 the columns (0025 D6). In «Display» the order is the field, then its direction (as Frappe's sort selector).
 
 ```vue
-<CollectionPage :list="list" :title="pageTitle" :queues="!recordTabs">
+<CollectionPage :list="list" frame="menu" :title="pageTitle" :queues="!recordTabs">
   <template #intro><p class="text-p-base text-ink-gray-7">{{ __('€ 3,420 to collect') }}</p></template>
   <template v-if="recordOf" #instead><RecordDocumentList v-bind="recordOf" /></template>
 </CollectionPage>
@@ -397,7 +397,9 @@ document's lines (`:lines`); the common list's Table mode is this table. Not a l
 `v-bind` first, then only what changes while the page lives — `rows`, `loading`, `error`, and `total` for rows the server
 reads — its events, `v-model`s and slots (and `ref`, `class`, `key`). Every other option is a
 [`defineList`](#definelist) key. A document's lines take `:lines` instead, with their own words (`label`, `row-actions`,
-`group-by`). A `<CollectionPage>` takes `list`, and where the page stands (`title`, `queues`).
+`group-by`). A `<CollectionPage>` takes `list`, its `frame` (required, chosen with the page as `AppPage`'s, decision
+0099 §1: `menu` most lists; `expand` «Full page» in band 1 for a planner or a board people want whole at times; `full`
+✕ before the title), and where the page stands (`title`, `queues`).
 
 **What the kit wires** (props `CollectionPage`, the modes and the kit's pieces pass; a page never): `runAct`,
 `cellData`, `serverTotals`, `filterInfo`, `filterValues`, `filterChips`, `sortRows`, `banner`, `preview`, `phone`,

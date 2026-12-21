@@ -116,7 +116,7 @@ the record's), never the page (no `PageHeader`, `h1`, own spacing, `max-w-*`).
 | **Title** (`title`, `RecordPage`'s) | one thing seen whole, a record or not | bar: the level above, the acts; page: the title (24 px, 20 on a phone), status, one line of facts, a record's 2–4 facts, the tabs | know the thing at a glance: what, which state |
 | **Cover** (`hero`) | an area's home, a portal, a profile (`wide`); one per area | a tinted band: the area's icon, the title (24 px), 2–4 figures, no boxes; tabs on its edge | «how is it going?» |
 
-- **Pick its frame with it** (`frame`): `menu` (most; a dashboard), `expand` («Full page» in the bar: a board, a
+- **Pick its frame with it** (`frame`, lists too): `menu` (most; a dashboard), `expand` («Full page» in the bar: a board, a
   plan), `full` (no menu, ✕: a tool); the last two take the Bar. A free body: the Bar, live `/boilerplate/kit/dashboard`,
   `/kit/board`.
 - Before the title only a photo, a logo or a person; the title is the largest text; the acts in the bar; nothing

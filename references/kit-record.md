@@ -46,7 +46,7 @@ export const customersCollection = () => defineList({ key: 'customers', doctype:
 ```
 
 ```ts
-// CustomersList.vue:  const list = useCollection(customersCollection())   →  <CollectionPage :list="list" />
+// CustomersList.vue:  const list = useCollection(customersCollection())   →  <CollectionPage :list="list" frame="menu" />
 // CustomerRecord.vue: const record = customerRecord()                     →  <RecordPage :record="record" :name="name" />
 ```
 

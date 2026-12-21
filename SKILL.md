@@ -45,7 +45,7 @@ example, the products the person already uses.
 for a page to do something and for any body designed freely, **Title** for one thing seen whole (a record or not),
 **Cover** for an area's home ([page-types.md › header](references/page-types.md#a-pages-header-width-and-tabs),
 decision 0099); never a header, a title or its spacing written by hand. With the header pick its **frame**, every
-time (`frame`): beside the menu (`menu`: most pages, a dashboard), with «Full page» in the bar to open it whole and back
+time (`frame`, on `AppPage` and `CollectionPage` alike): beside the menu (`menu`: most pages, a dashboard), with «Full page» in the bar to open it whole and back
 (`expand`: a board, a plan), or always whole with ✕ (`full`: a tool); `expand` and `full` take the Bar. A free body under
 the Bar, live: `/boilerplate/kit/dashboard` and `/boilerplate/kit/board` — the only title is the bar's, not a record
 with tabs. Then draw the body from the person's question,

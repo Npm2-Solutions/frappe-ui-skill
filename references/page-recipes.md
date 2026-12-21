@@ -112,7 +112,7 @@ what is there today and what a product asks the boilerplate for (AGENTS.md rule 
 
 ## Planner
 - **Answers** a group with the calendar or planner face, the rules to move on the server; in by a glance.
-- **Header** the list's; for the week's plan people want on the whole screen at times, the Bar with `frame="expand"`.
+- **Header** the list's; `frame="expand"` on its `CollectionPage` where people want the week's plan whole at times.
 - **Use when** work is placed in time over people or resources: who is free, what overlaps, what moves.
 - **Don't use when** dates are only a column (List report with a `due` cell) or the next days on a home (`AgendaList`).
 - **Piece** a list's `planner` (people over hours, a queue, the product's rules: [kit-planner.md](kit-planner.md));
