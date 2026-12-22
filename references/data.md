@@ -22,6 +22,19 @@
 >   `@/utils/api`, wrapped in `attempt()`, which toasts the server's words and never throws:
 >   `const { ok, data } = await attempt(() => post('api.jobs.assign', { job, tech }), __('Assigned'))`.
 >   Never a URL written by hand nor frappe-ui's `call()`: `get`/`post` also send an ended session to the login.
+> - **what changes elsewhere arrives by itself** (decision 0107): a whole list and a record's page follow alone, and so
+>   do `useReport`, `useReportTiles`, a record's counters and Home's «Assigned to you». Anything else that reads by
+>   itself (a `useCall`, a part of a page, a dashboard) follows with
+>   `useLive(read, { doctypes: ['Sales Invoice'], events: [EVENTS.x] })` from `@/realtime/useLive`: one read per wave
+>   (1 s after the last change), none while the tab is hidden (one when it is shown), one after a reconnection, one a
+>   minute while the socket is down. That read is quiet: the numbers shown stay until the new ones land, no skeleton.
+>   Never `socket.on('list_update')` nor `subscribeDoctype` by hand in a page. `localStorage['npm2.realtime.debug'] = '1'`
+>   logs every event and room in the console.
+> - **on the server, a signal, never the data**: a field a list or a page shows, written without `save()`
+>   (`frappe.db.set_value`, `db_set`, a night job), is told with `npm2_core.realtime.changed(doctype, name)` (Frappe's own
+>   `doc_update` and `list_update`); an event of the app goes with `to_person`, `to_people`, `to_record`, `to_kind` or
+>   `to_everyone`, named `<app>:<event>`, after the commit, carrying nothing the room may not read. Frappe's rooms only
+>   (record, DocType, person, company): for a role, each of its people.
 >
 > The rest of this file is the library under the kit, and for apps without it.
 

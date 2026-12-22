@@ -175,7 +175,8 @@ kind of qualification with a DocType of its own (modules.md §8).
    commit; its size follows the change (rule 31, «Scale»).
 3. **frappe-ui components** only where the kit has no piece: open the component's `.api.md`; props and slots are not guessable.
 4. **Tokens only** (`text-ink-*`, `bg-surface-*`, `border-outline-*`, `rounded-0`…`9`): [setup-and-tokens.md](references/setup-and-tokens.md).
-5. **Data through the kit's doors**, else the `use*` composables with `callUrl()` ([data.md](references/data.md)).
+5. **Data through the kit's doors**, else the `use*` composables with `callUrl()` ([data.md](references/data.md)); what
+   reads by itself follows changes made elsewhere with `useLive` (decision 0107, data.md «In an NPM2 product»).
 6. **Every state**: loading, empty by cause, error with Retry, saving, refused, offline, read-only (rule 17).
 7. **Look at it**: `scripts/shoot.cjs`, every image opened, critiqued and fixed ([How it looks](#how-it-looks-design-every-change-people-see), step 4).
 8. **Tests**: typecheck, lint, Vitest (the guards), the backend tests and e2e touched (rule 20).
