@@ -1,6 +1,6 @@
 ---
 name: frappe-ui-screens
-description: Build, change and review the screens and the structure of NPM2 business apps with frappe-ui 1.3.0 (Vue 3 + Tailwind) — lists, record pages, forms, dialogs, settings, wizards, planners, dashboards, charts — and fetch Frappe data with useCall, useList, useDoc, useDoctype, useNewDoc. Holds the 33 founding rules of every NPM2 product (one clear way to do each thing, no Desk, capabilities and states on the server, every string with its Italian, frappe-ui tokens only, every state designed), what to read for each task, the app structure (the shell, a menu section per module, Settings, the main screen by the object's shape, twelve known parts, the optional modules), the four questions of a page and its recipes, the map of NPM2's kit (`@/kit`). Use it before planning a new product and before writing, changing or reviewing ANY screen, text people read or Vue file importing frappe-ui of an NPM2 app — even a one-line change — as frappe-ui mistakes fail silently and the kit draws most of what you would hand-write.
+description: Build, change and review the screens and the structure of NPM2 business apps with frappe-ui 1.3.0 (Vue 3) — lists, record pages, forms, dialogs, settings, planners, dashboards — and fetch Frappe data with useCall, useList, useDoc. Holds the 33 founding rules of every NPM2 product (one clear way to do each thing, no Desk, capabilities and states on the server, every string with its Italian, frappe-ui tokens only, every state designed), what to read for each task, the app structure (the shell, a menu section per module, Settings, the main screen by the object's shape, optional modules), the four questions of a page, the map of NPM2's kit (`@/kit`) and a review mode that reads a whole product's code against every rule. Use it before planning a new product, before writing, changing or reviewing ANY screen, text people read or Vue file importing frappe-ui of an NPM2 app (even one line) and to review a product, module or branch: frappe-ui mistakes fail silently and the kit draws most of what you would hand-write.
 ---
 
 # frappe-ui screens for NPM2 products
@@ -145,7 +145,7 @@ person's question before the references below, then the screenshots and the crit
 | using a frappe-ui component | [kit-map.md › frappe-ui's components](references/kit-map.md#frappe-uis-components) (kit first), then its traps file and `node_modules/frappe-ui/src/components/<Name>/<Name>.api.md` | 7, 8 | `tailwind-classes.spec.ts`, `scripts/slotscan.cjs` |
 | adding to a screen that exists: a field, a section, a text, a button, a tab | [How it looks](#how-it-looks-design-every-change-people-see) first — draw the whole page with the new thing in it, not the new thing alone — then the reference of the piece | 16, 31, 33 | `scripts/shoot.cjs` before and after, then the piece's guard |
 | fixing one line in a screen | [gotchas.md](references/gotchas.md), the reference of the piece you touch | the rule the line touches | that rule's guard |
-| reviewing a product or a screen | the rows of what you review, page-types.md, founding-rules.md, design.md §3 | all | every guard; findings by severity with file and fix, nothing changed until NPM2 picks |
+| reviewing a product, a module, a branch or a screen: does it keep every rule? | [Reviewing a product](#reviewing-a-product-the-review-mode) below: [review.md](references/review.md) (the method), [review-checks.md](references/review-checks.md) (every check), `.claude/skills/frappe-ui-screens/scripts/review_map.py` (the map) | all | no test run: the report, every rule with its verdict, findings by severity with file, line and fix; nothing changed until NPM2 picks |
 
 **Where the kit lives.** The kit (`@/kit`), its paths (`frontend/src/kit/…`, `frontend/tests/unit/…`, `<app>/…`, `scripts/…`), the documents it names (`docs/…`, `docs/decisions/…`) and its live pages (`/kit/…`, `/examples/…`) are in [NPM2's boilerplate](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate), the one home of this skill. In an app not built on it, the founding rules and the page types still hold and the kit's references show what to build.
 
@@ -180,6 +180,24 @@ kind of qualification with a DocType of its own (modules.md §8).
 6. **Every state**: loading, empty by cause, error with Retry, saving, refused, offline, read-only (rule 17).
 7. **Look at it**: `scripts/shoot.cjs`, every image opened, critiqued and fixed ([How it looks](#how-it-looks-design-every-change-people-see), step 4).
 8. **Tests**: typecheck, lint, Vitest (the guards), the backend tests and e2e touched (rule 20).
+
+## Reviewing a product: the review mode
+
+Asked to review, check or audit a product, a module or a branch against the rules («fai la review», «controlla che segua
+le regole»): read its code against every rule, in everything — the founding rules, NPM2's decisions, `AGENTS.md`, the
+product's own rules ([decision 0108](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0108-la-revisione-del-prodotto.md)). **Not a run of the tests**:
+a review judges what no guard can (the capability fits what the method reveals, the state is the server's, off is off,
+the piece fits the job, the text is understood) and runs none. **Nothing is changed**: it reports, NPM2 picks.
+
+1. **The scope and the map**: `python3 .claude/skills/frappe-ui-screens/scripts/review_map.py` (`--base`, `--path`) lists
+   the product's own files, the boilerplate's files it changed, modules, routes, methods, DocTypes and leads by check.
+   Every file it lists ends read, or named as not read.
+2. **Area by area** with [review-checks.md](references/review-checks.md) — the structure, the server, data and lists,
+   records, forms and windows, look and states, words, tests — whole files, each path followed from the page to the
+   DocType, the declarations read as code; a lead is never a finding until the code confirms it.
+3. **Verify, then report** ([review.md › The report](references/review.md#the-report)): every rule with its verdict, the
+   findings by severity (Blocking, Important, Minor, Upstream) with file, line, what the code does, why it breaks the
+   rule and the fix; a whole product split among readers, and verified by one who found none of them.
 
 ## Founding rules of NPM2 products
 
@@ -247,5 +265,6 @@ Each file owns its subject; a second file points to it.
 - [modules.md](references/modules.md), [settings.md](references/settings.md), [guides.md](references/guides.md), [print.md](references/print.md), [brand.md](references/brand.md), [domain.md](references/domain.md): NPM2's recipes on `npm2_core`.
 - [gotchas.md](references/gotchas.md): every silent failure of frappe-ui, its English words, tooling, 1.3.0's changes, the slot scanner. [data.md](references/data.md): the data composables. [setup-and-tokens.md](references/setup-and-tokens.md): packages, tokens, dark mode, tooling.
 - frappe-ui's traps per component (the API is the package's `.api.md`): [inputs.md](references/inputs.md), [display.md](references/display.md), [overlays.md](references/overlays.md), [navigation.md](references/navigation.md), [charts.md](references/charts.md), [editors.md](references/editors.md); [list.md](references/list.md) is for kit authors only.
+- [review.md](references/review.md) (the review mode: scope, map, reading, severity, the report, many readers) and [review-checks.md](references/review-checks.md) (every rule as what to read and what breaking it looks like); `scripts/review_map.py`: the map of a product, with leads.
 - [design.md](references/design.md) (principles, per screen type; review checklist §3), [espresso.md](references/espresso.md), [recipes.md](references/recipes.md) (`assets/recipes/`): design. `scripts/shoot.cjs`: a page's screenshots at four widths, light and dark, with the layout faults it measures.
 - `evals/`: test cases for this skill (`claude plugin eval`); [SOURCE.md](SOURCE.md): where this copy lives and its mirror.
