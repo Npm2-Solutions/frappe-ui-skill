@@ -196,12 +196,29 @@ record folders keep name and place.
 <FolderTreeNav :current="folder" :view="view" :phone="isMobile" @open="openFolder" @view="openView" @changed="loadTree" />
 ```
 
-Props `current`, `view`, `phone`. **Events** `open(node)` (`kind: system | free | record | area`, `record`, `closed`…),
+Props `current`, `view`, `phone`, `views` (the product's own views after the register's, `{key, label, icon}`: a page of
+its area that reads across the documents, chosen as the register's are, `view(key)`). **Events** `open(node)` (`kind: system | free | record | area`, `record`, `closed`…),
 `view(key)`, `changed()`. Exposed `reload()`, `node`, `under`, `answer` (the views' `conditions`, the list's `scope`).
 Thousands of folders (decision 0089 §2): the answer is held whole (`shallowRef`, never changed in place), each folder's
 sub-folders worked out once per answer (`folderChildren`, `foldersUnder` in `folderNodes.ts`, pure); `reload()` asked while
 a read is on its way reads once more when it is back, shared by every ask in between (a burst costs two reads, none stale).
 A failed read is `ErrorState` with Retry. **Live:** `/documents`.
+
+### `FolderTiles`
+
+By path (`import FolderTiles from '@/kit/files/FolderTiles.vue'`). The folders inside the open one on the Documents page,
+drawn as folders — a tile each with its kind's icon (`FOLDER_ICONS`), its name and how many documents it holds — never as
+a row of buttons: a folder is a place, not an act. The grid of `FolderBrowser`'s folders, for the register's folders
+(`FolderNode`); `FolderBrowser` keeps its own for Frappe's files (drag, choose).
+
+```vue
+<FolderTiles :folders="subfolders" @open="(f) => showFolder(f.name)" />
+```
+
+Props `folders` (`FolderNode[]`). **Events** `open(folder)`. Two columns on a phone, three from `sm`, as many 12rem tiles
+as fit from `lg`; a tile is a button (Tab, Enter). A folder off or of a closed record is muted. **Must:** a folder inside a
+record's folder is called by its own name («Drawings»), never the record's (`folderLabel` reads the kind). **Live:**
+`/documents`, a record's folder.
 
 ### `FolderPickDialog`
 
@@ -338,7 +355,20 @@ server's), last sending, by when, late and whose — as a table, a board by stat
 day; «Add a row…», «From the record's places», «Create…» for a row without its document, «Send to the client…» for issued
 revisions not sent. Dates are optional, written at once; «Remove from the list» goes at once with Undo. «Export…»
 (`ExportListDialog`) and «From the record's places» (`SlotsDialog`) sit in its head; the other numbers of a row's document
-are a column (0069 §3).
+are a column (0069 §3). A row of ours reserves its document (decision 0100): «Add a row…» says the number it will take
+(«Proposed: …», the server's `next_number`, never taken) and the person may write another; adding the row registers the
+document in the same call (`reserve`), without content. The «Document» cell corrects the number until a revision is issued
+(`renumber_document`; the row's `document.number_fixed` says why not). The client's rows wait for the file.
+A row opens into its revisions (decision 0101, the kit's related sub-rows over the row's `history`): each with its state
+(«Superseded» gray once a later one is in force), to send by, sent, transmittal, answer due by, answered on, return code.
+«Export…» prints a line per revision by default («Every revision» / «The last revision», `history`).
+The list's name, its heading and its exported file's, is the answer's `list_name` when the app gives one (a client's «Vendor document list»); without it, «Document list». «Issue the list…» (decision 0102) shows when the row of the list itself (`document.is_list`) has the act `issue_list`: it opens the same «Issue…» window on that document, which freezes the list and prints it.
+
+**The comment resolution sheet** (decision 0104): a revision the client answered with comments (codes 2 and 3) has a CRS — `CommentSheetDialog` (`revision`), opened by a click on that revision's line under a row (the list's, a register's). A section per comment: where, the client's comment, our answer as a `ToggleGroup` (empty until chosen: «Accepted» asks what changes, «Not accepted» asks why and is off, with the server's `refuse`, for who may not), who answered (the server's). «Add a comment» and «Paste comments…» (one per line); the format (ours, the client's: their file is enough) and how it goes (at the end of the document, or a document of its own). Once the revision answering it is issued it went out: the same window is to read, with its PDF. The line says it with `commentsWords` («5 comments: 4 accepted, 1 not accepted · answer in Rev. B»); «Issue…» shows `open_comments` as a yellow note, never a block.
+
+**A document's revisions open in its row in every list of documents** (decision 0104): the register's collection declares `subRows` (related) over `document_control.history`, the chevron counted by `revisions_count` (none without revisions), the newest on top: code, state, day, what changes, transmittal, return code, CRS. Never a second way to show a document's revisions in a list.
+
+**A document a module writes, or its PDF** (decision 0105): the placeholder «To write» (`WritingStart`) proposes the module first (a template, or a record of the same job already written) and, below, «Upload its PDF instead» (`controlApi.takePdf`): the document becomes a file and the module no longer offers it — the way taken first holds. A module's «New» asks `controlApi.placeholders(doctype, recordDoctype, recordName)` first and offers «Use this · New one» with «Use this» chosen; the record made for it is linked with `controlApi.usePlaceholder` (its issue is that document's revision). Kinds are offered in alphabetical order by the server; a row of the document list offers only the kinds marked «In the document list» (`in_list`) when any are.
 
 ```vue
 <RecordDocumentList :doctype="rec.doctype" :name="rec.name" :title="rec.title" @transmittal="tab = 'transmittals'" />

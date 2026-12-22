@@ -91,7 +91,7 @@ with the kind's own «New …» from `registerRecord`, or `(values) => …` givi
 |---|---|---|
 | `data` | Data, Phone, Barcode, Email | `TextInput` (email/tel/url) |
 | `int`, `float`, `currency`, `percent` | numbers | `NumberInput` |
-| `check` | Check | `Checkbox` (1/0) |
+| `check` | Check | `Switch` (1/0) on a record's panel and in a `FieldRow`, saved at once; `Checkbox` in a form, a table, a filter (decision 0100) |
 | `select` | Select, Autocomplete | `ChoicePick` (the one picker of a choice, decision 0070) |
 | `link`, `dynamic-link` | Link, Dynamic Link | `ChoicePick` over the one Link search (`linkSearch`), or `options` |
 | `date` | Date | `DatePick` (the one picker of a date) |

@@ -126,6 +126,8 @@ page), a CSV (the list's `export:` / `import:`). Retired pieces and old names: [
 | `RecordStates` | Not found, denied, error, loading, off `RecordPage` | `record` |
 | `RecordPanel` | The 20rem field panel, from the declaration; with `:edit` it draws the controls | `record` |
 | `RecordSection` | A section of a record's body | `examples/CustomerRecord.vue` |
+| `FieldRows` | A group of values a person sets, one aligned row each, in a `Panel` with its one indicator (decision 0103) | `kit/record/FieldRows.vue` |
+| `FieldRow` | One value of a `FieldRows`: label and help at the left, the control at the right, the same column for all (decision 0103) | `kit/record/FieldRow.vue` |
 | `RecordLayout` | Content and aside under `RecordPage` | `navigation` |
 | `RecordPane` | A record beside a mode or in a `SplitView` | `examples/RequestsInbox.vue` |
 | `usePeek` | `?peek=` preview outside the common list | `examples/Pipeline.vue` |
@@ -203,6 +205,7 @@ page), a CSV (the list's `export:` / `import:`). Retired pieces and old names: [
 | `useRecordFiles` | The calls behind `RecordFiles` | `kit/files/useRecordFiles.ts` |
 | `AddFilesWindow` | «Add file»: the one window for it | `documents/DocumentsPage.vue` |
 | `FolderBrowser` | Frappe's file folders (My files) | `files` |
+| `FolderTiles` (by path: `kit/files/FolderTiles.vue`) | The folders inside the open one, drawn as folders (Documents). Not buttons | `documents/DocumentsPage.vue` |
 | `useFolder` | The calls of a folder browser | `kit/files/useFolder.ts` |
 | `UploadField` | A form field whose value is files | `forms` |
 | `UploadButton` | One file from a button (a person's photo). Not a field | Settings › Profile |

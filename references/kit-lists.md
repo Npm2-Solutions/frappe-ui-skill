@@ -307,7 +307,12 @@ the columns (0025 D6). In «Display» the order is the field, then its direction
 ```
 
 Props: `list` (required); `title` (where the page stands, instead of the declaration's); `queues` (`true`; `false`: no
-queue tabs, where the page stands inside a record with tabs of its own). Slots: `#intro` (before band 2), `#first-use` (more next steps in the first-use state),
+queue tabs, where the page stands inside a record with tabs of its own); `trail` (`PageCrumb[]`, `{ label, to? }`: the way
+above where the page stands, before its title in band 1 — «Jobs / Pressure vessel / Drawings» — each step with `to` a link
+back up, one without a word; long steps cut with the whole on hover; on a phone the header's back arrow goes to the nearest
+step with a link. Never a line of its own under the head: the trail is the head). Slots: `#actions` (band 1, before the
+one solid button: the page's quiet ways out of where it stands, ghost buttons — a record's folder's «Open JOB-…»; never a
+second solid one, never what belongs in More), `#intro` (before band 2), `#first-use` (more next steps in the first-use state),
 `#empty` (with a `scope` and nothing narrowed: the page's own empty state), `#instead` (drawn in place of the list under
 the same title: no band 2, mode, foot, queues or «New …»), `#window-<key>`. No events.
 
@@ -627,6 +632,10 @@ Defaults: align · width · priority (weight when it counts: per row at most 1 `
 | `actions` | the row's `acts` | — (the acts where the column stands) |
 | `handle` | the rank field (Float) | — (a grip: drag or Space/↑/↓/Enter; only unsorted and ungrouped, else off with why) |
 
+A column with `lead: true` (any kind) stands **before the title**, as `handle` does: the box that chooses a matrix's row
+(every crossing of its object), with `label: ''` shown only to a screen reader. The first column is always the row's
+title otherwise: a box put first without `lead` becomes the title and is drawn as its words.
+
 Never draw a value by hand in a `#cell-` slot: add a kind ([`registerCellKind`](#registercellkind)).
 
 ## Rows under rows: sub-rows
@@ -650,7 +659,7 @@ const jobs: RelatedSubRows<Customer, WorkOrder> = {        // a compact table, r
 
 Drawn: a chevron with the count before the title (a click toggles, never opens the row); → / ← open and close;
 `v-model:expanded`. Same kind indents 1.5 rem per level (`SUB_INDENT`); a parent shows its children's `sums`; the totals
-row adds only the table's own rows. Related: `SubTable.vue`, read once, with skeleton, error and Retry, `empty`. Phone:
+row adds only the table's own rows. Related: `SubTable.vue`, read once, with skeleton, error and Retry, `empty`; a row the page reads again (a refresh after a save) reads its open related rows again, in place. Phone:
 «3 parts ▾» opens sub-cards. Memory filters keep a matching child's parent (gray).
 
 Guard `sub-rows-sources.spec.ts`: no `TreeTable`, `expandable`, or nested rows drawn by hand (`v-for` over `children`,

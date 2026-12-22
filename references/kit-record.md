@@ -81,7 +81,7 @@ export const customersRecord = () => defineRecord<CustomerRow>({
 | `titleOf` / `titleField` | `title_field`, then `name` | The `h1`; with an edit door the title field changes in place. |
 | `subtitleOf` | — | Under the title. |
 | `leading` | `image_field` | `{ kind: 'avatar' \| 'image' \| 'icon', field?, icons?, iconField?, image?, shape? = 'square' }`. The page's header draws only what identifies (decision 0099 §2): an `image` that has one, an `avatar` with its `image` or round (a person); an icon or a thing's initials stay on the list's rows. |
-| `status` | `workflow_state`, `status`, docstatus | `Column \| false`: the one coloured badge (colours from `registerStatusThemes`). |
+| `status` | `workflow_state`, `status`, docstatus | `Column \| false`: the one coloured badge (colours from `registerStatusThemes`). Its `text(value, row)`, `options.context` and `options.themes` say the word and the colour as the list's row does, in the header, the pane, the hover card (`statusFaceOf`): a qualification «Valida», a WPS «Approvata»; the colour stays keyed on the value. |
 | `facts` | In Preview (≤ 4) | `Column[]`, 2–4 pairs; not the status. |
 | `evidence` | `'auto'` when `facts` is left out | `EvidenceDecl \| 'auto' \| false` → [`RecordEvidence`](#recordevidence). Writing `facts` means none unless `'auto'`. |
 | `path` | — | `{ field, steps, off?, pick?, needs?(step, doc) }` → `RecordPath` ([the page's parts](#the-pages-parts)). |
@@ -270,7 +270,8 @@ One record and its states, when a page must share it (an edit door, its own cont
 record in passing (`readCard`). `const view = useRecord(decl, () => props.name)`.
 **Returns:** `decl` (auto filled), `state` (`loading | ready | notFound | noPermission | error`), `doc`, `docinfo`, `fields`,
 `changing`, `life`, `counts`, `act(DocAct)`, `acting`, `changedBy`, `viewers`, `updatedBy`, `gone`, `copyAt` (offline
-copy), `workflow`, `title`, `status`, `statusContext`, `docState`, `frozen`, `archived`, `locked` (the declaration's
+copy), `workflow`, `title`, `status`, `statusContext`, `statusFace` (the badge as it shows: `{ value, label, theme }`, the column's
+words and colour; pass `label` to an `AppPage`/`ToolPage`/`NowCard` as `statusLabel`), `docState`, `frozen`, `archived`, `locked` (the declaration's
 `readOnly` reason), `mayChange`, `mayDelete`, `reload(quiet?)`, `change(patch)` (a gesture, put back on failure),
 `setDoc`, `name()`, `declared` (the declaration as written), `door` (the door `useRecordDoor` built, or null).
 A quiet re-read that says the same keeps the same `doc` object (`sameRow`): a watcher on `doc.modified` fires once
@@ -345,6 +346,51 @@ record but has a side column.
 
 A titled block: props `title`, `count?`; slots `default`, `actions` (one «Edit»). For a part of your own in `#part-<key>`
 or a page that is not a record.
+
+A section is for a block of its own (a table, a list, a text); never one section per value: five values a person sets are
+one `FieldRows` in a `Panel` (decision 0103, NPM2 20 Dec 2026: «smorto, vuoto … tutto disallineato»). Never add a gap of
+the page's own between sections: the section has its margin.
+
+### `FieldRows`
+
+A group of values a person sets on a record's page, one `FieldRow` each, a thin rule between them (decision 0103). Slot
+`default`. Put it in a `Panel` whose `#actions` holds the group's one `SaveIndicator` (founding rule 12: one door, one
+indicator for the surface): the page writes every row through one `useRecordEdit` door, even when two server methods save
+them (the door's `write` splits the values).
+
+```vue
+<Panel :title="__('Requirements')">
+  <template #actions><SaveIndicator :state="edit.state.value" @undo="edit.undo()" @retry="edit.flush()" /></template>
+  <FieldRows>
+    <FieldRow :label="__('Joint efficiency')" :help="__('As the design calculation says it')">
+      <div class="w-40"><EditField :field="edit.field('joint_efficiency')" :label="__('Joint efficiency')" /></div>
+    </FieldRow>
+    <FieldRow :label="__('Historical')" :help="__('Every record asks the day it happened')" inline>
+      <EditField :field="edit.field('historical')" :label="__('Historical')" />
+    </FieldRow>
+  </FieldRows>
+</Panel>
+```
+
+Why: a page of stacked sections, each a title, a gray sentence and one small control, reads empty and has as many right
+edges as controls; one grid gives every control the same column and the whole group one look.
+
+### `FieldRow`
+
+One row of a `FieldRows`: the label and one short sentence of help at the left (about 17rem), the control at the right, on
+the column every row shares; on a phone the control goes under its label, or stays at its right with `inline`.
+
+| Prop | Default | What |
+|---|---|---|
+| `label` | — | what the value is (the group's accessible name) |
+| `help` | — | one sentence: what it does, where it comes from; a link in the `#help` slot |
+| `inline` | `false` | the control stays at the right of its label on a phone too: a switch, a short value |
+| `for` | — | the control's id, when the label should be its `<label for>` |
+
+Slots `default` (the control), `help`. An `EditField` inside (`IN_FIELD_ROW`) takes the look of a field on its own — no
+shift to the left, its hint shown when empty — and a Check field is frappe-ui's `Switch`, saved at once (inputs.md §12: a
+Switch for a value that applies at once). A choice among a few is `ChoiceCards` in the row; a value the page shows with
+its own words (a type with its icon and «Change the type») is the page's.
 
 ## Acting on the record
 

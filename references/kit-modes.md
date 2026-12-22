@@ -293,6 +293,20 @@ defineList<Joint>({
 Live: the document register of `/kit/datatable?case=page`, view «Sheet» (the planning under one title, the sheets'
 total). Gotcha: a `DataTable` without `edit` but with a page's own `change` gets no Sheet — say the fields in `edit`.
 
+**A sheet like a spreadsheet** (decision 0099): `{ kind: 'sheet', fill: true, grow: ['description'], blankRows: true }`
+on a table whose rows are made here (`sheetInserts`). `fill`: the sheet takes the width of its place — the declared widths
+are the minimums, the width left goes to the `grow` fields (unsaid: the widest column not pinned), past the usual 640 px —
+and its box goes down to the bottom of the window (`maxHeight` ignored; the page scrolls past a short window).
+`blankRows`: after the rows, numbered empty rows, enough to fill a window, at least five. A value typed or pasted into
+one makes the row at the end of the rows (`edit.insert` with `edit.add.values`, then the cells through the door or into
+the draft: the same path as «+ Add row»), one row per line of a block, in order; the grid renames the cells to the new
+key. The step's undo empties the new row and it goes (`edit.remove`); redo makes it again. Empty rows have no «+ Add
+row», no menu but the clipboard and «Clear cells», no Open, no row acts, no totals, cells drawn empty (no «—», no
+computed value); the rules (`locked`, `editable`) read them as a new row with `edit.add.values`. A row made but still
+missing values stays: say what is missing with the page's own columns. Not with a tree (`subRows: { kind: 'same' }`).
+Under the hood: the grid's `fill` and `GridColumn.grow` (`core/columns.ts` `fillWidths`), and `withBlankRows(source,
+{ count })` (`kit/grid/sources/blank.ts`, `GridSource.blank`), which any grid source can use.
+
 **The tree sheet** (decision 0091): rows that hold rows of the same table (a bill of materials: assemblies and parts) are
 written as a sheet when the table's `subRows` say the field of the row a row stands in —
 `subRows: { kind: 'same', of, parent: 'parent', holds: (r) => r.kind === 'a' || __('A part holds nothing.'), paste, pasteColumns }`.

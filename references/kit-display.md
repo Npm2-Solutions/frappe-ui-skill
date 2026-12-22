@@ -625,8 +625,9 @@ kit). Not a rule's level (`LevelBadge`), not a free tag (`Badge`).
 <StatusBadge :status="row.workflow_state" size="md" context="Workflow state" />
 ```
 
-Props: `status` (null: `EmptyValue`), `size` (`sm` · `md` · `lg`, `md`), `context` (gettext, `'Status'`). Drawn by
-`ValueFace`. Map (`statusThemes.ts`): **blue**
+Props: `status` (null: `EmptyValue`), `size` (`sm` · `md` · `lg`, `md`), `context` (gettext, `'Status'`), `label` (the words,
+already translated, when the status's column says them: a record's `statusFace.label`), `theme` (its column's colour; the
+colour is otherwise keyed on `status`, never on the words). Drawn by `ValueFace`. Map (`statusThemes.ts`): **blue**
 Open, New, Active, Submitted, Sent; **amber** In Progress, Pending, Hold, On Hold; **gray** Draft, Cancelled, Inactive,
 Off, Disabled; **green** Done, Completed, Closed, Paid, Approved, Resolved, On; **red** Overdue, Failed, Rejected,
 Expired; else gray. `statusTheme(status)` gives the colour; `registerStatusThemes(map)` adds words to the **global**
@@ -1188,7 +1189,7 @@ tabs (decisions 0092, 0099: one of three headers, picked first, never written by
 | Prop | Values | When |
 |---|---|---|
 | `header` (required) | `bar`: the level above (`back` or `meta.up`) / the title in the shell's bar, the page's only title; the work starts under it. Live with a free body: `/boilerplate/kit/dashboard` (a dashboard), `/boilerplate/kit/board` (a board of rounds) | a page to do something (a list of one's own, settings, a form, a procedure, a tool) and **every body designed freely** |
-| | `title`: the title in the page (24 px, 20 on a phone), `status` (+ `statusContext`), `subtitle` (one line of facts); no tile before it, an `icon` is not drawn; the bar shows the level above and the acts, the title climbs into it on scroll | one thing that is no kit record, seen whole: a plant, a summary, a section's home — the same header `RecordPage` draws for a record |
+| | `title`: the title in the page (24 px, 20 on a phone), `status` (+ `statusContext`, `statusLabel`: a record's `statusFace.label`), `subtitle` (one line of facts); no tile before it, an `icon` is not drawn; the bar shows the level above and the acts, the title climbs into it on scroll | one thing that is no kit record, seen whole: a plant, a summary, a section's home — the same header `RecordPage` draws for a record |
 | | `hero`: a band tinted by `tone` (a `Theme`, `blue`) with the area's `icon`, the title (24 px) and 2–4 `figures` (`Kpi[]`) written on the band, no boxes (`KpiStrip bare`), the tabs on its edge | an area's home, a portal, a profile: at most one per area, never on a list, a form or a record; its figures not repeated below |
 | `frame` (required, chosen with the header; `CollectionPage` takes the same) | `menu`: beside the menu · `expand`: beside the menu, «Full page» in the bar opens it without the menu and «Exit full page» brings it back (`?full=1`; Back and Esc come back; a computer's only) · `full`: always without the menu, ✕ in the bar (and Esc) back where one came from or to `back` / `meta.up` | `menu` almost always, a dashboard too · `expand` a wide body some people want whole at times: a board, the week's plan, a wide sheet, the office's TV · `full` a tool (`ToolPage`). `expand` and `full` take the Bar |
 | `width` | `narrow` 672 · `normal` 940 (default) · `wide` 1240 · `full` (content; `PAGE_WIDTH` adds the gutters) | a form, a procedure · most pages · dashboards, three columns · dense tables, the plan, a board. On a phone always whole |
@@ -1226,7 +1227,7 @@ the route's `meta.up` (or `back`) is where ✕ goes.
 
 | Prop | Values | When |
 |---|---|---|
-| `title`, `status` (+ `statusContext`), `subtitle` | in the bar (`AppPage`'s `bar`: the status beside the title, the line on a wide screen) | what is being made, its state, what it belongs to |
+| `title`, `status` (+ `statusContext`, `statusLabel`), `subtitle` | in the bar (`AppPage`'s `bar`: the status beside the title, the line on a wide screen) | what is being made, its state, what it belongs to |
 | `chosen` (`v-model`) | a piece is open | on a phone: the work area and the properties instead of the pieces, «‹ <pieces>» back |
 | `piecesLabel`, `workLabel`, `propertiesLabel` | the panes' names | said to a screen reader; the phone's ‹ |
 | `ground` | `base` (default) · `gray` | `gray` for a preview of sheets or cards set apart |
@@ -1445,7 +1446,7 @@ passes.
 
 Props: `title` (required), `kind` (`now` | `next`), `ended` (`EndedLine`: `{ label, theme?, icon? }`, `theme` one of
 the kit's six, `gray` by default; set, it wins over `kind`), `start`, `end` (a `Date`, ms, a Frappe datetime or `HH:mm`: drawn with
-`formatTime`), `status` + `statusContext` (a `StatusBadge`), `place`, `address`, `notes`, `navigate` (the maps link:
+`formatTime`), `status` + `statusContext` (+ `statusLabel`, its words when its column says them) (a `StatusBadge`), `place`, `address`, `notes`, `navigate` (the maps link:
 `mapsUrl`), `phone` (as written; the call is `telUrl(phone)`), `contact`, `bring` (`BringGroup[]`: `{ label, summary?, items:
 { key, label, detail?, warn? }[] }`, `warn` draws the detail in amber), `bringKey` (where the ticks are kept; without it they
 last the page; kept per person in the store of the kept things, `bring.<job>`, two people on one phone never see each
