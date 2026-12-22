@@ -680,8 +680,11 @@ an AI did not do; never a value an AI wrote into a decisive field without its ma
 ### `ActivityTimeline`
 
 What happened on a record, oldest first: comments (author, time, «edited») and changes (from → to, a field set, a file
-added); own comments can be edited and deleted. A real Frappe document's timeline is `@framework/ui`'s
-`ActivityTimeline` + `useActivityTimeline` (the record page has it).
+added); own comments can be edited and deleted. On a real Frappe document the record page draws it already: its
+activity (`activity` in the declaration) turns getdoc's docinfo into these entries with `activityOf` (comments, changes,
+files, assignments, workflow steps, in Italian) and writes comments as Frappe's `Comment`. Use this piece by hand only
+for a history that is not one document's (another source, several records, a dashboard's «Recent activity»).
+`@framework/ui`'s `ActivityTimeline` is not used: some of its words are English and its composer's are not translated.
 
 ```vue
 <ActivityTimeline :items="entries" :mentions="people" @update="saveComment" @delete="removeWithUndo" />
