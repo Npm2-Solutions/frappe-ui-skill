@@ -310,14 +310,14 @@ Docstring for the model, one or two lines; every parameter typed (`Annotated[str
 Results small; prefer one tool taking a list; a write says what changes in words (`explain=(args) → lines`). Never a second
 function or schema for the agent: the in-app assistant and the MCP server list the same method. `RecordPage` fills
 `useAgentContext`; never send screen text. Costs in `npm2_core.ai`. **The assistant asks before the important changes only**
-([decision 0109](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0109-l-ia-da-worgify.md)): a tool's name says whether it is important
+([decision 0113](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0113-l-ia-da-worgify.md)): a tool's name says whether it is important
 (`IMPORTANT_WORDS`: delete, cancel, withdraw, merge, rename, sign, approve, confirm, issue, submit, close, revise, send, invite,
 settings, roles…; destructive always), or it declares `important=True/False`; more than 5 things in one call always asks; the rest
 runs at once and stays in the record's history. The company chooses in Settings › AI and agents (`<app>.assistant_approvals`:
 important, every, never). Never the provider or the model in the person's words (the provider's own go to the Error Log). A paper
 read by the AI goes through `<app>/assistant/reading.py`: its values are proposals in the empty fields, its bar says what it reads.
 **Why.** Added later, each costs twice; a card on every change is approved without reading and protects nothing. **Guard.**
-`<app>/tests/test_declarations.py`, `<app>/tests/test_assistant_0109.py`.
+`<app>/tests/test_declarations.py`, `<app>/tests/test_assistant_0113.py`.
 
 ## 26. Modules: one declaration, off means off, linked when on and written when off
 

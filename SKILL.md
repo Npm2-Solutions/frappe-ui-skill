@@ -231,7 +231,7 @@ repository root; `<app>` is the app's folder.
 22. **Every list is one `defineList`; rows in a page are one `DataTable`** (`v-bind` the declaration, then only `rows`, `loading`, `error`, `total`). *House style* ([decision 0073](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0073-una-lista-una-dichiarazione.md)). Guard: `frontend/tests/unit/list-one-way.spec.ts`, `frontend/tests/unit/table-head-sources.spec.ts`.
 23. **Who someone is lives in `npm2_core`** (`Party`, functions, evidence). *Must.* Guard: `<app>/tests/test_registry.py`.
 24. **Warnings and blocks go through the core's rules, passed only with a reason.** *Must.* `postAct` and the kit's act runner (one «Go ahead anyway»). Guard: `<app>/tests/test_registry.py`.
-25. **Every API method is an agent's tool, or says why not; it asks before the important changes only.** *Must.* Guard: `<app>/tests/test_declarations.py`, `test_assistant_0109.py`.
+25. **Every API method is an agent's tool, or says why not; it asks before the important changes only.** *Must.* Guard: `<app>/tests/test_declarations.py`, `test_assistant_0113.py`.
 26. **Modules: one declaration, off means off.** *Must.* The product says each module and part always, a choice or out, and a module's levels; the contract narrows; the company chooses the rest (decision 0097). Guard: `<app>/tests/test_modules.py`.
 27. **Coexistence: never tread on another app's toes.** *Must.* Guard: `<app>/tests/test_coexistence.py`.
 28. **Settings: declared once, decided up a chain, with their source.** *Must.* Guard: `<app>/tests/test_settings_declared.py`.
