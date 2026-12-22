@@ -656,8 +656,24 @@ What a demo only pretends to do (decision 0066 §8): an AI reading, the answer o
 ```
 
 Props: `text` (the tooltip; by default «In the demo the reading is simulated: the product sends the document to the AI
-service.»). **Gotcha:** only on what the demo fakes, never as a badge of a real AI result (that is the assistant's).
-The demo's banner, path and guide are the shell's (`components/demo/`), not the kit's.
+service.»). **Gotcha:** only on what the demo fakes, never on a real AI result (that is `AiTag`). The demo's banner,
+path and guide are the shell's (`components/demo/`), not the kit's.
+
+### `AiTag`
+
+What comes from an AI is violet with the sparkles, everywhere (decision 0109 §3; NPM2: «per l'IA usa un colore che si
+nota che è IA»). `AiTag` is the sign beside a block an AI made or reads: a document read by the AI, a summary it wrote,
+the proposals of a reading. Under a field an AI wrote: `AiMark`; an AI's proposal for an empty field: `ProposedValue
+from="ai"` (kit-forms.md).
+
+```vue
+<AiTag />
+<AiTag :text="__('Read by the AI on 21 Dec: check each value against the PDF.')" />
+```
+
+Props: `text` (a tooltip: what it did, what to check). The colours are `AI_CHIP`, `AI_GROUND` and `AI_ICON` from `@/kit`,
+for a block of one's own that holds what the AI did (a reading's panel). **Never** the sparkles or the violet chip on what
+an AI did not do; never a value an AI wrote into a decisive field without its mark.
 
 ## Reading what happened and what changed
 

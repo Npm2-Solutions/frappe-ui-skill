@@ -180,7 +180,8 @@ page), a CSV (the list's `export:` / `import:`). Retired pieces and old names: [
 | `useFieldSize` | `lg` on phones, `sm` elsewhere | `editing` |
 | **A few options** | | |
 | `ChoiceCards` | Options that need explaining, as cards | `forms` |
-| `ProposedValue` | A decisive field left empty: «Proposed: …» and «Use it». Never a default written | index |
+| `ProposedValue` | A decisive field left empty: «Proposed: …» and «Use it»; `from="ai"` for an AI's proposal (0109). Never a default written | index |
+| `AiMark` | Under a field an AI wrote, while the value is still the AI's: «Read by the AI · page 2: check it» (0109) | index |
 | `ItemsPick` | Several things with a state, not people | `/examples/showcase/job/JOB-2026-0418` |
 | `ToggleGroup` | Pressed-or-not buttons; `size="lg"` (64 px, the word under the icon) with a `theme` per option for an answer given on site with gloves (Acceptable · Not acceptable · Not done). Never a view switch, nor a mode of the work (`OneByOne`'s `passes`) | `field` |
 | **Dates, times, periods** | | |
@@ -258,6 +259,7 @@ page), a CSV (the list's `export:` / `import:`). Retired pieces and old names: [
 | `StatusBadge` | A status from the kit's map. Never a computed theme | `states` |
 | `LevelBadge` | A rule's level (0028). Not a status | `settings/panels/RulePanel.vue` |
 | `SimulatedTag` | What a demo only pretends to do: «AI · simulated» beside the result (0066) | `display` |
+| `AiTag` | The AI's sign beside a block an AI made or reads: violet with the sparkles (0109). Never the sparkles on anything else | `display` |
 | **Technical values** | | |
 | `CodeBlock` | Code to read and copy | `display` |
 | `JsonViewer` | JSON as a searchable tree | `display` |

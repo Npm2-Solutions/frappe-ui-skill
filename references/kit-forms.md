@@ -576,8 +576,23 @@ chosen), not a default in `initial` (a default is a choice nobody made).
 | Prop | Default | Effect |
 |---|---|---|
 | `proposal` | required | The value proposed, in words; nothing drawn when empty. |
+| `from` | — | `'ai'`: an AI proposes it (a value read from a document): «Proposed by the AI: …», violet with the sparkles (decision 0109 §3). |
 
 Emits `use` (the page writes the proposal in its field). The proposal and its words come from the server.
+
+### `AiMark`
+
+Under a field whose value an AI wrote (a PDF read by the AI, the field filled as it opens): «Read by the AI · page 2:
+check it against the document», violet with the sparkles (decision 0109 §3). Drawn only while the value is still the
+one read: once the person changes it, the value is theirs and the mark goes. An AI writes into a decisive field only
+with this mark, or proposes with `ProposedValue from="ai"` and waits for «Use it».
+
+```vue
+<FormControl v-model="d.draft.heat_input" :label="__('Heat input')" />
+<AiMark v-if="read.heat_input === d.draft.heat_input" :page="read.pages.heat_input" />
+```
+
+Props: `page` (the page of the document), `text` (other words, when it was not read from a document).
 
 ### `ToggleGroup`
 

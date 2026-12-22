@@ -49,7 +49,7 @@ UPSTREAM_OWNED = (
 	"frontend/e2e/sweep.ts",
 )
 SKIP_PARTS = {"node_modules", "dist", "__pycache__", ".git", "public/frontend"}
-SOURCE_SUFFIXES = {".py", ".vue", ".ts", ".html", ".json", ".js"}
+SOURCE_SUFFIXES = {".py", ".vue", ".ts", ".html", ".json", ".js", ".css"}
 MAX_HITS = 25
 # named once, so the line reads the same in every Python 3 (3.14 drops the brackets, older ones need them)
 UNREADABLE = (OSError, UnicodeDecodeError)
@@ -249,6 +249,36 @@ LEADS: tuple[Lead, ...] = (
 		("page",),
 	),
 	Lead(
+		"F8",
+		"a product stylesheet patching frappe-ui or copying the kit's page rules (kit/base.css)",
+		r"^(?!html\.npm2-demo).*(?:bg-surface-gray-10|data-sonner|dialog-overlay|dialog-scroll-container|data-layout='row'|#[0-9a-fA-F]{6})",
+		("css",),
+	),
+	Lead(
+		"F8",
+		"the AI's sign: is it an AI's, and does every AI value carry it?",
+		r"lucide-sparkles|surface-violet|ink-violet",
+		("page",),
+	),
+	Lead(
+		"E7",
+		"a window mounted and opened in one go: does it see the opening, or start empty?",
+		r"<(?:FormDialog|WindowFrame)\b[^>]*\bv-if=",
+		("page",),
+	),
+	Lead(
+		"E7",
+		"a failure swallowed, or a toast that could be inside an open window",
+		r"catch\s*(?:\(\w*\))?\s*\{\s*\}|\.catch\(\s*\(\)\s*=>\s*(?:\{\s*\}|null|undefined)\s*\)",
+		("page",),
+	),
+	Lead(
+		"E8",
+		"a menu: its items' words, order, red last, who may, empty, phone",
+		r"<(?:Dropdown|ContextMenu)\b",
+		("page",),
+	),
+	Lead(
 		"E3",
 		"a field's look written by the page",
 		r"""<(?:FormControl|TextInput|Textarea|DatePicker|EditField|LinkField|ChoiceField|NumberInput)\b[^>]*\bvariant=|placeholder=["'](?:Search|Select|Cerca|Seleziona)""",
@@ -392,6 +422,8 @@ def kind_of(path: str, app: str) -> str | None:
 		return "e2e"
 	if path.startswith("frontend/src/") and path.endswith((".vue", ".ts")):
 		return None if path.endswith(".d.ts") else "page"
+	if path.startswith("frontend/src/") and path.endswith(".css"):
+		return "css"
 	return None
 
 
@@ -699,6 +731,33 @@ def unregistered_records(root: Path, files: list[str]) -> list[str]:
 	return sorted(set(out))
 
 
+WINDOW_PIECES = ("FormDialog", "WindowFrame", "ActionSheet", "Dialog", "BottomSheet")
+MENU_PIECES = ("Dropdown", "ContextMenu", "SplitButton")
+PIECE = re.compile(r"<(" + "|".join(WINDOW_PIECES + MENU_PIECES) + r")\b")
+ASK = re.compile(r"\bask\.(?:confirm|danger|prompt)\(|\bdialog\.(?:confirm|alert|prompt)\(")
+
+
+def windows_and_menus(root: Path, files: list[str]) -> list[str]:
+	"""Each page's windows and menus, with their lines: the list E7 and E8 walk one by one."""
+	out = []
+	for f in files:
+		if not (f.startswith("frontend/src/") and f.endswith(".vue")):
+			continue
+		try:
+			lines = (root / f).read_text(encoding="utf-8").splitlines()
+		except UNREADABLE:
+			continue
+		found: dict[str, list[str]] = {}
+		for n, line in enumerate(lines, 1):
+			for m in PIECE.finditer(line):
+				found.setdefault(m.group(1), []).append(str(n))
+			if ASK.search(line):
+				found.setdefault("ask", []).append(str(n))
+		if found:
+			out.append(f"{f}: " + "; ".join(f"{k} {','.join(v)}" for k, v in found.items()))
+	return out
+
+
 def by_folder(files: list[str]) -> dict[str, list[str]]:
 	out: dict[str, list[str]] = {}
 	for f in files:
@@ -859,6 +918,10 @@ def main() -> int:
 		)
 	if not doctypes:
 		print("- none in the scope")
+
+	section("Windows and menus: walk each one (E2, E7, E8)")
+	for line in windows_and_menus(root, files) or ["none in the scope"]:
+		print(f"- {line}")
 
 	section("Kinds of record with a page but no registerRecord (D1)")
 	for line in unregistered_records(root, files) or ["none"]:

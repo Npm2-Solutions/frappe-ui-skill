@@ -98,7 +98,7 @@ against frappe-ui 1.3.0; where this and the code disagree, the code wins.
   the same value two ways (other words, no colours, another search): take the values from `columnChoices` /
   `fieldChoices` and a Link's search from `linkSearch` / `columnSearch`.
 - **A `Combobox` with a `#trigger` of its own sets no width on its list**: the list is as wide as its longest line, so
-  a long description runs off the window. `ChoicePick` marks its list (`data-pick-list`) and `style.css` keeps it at
+  a long description runs off the window. `ChoicePick` marks its list (`data-pick-list`) and `kit/base.css` keeps it at
   least as wide as the field, up to 20rem when the field is narrower, never wider than the window.
 - **`Checkbox` gives `true`/`false`, never 1/0** (`Checkbox.vue:105`); **`MultiSelect` drops plain-string options**
   (`MultiSelect/utils.ts:48`); **`Combobox` never commits typed text** (`Combobox.vue:358`); **`DatePicker` clears to `''`,

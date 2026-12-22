@@ -92,7 +92,10 @@ server), C to F (the screens), G (the words), H (the tests and the way of workin
 3. **Read the declarations as code.** `defineList`, `defineRecord`, `modules.py`, `analytics.py`, `settings.py`,
    `rules.py`, `notices.py`, the routes' `meta`: most rules are kept or broken there, not in the templates.
 4. **Check the leads** of the area and every check without leads, by reading.
-5. **Write each finding when you find it**, in the format below, with the line and the code; do not trust memory.
+5. **Walk every window and every menu** the scope draws, one by one (E7, E8; the map's «Windows and menus» is the list):
+   open it in your head from what opens it, read its words, press its act, fail it, close it with something written,
+   then do the same on a phone. A window or a menu not walked is named in the report as not read.
+6. **Write each finding when you find it**, in the format below, with the line and the code; do not trust memory.
 
 ## Judging a finding
 

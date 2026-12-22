@@ -28,7 +28,8 @@ of a brand. The engine is npm2_core's (`npm2_core.brand`): a product declares it
 7. Every image goes through `npm2_core.brand.check_image` (SVG cleaned and rewritten, sizes and formats checked, PNG copies); only the
    engine writes the image fields; never a remote URL.
 8. Brand colours never enter the app's tokens: sign-in, e-mails, phone, paper, `/q` and a mark's initials only, through
-   `look.readable_on` (the server's `color` and `on_color`).
+   `look.readable_on` (the server's `color` and `on_color`). One exception, the kit's (decision 0109 §2): the product's
+   `accent` paints its one solid button (`applyAccent`, `kit/base.css`) — nothing else, never the company's colour.
 9. Customer e-mails go through `npm2_core.brand.mail.send_as_company`; e-mails to members use Frappe's frames, which the core brands.
 10. Never set `app_logo_url`, `website_context` favicons or `brand_html` in a product, never read `app_title` for a brand: ask
     `brand.product()`.
