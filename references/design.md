@@ -59,6 +59,10 @@ Ink steps, with contrast *measured* from `tailwind/tokens.js` (WCAG 2) on `surfa
 ### 1.3 One primary action per view
 Espresso: «guide, don't overwhelm» — one primary at a time, and «if there's no clear winner, don't force one».
 - At most one `<Button variant="solid">` per view, at the right of `PageHeader`; a screen may have none. Others the default `subtle`; `ghost` in toolbars.
+- **NPM2: the solid act wears the product's colour** (decision 0109 §2): the product declares it once, `npm2_brand =
+  ProductBrand(accent=…)` (decision 0043), and the kit paints the solid button with it (`kit/base.css`, `applyAccent`) —
+  only that button: focus, selection, links, states and the menu stay gray. A page never colours a button, and a product's
+  stylesheet never recolours frappe-ui's.
 - Actions in the same place on every page; a record's secondary acts in one `…` `Dropdown`. Destructive: `theme="red"`, `solid` only inside the confirm — or an undo (1.10).
 - In a `Dialog`, actions render right-aligned in array order: the solid one last. House style: no «Cancel», the × closes (founding rule 1.5).
 - Row actions: the same on every row; hover-revealed ones stay visible on touch (`[@media(hover:none)]:opacity-100`).
@@ -98,6 +102,9 @@ Espresso: «gray first and red only for danger». Colour is how a screen stops b
 - **Must** (contrast ≥4.5:1, measured light / dark) for chromatic *text* in your own markup: green `text-ink-green-7` (5.0 / 8.9) · red `text-ink-red-6` (5.2 / 4.8) or `-7` (6.7 / 6.9) · amber `text-ink-amber-8` (7.1 / 10.9) · blue `text-ink-blue-7` (4.7 / 9.0). Lower steps (`ink-green-5` 2.8, `ink-amber-6` 3.2, `ink-amber-7` 3.9 — the recipes use them for text) only on icons and dots. Badge subtle amber is 3.5:1 in light mode, so it always says its word. House style: an error's sentence is `ink-red-6`, one red per object (founding rule 11).
 - Good or bad, not up or down: `negative-is-better` for cost; a flat delta, or one where up is not clearly good, stays gray.
 - Charts: one hue for one series; `palette="categorical"` for 2–5; a subject keeps its colour across charts (`seriesConfig[key].color`).
+- **NPM2: what comes from an AI is violet with the sparkles**, everywhere (decision 0109 §3): `AiTag` beside a block an AI
+  made, `AiMark` under a field it wrote, `ProposedValue from="ai"` for its proposal; `AI_GROUND` for a block of one's own.
+  The sparkles say «the AI» and nothing else.
 
 ### 1.8 Surfaces, borders, radius, shadow
 - A border, divider or card only where it separates real things; prefer space. No card inside a card.
@@ -128,6 +135,8 @@ The kit draws every state of a list and a record (founding rule 17); frappe-ui's
 ### 1.10 Feedback
 - Every act answers: `:loading` on the button while the call runs, then the change in place (`useList`/`useDoc` share one store).
 - A toast for the passing result of an act; an `Alert` for a lasting state; a dialog for a decision. House style: never a toast for a save — the `SaveIndicator` says it (founding rule 12).
+- **NPM2: toasts at the top, in the middle, under the page's head** (decision 0109 §1, `kit/base.css`): never over a
+  window's buttons, the head's acts or a list's foot.
 - Undo before confirm when recovery is safe; else `dialog.danger` names the object and the consequence (NPM2: `deleteWithUndo`, founding rule 13).
 - Small, likely changes show at once: on the kit `EditField` + the record's door, a list's gesture through `list.change`;
   a page never calls `setValue.submit` (founding rule 12), and a failed write puts the value back with the server's words.
@@ -292,6 +301,7 @@ NPM2's own tells, each seen on its screens, are in SKILL.md's [How it looks](../
 | Every block in a bordered card with a shadow | Headings + `divide-y`; border or shadow, never both |
 | «Oops! Something went wrong (500)» | What happened, what to do, Retry — in the block |
 | Icon-only buttons with no name; `outline-none` with no ring | `label`; `focus-visible:focus-ring` |
+| A product's stylesheet that recolours frappe-ui's button, moves the toasts or patches a frappe-ui piece | The kit's `kit/base.css` (decision 0109); the colour in `npm2_brand`; a missing rule asked of the boilerplate |
 
 ---
 

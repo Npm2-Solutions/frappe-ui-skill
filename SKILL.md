@@ -191,11 +191,13 @@ the piece fits the job, the text is understood) and runs none. **Nothing is chan
 
 1. **The scope and the map**: `python3 .claude/skills/frappe-ui-screens/scripts/review_map.py` (`--module <key>`,
    `--base <ref>`) lists the product's own files, the boilerplate's files it changed, where a module is declared outside
-   its folders, modules, routes, methods, DocTypes, record pages not registered and leads by check.
-   Every file it lists ends read, or named as not read.
+   its folders, modules, routes, methods, DocTypes, record pages not registered, every window and menu, and leads by
+   check. Every file it lists ends read, or named as not read.
 2. **Area by area** with [review-checks.md](references/review-checks.md) — the structure, the server, data and lists,
    records, forms and windows, look and states, words, tests — whole files, each path followed from the page to the
-   DocType, the declarations read as code; a lead is never a finding until the code confirms it.
+   DocType, the declarations read as code; **every window and every menu walked one by one** as the person would use it
+   (E7, E8: opened, acted, failed, left with something written, on a phone); a lead is never a finding until the code
+   confirms it.
 3. **Verify, then report** ([review.md › The report](references/review.md#the-report)): every rule with its verdict, the
    findings by severity (Blocking, Important, Minor, Upstream) with file, line, what the code does, why it breaks the
    rule and the fix; a whole product split among readers, and verified by one who found none of them.

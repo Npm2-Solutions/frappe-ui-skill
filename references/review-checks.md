@@ -6,7 +6,7 @@
 - [B. The server](#b-the-server)
 - [C. Data, lists and views](#c-data-lists-and-views)
 - [D. Record pages and acts](#d-record-pages-and-acts)
-- [E. Forms, windows and saving](#e-forms-windows-and-saving)
+- [E. Forms, windows, menus and saving](#e-forms-windows-menus-and-saving)
 - [F. Look, states and access](#f-look-states-and-access)
 - [G. Words and translations](#g-words-and-translations)
 - [H. Tests and the way of working](#h-tests-and-the-way-of-working)
@@ -227,7 +227,7 @@ Read first: it decides what the rest must look like.
   does not name the object and the consequence where it would not come back; a second Ctrl+Z listener beside
   `usePageUndo`. Fix: `deleteWithUndo`, `ask.danger` only for what does not come back.
 
-## E. Forms, windows and saving
+## E. Forms, windows, menus and saving
 
 - **E1 · Saving: at once, or on Save, never both on one surface** (rule 12; decision 0022; House style, Important). Read:
   each surface (a page's field area, a section of lines, a dialog, a wizard). Broken when: fields saved at once beside
@@ -254,6 +254,51 @@ Read first: it decides what the rest must look like.
 - **E6 · Set-up data in Settings, declared once** (rule 32; decision 0061; House style, Important). Read:
   `settings/setup.ts`. Broken when: a set-up DocType with its own list page and menu entry; declared twice; its record
   page highlighting a menu item. Fix: `defineSetup`, kit-forms.md › Set-up data.
+- **E7 · Every window works for whoever uses it** (rules 12–14, 17; decision 0096; House style, Important; Blocking when
+  what was written is lost). E2 asks whether it is the right kind; E7 walks **each** window the scope opens, one by one,
+  from what opens it to what happens after — the map lists them («Windows and menus»). Read, for each: what opens it,
+  its title, note, fields, acts, error, what runs on the act and after. Broken when:
+  - **it opens wrong**: empty or stale — the window mounted and opened in the same tick (`v-if` and `open` set together,
+    so the draft never sees the opening), its values not taken from the record when it opens, the last opening's values
+    still there; it opens from one place with other words or fields than from another (the same act, the same window);
+  - **the words do not guide**: a title that is not the act and the thing («Confirm», «Warning», «Details»); a note that
+    repeats the title; the act's button not the act's verb, or not the same verb across the product; red missing on an act
+    that destroys, or red on one that does not;
+  - **the act does not hold**: no `busy` while it runs (a second click sends it twice); turned off with no reason said
+    (rule 21); a failure shown as a toast, or the window closing on a failure and losing what was written; the error not
+    under its field or not in the window's `error`; a call whose refusal is swallowed (`catch` that does nothing);
+  - **after is missing**: on success the window stays open, or closes with no toast saying the fact; no Undo where the act
+    can be undone (rule 13); a list or record behind it that does not show the change;
+  - **leaving loses work**: something written and no leave question (`:draft`/`dirty` not given to the frame), or a
+    question written by hand;
+  - **keys and focus**: no first field focused; Enter does not submit from a one-line field; a custom key that fights
+    Escape or ⌘S;
+  - **on a phone**: fixed pixel widths or heights in the body, a row of fields that does not fold to one column, a long
+    word or value that runs off the screen, a body that does not scroll (more than fits with its foot).
+  Not broken: what the frame does by itself (`FormDialog`, `WindowFrame`, `ask` draw the ×, Escape, the phone sheet, the
+  focus back, the leave question when given the draft) — do not report the kit's work as the page's. Fix: windows.md
+  (One anatomy, On a phone, Closing with something written).
+- **E8 · Every menu works for whoever uses it** (rules 1, 16, 21, 33; House style, Important). Walk **each** `Dropdown`,
+  `ContextMenu`, ⋯, `SplitButton` and `ActionSheet` the scope draws — the map lists them — and each list of choices a page
+  opens. Broken when:
+  - **the wrong piece**: a menu of values (a status, a person, a type to pick) instead of `ChoicePick`/`ChoiceField`
+    (C5); a menu of one item instead of a button; acts of one main act scattered in a ⋯ instead of a `SplitButton`; a
+    record's acts in a menu of the page's own instead of the record's ⋯ (D2); a hand-made list of `div @click` instead
+    of frappe-ui's menu (no keys, no focus);
+  - **the trigger**: an icon-only trigger with no `label` or `aria-label`; a trigger that looks like a value; a menu that
+    can open empty (its items all filtered out — draw no trigger then), on a phone too (an empty sheet);
+  - **the items**: not a verb and its thing («Duplicate», «Print the label», never «Open» or «Actions»); labels long
+    enough to be cut; icons on some items of a group and not others; the order not the fixed one (own acts, Duplicate,
+    Print, Copy link, Archive, Delete red and last, in its own group); a destructive item without a question or an Undo;
+    a group heading used as a sentence (frappe-ui draws it faint);
+  - **who may**: an item shown to someone who cannot do it, then refused by the server (hide it by capability), or one
+    turned off with no reason; an item that is never possible in this state still offered;
+  - **placement**: `placement` instead of `align`, a `class` on `Dropdown` (dropped), a menu cut by the window's edge or
+    wider than the screen;
+  - **on a phone**: a desktop `Dropdown` of acts on one thing where the kit's `ActionSheet` (big rows from the bottom)
+    belongs; the red act not last there (`ActionSheet` does not reorder).
+  Not broken: the kit's own menus (the record's ⋯, the list's head, `PersonMenu`) — their order and names are the kit's.
+  Fix: overlays.md › Dropdown, kit-display.md › `ActionSheet`, `SplitButton`; founding-rules.md 16.
 
 ## F. Look, states and access
 
@@ -288,6 +333,16 @@ Read first: it decides what the rest must look like.
   page that opens on an empty tab, a new feature appended at the bottom (the file's history says it). For each main part
   ask «is there a better experience for this task, in the kit or one the kit should gain?» and name it if there is. What
   only the rendered page shows is «not checked (screen)» unless you look (review.md › Screens).
+- **F8 · The look comes from the kit: the product's colour, the AI's, the page's rules** (decision 0109; House style,
+  Important). Read: the app's stylesheets (`frontend/src/*.css`, any `.css` a page imports), `npm2_brand` in `hooks.py`,
+  each place an AI reads, writes or proposes. Broken when: the app's stylesheet does not import `kit/base.css`; a product
+  stylesheet recolours frappe-ui's button (`bg-surface-gray-10`), moves the toasts (`data-sonner-*`), lifts windows
+  (`.dialog-overlay`) or copies another rule of `kit/base.css` — one more place to keep, and stale at the next upgrade; a
+  brand colour written in CSS instead of `npm2_brand`'s `accent`; a value an AI wrote into a field with no `AiMark` (or
+  an AI's proposal written without «Use it»); an AI's block without `AiTag`; the sparkles or the violet chip on something
+  no AI did. Not broken: a product's stylesheet with its own pieces' rules (a drawing tool's canvas), each saying why. Fix:
+  `@import './kit/base.css'`; the colour in `npm2_brand`; `AiTag`, `AiMark`, `ProposedValue from="ai"`
+  (kit-display.md, kit-forms.md); a rule the kit lacks asked of the boilerplate (Upstream).
 
 ## G. Words and translations
 
