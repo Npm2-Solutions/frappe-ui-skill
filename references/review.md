@@ -55,7 +55,7 @@ judgment, and a finding there is a proposal.
 | Asked | Scope |
 |---|---|
 | the product, the system, everything | every file the product wrote or changed |
-| a module | its places: `<app>/<key>/`, `<app>/api/<key>.py`, `frontend/src/pages/<key>/`, its DocTypes, its routes, its settings, its tests |
+| a module | its places (`<app>/<key>/`, `<app>/api/<key>.py`, `frontend/src/pages/<key>/`), its DocTypes, and what it declares in shared files: its entry in `modules.py`, `hooks.py` (`doc_events`, `npm2_rules`, `npm2_documents`…), its capabilities, notices, prints and their templates, `records.ts`, its routes, its part of Home, its tests (`--module <key>` finds them) |
 | a branch, a pull request, «before merging» | its diff (`git diff <base>...HEAD`), read in the files around it |
 | a screen | its page, its declarations, the methods it calls, to the DocType |
 
@@ -70,12 +70,14 @@ the whole app.
 python3 .claude/skills/frappe-ui-screens/scripts/review_map.py
 ```
 
-`--base <ref>` for a branch's diff, `--path <folder>` (repeatable) for a module — add its DocTypes' folders — `--all`
-for the whole app, `--include-kit` for the kit and the shell. It prints the scope and its files, the boilerplate's files
+`--module <key>` for a module (its places, its DocTypes, the shared files that name it, the tests that name it),
+`--base <ref>` for a branch's diff, `--path <folder>` (repeatable) for a folder, `--all` for the whole app,
+`--include-kit` for the kit and the shell. It prints the scope and its files, folder by folder, the boilerplate's files
 the product changed, the modules, the routes and their access, every whitelisted method with its capability and its
 agent declaration, the DocTypes with the fields worth a look, the guards' exception lists, and leads under the checks'
 IDs. The map is the coverage list: every file it lists ends read, or named in the report as not read. The leads are
-lines to read first, never findings.
+lines to read first, never findings: many are false (a valid class, a key that is the owner's), and most findings have
+no lead — the leads only shorten the way to the first ones.
 
 ## Reading, area by area
 
@@ -132,8 +134,9 @@ page or a file when the person wants to keep it; nothing is written in the repos
 
 1. **What was reviewed**: the repository and its commit, the scope, the base, how many files read out of how many, what
    was not read and why.
-2. **The verdict, rule by rule**: one row per founding rule (1–33), per `AGENTS.md` hard rule and per decision the scope
-   touches — kept, broken (how many findings, the worst severity), not applicable, not checked (why).
+2. **The verdict, rule by rule**: every founding rule (1–33), every `AGENTS.md` hard rule and every decision the scope
+   touches. The broken ones one row each (how many findings, the worst severity, their IDs); the kept ones on one line
+   («Kept: 2, 3, 5, …»), the not applicable on another, the not checked with why — none left out.
 3. **The findings, by severity** (Blocking first), each:
 
    ```

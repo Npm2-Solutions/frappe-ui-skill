@@ -40,8 +40,11 @@ Read first: it decides what the rest must look like.
   export, comments and activity, a long job, the demo — or it copies a core module's code instead of taking it with
   `--with <key>`. Fix: the layer's piece, connected by its declaration (structure.md's tables).
 - **A2 · Modules: one declaration, its places, off means off** (rule 26; decisions 0037, 0097; Must, Blocking when a
-  module off still writes). Read: `<app>/modules.py`, each module's folder, `doors.py`, `bridges/`, `pages/<key>/door.ts`.
-  Broken when: a module's code lives outside its places (`<app>/<key>/`, `<app>/api/<key>.py`, `pages/<key>/`) with no
+  module off still writes, Important when a part off still shows or prints). Read: `<app>/modules.py`, each module's
+  folder, `doors.py`, `bridges/`, `pages/<key>/door.ts`, and what the module declares in shared files (`hooks.py`,
+  capabilities, notices, prints, `records.ts`). Broken when: what a part's «off» words promise is not kept — its field
+  printed, seeded, checked or shown with the part off (`is_enabled("<key>.<part>")` asked nowhere); a tool or a bridge
+  of two modules offered with one of them off (`module="a+b"`, `@when_on`); a module's code lives outside its places (`<app>/<key>/`, `<app>/api/<key>.py`, `pages/<key>/`) with no
   declaration naming it; a module imports another module's code other than its `doors.py` (Python) or `door.ts` (pages);
   a Link into another module's DocType instead of a soft link (`SoftLinkField`); a job or a handler of a module without
   `@when_on`; a module split only to fit the menu; the product's say written outside `modules.py` (`always`, `offered`,
@@ -96,8 +99,11 @@ Read first: it decides what the rest must look like.
   that change a status, the pages that show one. Broken when: a page works out «late», «expired», «done», a count or a
   total and shows it as the record's state; a status written by an act that writes only the status, or outside the
   record's `move` (`doc.status = …`, `set_value(…, "status", …)` in a method); the page keeping its own status colours.
-  Not broken: a status a person picks, as a field; the page's own view state (a filter, a tab). Fix: the state computed in
-  the controller, shown as it comes; `registerStatusThemes` once.
+  A state that follows from a date (late, expiring, expired) is the kit's — the column's `kind: 'due'` with its options
+  (`warnDays`, `expires`), `dueState`, the record's `evidence` — never a threshold or a colour map of the page's own;
+  a threshold that changes the work is a declared setting (B6) or the server's. Not broken: a status a person picks, as
+  a field; the page's own view state (a filter, a tab). Fix: the state computed in the controller, shown as it comes;
+  `registerStatusThemes` once.
 - **B4 · Every method is an agent's tool, or says why not** (rule 25; decision 0033; Must, Important). Read: the
   methods' decorators and docstrings. Broken when: neither `@tool(...)` nor `@not_a_tool("why")`; a parameter without a
   type; no docstring, or one written for people instead of the model; a write that does not say in words what it changes
@@ -120,8 +126,9 @@ Read first: it decides what the rest must look like.
 - **B7 · Who someone is lives in npm2_core** (rule 23; decisions 0026, 0064, 0080; Must, Important). Read: the DocTypes'
   fields (the map notes them). Broken when: a product DocType for people, companies, contacts, courses or absences; who
   did, signed or received kept as a name in `Data`, a `Dynamic Link`, or a Link to `User` where the person is meant; what
-  a person does as an app role instead of a `Work Function`; a qualification, certificate or fitness without its
-  evidence DocType and dates a person confirmed; «may they work today» computed outside `readiness()`. Not broken: a
+  a person does as an app role instead of a `Work Function`; a qualification, certificate, fitness or calibration —
+  of a person, or of a thing (`subject: "equipment"`: an instrument, a vehicle) — kept as a date overwritten on the
+  record instead of its evidence DocType (`npm2_registry["evidence"]`) with the dates a person confirmed; «may they work today» computed outside `readiness()`. Not broken: a
   Link to `User` for an account (who logs in, who is assigned). Fix: a Link to `Party`, a 1:1 profile
   (`autoname = field:party`); domain.md.
 - **B8 · Coexistence** (rule 27; AGENTS.md rule 14; decision 0037 §12; Must, Blocking for a hook that overrides another
@@ -165,9 +172,10 @@ Read first: it decides what the rest must look like.
 ## C. Data, lists and views
 
 - **C1 · Data through the kit's doors** (rule 12; AGENTS.md rule 6; data.md; Must, Important; Blocking where data is
-  lost or wrong). Read: every read and write of a page. Broken when: `useCall` on a `/api/method/…` URL without
+  lost or wrong). Read: every read and write of a page. Not broken: a read that fills a block and shows its own error
+  there (`ErrorState`, rule 17) instead of `attempt()`'s toast. Broken when: `useCall` on a `/api/method/…` URL without
   `callUrl()` (it returns `null`, silently); `fetch`, `axios`, `createResource`/`createListResource` (v1, frozen) in a page;
-  `frappe.client.*` called from a page where the module has (or should have) its own method; an imperative call without
+  `frappe.client.*` called from a page where the module has (or should have) its own method; an act's call without
   `attempt()`; `useDoc().doc` mutated to save; `useList` reloaded after a filter change without its reset. Fix: data.md,
   the kit's doors (`useRecordEdit`, `useDraft`, `list.change`).
 - **C2 · Every list is one `defineList`; rows in a page are one `DataTable`** (rules 15, 22; decisions 0020, 0029,
@@ -251,7 +259,7 @@ Read first: it decides what the rest must look like.
 
 - **F1 · Only frappe-ui's tokens** (rule 7; AGENTS.md rule 5; Must, Important: the class makes no CSS). Read: every
   class. Broken when: a hex colour, the stock palette (`bg-gray-100`, `text-blue-600`), `rounded-lg` or bare `rounded`,
-  `shadow-inner`, `2xl:`, `font-medium`, `outline-none` without a ring, `transition-all`, a class built at runtime, a
+  `shadow-inner`, `2xl:`, `font-medium`/`font-semibold`/`font-bold` instead of the size-and-weight utility, `outline-none` without a ring, `transition-all`, a class built at runtime, a
   `Badge` theme outside gray, blue, green, amber, red, violet. Fix: setup-and-tokens.md; the grep of design.md §3.
 - **F2 · The header picked from three, with its frame** (decisions 0092, 0099; House style, Important). Read: each page's
   top. Broken when: a header, `h1`, title spacing, `PageHeader` or page width written by the page instead of `AppPage`
@@ -296,7 +304,8 @@ Read first: it decides what the rest must look like.
   elsewhere). Read every text as the person who will use the screen. Broken when: the code's words (door, act, outcome,
   scope, payload, «not assessable», «is born», DocType, docstatus); how the program works inside; a block that does not
   say what, why and what to do; an empty state that does not say why and how to fill it; a label with an explanation of
-  the system in brackets; things that «say». Fix: rewrite it; list «before → after» in the report.
+  the system in brackets; things that «say». A rule's message counts as a block whenever a company may set the rule to
+  block, whatever its level in the code. Fix: rewrite it; list «before → after» in the report.
 
 ## H. Tests and the way of working
 

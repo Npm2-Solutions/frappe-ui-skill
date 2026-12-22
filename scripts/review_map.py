@@ -2,6 +2,7 @@
 """The map of a product for the skill's review mode (`references/review.md`): what there is to read, and where to look.
 
     python3 .claude/skills/frappe-ui-screens/scripts/review_map.py                  # the product's own code
+    python3 .claude/skills/frappe-ui-screens/scripts/review_map.py --module quotes  # one module, and where it is named
     python3 .claude/skills/frappe-ui-screens/scripts/review_map.py --base main      # only what changed since main
     python3 .claude/skills/frappe-ui-screens/scripts/review_map.py --path frontend/src/pages/quotes --path myapp/quotes
     python3 .claude/skills/frappe-ui-screens/scripts/review_map.py --all            # the boilerplate's files too
@@ -99,7 +100,7 @@ LEADS: tuple[Lead, ...] = (
 	Lead(
 		"B3",
 		"a state worked out in the browser",
-		r"""(?:due|expir|valid_until|deadline|end_date|scadenz)\w*\s*[<>]=?\s*(?:new Date|today|now|Date\.now)|['"](?:Overdue|Late|Expired)['"]\s*:""",
+		r"""(?:due|expir|valid_until|deadline|end_date|scadenz)\w*\s*[<>]=?\s*(?:new Date|today|now|Date\.now)|\bdiffDays\(|['"](?:Overdue|Late|Expired)['"]\s*:""",
 		("page",),
 	),
 	Lead(
@@ -211,6 +212,12 @@ LEADS: tuple[Lead, ...] = (
 		("page",),
 	),
 	Lead(
+		"C5",
+		"a colour chosen by a condition: a status colour of the page's own?",
+		r"""\?\s*['"][^'"]*\b(?:text|bg|border)-(?:ink|surface|outline)-(?:red|amber|green|blue|orange|violet)-\d|\b(?:red|amber|green|danger|warning|ok|late|soon):\s*['"][^'"]*\b(?:text|bg|border)-(?:ink|surface|outline)-""",
+		("page",),
+	),
+	Lead(
 		"D2",
 		"an Open, Edit or View act",
 		r"""label:\s*__\(\s*['"](?:Open|Edit|View|Apri|Modifica)['"]""",
@@ -236,6 +243,12 @@ LEADS: tuple[Lead, ...] = (
 		("page",),
 	),
 	Lead(
+		"E2",
+		"a WindowFrame: to read (no act), a few steps, or a question with a real field; a form is a FormDialog with a draft",
+		r"<WindowFrame\b",
+		("page",),
+	),
+	Lead(
 		"E3",
 		"a field's look written by the page",
 		r"""<(?:FormControl|TextInput|Textarea|DatePicker|EditField|LinkField|ChoiceField|NumberInput)\b[^>]*\bvariant=|placeholder=["'](?:Search|Select|Cerca|Seleziona)""",
@@ -251,7 +264,7 @@ LEADS: tuple[Lead, ...] = (
 	Lead(
 		"F1",
 		"a class outside frappe-ui's tokens",
-		r"""#[0-9a-fA-F]{6}\b|\b(?:bg|text|border|ring|divide|fill|stroke)-(?:gray|red|green|blue|amber|yellow|orange|teal|cyan|violet|purple|pink|slate|zinc|neutral|stone|indigo|sky|emerald|rose|lime|fuchsia)-\d{2,3}\b|\brounded(?:-(?:sm|md|lg|xl|2xl))?(?![-\w\[])|\bshadow-inner\b|\b2xl:|\bfont-(?:medium|semibold|bold|mono)\b|\boutline-none\b|transition-all|theme="(?:yellow|orange)\"""",
+		r"""#[0-9a-fA-F]{6}\b|\b(?:bg|text|border|ring|divide|fill|stroke)-(?:gray|red|green|blue|amber|yellow|orange|teal|cyan|violet|purple|pink|slate|zinc|neutral|stone|indigo|sky|emerald|rose|lime|fuchsia)-\d{2,3}\b|\brounded(?:-(?:sm|md|lg|xl|2xl))?(?![-\w\[])|\bshadow-inner\b|\b2xl:|\bfont-(?:medium|semibold|bold)\b|\boutline-none\b|transition-all|theme="(?:yellow|orange)\"""",
 		("page",),
 	),
 	Lead(
@@ -282,6 +295,12 @@ LEADS: tuple[Lead, ...] = (
 		"F6",
 		"a control without a name, or the focus removed",
 		r"""<div[^>]*@click|<span[^>]*@click|<Button\b(?![^>]*\blabel)[^>]*\bicon=""",
+		("page",),
+	),
+	Lead(
+		"F6",
+		"words lighter than ink-gray-6: are they read?",
+		r"\btext-ink-gray-[1-5]\b",
 		("page",),
 	),
 	Lead(
@@ -454,6 +473,9 @@ def modules_of(root: Path, app: str) -> list[dict]:
 			"flags": flags,
 			"python": (root / app / key).is_dir() or (root / app / "api" / f"{key}.py").is_file(),
 			"pages": (root / "frontend/src/pages" / key).is_dir(),
+			"doctypes": [
+				str(_const(k)) for k in getattr(kw.get("records"), "keys", []) if isinstance(_const(k), str)
+			],
 		}
 	return list(out.values())
 
@@ -603,6 +625,88 @@ def exceptions_of(root: Path) -> list[str]:
 	return out
 
 
+def scrub(name: str) -> str:
+	"""Frappe's folder name for a DocType."""
+	return name.strip().lower().replace(" ", "_").replace("-", "_")
+
+
+def module_paths(root: Path, app: str, module: dict) -> list[str]:
+	"""A module's places and its DocTypes' folders."""
+	key = module["key"]
+	out = [f"{app}/{key}", f"{app}/api/{key}.py", f"frontend/src/pages/{key}"]
+	folders = {scrub(d) for d in module["doctypes"]}
+	for f in git("ls-files", app, cwd=root).splitlines():
+		parts = f.split("/")
+		if "doctype" in parts and parts.index("doctype") + 1 < len(parts):
+			folder = parts[parts.index("doctype") + 1]
+			if folder in folders:
+				out.append("/".join(parts[: parts.index("doctype") + 2]))
+	return sorted(set(out))
+
+
+def named_elsewhere(root: Path, app: str, module: dict, scope: set[str]) -> tuple[list[str], list[str]]:
+	"""The shared files that name the module (its key, its capabilities, its markers, its DocTypes), and the tests."""
+	key = module["key"]
+	words = [rf"""['"]{key}['"]""", rf"\b{key}\.\w", rf"(?:example|module):{key}\b"]
+	words += [rf"""['"]{re.escape(d)}['"]""" for d in module["doctypes"]]
+	rx = re.compile("|".join(words))
+	shared, tests = [], []
+	for f in git("ls-files", app, "frontend/src", "frontend/tests", "frontend/e2e", cwd=root).splitlines():
+		if f in scope or skipped(f) or Path(f).suffix not in SOURCE_SUFFIXES | {".txt"}:
+			continue
+		try:
+			lines = (root / f).read_text(encoding="utf-8").splitlines()
+		except UNREADABLE:
+			continue
+		at = [str(n) for n, line in enumerate(lines, 1) if rx.search(line)]
+		if not at:
+			continue
+		where = f"{f}:{','.join(at[:8])}{'…' if len(at) > 8 else ''}"
+		is_test = (
+			"/tests/" in f
+			or f.startswith("frontend/e2e/")
+			or Path(f).name.startswith("test_")
+			or ".spec." in f
+		)
+		(tests if is_test else shared).append(where)
+	return shared, tests
+
+
+RECORD_DECL = re.compile(r"defineRecord(?:<[^>]*>)?\(\s*\{.{0,400}?\bdoctype:\s*['\"]([^'\"]+)['\"]", re.S)
+REGISTERED = re.compile(r"registerRecord\(\s*['\"]([^'\"]+)['\"]")
+
+
+def unregistered_records(root: Path, files: list[str]) -> list[str]:
+	"""Kinds of record with a page in the scope (`defineRecord`) that `registerRecord` never names (links, ⌘K, recents)."""
+	registered: set[str] = set()
+	for f in git("ls-files", "frontend/src", cwd=root).splitlines():
+		if f.endswith((".ts", ".vue")):
+			try:
+				registered |= set(REGISTERED.findall((root / f).read_text(encoding="utf-8")))
+			except UNREADABLE:
+				continue
+	out = []
+	for f in files:
+		if not (f.startswith("frontend/src/") and f.endswith((".ts", ".vue"))) or f.startswith(
+			"frontend/src/kit/"
+		):
+			continue
+		try:
+			text = (root / f).read_text(encoding="utf-8")
+		except UNREADABLE:
+			continue
+		out += [f"{d} ({f})" for d in RECORD_DECL.findall(text) if d not in registered]
+	return sorted(set(out))
+
+
+def by_folder(files: list[str]) -> dict[str, list[str]]:
+	out: dict[str, list[str]] = {}
+	for f in files:
+		folder, _, name = f.rpartition("/")
+		out.setdefault(folder, []).append(name)
+	return out
+
+
 # --- the print ----------------------------------------------------------------------------------------------------
 
 
@@ -614,6 +718,9 @@ def main() -> int:
 	parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
 	parser.add_argument("--base", help="compare with this ref (default: boilerplate-upstream when it exists)")
 	parser.add_argument("--all", action="store_true", help="the whole app, whatever the base")
+	parser.add_argument(
+		"--module", help="one module: its places, its DocTypes, the shared files and tests that name it"
+	)
 	parser.add_argument("--path", action="append", default=[], help="only files under this path (repeatable)")
 	parser.add_argument("--include-kit", action="store_true", help="the kit's and the shell's own files too")
 	parser.add_argument("--no-leads", action="store_true", help="the inventory only")
@@ -625,13 +732,28 @@ def main() -> int:
 	root = Path(git("rev-parse", "--show-toplevel", cwd=Path.cwd()) or Path.cwd())
 	app = app_folder(root)
 	base = None if args.all else base_ref(root, args.base)
+	mods = modules_of(root, app)
+	module = None
+	if args.module:
+		module = next((m for m in mods if m["key"] == args.module), None)
+		if not module:
+			sys.exit(
+				f"No module «{args.module}» in {app}/modules.py: {', '.join(m['key'] for m in mods) or 'none'}"
+			)
+		args.path += module_paths(root, app, module)
 	files, status = scope_files(root, app, base, args.path, args.include_kit)
 
 	print(f"# Review map of `{app}`\n")
 	print(f"- Repository: {root} at {git('rev-parse', '--short', 'HEAD', cwd=root) or '?'}")
 	print(
 		f"- Scope: {'what differs from ' + base if base else 'the whole app'}"
-		+ (f", under {', '.join(args.path)}" if args.path else "")
+		+ (
+			f", the module `{module['key']}`"
+			if module
+			else f", under {', '.join(args.path)}"
+			if args.path
+			else ""
+		)
 		+ ("" if args.include_kit else ", the kit and the shell left out")
 	)
 	print(f"- Files under review: {len(files)}")
@@ -640,6 +762,18 @@ def main() -> int:
 		k = kind_of(f, app) or ("doctype" if "/doctype/" in f and f.endswith(".json") else "other")
 		by_kind[k] = by_kind.get(k, 0) + 1
 	print("- By kind: " + ", ".join(f"{k} {n}" for k, n in sorted(by_kind.items())))
+
+	section("Files under review: the coverage list (each ends read, or named in the report as not read)")
+	for folder, names in by_folder(files).items():
+		print(f"- {folder}/: {', '.join(names)}")
+	if module:
+		shared, tests = named_elsewhere(root, app, module, set(files))
+		section(f"Where else `{module['key']}` is declared or named: read these parts too")
+		for line in shared or ["none"]:
+			print(f"- {line}")
+		print("\nTests that name it (H1):")
+		for line in tests or ["none"]:
+			print(f"- {line}")
 
 	if base:
 		section("The boilerplate's files the product changed (A4)")
@@ -670,10 +804,10 @@ def main() -> int:
 			print("- none")
 
 	section("Modules (A2, A3)")
-	mods = modules_of(root, app)
 	for m in mods:
 		print(
-			f"- `{m['key']}` — section {m['section']}"
+			("- **in scope** " if module is m else "- ")
+			+ f"`{m['key']}` — section {m['section']}"
 			+ (f"; {', '.join(m['flags'])}" if m["flags"] else "")
 			+ f"; Python {'yes' if m['python'] else 'no'}, pages {'yes' if m['pages'] else 'no'}"
 		)
@@ -725,6 +859,10 @@ def main() -> int:
 		)
 	if not doctypes:
 		print("- none in the scope")
+
+	section("Kinds of record with a page but no registerRecord (D1)")
+	for line in unregistered_records(root, files) or ["none"]:
+		print(f"- {line}")
 
 	section("The guards' exception lists (H3)")
 	for line in exceptions_of(root) or ["none"]:

@@ -189,8 +189,9 @@ product's own rules ([decision 0108](https://github.com/Npm2-Solutions/npm2-frap
 a review judges what no guard can (the capability fits what the method reveals, the state is the server's, off is off,
 the piece fits the job, the text is understood) and runs none. **Nothing is changed**: it reports, NPM2 picks.
 
-1. **The scope and the map**: `python3 .claude/skills/frappe-ui-screens/scripts/review_map.py` (`--base`, `--path`) lists
-   the product's own files, the boilerplate's files it changed, modules, routes, methods, DocTypes and leads by check.
+1. **The scope and the map**: `python3 .claude/skills/frappe-ui-screens/scripts/review_map.py` (`--module <key>`,
+   `--base <ref>`) lists the product's own files, the boilerplate's files it changed, where a module is declared outside
+   its folders, modules, routes, methods, DocTypes, record pages not registered and leads by check.
    Every file it lists ends read, or named as not read.
 2. **Area by area** with [review-checks.md](references/review-checks.md) — the structure, the server, data and lists,
    records, forms and windows, look and states, words, tests — whole files, each path followed from the page to the
