@@ -280,7 +280,9 @@ vocabularies drifted. **Guard.** `frontend/tests/unit/list-one-way.spec.ts`, `fr
 ## 23. Who someone is lives in `npm2_core`
 
 **Must** ([decision 0026](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0026-anagrafica-condivisa.md)). A company or a person is a `Party`
-(`kind`, `parent_party`); who did, signed, received is a `Link` to `Party`, never a `Dynamic Link` or a name in `Data`. What
+(`kind`, `parent_party`); who did, signed, received is a `Link` to `Party`, never a `Dynamic Link` or a name in `Data`, and
+it says the role and the kind it wants in its DocField's `link_filters` (decision 0111, [domain.md §3](domain.md#3-a-link-to-a-party-its-role-and-its-kind)): a customer
+field never offers suppliers and people. What
 only one product needs goes in a 1:1 profile (`autoname = field:party`). What a person does is a `Work Function` held from a
 day to a day (`npm2_registry["functions"]`), never an app role. A qualification, certificate, fitness or calibration is an
 evidence with dates confirmed by a person (`npm2_registry["evidence"]`), each world (courses, welders, NDT operators,

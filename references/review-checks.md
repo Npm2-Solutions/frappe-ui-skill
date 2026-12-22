@@ -128,7 +128,10 @@ Read first: it decides what the rest must look like.
   did, signed or received kept as a name in `Data`, a `Dynamic Link`, or a Link to `User` where the person is meant; what
   a person does as an app role instead of a `Work Function`; a qualification, certificate, fitness or calibration —
   of a person, or of a thing (`subject: "equipment"`: an instrument, a vehicle) — kept as a date overwritten on the
-  record instead of its evidence DocType (`npm2_registry["evidence"]`) with the dates a person confirmed; «may they work today» computed outside `readiness()`. Not broken: a
+  record instead of its evidence DocType (`npm2_registry["evidence"]`) with the dates a person confirmed; «may they work today» computed outside `readiness()`;
+  a Link to `Party` whose DocField has no `link_filters` saying the role and the kind it wants (a customer field that
+  offers suppliers and people, decision 0111), a role kept as a Select or a check box, a list «of customers» filtered on
+  anything but `role_line`. Not broken: a
   Link to `User` for an account (who logs in, who is assigned). Fix: a Link to `Party`, a 1:1 profile
   (`autoname = field:party`); domain.md.
 - **B8 · Coexistence** (rule 27; AGENTS.md rule 14; decision 0037 §12; Must, Blocking for a hook that overrides another

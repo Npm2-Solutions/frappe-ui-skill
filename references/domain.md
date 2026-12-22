@@ -5,7 +5,8 @@ Paths, pieces, live pages and decisions are NPM2's boilerplate's ([npm2-frappe-b
 **Contents**
 - [1. A document with lines, VAT and totals](#1-a-document-with-lines-vat-and-totals)
 - [2. A record of a company](#2-a-record-of-a-company)
-- [3. Words](#3-words)
+- [3. A Link to a party: its role and its kind](#3-a-link-to-a-party-its-role-and-its-kind)
+- [4. Words](#4-words)
 
 Items, price books, tax rates, payment terms, units and the trade profile of a party live in npm2_core's module `trade`; a product
 offers it (`Module("trade", shared=True)`) and never makes a DocType of its own for them. In Italian, for people: `docs/DOMINIO.md`.
@@ -109,7 +110,8 @@ wiring in memory, with `totals: 'vat'` (allowed there) and lines read-only by st
 
 ## 2. A record of a company
 
-1. A Link `company` to `Party` on the DocType (empty: the group's).
+1. A Link `company` to `Party` on the DocType (empty: the group's), with
+   `"link_filters": "[[\"Party Role Link\", \"role\", \"=\", \"own_company\"], [\"Party\", \"kind\", \"=\", \"Organization\"]]"` (§3).
 2. Declare it once in `hooks.py`: `npm2_companies = [{"doctype": "<DocType>", "field": "company"}]`.
 3. Nothing else: npm2_core narrows its rows on every door (`registry/companies.py`), fills a new record with the current company and
    refuses one the person does not work for. A print says its company in `print.company`; a number with the «Company» piece gets the
@@ -117,7 +119,31 @@ wiring in memory, with `totals: 'vat'` (allowed there) and lines read-only by st
 4. Test: a member allowed one company sees its rows and the group's, not the other's (`test_quotes.py`,
    `test_a_member_sees_only_the_quotes_of_their_companies`).
 
-## 3. Words
+## 3. A Link to a party: its role and its kind
+
+A customer field that offers suppliers and people is the bug people notice first ([decision
+0111](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate/blob/main/docs/decisions/0111-chi-e-cliente-e-chi-e-fornitore.md)). So every Link to `Party` says, **on its DocField**,
+the role and the kind it wants, in Frappe's own `link_filters` (a JSON string):
+
+| The field | `link_filters` |
+|---|---|
+| A customer, a supplier, a subcontractor | `[["Party Role Link", "role", "=", "customer"], ["Party", "kind", "=", "Organization"]]` |
+| A company of the group | `[["Party Role Link", "role", "=", "own_company"], ["Party", "kind", "=", "Organization"]]` |
+| A person (who did, signed, attended) | `[["Party", "kind", "=", "Person"]]` |
+| Any company | `[["Party", "kind", "=", "Organization"]]` |
+| Truly anyone (who issued a certificate) | none |
+
+1. A role is a code declared in `npm2_registry["party_roles"]` (`{"code", "label", "plural", "description"}`); the product
+   declares its own (`subcontractor`) and never a Select or a check box «Is customer» on its DocTypes.
+2. Nothing else to write. The kit reads the field's filters from the meta (the record's panel, a declared form, a column);
+   the core's search puts those with the role first and, under «Not yet customers», those who match without it; saving gives
+   the role to whoever was chosen (never `own_company`, given in the registry only) and refuses the wrong kind; «Create
+   “Rossi Srl”» from the field makes a company that is a customer.
+3. A page's own `filters` on the field narrow it further (`{ disabled: 0 }`), never instead of the role.
+4. A list «of customers» filters on the line of roles: `queues: [{ filters: ['role_line:is:customer'], … }]` — never on
+   `roles.role`, a table.
+
+## 4. Words
 
 The core's DocTypes and options carry their Italian in the core; a page says `Catalogue` / `Catalogue item` (the product's «Items» is
 another word), the payment modes with `modeLabel` (`pages/trade/modes.ts`), never a bare MP code.
