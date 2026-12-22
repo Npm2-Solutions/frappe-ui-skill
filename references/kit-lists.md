@@ -3,6 +3,7 @@
 Paths, pieces, live pages and decisions are NPM2's boilerplate's ([npm2-frappe-boilerplate](https://github.com/Npm2-Solutions/npm2-frappe-boilerplate)).
 
 **Contents**
+- [Before any list: seven questions](#before-any-list-seven-questions)
 - [Which one](#which-one)
 - [The declaration: defineList](#the-declaration-definelist)
 - [Queues, the archive, saved filters](#queues-the-archive-saved-filters)
@@ -28,6 +29,37 @@ whether a list has queues: [page-types.md](page-types.md). The modes (board, cal
 [kit-modes.md](kit-modes.md). `RecordPane`, `peek`: [kit-record.md](kit-record.md). Founding rules 1, 15, 22, 30.
 Live (under `/boilerplate`): `/kit/list`, `/kit/list-cases`, `/kit/one-list`, `/kit/datatable` (`?case=row|dialog|acts|page`,
 `&state=loading|empty|filtered|error|readonly|many|conflict|saving`), `/kit/cells`, `/kit/data`, `/kit/lines`.
+
+## Before any list: seven questions
+
+Decision 0112. Before you write or change a list, answer these and write the answers in a comment above `defineList`;
+the review compares the comment with the declaration ([review-checks.md](review-checks.md) C6–C8).
+
+1. **Where does it live?** A section's page (a whole-page list), inside a record or a page (a list in the page), a
+   Settings list.
+2. **Has each row a page of its own?** Yes: the click opens it (`open`). No: the click opens the row's window (the
+   kit's, from the columns and `edit.fields`; `window` for one of the page's).
+3. **What do people do here?** They look and open: `use: 'browse'`. They change one thing at once: `use: 'gesture'`,
+   and which column (`edit: true` on that one). Their work is typing rows: `use: 'fill'`, with the work that asks for
+   it (a comment) and its columns, at most 6.
+4. **What shape do the things have?** Dates, states that flow, resources in time, parent and children, messages: the
+   view that says it (`modes`). Otherwise the List alone — the default; the Feed only for records read as messages.
+5. **Do people act on many rows together?** Only then the selection, with the act (`on: 'selection'` or `'both'`) or
+   `bulkEdit`. The export takes the filtered list: no boxes for it.
+6. **Which columns?** At most 7 beside the title; the rest lives in the page or the window.
+7. **Does someone change many records at once?** Only then the Sheet view (`{ kind: 'sheet' }`), never the first.
+
+| `use` | When | A click on the row | Written in the row | At rest |
+|---|---|---|---|---|
+| `browse` | they look and open: nearly every list | its page; without one, **its window** (the fields to read or change) | nothing | text to read |
+| `gesture` | one thing changes often and at once: the status, who is assigned, done or not, the star | as `browse` | **one column**, with its control (`edit: true`) | that control on every row |
+| `fill` (the exception, inside a page) | the work **is** writing rows: a document's lines, a stock count, measured results | on a cell: types it; the ⤢ at the row's end opens its window | **at most 6 shown columns** (`edit.fields`; the rest `dialogOnly`) | gray boxes on every row, a pencil on their headers; Tab goes on, Enter goes down |
+
+`use` replaces `edit.mode` (still read for a list not moved yet: `'row'` is `fill`, `'dialog'` is `browse`). A list
+without `use`, a `gesture` with no column or with two, a `browse` with a gesture column, a `fill` on a whole page or with
+more than 6 shown columns typed: `useProblems(decl)` says it in the console in development. A table whose every row is
+whole on screen and changes only by its gesture or its act (a toggle per area, a sum per model) may say
+`parts: { peek: false }` with that reason in a comment: the one exception to «a click always opens something».
 
 ## Which one
 
@@ -76,17 +108,18 @@ const list = useCollection(defineList({
 }))
 // <CollectionPage :list="list" frame="menu" />
 
-// inside a page
+// inside a page — fill: the work here is writing the prices of the list
 const prices = defineList<Price>({
-  key: 'shop.prices', rows: 'page',
+  key: 'shop.prices', rows: 'page', use: 'fill',
   columns: [{ field: 'item' }, { field: 'price', kind: 'currency' }, { field: 'status' }],
-  edit: { mode: 'row', fields: ['price'], editable: (p) => (p.contract ? __('Set by the contract.') : true), door },
+  edit: { fields: ['price'], editable: (p) => (p.contract ? __('Set by the contract.') : true), door },
   empty: { firstUse: __('No prices yet') },
 })
 // <DataTable v-bind="prices" :rows="rows" :loading="loading" :error="error" />
 ```
 
-Words for both: `key` (required, stable: the address, the person's choices, the console), `columns`, `open` (a route, or
+Words for both: `key` (required, stable: the address, the person's choices, the console), `use` (what people do:
+[the seven questions](#before-any-list-seven-questions)), `columns`, `open` (a route, or
 `{ run(row) }` for the page's own act), `window`, `titleOf`, `subtitleOf`, `leading`, `tone`, `searchFields`,
 `quickFilters`, `filterFields` (`true`: every field), `sort`, `acts`, `bulkEdit`, `empty` (`firstUse`, `firstUseText`,
 `whoCreates`, `none`), `subRows`, `parts`, `modes` and `opens` (the views:
@@ -160,15 +193,17 @@ always drawn; the table filters nothing — the page reads `v-model:filters` and
 passes how many there are in all as a live prop beside them (`<DataTable v-bind="docs" :rows :loading :error
 :total="count">`); a quick filter's values say their `count`.
 
-`edit`: `mode`, `fields` (column names, or `TableField`s), `editable(row, field)` (`true`, a reason, `{ blank }`),
+`edit`: `fields` (column names, or `TableField`s; typed in the row with `use: 'fill'`, in the row's window otherwise), `editable(row, field)` (`true`, a reason, `{ blank }`),
 `locked(row)`, `door`, `errors(row, field)`, `title(row)`, `what` («the price»), `add: { label, values? }`,
 `insert(values, place) → key`, `remove(keys) → restore` (throw to refuse), `subRow: { label, values?(parent) }`,
 `duplicate: { skip? } | false`. `TableField`: `field`, `label`, `type`, `options`, `doctype`, `required`, `currency`,
 `precision`, `validate`, `wide`, `dialogOnly`, `check: { on }`, `more(row)`, `locked`. A field naming no column lives
-only in the popup (with `window`, put it in a section); row mode needs one column field that is not `dialogOnly`.
+only in the window (with `window`, put it in a section); `fill` needs one column field that is not `dialogOnly`.
+`mode` (`'row'`, `'dialog'`) is `use`'s old word, read only where a list says no `use`.
 
-**What comes by itself** (decision 0073 §5): the boxes to choose rows where an act is on the selection (`on: 'selection'`
-or `'both'`) or `bulkEdit` is set; «Filter» and the funnels with `filterFields`; the pages with `pageSize`; the column
+**What comes by itself** (decisions 0073 §5, 0112 §5): the boxes to choose rows where an act is on the selection
+(`on: 'selection'` or `'both'`) or `bulkEdit` is set — never for the export alone, which takes the filtered list (a
+hand-picked few: Display › Select records); «Filter» and the funnels with `filterFields`; the pages with `pageSize`; the column
 chooser where the table has its band (search, quick filters) or columns hidden by default; the resize handles and the
 header menu (pin, fit). The person's columns, widths, pins and rows per page are kept under `key` on the server, on every
 device, the same way for both kinds of list: their choices with the declaration they were made on (`columnState.ts` v2,
@@ -424,12 +459,14 @@ boxes alone). It is no recipe: a new one fails, and the list only shrinks. The t
 `#footer`. **Exposed** `resetWidths`, `fit(column)`, `focusCell(row, field)`, `apply(ops, label)`, `writeRow(key, values,
 seen?)` (a page's own act, one ↶ step), `addRow(place?)` (a page's own «Add ▾»).
 
-**A click opens** one thing (`windowProblems` refuses two): `open` (the row's page, or `{ run }`), or `window`, else in a
-page (with a band or `edit`) the kit's popup: the columns, then the fields that change; `parts: { peek: false }` nothing.
+**A click opens** one thing (`windowProblems` refuses two), and always one (decision 0112 §2): `open` (the row's page,
+or `{ run }`), or `window`, else the kit's window — with a band, with `edit`, or for a list that says `use: 'browse'`
+or `'gesture'`: the columns, then the fields that change. `parts: { peek: false }` only for the exception above.
 
-**How rows change** (`edit.mode`): none; `'row'` typed in the row; `'dialog'` the row's popup.
-- Row mode: a plain list at rest; the hovered or focused row shows text cells as gray boxes and other values with their
-  editor. Click, Enter, F2 or a key edits; Tab across rows; Enter writes and goes down; Escape puts back; arrows
+**How rows change** (`use`): `browse` and `gesture` in the row's window (and the gesture's one column in its cell);
+`fill` typed in the row.
+- `fill`: gray boxes on every row for the cells typed, a pencil beside their columns' names, the chevrons and calendars
+  of the other editors always seen — the list says it is written before any click. Click, Enter, F2 or a key edits; Tab across rows; Enter writes and goes down; Escape puts back; arrows
   (`role="grid"`); Mod+Z undo. A locked cell says why on hover, focus or click. Lock once per column header
   (`TableField.locked`) or row (`edit.locked`); computed columns take `why`; `editable → { blank }` draws an empty cell;
   `TableField.check`, `TableField.more` (Alt+Enter, `#more`). The ⤢ opens the popup only for fields no column shows.
@@ -491,7 +528,7 @@ The kit switches below `sm`, or when the table's own room is under 560 px.
 
 **Gotchas**: a column without `field` draws nothing. `delete: true` without `doctype` needs the page's `run` (asked
 first, no Undo); with `doctype` and no `run` it goes at once with Undo. `edit.add` needs `edit.insert`. Text,
-numbers and dates are typed only in row mode or a popup.
+numbers and dates are typed only in a list to fill (`use: 'fill'`) or in the row's window.
 
 ### `TablePager`
 
@@ -820,9 +857,10 @@ Behind it:
 
 Only these cells write in a list, by one gesture, with `edit: true` (or a per-row reason): `toggle`, `favourite`
 (`toggle_like`, needs only read), `rating`, `level` with `pick` (or stars), `status` with `pick`, `person` with `pick`.
-Through the whole-page list's one door (`list.change`; on a `rows: 'page'` list these cells draw read-only and values
-change through `edit.fields` with `edit.door`, [above](#rows-title-leading-tone-acts)): at once, put back on refusal; when the person may not, drawn
-off with the reason. On a phone they are ⋯ entries (`writeEntries`, below),
+One column a list, the list's `use: 'gesture'` (decision 0112 §1: two gesture columns are one too many; a list that
+says `browse` reads them). Through the whole-page list's one door (`list.change`; on a `rows: 'page'` list its `change`,
+else `edit.door` for a field among `edit.fields`, [above](#rows-title-leading-tone-acts)): at once, put back on
+refusal; when the person may not, drawn off with the reason. On a phone they are ⋯ entries (`writeEntries`, below),
 except the trailing status. The editors below are the cell registry's (0029): a page never mounts them; it declares the
 column or `edit.fields`. Only `typed` values get the gray box. Tests `cell-editors`, `cells-writes`.
 

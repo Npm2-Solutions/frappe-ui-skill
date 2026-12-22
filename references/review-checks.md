@@ -207,6 +207,22 @@ Read first: it decides what the rest must look like.
   `toneClasses`; a «Create …» of the page's own instead of the kind's `create` in the registry. Not broken: `TabButtons`
   choosing a value; the exceptions listed with their request in `kit-rules-exceptions.json`. Fix: kit-forms.md ›
   `ChoiceField`, kit-lists.md › `ChoicePick`, kit-record.md › `LinkField`.
+- **C6 · Every list says what people do** (decision 0112 §1, §7; House style, Important). Read: every `defineList`, and
+  the comment above it with the seven questions. Broken when: a list without `use`; a list that still says
+  `edit.mode`; a `browse` list with a column that writes; a `gesture` list with no column or two that change; the
+  comment missing, or answering differently from the declaration. Fix: kit-lists.md › Before any list.
+- **C7 · Typing in the row is the exception, and it says so** (decision 0112 §3; House style, Important). Read: every
+  `use: 'fill'`. Broken when: no comment saying the work that asks for it (a document's lines, a count, measured
+  results); more than 6 shown columns typed (the rest go `dialogOnly`, in the row's window); `fill` on a whole-page
+  list; a Sheet as a list's first view; a hand-made «Edit» switch over a table instead of `use`. Fix: kit-lists.md ›
+  How rows change.
+- **C8 · No click without an outcome, nothing that covers** (decision 0112 §2, §5, §6; House style, Important; Blocking
+  where a row's data is out of reach). Read: each list's `open`, `window`, `parts`, and what lies over a table. Broken
+  when: a row that opens nothing (`parts: { peek: false }`) without the comment of its exception (every row whole on
+  screen, changed only by its gesture or act); boxes on a list that has no act on many rows and no `bulkEdit` (the
+  export takes the filtered list); a message, a list of choices or a popover drawn inside a table's cell instead of
+  teleported; a `z-index` that is not one of `kit/layers.ts`'s steps in a piece written or touched now. Fix:
+  kit-lists.md › A click opens; decision 0112 §6.
 
 ## D. Record pages and acts
 

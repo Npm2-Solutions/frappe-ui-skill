@@ -248,8 +248,9 @@ controls from a laboratory's report).
 
 ```ts
 defineList<Joint>({
-  key: 'welding.joints', rows: 'page', columns,
-  edit: { mode: 'row', fields, door, add: { label: __('Add a joint') }, insert, remove },
+  // fill: the work here is typing a drawing's joints, many rows at a time
+  key: 'welding.joints', rows: 'page', use: 'fill', columns,
+  edit: { fields, door, add: { label: __('Add a joint') }, insert, remove },
   modes: [
     { kind: 'table' },
     { kind: 'sheet', columns: ['number', { group: __('Joint'), columns: ['assembly', 'thickness_a'] },
@@ -931,7 +932,8 @@ list's (`WINDOW_CAP`, `TREE_CAP`): [kit-lists.md](kit-lists.md#constants).
   clickable without it); a read-only list (`mayChange: false`) creates nothing on empty space either.
 - **`peek` replaces the defaults**: name every mode that should preview.
 - **An unregistered mode is silently absent** (`?mode=` falls back): `kit/modes/register.ts` must be imported by `main.ts`.
-- **A page that names its views loses the Feed unless it names it**: `modes: [{ kind: 'table' }]` is the List alone.
+- **The List alone is the default** (decision 0112 §4): a list that names no views offers the List; the Feed, a
+  Calendar, a Board come only where the records' shape asks for them, named in `modes`.
 - **A product's view that asks** (`askBeforeMove`) mounts `<MoveQuestion />` once, or its form is never drawn.
 - **Never mount a mode in a page** to show records: declare it.
 - **A Date end is the last day included**; write Datetimes with `toFrappeDatetime`, never `toISOString()`.

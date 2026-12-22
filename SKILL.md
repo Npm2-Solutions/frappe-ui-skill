@@ -121,7 +121,7 @@ person's question before the references below, then the screenshots and the crit
 |---|---|---|---|
 | making a product from scratch | `python3 scripts/new_product.py --name <app> --title "<Title>" --dest <folder> [--with trade] [--with document_control] [--with customer_settings] [--with qualifications] [--with safety]` (docs/NUOVO-PRODOTTO.md); then [structure.md](references/structure.md) (the plan, the layers, the shell, the menu), [known-parts.md](references/known-parts.md); write the one-page plan, wait for a yes, build the plan only | 26, 28, 32 | `shell-menu.spec.ts`, `test_modules.py` |
 | adding a module of the product | `python3 scripts/new_module.py <key> "<Label>"`, then [modules.md](references/modules.md#2-add-a-page-a-method-a-rule-a-print-a-tool-a-settings-tab-a-job) | 26, 27 | `test_modules.py`, `test_modules_boundaries.py` |
-| adding a list of records or a worklist | [page-types.md](references/page-types.md) (which page, queues or none), [kit-lists.md](references/kit-lists.md) | 15, 22, 30 | `list-one-way.spec.ts`, `list-queues.spec.ts`, `define-list.spec.ts`, `kit-rules.spec.ts` |
+| adding or changing a list of records or a worklist | first the seven questions ([kit-lists.md › Before any list](references/kit-lists.md#before-any-list-seven-questions), decision 0112: where, its page or window, `use`, the shape, the selection, the columns, the Sheet), then [page-types.md](references/page-types.md) (which page, queues or none), [kit-lists.md](references/kit-lists.md) | 15, 22, 30 | `list-one-way.spec.ts`, `list-queues.spec.ts`, `define-list.spec.ts`, `kit-rules.spec.ts` |
 | choosing a list's views (which, in what order, which opens first); a calendar, timeline, agenda or Sheet over a list | [kit-modes.md › Choosing a page's views](references/kit-modes.md#choosing-a-pages-views), then the view's section | 22, 30 | `kit-rules.spec.ts`, `list-views.spec.ts` |
 | designing a kanban: a board whose cards move between states, with a reason, a limit, a workflow | [kit-modes.md › How to design a board](references/kit-modes.md#how-to-design-a-board), [kit-record.md › Moving a record through its states](references/kit-record.md#moving-a-record-through-its-states) | 3, 4, 30 | `moves.spec.ts`, `board-door.spec.ts`, the module's tests of each move |
 | designing a tree of records: what holds what, the depth, the locks, a big tree | [kit-modes.md › How to design a tree](references/kit-modes.md#how-to-design-a-tree) | 3, 4, 30 | `tree-rules.spec.ts`, `test_tree.py` |
@@ -165,7 +165,9 @@ kind of qualification with a DocType of its own (modules.md §8).
    Title or Cover, the kit's, never one of the page's own (decision 0099) — and name a recipe, each with its
    piece and a live example ([page-recipes.md](references/page-recipes.md)); a page that fits none is designed from them.
    Where an answer needs a piece the kit lacks (the chat face, the Review surface, the tool's skeleton), ask the
-   boilerplate (AGENTS.md rule 13).
+   boilerplate (AGENTS.md rule 13). **Before any list**, its seven questions ([kit-lists.md](references/kit-lists.md#before-any-list-seven-questions),
+   decision 0112), answered in a comment above `defineList`: most lists are `browse` (a click opens the page or the
+   window), one column changes at once in a `gesture` list, and typing in the row (`fill`) is the exception that says why.
 2. **Design first, then build** (founding rule 31): the plan and its review in [How it looks](#how-it-looks-design-every-change-people-see)
    — the task, the best experience for it, at least two real alternatives (one not limited to what the kit has today),
    the choice and its why; «it works» and «the kit has it» are not reasons. Then build it: the kit's piece where it

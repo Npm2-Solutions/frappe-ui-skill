@@ -137,10 +137,10 @@ declared kind, a level the product or the contract decided) is not drawn at all:
 |---|---|
 | `panel`, `form` (panel, pane, dialog, sheet, edit page) | gray box; 16 px on a phone |
 | `gray` (on `surface-gray-1` or darker) | outlined white box |
-| `table` (a `DataTable` cell, `edit.mode: 'row'`) | plain text at rest; on the hovered or focused row only text cells show gray boxes; a locked cell says why; a lock icon only on a column header, a locked row's title or the one locked cell |
+| `table` (a `DataTable` cell of a list to fill, `use: 'fill'`) | gray boxes on every row for the text cells typed, a pencil on their column's header (decision 0112 §3: it is seen before any click); a locked cell says why; a lock icon only on a column header, a locked row's title or the one locked cell. A list that is not filled shows text |
 | other values in a cell | no box: `ChoicePick` (a status's badge + chevron, a person's face + name, a choice's or link's words), `DatePick`, `Checkbox`/`Switch` (`kit/cells/edit/`) — the same pickers as on the record's page, in the Sheet and in a filter (0070) |
 | the list's band, a column's funnel | gray boxes |
-| a document's lines | text in the table, gray boxes in the row's pop-up; `mode: 'row'` = `table` |
+| a document's lines | text in the table, gray boxes in the row's pop-up; `mode: 'row'` = `table` (a list to fill) |
 
 Quiet is a ground (`v-bind="QUIET"` on the container), not a variant. **Why.** People see at a glance what they can change.
 **Guard.** `frontend/tests/unit/look-rules.spec.ts`.

@@ -83,7 +83,8 @@ what is there today and what a product asks the boilerplate for (AGENTS.md rule 
 - **Don't use when** the records are daily work (List report); a setting the code reads is a declared `Setting`
   ([settings.md](settings.md)), drawn for you by `DeclaredPanel`.
 - **Piece** a panel in `frontend/src/settings/registry.ts` (`SettingsHeader` / `SettingsBody` / `SettingsRow`); set-up
-  rows as a `DataTable` whose `defineList` has `edit: { mode: 'row', door }`; values with `useRecordEdit` +
+  rows as a `DataTable` whose `defineList` says its `use` (`fill` with `edit: { fields, door }` where the work is typing
+  them, else `browse`: the row's window); values with `useRecordEdit` +
   `SaveIndicator`. Set-up records with their own DocType and page are declared with `defineSetup` in
   `frontend/src/settings/setup.ts`: `SetupLists` draws them in their module's tab, not in the menu (rule 32).
 - **Example** `/examples/lists/rates` (set-up rows), `/examples/invoicing-settings` (values with dependencies).
